@@ -89,10 +89,12 @@
     .small { color:var(--muted); font-size:13px; margin-top:8px; }
     kbd { background:var(--line); border-radius:6px; padding:1px 6px; font-size:12px; }
     @media (prefers-reduced-motion: reduce) { .pane { animation:none; } }
-  </style>
+  .page-back{margin:0 0 12px}.page-back button{border:1px solid #d5ded9;background:transparent;color:inherit;border-radius:9px;padding:8px 12px;font:inherit;cursor:pointer}.page-back button:hover{border-color:#1D9E75;color:#1D9E75}
+</style>
 </head>
 <body>
   <div class="wrap">
+    <nav class="page-back"><button type="button" onclick="backToPreviousPage()">← Înapoi</button></nav>
     <header>
       <div class="badge">⬇ Instalare</div>
       <h1>Pontaj Ture, <span>pe orice dispozitiv.</span></h1>
@@ -136,5 +138,6 @@
       bi.onclick = function () { if (dp) { dp.prompt(); dp.userChoice.then(function () { dp = null; bi.style.display = 'none'; }); } };
     })();
   </script>
+<script>function backToPreviousPage(){try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){history.back();return;}}catch(e){}location.href='index.html';}</script>
 </body>
 </html>
