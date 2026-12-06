@@ -4,6 +4,7 @@
   "private": true,
   "description": "Calculator de ore de lucru, ture si concedii",
   "scripts": {
-    "build": "node build.js"
+    "build": "node build.js",
+    "test": "node checks/formula-regression.test.js"
   }
 }

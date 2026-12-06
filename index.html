@@ -82,19 +82,22 @@
         <div class="filters" id="holiday-filters-main" aria-label="Ce zile libere arăți în calendar"></div>
         <button class="chip-icon" id="btn-update-holidays-quick" title="Actualizează zilele libere" aria-label="Actualizează zilele libere">↻</button>
       </div>
-      <p class="hint hol-month-note" id="hol-month-note"></p>
-      <div class="hol-list" id="hol-list"></div>
+      <details class="hol-det" id="hol-det"><summary>Detalii: zile libere, sărbători, vacanțe și punți</summary>
+        <p class="hint hol-month-note" id="hol-month-note"></p>
+        <div class="hol-list" id="hol-list"></div>
+      </details>
       <div class="stats stats-4">
-    <div class="stat"><div class="stat-val" id="ore-lucrate">—</div><div class="stat-lbl">ore pontate luna asta</div></div>
-    <div class="stat"><div class="stat-val" id="norma">—</div><div class="stat-lbl">norma lunii (ore)</div></div>
-    <div class="stat"><div class="stat-val" id="ore-extra">—</div><div class="stat-lbl">ore extra / minus</div></div>
-    <div class="stat stat-sdsl"><div class="stat-val" id="sdsl-stat">—</div><div class="stat-lbl">ore SDSL luna asta</div></div>
+    <div class="stat" id="stat-worked"><div class="stat-val" id="ore-lucrate">—</div><div class="stat-lbl">ore pontate luna asta</div></div>
+    <div class="stat" id="stat-norm"><div class="stat-val" id="norma">—</div><div class="stat-lbl">ore de efectuat luna curentă (norma)</div></div>
+    <div class="stat" id="stat-extra"><div class="stat-val" id="ore-extra">—</div><div class="stat-lbl">ore extra / minus</div></div>
+    <div class="stat stat-sdsl" id="stat-sdsl"><div class="stat-val" id="sdsl-stat">—</div><div class="stat-lbl">ore SDSL luna asta</div></div>
   </div>
+  <div class="stats custom-cards" id="custom-cards" style="display:none"></div>
   <div class="free-widget" id="free-widget"></div>
   <p class="hint" id="cal-stats-note">Doar modificările din calendar. Orele de recuperare intră în calcul mai jos, la „Câte ture libere ies”.</p>
 
     
-      <div class="section">
+      <div class="section" id="legend-section">
         <div class="menu">
           <button class="menu-head" data-menu-id="legenda" data-menu-body="menu-legenda-body" aria-expanded="true"><span class="caret">▾</span> Legenda</button>
           <div class="menu-body" id="menu-legenda-body"><div class="legend-rows" id="legend"></div></div>
@@ -219,6 +222,21 @@
             <select id="f-category" class="grow" title="Categoria turei"></select>
           </div>
           <div class="row wrap-row" style="margin-top:8px">
+            <label>Funcționalitate (rol) <select id="f-role" title="Cum se comportă tura în calcule">
+              <option value="work">Tură lucrată (orele de mai jos)</option>
+              <option value="free">Zi liberă (0 ore, ex. X / L)</option>
+              <option value="recup">Recuperare (0 ore)</option>
+              <option value="co">Concediu de odihnă (CO)</option>
+              <option value="cos">COS</option>
+              <option value="cm">Concediu medical (CM)</option>
+              <option value="leave">Alt concediu</option></select></label>
+            <label>Etichetă categorie (opțional) <input id="f-bucket" list="bucket-list" class="code-input" maxlength="12" placeholder="ex. CO, ST, DG" title="Pentru concediile cu rol „Alt concediu”: în ce categorie de ore intră" /><datalist id="bucket-list"><option value="CO"><option value="CS"><option value="CM"><option value="ST"><option value="DG"><option value="IV"><option value="OTHER"></datalist></label>
+            <label>Metodă de calcul <select id="f-calc" title="Pentru concedii">
+              <option value="workdays">Orele se iau doar în zilele lucrătoare (luni–vineri)</option>
+              <option value="all">Orele se iau în toate zilele marcate</option></select></label>
+          </div>
+          <p class="hint">Rolul hotărăște cum se numără ziua: tură lucrată = orele turei; zi liberă și recuperare = 0 ore; CO, COS, CM = concediu (se adună la contorul de concediu, cu orele setate în zilele lucrătoare).</p>
+          <div class="row wrap-row" style="margin-top:8px">
             <label>Culoarea turei <input type="color" id="f-color" class="color-input" value="#E6F1FB" title="Alege culoarea turei" /></label>
             <label class="chk"><input type="checkbox" id="f-use-color" /> Folosește această culoare</label>
             <span class="hint inline">Altfel se folosește culoarea categoriei.</span>
@@ -234,6 +252,7 @@
             <label>Început 2 <input type="time" id="f-start2" class="code-input" /></label>
             <label>Sfârșit 2 <input type="time" id="f-end2" class="code-input" /></label>
           </div>
+          <label class="chk"><input type="checkbox" id="f-is-night" /> Forțează identificarea ca tură de noapte (altfel se detectează automat)</label>
           <label class="chk skip-chk"><input type="checkbox" id="f-skip-nonwork" /> Nu se pontează în zi nelucrătoare <span class="tag">sâmbătă, duminică, sărbători legale</span></label>
           <p class="hint">Dacă treci orele de pontare (început/sfârșit), orele se calculează automat cu formula aplicației originale: trecerea peste miezul nopții adaugă 24h, minutele împrumută o oră, tura despărțită se adună, iar pauza se scade. Altfel folosește câmpul „Ore pontate”.</p>
           <p class="hint" id="f-hint"></p>
@@ -282,12 +301,13 @@
     </div>
 
     <!-- Calcul ture libere -->
-    <div class="section calc-section">
+    <div class="section calc-section" id="calc-section">
       <div class="menu">
         <button class="menu-head" data-menu-id="calc" data-menu-body="menu-calc-body" aria-expanded="true"><span class="caret">▾</span> Câte ture libere ies pe luna curentă</button>
         <div class="menu-body" id="menu-calc-body">
           <label>Câte ture libere ies pe luna curentă</label>
           <div id="calc-summary" class="calc-summary"></div>
+          <div id="ledger-24-48" class="ledger-card"></div>
           <div id="calc-possibilities" class="possibilities"></div>
           <div id="calc-legend" class="calc-legend"></div>
         </div>
@@ -319,8 +339,7 @@
         <div id="sdsl-free-content">
           <div id="sdsl-free-text" class="sdsl-free-text">—</div>
           <div id="sdsl-variants" class="sdsl-variants"></div>
-          <label class="chk sdsl-include"><input type="checkbox" id="sdsl-include" /> Adaugă orele SDSL la „orele plus” din calculul de mai jos</label>
-          <p class="hint">Când bifezi, orele SDSL intră în totalul din „Câte ture libere ies pe luna curentă”. Lasă debifat dacă vrei să vezi separat doar orele suplimentare față de normă.</p>
+          <p class="hint">SDSL este un indicator separat: orele de weekend și sărbătoare sunt deja incluse în orele lucrate și nu se adaugă încă o dată la soldul lunar.</p>
         </div>
       </div>
       </div>
@@ -584,6 +603,8 @@
         <button class="set-tab" data-tab="categorii">Categorii și culori</button>
         <button class="set-tab" data-tab="zile">Zile libere</button>
         <button class="set-tab" data-tab="calcul">Calcul</button>
+        <button class="set-tab" data-tab="formule">Calcul personalizat</button>
+        <button class="set-tab" data-tab="blocuri">Blocuri</button>
         <button class="set-tab" data-tab="original">Avansat</button>
         <button class="set-tab" data-tab="date">Date</button>
       </div>
@@ -675,6 +696,16 @@
           <p class="hint">Alegând domeniul se completează valori orientative (MAI / ANP: 32 zile CO (38 zile CO cu peste 10 ani vechime in campul muncii) + 5 zile COS; privat și bugetar: 21). Le poți modifica oricând: depind de vechime și contract. Concediul medical: aplicația arată limita orientativă de 183 de zile/an pentru aceeași afecțiune (OUG 158/2005).</p>
           <label class="sub-label" style="margin-top:14px">Ore suplimentare</label>
           <p class="hint">Orele rămase din luna trecută se preiau automat din luna anterioară, iar ce lași în „Ore suplimentare pentru luna viitoare” devine automat „rămase” în luna următoare. Nu există o valoare salvată separat pentru fiecare lună care să nu se sincronizeze. O poți edita oricând în căsuța de pe pagină; „↻ Auto” revine la calcul.</p>
+        </div>
+
+
+        <div class="set-pane" data-pane="formule" style="display:none">
+          <div id="calc-editor"></div>
+        </div>
+        <div class="set-pane" data-pane="blocuri" style="display:none">
+          <h3>Blocuri informative</h3>
+          <p class="hint">Poți ascunde blocurile fără să dezactivezi calculele. Poți modifica titlul, ordinea și vizibilitatea pe desktop și mobil.</p>
+          <div id="dashboard-widget-settings" class="dashboard-widget-settings"></div>
         </div>
 
         <!-- Setări pentru Pontaj Ture (app de ture) -->
@@ -877,6 +908,7 @@
   <!-- Supabase SDK (UMD), bundled locally so the app also opens offline, including in the APK. -->
   <script src="supabase.js"></script>
   <script src="modules/dialogs.js"></script>
+  <script src="modules/calc-engine.js"></script>
   <script src="modules/salary.js"></script>
   <script src="holidays-data.js"></script>
   <script src="mechanics-data.js"></script>
@@ -888,7 +920,23 @@
   <script src="modules/sectors.js"></script>
   <script src="modules/ux.js"></script>
   <script src="modules/ux2.js"></script>
+  <script src="modules/calc-ui.js"></script>
   <script src="modules/auth.js"></script>
   <script src="modules/i18n.js"></script>
+<script>
+  // Plasă de siguranță: dacă aplicația nu pornește (ex. date salvate incompatibile), oferă salvarea datelor și resetarea.
+  (function () {
+    var errs = []; window.addEventListener('error', function (e) { errs.push(e.message); });
+    setTimeout(function () {
+      if (document.querySelectorAll('#cal .day').length || document.getElementById('pt-rescue')) return;
+      var d = document.createElement('div'); d.id = 'pt-rescue';
+      d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#fff;color:#10241c;border:2px solid #c0392b;border-radius:14px;padding:14px;font:14px system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)';
+      d.innerHTML = '<b>Aplicația nu a pornit.</b> Datele tale salvate pot fi incompatibile.<br><small>' + (errs[0] || '') + '</small><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="pt-r1" style="padding:8px 12px">Descarcă o copie a datelor</button><button id="pt-r2" style="padding:8px 12px">Resetează datele locale și repornește</button></div>';
+      document.body.appendChild(d);
+      document.getElementById('pt-r1').onclick = function () { var o = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); o[k] = localStorage.getItem(k); } var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'pontaj-ture-copie-date.json'; a.click(); };
+      document.getElementById('pt-r2').onclick = function () { if (confirm('Ștergi datele locale? Fă întâi o copie.')) { localStorage.clear(); location.reload(); } };
+    }, 2500);
+  })();
+</script>
 </body>
 </html>

@@ -216,9 +216,9 @@
     try { var q = await supabaseClient.from('user_data').select('config_json').eq('user_id', user.id).maybeSingle(); cloud = q && q.data && q.data.config_json; } catch (e) {}
     if (cloud && cloud.calendars && hasLocal && JSON.stringify(cloud.calendars) !== JSON.stringify(state.calendars)) {
       var pick = await uiChoice('Ai calendare și pe acest dispozitiv, și în cont. Care se păstrează?', ['Folosește datele din cont', 'Păstrează cele de pe dispozitiv (le urc în cont)']);
-      if (pick === 1) { await pushToSupabase(false); }
-      else { await loadDataFromSupabase(user.id); }
-    } else if (cloud) { await loadDataFromSupabase(user.id); }
+      if (pick === 1) { localCloudDirty = true; await pushToSupabase(true); }
+      else { await loadDataFromSupabase(user.id, true); }
+    } else if (cloud) { await loadDataFromSupabase(user.id, true); }
     else { await pushToSupabase(false); }
     view = 'account'; render(); uiToast(okText, 'ok'); close();
   }
