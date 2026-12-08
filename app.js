@@ -260,7 +260,7 @@ const COLOR_POOL = ['rec','preg','cont','psih','zi','noapte'];
 const TURE_CATEGORY = 'Ture';
 // „TureZ” — altă categorie pentru TureZ(Zi), N(Noapte), L(Liber), R(Recuperare), P(Pregatire), Cont.(Continuitate), Psih(Psihologic).
 const TUREZ_CATEGORY = 'TureZ';
-const BUILTIN_SHIFT_IDS = ['Z','N','L','R','P','Cont','Psih'];
+const BUILTIN_SHIFT_IDS = ['Z','N','L','X','R','P','Cont','Psih'];
 const CATEGORY_CLS = {
   'Ture':'zi',
   'TureZ':'zi',
@@ -274,13 +274,37 @@ const CATEGORY_CLS = {
 };
 // Free days (L) are drawn exactly like an untouched day in the reference site:
 // no fill, no badge, no writing. They stay in the data (0 hours) but never paint a cell.
+function shiftRole(t) {
+  if (!t) return 'work';
+  if (t.role) return t.role;
+  if (t.group === 'leave') { const tx = String(t.code || '') + ' ' + String(t.name || ''); return /\bcos\b|suplimentar/i.test(tx) ? 'cos' : (/\bcs\b|studi/i.test(tx) ? 'cs' : (/\bcm\b|medical/i.test(tx) ? 'cm' : 'co')); }
+  const code = String(t.code || t.id || '').toUpperCase();
+  if (code === 'L' || code === 'LIBER') return 'rest';
+  if (code === 'R' || /recuper/.test(String(t.name||'').toLowerCase())) return 'recup';
+  return 'work';
+}
+// Efectul unui rol (configurabil în Setări → Calcul): work = ore lucrate, zero = nimic, cancel = anulează tura de dedesubt (X, R), leave = concediu.
+const BUILTIN_EFFECT = { work:'work', free:'cancel', rest:'zero', recup:'cancel', co:'leave', cos:'leave', cs:'leave', cm:'leave', leave:'leave' };
+function roleDef(role) { const p = (typeof calcProfile === 'function') ? calcProfile() : null; return p ? (p.roles || []).find(r => r.id === role) : null; }
+function roleEffectOf(t) { const role = shiftRole(t), rd = roleDef(role); return rd ? rd.effect : (BUILTIN_EFFECT[role] || 'work'); }
+function isFreeMarker(t) { return !!t && roleEffectOf(t) === 'cancel'; }
+function isLeaveType(t) { return !!t && (roleEffectOf(t) === 'leave' || (!t.role && t.group === 'leave')); }
 function isBlankShift(t) {
-  if (!t || t.group === 'leave') return false;
+  if (!t) return false;
+  if (isLeaveType(t)) return false;
+  const role = shiftRole(t), rd = roleDef(role);
+  if (rd && rd.visible === false) return true;
+  if (role === 'rest') return true;
+  if (role === 'free') return t.blank !== false;
   if (t.blank === true) return true;
   const code = String(t.code || t.id || '').toUpperCase();
-  // „X” era codul vechi al turei Liber în versiunea veche a programului.
-  // Îl tratăm identic: o zi liberă nu afișează niciodată litera X.
-  return code === 'L' || code === 'LIBER' || code === 'X';
+  return !t.role && (code === 'L' || code === 'LIBER');
+}
+// Ore ale unui tip într-o zi: întâi orele modificate pentru ziua respectivă, apoi orele turei.
+function dayTypeHours(c, t, dayDet) {
+  if (dayDet && dayDet.shiftHours && dayDet.shiftHours[t.id] != null) return Math.max(0, Number(dayDet.shiftHours[t.id]) || 0);
+  if (isLeaveType(t)) return Math.max(0, (t.hours != null && t.hours !== '') ? Number(t.hours) : 8);
+  return Math.max(0, MECHANICS.shiftHours(t));
 }
 
 const MONTHS_RO = ['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
@@ -367,6 +391,7 @@ const MECHANICS = Object.assign({
     return h * 60 + m;
   },
   shiftMinutes(t) {
+    if (t.hoursFixed && t.hours != null) return Math.round(Number(t.hours) * 60);   // orele scrise de utilizator
     if (t.hours != null && !t.clock) return Math.round(Number(t.hours) * 60);
     if (!t.clock) return 0;
     let total = this.partMinutes(t.clock.start, t.clock.end);
@@ -383,15 +408,16 @@ const MECHANICS = Object.assign({
 // ---------- Type catalogue ----------
 function builtinTypes() {
   return [
-    { id:'Z',    name:'Zi',            code:'Z',    hours:14, group:'shift', builtin:true, cls:'zi',     category:TURE_CATEGORY,
+    { id:'Z',    name:'Zi',            code:'Z',    hours:14, group:'shift', role:'work', builtin:true, cls:'zi',     category:TURE_CATEGORY,
       clock:{start:'07:00',end:'21:00',split:false}, breakMin:0 },
-    { id:'N',    name:'Noapte',        code:'N',    hours:13, group:'shift', builtin:true, cls:'noapte', category:TURE_CATEGORY,
+    { id:'N',    name:'Noapte',        code:'N',    hours:13, group:'shift', role:'work', builtin:true, cls:'noapte', category:TURE_CATEGORY,
       clock:{start:'20:00',end:'09:00',split:false}, breakMin:0 },
-    { id:'L',    name:'Liber',         code:'L',    hours:0,  group:'shift', builtin:true, cls:'liber',  category:TURE_CATEGORY, blank:true },
-    { id:'R',    name:'Recuperare',    code:'R',    hours:0,  group:'shift', builtin:true, cls:'rec',    category:TURE_CATEGORY },
-    { id:'P',    name:'Pregătire',     code:'P',    hours:8,  group:'shift', builtin:true, cls:'preg',   category:TURE_CATEGORY },
-    { id:'Cont', name:'Continuitate',  code:'Cont.',hours:12, group:'shift', builtin:true, cls:'cont',   category:TURE_CATEGORY },
-    { id:'Psih', name:'Psihologic',    code:'Psih', hours:8,  group:'shift', builtin:true, cls:'psih',   category:TURE_CATEGORY },
+    { id:'L',    name:'Liber',         code:'L',    hours:0,  group:'shift', role:'rest', builtin:true, cls:'liber',  category:TURE_CATEGORY, blank:true },
+    { id:'X',    name:'Tură liberă',   code:'X',    hours:0,  group:'shift', role:'free', builtin:true, cls:'liber', category:TURE_CATEGORY, blank:false, balanceMode:'cancel' },
+    { id:'R',    name:'Recuperare',    code:'R',    hours:13, group:'shift', role:'recup', balanceHours:13, builtin:true, cls:'rec',    category:TURE_CATEGORY },
+    { id:'P',    name:'Pregătire',     code:'P',    hours:8,  group:'shift', role:'work', builtin:true, cls:'preg',   category:TURE_CATEGORY },
+    { id:'Cont', name:'Continuitate',  code:'Cont.',hours:12, group:'shift', role:'work', builtin:true, cls:'cont',   category:TURE_CATEGORY },
+    { id:'Psih', name:'Psihologic',    code:'Psih', hours:8,  group:'shift', role:'work', builtin:true, cls:'psih',   category:TURE_CATEGORY },
     // „Sârbătoare” apare ca paletă în site-ul de referință (categorie separată, 0h).
     // Ture cu orele reale ale programului (8h / 12h), pentru birou, 3 schimburi și ture de 12 ore.
     { id:'B8', name:'Birou 8h', code:'B8', hours:8, group:'shift', builtin:true, cls:'zi', category:'Ture de 8 ore',
@@ -408,27 +434,35 @@ function builtinTypes() {
       clock:{start:'19:00',end:'07:00',split:false}, breakMin:0 },
     { id:'Sarb', name:'Sărbătoare',   code:'Săr',  hours:0,  group:'shift', builtin:true, cls:'ort',    category:'Sărbători' },
     // „TureZ” — altă categorie pentru TureZ(Zi), N(Noapte), L(Liber), R(Recuperare), P(Pregatire), Cont.(Continuitate), Psih(Psihologic).
-    { id:'TZ_TureZ', name:'TureZ',       code:'TureZ', hours:14, group:'shift', builtin:true, cls:'zi',     category:TUREZ_CATEGORY,
+    { id:'TZ_TureZ', name:'TureZ',       code:'TureZ', hours:14, group:'shift', role:'work', builtin:true, cls:'zi',     category:TUREZ_CATEGORY,
       clock:{start:'07:00',end:'21:00',split:false}, breakMin:0 },
-    { id:'TZ_Noapte', name:'Noapte',     code:'N',     hours:13, group:'shift', builtin:true, cls:'noapte', category:TUREZ_CATEGORY,
+    { id:'TZ_Noapte', name:'Noapte',     code:'N',     hours:13, group:'shift', role:'work', builtin:true, cls:'noapte', category:TUREZ_CATEGORY,
       clock:{start:'20:00',end:'09:00',split:false}, breakMin:0 },
-    { id:'TZ_Liber',  name:'Liber',      code:'L',     hours:0,  group:'shift', builtin:true, cls:'liber',  category:TUREZ_CATEGORY, blank:true },
-    { id:'TZ_Recuperare', name:'Recuperare', code:'R', hours:0, group:'shift', builtin:true, cls:'rec',     category:TUREZ_CATEGORY },
+    { id:'TZ_Liber',  name:'Liber',      code:'L',     hours:0,  group:'shift', role:'rest', builtin:true, cls:'liber',  category:TUREZ_CATEGORY, blank:true },
+    { id:'TZ_Recuperare', name:'Recuperare', code:'R', hours:13, group:'shift', role:'recup', balanceHours:13, builtin:true, cls:'rec',     category:TUREZ_CATEGORY },
     { id:'TZ_Pregatire',  name:'Pregatire',  code:'P', hours:8,  group:'shift', builtin:true, cls:'preg',   category:TUREZ_CATEGORY },
-    { id:'TZ_Cont',   name:'Continuitate', code:'Cont.', hours:12, group:'shift', builtin:true, cls:'cont',  category:TUREZ_CATEGORY },
-    { id:'TZ_Psih',   name:'Psihologic',   code:'Psih',  hours:8,  group:'shift', builtin:true, cls:'psih',   category:TUREZ_CATEGORY },
+    { id:'TZ_Cont',   name:'Continuitate', code:'Cont.', hours:12, group:'shift', role:'work', builtin:true, cls:'cont',  category:TUREZ_CATEGORY },
+    { id:'TZ_Psih',   name:'Psihologic',   code:'Psih',  hours:8,  group:'shift', role:'work', builtin:true, cls:'psih',   category:TUREZ_CATEGORY },
   ];
 }
 const LEAVE_TYPES = [
   { id:'CO',  name:'Concediu de odihnă', code:'CO',  hours:8, group:'leave', builtin:true, cls:'co',  category:'Concedii' },
   { id:'CM',  name:'Concediu medical',   code:'CM',  hours:8, group:'leave', builtin:true, cls:'cm',  category:'Concedii' },
-  { id:'COS', name:'COS',                code:'COS', hours:8, group:'leave', builtin:true, cls:'cos', category:'COS' },
+  { id:'COS', name:'Concediu de odihnă suplimentar', code:'COS', hours:8, group:'leave', builtin:true, cls:'cos', category:'COS' },
+  { id:'CS',  name:'Concediu de studii', code:'CS', hours:8, group:'leave', builtin:true, cls:'cos', category:'COS', role:'cs' },
 ];
 
 // ---------- State ----------
 const STORAGE_KEY = 'ore-ture-state-v1';
 let state = loadState();
 let liveStateSig = null;   // ultima stare salvată văzută de sincronizarea automată
+let localCloudDirty = false; // există modificări locale care nu au ajuns încă în cloud
+let suppressCloudPush = false; // nu trimitem în cloud datele tocmai descărcate din cloud
+let cloudRealtimeChannel = null;
+let cloudPollTimer = null;
+let lastCloudUpdatedAt = null;
+let pendingCloudRow = null;
+let cloudConflictPrompt = false;
 let ui = { selected:'Z', paint:false, formMode:null, editing:null, selectedPoss:null, selectedFree:null, overtimeClosed:false };
 
 /* =========================================================
@@ -524,25 +558,36 @@ function normalizeCalendar(c) {
     if (!c.carry[ck]) c.carry[ck] = { v:round2(val), manual:c.autoExtra === false };
     delete c.extraPrev; delete c.extraNext; delete c.autoExtra;
   }
+  // Migrare semantică pentru tipurile vechi: codul X devine marcaj liber vizibil,
+  // L rămâne repaus invizibil, iar R consumă ore de recuperare chiar dacă vechea
+  // versiune îl stoca drept 0h. Rolurile noi nu depind ulterior de abreviere.
+  c.types = (c.types || []).map(t => ({ category:'Altele', ...t }));
+  c.types.forEach(t => {
+    const code=String(t.code||t.id||'').toUpperCase();
+    if(!t.role && code==='X'){t.role='free';t.blank=false;}
+    else if(!t.role && (code==='L' || code==='LIBER')){t.role='rest';t.blank=true;}
+    else if(!t.role && (code==='R' || /recuper/.test(String(t.name||'').toLowerCase()))) t.role='recup';
+    if(shiftRole(t)==='recup' && t.balanceHours==null){const h=Number(t.hours)||Number(c.nightHours)||13;t.balanceHours=h;if(!(Number(t.hours)>0))t.hours=h;}
+  });
   // Older versions stored a single id per day; overlap needs arrays.
   Object.keys(c.assignments || {}).forEach(k => {
     const v = c.assignments[k];
     c.assignments[k] = Array.isArray(v) ? v : (v ? [v] : []);
   });
-  // Curățăm marcajele lăsate de versiunile vechi: litera „X” (codul vechi al
-  // turei Liber) și orice tură goală nu trebuie să apară în calendar.
-  // Orele pontate rămân în calcul (vin și din tura de noapte a zilei dinainte).
+  // Păstrăm X ca marcaj vizibil de tură liberă. Eliminăm doar zilele de repaus
+  // obișnuite (L), care trebuie să rămână goale în calendar.
   Object.keys(c.assignments || {}).forEach(k => {
     c.assignments[k] = c.assignments[k].filter(id => {
-      const up = String(id || '').toUpperCase();
       const ty = typeById(c, id);
-      return up !== 'X' && !(ty && isBlankShift(ty));
+      return !(ty && isBlankShift(ty));
     });
     if (!c.assignments[k].length) delete c.assignments[k];
   });
   c.types = (c.types || []).map(t => ({ category:'Altele', ...t }));
   // Turele de bază adăugate în versiuni noi apar și în calendarele salvate mai demult.
-  builtinTypes().forEach(b => { if (!c.types.some(t => t.id === b.id)) c.types.push(b); });
+  if (!c.deletedTypes) c.deletedTypes = [];
+  ensureCalc(c);
+  builtinTypes().forEach(b => { if (!c.types.some(t => t.id === b.id) && !c.deletedTypes.includes(b.id)) c.types.push(b); });
   if (!c.prevOverride) c.prevOverride = {};
   if (!c.prevPinned) c.prevPinned = {};
   if (!c.chosenVariant) c.chosenVariant = {};
@@ -566,6 +611,11 @@ function normalizeCalendar(c) {
   if (c.tipoHoras == null) c.tipoHoras = (APK_MECHANICS && APK_MECHANICS.settings && APK_MECHANICS.settings.TipoHoras) || '0';
   if (c.autoCalc !== false && c.autoCalc !== true) c.autoCalc = true;
   if (c.defaultBreak == null) c.defaultBreak = 0;
+  if (!c.formulaConfig) c.formulaConfig = formulaDefaults();
+  if (!c.dashboardWidgets) c.dashboardWidgets = {};
+  if (!c.formulaProfiles || !Array.isArray(c.formulaProfiles)) c.formulaProfiles = [{id:'profile-24-48', ...formulaDefaults()}];
+  if (!c.formulaProfileId) c.formulaProfileId = c.formulaProfiles[0].id || 'profile-24-48';
+  c.formulaConfig = c.formulaProfiles.find(x=>x.id===c.formulaProfileId) || c.formulaConfig || formulaDefaults();
   if (c.noteBg == null) c.noteBg = '#ffffff';
   if (c.noteText == null) c.noteText = '#1a1a1a';
   if (c.noteOpacity == null) c.noteOpacity = 100;
@@ -599,7 +649,10 @@ function saveState() {
   const raw = JSON.stringify(state);
   localStorage.setItem(STORAGE_KEY, raw);
   liveStateSig = raw;   // scrierile locale nu trebuie reconstruite ca „străine” la focus
-  if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
+  if (!suppressCloudPush) {
+    localCloudDirty = true;
+    if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
+  }
 }
 
 function makeCalendar(name) {
@@ -616,6 +669,11 @@ function makeCalendar(name) {
     rangeTo: { d:daysInMonth(now.getFullYear(), now.getMonth()), m:now.getMonth(), y:now.getFullYear() },
     types: builtinTypes(),
     categories: defaultCategories(),
+    formulaProfiles: [{ id:'profile-24-48', ...formulaDefaults() }],
+    formulaProfileId: 'profile-24-48',
+    formulaConfig: formulaDefaults(),
+    dashboardWidgets: {},
+    monthNormOverrides: {},
     assignments: {},
     dayDetails: {},
     blankDays: {},
@@ -635,7 +693,9 @@ function makeCalendar(name) {
   };
 }
 function cal() { return state.calendars.find(c => c.id === state.activeId) || state.calendars[0]; }
-function typeById(c, id) { return c.types.find(t => t.id === id) || LEAVE_TYPES.find(t => t.id === id); }
+// Toate tipurile active: ale calendarului + concediile de bază care nu au fost editate (copiate) sau șterse.
+function allTypesOf(c) { return c.types.concat(LEAVE_TYPES.filter(t => !(c.deletedTypes || []).includes(t.id) && !c.types.some(x => x.id === t.id))); }
+function typeById(c, id) { return c.types.find(t => t.id === id) || ((c.deletedTypes || []).includes(id) ? undefined : LEAVE_TYPES.find(t => t.id === id)); }
 function key(y, m, d) { return `${y}-${m + 1}-${d}`; }
 function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
 function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
@@ -662,6 +722,8 @@ function carryIn(c, y, m) {
 function carryOut(c, y, m) { return round2(carryRec(c, y, m).v); }
 
 function getNorma(year, month) {
+  const active = (typeof state !== 'undefined' && state && Array.isArray(state.calendars)) ? state.calendars.find(x => x.id === state.activeId) : null;
+  if (active && active.monthNormOverrides && active.monthNormOverrides[monthKey(year,month)] != null && Number.isFinite(Number(active.monthNormOverrides[monthKey(year,month)]))) return Number(active.monthNormOverrides[monthKey(year,month)]);
   if (NORMA[year]) return NORMA[year][month];
   let wd = 0;
   const days = daysInMonth(year, month);
@@ -702,11 +764,11 @@ function renderPalettes() {
   const wrap = document.getElementById('shift-palette');
   // Concediile (CO/CM/COS) sunt integrate în aceeași paletă cu turele —
   // „Categoria Concedii” face parte din Categoriile de ture.
-  const all = c.types.concat(LEAVE_TYPES);
+  const all = allTypesOf(c);
   wrap.innerHTML = all.map(t => {
     const cls = t.cls || 'liber';
     const st = t.bg ? ` style="background:${t.bg};color:${t.fg || '#000'};border-color:${t.bg}"` : '';
-    const edit = t.group === 'leave' ? '' : `<span class="pal-edit" data-edit="${t.id}" title="Editează tura ${escapeHtml(t.name)}">✎</span>`;
+    const edit = `<span class="pal-edit" data-edit="${t.id}" title="Editează tura ${escapeHtml(t.name)}">✎</span>`;
     const sched = MECHANICS.scheduleText(t.clock);
     const title = `${escapeHtml(t.name)} — ${MECHANICS.shiftHours(t)} ore${t.category ? ' · ' + escapeHtml(t.category) : ''}${sched ? ' ' + sched : ''}`;
     return `
@@ -840,9 +902,9 @@ function renderCalendar() {
     // A free day (L) keeps its 0 hours in the data but draws as a completely
     // empty cell — no X, no L, no colour and no holiday text — exactly like an
     // untouched day on app.calculatorture.ro.
-    const types = allTypes.filter(t => !isBlankShift(t));
-    const explicitBlank = (allTypes.length > 0 && types.length === 0) ||
-      (!!(c.blankDays && c.blankDays[k]) && types.length === 0);
+    // Tura liberă pusă de tine pe o zi se vede (ex. „Z X”); generarea de program nu pune ture libere, deci zilele nelucrate rămân goale.
+    const types = allTypes;
+    const explicitBlank = (!!(c.blankDays && c.blankDays[k]) && types.length === 0);
     const primary = types[0];
     const hols = visibleHolidays(c, y, m, d);
     const hasLegal = hols.some(h => h.cat === 'legal');
@@ -932,9 +994,8 @@ function renderYearCalendar() {
     for (let d = 1; d <= dim; d++) {
       const k = key(c.year, m, d);
       const allTypes = (c.assignments[k] || []).map(id => typeById(c, id)).filter(Boolean);
-      const types = allTypes.filter(t => !isBlankShift(t));
-      const explicitBlank = (allTypes.length > 0 && types.length === 0) ||
-        (!!(c.blankDays && c.blankDays[k]) && types.length === 0);
+      const types = allTypes;
+      const explicitBlank = (!!(c.blankDays && c.blankDays[k]) && types.length === 0);
       const primary = types[0];
       const hols = visibleHolidays(c, c.year, m, d);
       const det = (c.dayDetails || {})[k];
@@ -1093,18 +1154,24 @@ function effectiveDayInfo(c, y, m, d) {
   const k = key(y, m, d);
   const det = (c.dayDetails || {})[k];
   const ids = c.assignments[k] || [];
-  const leave = ids.some(id => { const t = typeById(c, id); return t && t.group === 'leave'; });
+  const types = ids.map(id => typeById(c, id)).filter(Boolean);
+  const lt = types.filter(isLeaveType).pop();
+  const leave = !!lt;
   // 1. Editare manuală explicită (hoursOverride) câștigă întotdeauna.
   if (det && det.hoursOverride != null && det.hoursOverride !== '') {
-    return { hours: Math.max(0, Number(det.hoursOverride) || 0), leave, ids,
-             source: { kind: 'override' } };
+    return { hours: Math.max(0, Number(det.hoursOverride) || 0), leave, ids, source: { kind: 'override' } };
   }
-  if (!ids.length) return { hours: 0, leave:false, ids, source:null };
-  // 2. Tura adăugată ultima determină orele zilei (fără adunare).
-  const lastId = ids[ids.length - 1];
-  const last = typeById(c, lastId);
-  return { hours: last ? Math.max(0, MECHANICS.shiftHours(last)) : 0, leave, ids,
-           source: { kind: 'shift', id: lastId, name: last ? last.name : '', code: last ? last.code : '' } };
+  if (!ids.length) return { hours: 0, leave: false, ids, source: null };
+  // 2. Concediu: orele setate, doar în zile lucrătoare (sau în toate, după metoda turei).
+  if (lt) {
+    const h = (isSdslDate(new Date(y, m, d)) && lt.calc !== 'all') ? 0 : dayTypeHours(c, lt, det);
+    return { hours: h, leave: true, ids, source: { kind: 'leave', id: lt.id, name: lt.name, code: lt.code } };
+  }
+  // 3. X și R anulează tura din ziua respectivă (nu sunt ore lucrate).
+  if (types.some(isFreeMarker)) return { hours: 0, leave: false, ids, source: null };
+  const last = types.filter(t => roleEffectOf(t) === 'work').pop() || null;
+  return { hours: last ? dayTypeHours(c, last, det) : 0, leave: false, ids,
+           source: last ? { kind: 'shift', id: last.id, name: last.name, code: last.code } : null };
 }
 // Descompune orele reale ale unei ture pe zile calendaristice.
 // Ex. Noapte 20:00→09:00 (13h) → { zi:240, ziuaUrmătoare:540 } minute.
@@ -1141,6 +1208,10 @@ function shiftMinutesByDateRaw(t, y, m, d) {
     const f = Math.max(0, raw - brk) / raw;
     segs = segs.map(x => ({ start: x.start, minutes: x.minutes * f }));
   }
+  if (t.hoursFixed && t.hours != null) {
+    const tot = segs.reduce((q, x) => q + x.minutes, 0);
+    if (tot > 0) { const f2 = (Number(t.hours) * 60) / tot; segs = segs.map(x => ({ start: x.start, minutes: x.minutes * f2 })); }
+  }
   segs.forEach(seg => {
     let sm = seg.start;
     const end = sm + seg.minutes;
@@ -1169,30 +1240,27 @@ function dayWorkMinutes(c, y, m, d) {
     return Math.max(0, Number(det.hoursOverride) || 0) * 60;
   }
   const ids = c.assignments[key(y, m, d)] || [];
-  const hasLeave = ids.some(id => {
-    const t = typeById(c, id);
-    return t && t.group === 'leave';
-  });
-  // Ziua marcată cu concediu (CO / CM / COS) înlocuiește tura și se numără cu 8 h doar în zile lucrătoare.
-  if (hasLeave) {
-    // Concediu (CO / COS / CM): în zilele lucrătoare se ia în calcul cu orele turei de concediu (8 h);
-    // în weekend și în sărbători legale nu se adaugă nimic.
-    if (isSdslDate(new Date(y, m, d))) return 0;
-    const lt = ids.map(id => typeById(c, id)).filter(t => t && t.group === 'leave').pop();
-    return Math.max(0, (lt && Number(lt.hours) > 0) ? Number(lt.hours) : 8) * 60;
+  const types = ids.map(id => typeById(c, id)).filter(Boolean);
+  const lt = types.filter(isLeaveType).pop();
+  const det = (c.dayDetails || {})[key(y, m, d)];
+  // Concediu (CO / COS / CM / alte): înlocuiește tura; se numără doar în zile lucrătoare (metoda „toate zilele” numără oricum).
+  if (lt) {
+    if (isSdslDate(new Date(y, m, d)) && lt.calc !== 'all') return 0;
+    return dayTypeHours(c, lt, det) * 60;
   }
-
+  const cancel = types.some(isFreeMarker);                    // X / R anulează tura din zi
   const prev = new Date(y, m, d - 1);
   const py = prev.getFullYear(), pm = prev.getMonth(), pd = prev.getDate();
-  const prevIds = c.assignments[key(py, pm, pd)] || [];
+  const prevTypes = (c.assignments[key(py, pm, pd)] || []).map(id => typeById(c, id)).filter(Boolean);
   let minutes = 0;
-  if (ids.length) {
-    const t = typeById(c, ids[ids.length - 1]);
-    if (t && !isBlankShift(t)) minutes += shiftMinutesByDate(t, y, m, d)[key(y, m, d)] || 0;
+  if (types.length && !cancel) {
+    const own = types.filter(t => roleEffectOf(t) === 'work').pop();
+    if (own) minutes += shiftMinutesByDate(own, y, m, d)[key(y, m, d)] || 0;
   }
-  if (prevIds.length && !hasManualHours(c, py, pm, pd)) {
-    const t = typeById(c, prevIds[prevIds.length - 1]);
-    if (t && !isBlankShift(t)) minutes += shiftMinutesByDate(t, py, pm, pd)[key(y, m, d)] || 0;
+  // Ce depășește miezul nopții din tura zilei precedente (doar dacă ea nu a fost anulată / înlocuită).
+  if (prevTypes.length && !hasManualHours(c, py, pm, pd) && !prevTypes.some(isFreeMarker) && !prevTypes.some(isLeaveType)) {
+    const t = prevTypes.filter(x => roleEffectOf(x) === 'work').pop();
+    if (t) minutes += shiftMinutesByDate(t, py, pm, pd)[key(y, m, d)] || 0;
   }
   return minutes;
 }
@@ -1243,6 +1311,8 @@ function sdslDayLabel(y, m, d) {
 // ore din SDSL vin din ture de noapte, marcăm fiecare segment de pontaj cu originea lui.
 function isNightShiftType(t) {
   if (!t) return false;
+  if (t.isNight === true) return true;
+  if (t.isNight === false) return false;
   const code = String(t.code || t.id || '').toUpperCase();
   const name = String(t.name || '').toLowerCase();
   if (code === 'N' || code === 'NOAPTE') return true;
@@ -1278,7 +1348,7 @@ function computeSDSLDetails(c, y, m) {
   for (let d = 1; d <= dim; d++) {
     const kDay = key(y, m, d);
     const dayIds = c.assignments[kDay] || [];
-    if (dayIds.some(id => { const ty = typeById(c, id); return ty && ty.group === 'leave'; })) {
+    if (dayIds.some(id => isLeaveType(typeById(c, id)))) {
       continue;
     }
     const info = effectiveDayInfo(c, y, m, d);
@@ -1310,6 +1380,11 @@ function computeSDSLDetails(c, y, m) {
       if (brk > 0 && totalRaw > 0) {
         const factor = Math.max(0, totalRaw - brk) / totalRaw;
         segments.forEach(x => { x.minutes = round2(x.minutes * factor); });
+      }
+      // Orele fixate în tură (scrise de utilizator) se aplică proporțional pe segmente.
+      if (src.hoursFixed && src.hours != null) {
+        const tn = segments.reduce((q, x) => q + x.minutes, 0);
+        if (tn > 0) segments.forEach(x => { x.minutes = round2(x.minutes * (Number(src.hours) * 60) / tn); });
       }
       // Orele editate manual au prioritate: le folosim pe ele ca total.
       if (manual) {
@@ -1484,50 +1559,154 @@ function enumerateVariants(total, dayH, nightH) {
 // Împarte o variantă în ture libere (plătite din baza lunii curente) și ture de
 // recuperare (plătite din orele rămase luna trecută + restul din bază).
 function splitVariant(row, baza, prev, dayH, nightH, freeChoice) {
-  const seq = [];
-  for (let i = 0; i < row.z; i++) seq.push('Z');
-  for (let i = 0; i < row.n; i++) seq.push('N');
-  if (freeChoice === 'N') seq.sort((a, b) => (a === 'N' ? -1 : 1) - (b === 'N' ? -1 : 1));
-  let rem = Math.max(0, baza), freeHours = 0, freeZ = 0, freeN = 0, recZ = 0, recN = 0;
-  seq.forEach(t => {
+  // 1) RECUPERAREA se acoperă din orele rămase din luna trecută (ex. 13 h → o tură de noapte;
+  //    15 h → o tură de zi + 1 h rămasă, sau o tură de noapte + 2 h rămase).
+  // 2) Orele rămase din luna trecută se adună la orele în plus din luna curentă.
+  // 3) Din acest total se acoperă turele LIBERE. Ce rămâne neplanificat merge în luna viitoare.
+  const order = freeChoice === 'N' ? ['N', 'Z'] : ['Z', 'N'];
+  let prevRem = Math.max(0, prev), recZ = 0, recN = 0;
+  const rest = [];
+  order.forEach(t => {
+    const n = t === 'Z' ? row.z : row.n, h = t === 'Z' ? dayH : nightH;
+    for (let i = 0; i < n; i++) {
+      if (prevRem + 1e-9 >= h) { prevRem = round2(prevRem - h); if (t === 'Z') recZ++; else recN++; }
+      else rest.push(t);
+    }
+  });
+  rest.sort((a, b) => (a === 'Z' ? 0 : 1) - (b === 'Z' ? 0 : 1));
+  let pool = round2(baza + prevRem), freeHours = 0, freeZ = 0, freeN = 0;
+  rest.forEach(t => {
     const h = t === 'Z' ? dayH : nightH;
-    if (rem + 1e-9 >= h) {
-      rem = round2(rem - h); freeHours += h;
-      if (t === 'Z') freeZ++; else freeN++;
-    } else if (t === 'Z') recZ++; else recN++;
+    if (pool + 1e-9 >= h) { pool = round2(pool - h); freeHours += h; if (t === 'Z') freeZ++; else freeN++; }
+    else if (t === 'Z') recZ++; else recN++;      // nu ajung orele curente: rămâne recuperare (din deficit/report)
   });
   const freeCount = freeZ + freeN, recCount = recZ + recN;
-  // Fondul de recuperare = TOTALUL orelor plus − orele consumate de turele libere.
-  // Include și eventualul deficit din baza lunii (-X ore), altfel s-ar pierduse.
-  const recPool = round2(baza + prev - freeHours);
   const recHours = recZ * dayH + recN * nightH;
-  const reportNext = round2(recPool - recHours); // ore raportate luna viitoare
-  return { freeZ, freeN, recZ, recN, freeCount, recCount, rem, recPool, recHours, reportNext };
+  const reportNext = round2(baza + prev - freeHours - recHours);
+  return { freeZ, freeN, recZ, recN, freeCount, recCount, rem: pool, prevLeft: prevRem, recPool: round2(baza + prev - freeHours), recHours, reportNext };
 }
 
+// ---------- Motor de calcul configurabil (modules/calc-engine.js) ----------
+// Profilul (roluri, categorii de ore, constante, formule, carduri, legături) se păstrează pe fiecare calendar în c.calc.
+function evaluateFormula(expr, vars) { return CalcEngine.evaluate(expr, vars); }
+function formulaDefaults() { return { profileName: '24/48 – exemplul de bază', includeCM: false, formulas: { O: 'Norma - RC - H_CO - H_CS', HP: 'ThP - RC - TL - H_CO - H_CS', S: 'HP - O', Report: 'RP - RC + S' } }; }
+function ensureCalc(c) {
+  if (c.calc && Array.isArray(c.calc.profiles) && c.calc.profiles.length) {
+    if (!c.calc.profiles.some(p => p.id === c.calc.activeId)) c.calc.activeId = c.calc.profiles[0].id;
+    return c.calc;
+  }
+  // Migrare din profilele vechi (formule O / HP / S / Report).
+  const old = Array.isArray(c.formulaProfiles) && c.formulaProfiles.length ? c.formulaProfiles : [{ id:'profile-24-48', profileName:'24/48 – exemplul de bază', formulas:{}, includeCM:false }];
+  const OLD_DEFAULT = { O: 'Norma - RC - H_CO - H_CS', HP: 'ThP - RC - TL - H_CO - H_CS', S: 'HP - O', Report: 'RP - RC + S' };
+  const profiles = old.map(o => {
+    const p = CalcEngine.newProfile('mai-24-48', o.id || ('p' + Math.random().toString(36).slice(2, 8)));
+    p.name = o.profileName || 'Profil';
+    const norm = x => String(x || '').replace(/\s+/g, ' ').trim();
+    const custom = ['O', 'HP', 'S', 'Report'].some(id => o.formulas && o.formulas[id] && norm(o.formulas[id]) !== OLD_DEFAULT[id]);
+    if (custom || o.includeCM) {
+      // formule personalizate: păstrăm textul lor; H_CS rămâne cu sensul vechi (COS + CS), ca rezultatele să nu se schimbe
+      const hcs = p.categories.find(k => k.id === 'H_CS'); if (hcs) { hcs.roles = ['cos', 'cs']; hcs.buckets = ['CS', 'COS']; hcs.label = 'Ore CS + COS (profil vechi)'; }
+      ['O', 'HP', 'S', 'Report'].forEach(id => {
+        const f = p.formulas.find(x => x.id === id); let e = o.formulas && o.formulas[id];
+        if (e) { if (o.includeCM && (id === 'O' || id === 'HP') && !/\bH_CM\b/.test(e)) e += ' - H_CM'; f.expr = e; }
+      });
+    }
+    return p;
+  });
+  c.calc = { version: 1, activeId: c.formulaProfileId && profiles.some(p => p.id === c.formulaProfileId) ? c.formulaProfileId : profiles[0].id, profiles };
+  return c.calc;
+}
+// În timpul încărcării (state încă neinițializat) nu există calendar activ: întoarcem null, nu eroare.
+function activeCalendarSafe() { try { return cal(); } catch (e) { return null; } }
+function calcProfile(c) {
+  c = c || activeCalendarSafe(); if (!c) return null;
+  const cc = ensureCalc(c);
+  return cc.profiles.find(p => p.id === cc.activeId) || cc.profiles[0];
+}
+function buildEngineCtx(c, y, m) {
+  const dim = daysInMonth(y, m), days = [];
+  let legalN = 0, weekendN = 0, workN = 0, worked = 0, extra = 0;
+  for (let d = 1; d <= dim; d++) {
+    const dow = new Date(y, m, d).getDay(), legal = holidaysFor(y, m, d).some(h => h.cat === 'legal'), weekend = dow === 0 || dow === 6;
+    if (legal) legalN++; if (weekend) weekendN++; if (!weekend && !legal) workN++;
+    const k = key(y, m, d), det = (c.dayDetails || {})[k] || null;
+    const types = (c.assignments[k] || []).map(id => typeById(c, id)).filter(Boolean);
+    const eff = effectiveDayHours(c, y, m, d); worked += eff; extra += Number(det && det.extra) || 0;
+    days.push({ d, weekend, legal, types, effectiveHours: eff, shiftHours: det && det.shiftHours ? det.shiftHours : null, det });
+  }
+  let sd = { total: 0, weekend: 0, legal: 0 }; try { sd = computeSDSLDetails(c, y, m); } catch (e) {}
+  const builtins = { Norma: getNorma(y, m), RP: carryIn(c, y, m), ORE_PONTATE: round2(worked), ORE_EXTRA_ZILE: round2(extra),
+    SDSL: round2(sd.total || 0), SDSL_WEEKEND: round2(sd.weekend || 0), SDSL_LEGAL: round2(sd.legal || 0),
+    ORE_NOAPTE: (typeof nightHoursInMonth === 'function') ? nightHoursInMonth(c, y, m) : 0,
+    ZILE_LUNA: dim, ZILE_LUCRATOARE: workN, ZILE_LEGALE: legalN, ZILE_WEEKEND: weekendN, DAY_H: Number(c.dayHours) || 14, NIGHT_H: Number(c.nightHours) || 13, AN: y, LUNA: m + 1 };
+  return { days, builtins, roleOf: shiftRole, typeHours: (t, day) => dayTypeHours(c, t, day && day.det) };
+}
+function runEngine(c, y, m) { return CalcEngine.compute(buildEngineCtx(c, y, m), calcProfile(c)); }
+function calculateConfiguredLedger(c) {
+  const res = runEngine(c, c.year, c.month), p = calcProfile(c);
+  const v = Object.assign({}, res.vars); v.formulas = {}; res.formulas.forEach(f => { v.formulas[f.id] = f.expr; });
+  v.profileName = p.name; v.bind = res.bind; v.engine = res; return v;
+}
+// Actualizează în lanț reportul lunilor anterioare (calculat de profil), ca „ore din luna anterioară” să nu rămână vechi
+// dacă ai modificat o lună fără s-o mai deschizi. Lunile editate manual, reținute sau cu variantă aleasă rămân neschimbate.
+function refreshCarryChain(c, y, m) {
+  for (let i = 6; i >= 1; i--) {
+    const dt = new Date(y, m - i, 1), py = dt.getFullYear(), pm = dt.getMonth(), mk = monthKey(py, pm);
+    let has = false; for (let d = 1; d <= daysInMonth(py, pm) && !has; d++) has = (c.assignments[key(py, pm, d)] || []).length > 0;
+    const rec = carryRec(c, py, pm);
+    if (!has || rec.manual || rec.pinned || (c.chosenVariant || {})[mk]) continue;
+    try { const res = runEngine(c, py, pm); if (res.bind.carryOut != null) rec.v = round2(res.bind.carryOut); } catch (e) {}
+  }
+}
+function fmtCardValue(card) { return card.error ? '—' : CalcEngine.fmt(card.value, card.format); }
+function renderConfiguredLedger() {
+  const c = cal(), host = document.getElementById('ledger-24-48'); if (!host) return;
+  try {
+    const res = runEngine(c, c.year, c.month), p = calcProfile(c);
+    const errs = res.formulas.filter(f => f.error);
+    host.innerHTML = `<div class="ledger-head"><b>Bilanț · ${escapeHtml(p.name || 'Profil')}</b><span class="tag">calcule separate de SDSL</span></div>` +
+      `<div class="ledger-grid">${res.cards.filter(x => x.visible !== false && x.place !== 'summary').map(x => `<div class="ledger-item${x.error ? ' bad' : ''}"${x.color ? ` style="border-color:${escapeHtml(x.color)}"` : ''}><span>${escapeHtml(x.title)}</span><b>${escapeHtml(fmtCardValue(x))}</b></div>`).join('')}</div>` +
+      `<details class="ledger-gloss"><summary>Ce înseamnă abrevierile</summary><ul>${[['Norma', 'Norma lunii: orele de efectuat conform calendarului.'], ['RP', 'Report anterior: ore aduse din luna trecută.']].map(a => `<li><b>${a[0]}</b> — ${a[1]}</li>`).join('')}${(p.categories || []).map(k => `<li><b>${escapeHtml(k.id)}</b> — ${escapeHtml(k.label)}${k.desc ? '. ' + escapeHtml(k.desc) : ''}</li>`).join('')}${res.formulas.map(f => `<li><b>${escapeHtml(f.id)}</b> — ${escapeHtml(f.label || '')}${f.desc ? '. ' + escapeHtml(f.desc) : ''} <i>(${escapeHtml(f.expr)})</i></li>`).join('')}</ul></details>` +
+      `<p class="hint">Formule active: ${res.formulas.map(f => `${escapeHtml(f.id)} = ${escapeHtml(f.expr)}`).join('; ')}.</p>` +
+      (errs.length ? `<p class="error-text">${errs.map(f => escapeHtml(f.id + ': ' + f.error)).join(' · ')}</p>` : '');
+    const sum = document.getElementById('custom-cards');
+    if (sum) {
+      const mine = res.cards.filter(x => x.visible !== false && x.place === 'summary');
+      sum.innerHTML = mine.map(x => `<div class="stat custom-stat${x.desktop === false ? ' dashboard-desktop-hidden' : ''}${x.mobile === false ? ' dashboard-mobile-hidden' : ''}"${x.color ? ` style="border-color:${escapeHtml(x.color)}"` : ''}><div class="stat-val">${escapeHtml(fmtCardValue(x))}</div><div class="stat-lbl">${escapeHtml(x.title)}</div></div>`).join('');
+      sum.style.display = mine.length ? '' : 'none';
+    }
+  } catch (e) { host.innerHTML = `<p class="error-text">Eroare în calcul: ${escapeHtml(e.message)}</p>`; }
+}
 function renderCalc() {
   const c = cal();
+  refreshCarryChain(c, c.year, c.month);
+  renderConfiguredLedger();
+  let engineRes = null; try { engineRes = runEngine(c, c.year, c.month); } catch (e) {}
+  const bind = engineRes ? engineRes.bind : {};
   const m = computeMonth();
   const norma = getNorma(c.year, c.month);
   const dayH = Number(c.dayHours) || 14;
   const nightH = Number(c.nightHours) || 13;
-  const sdslHours = c.sdslInclude ? computeSDSL(c, c.year, c.month) : 0;
-  const baza = round2(m.total + m.dayExtra + sdslHours - norma);   // strict luna afișată, fără report
-  const monthOnlyDelta = round2(m.total + m.dayExtra - norma);   // modificările directe din calendar față de normă
-  const prev = carryIn(c, c.year, c.month);             // din luna anterioară (folosit doar la calculul turelor libere)
-  const total = round2(baza + prev);                    // Total ore plus (pentru ture libere / report)
+  const sdslHours = 0; // SDSL rămâne exclusiv informativ și nu se adună din nou la sold.
+  const prevCarry = carryIn(c, c.year, c.month);
+  // Profilul configurabil este sursa de adevăr pentru bilanț. SDSL rămâne separat;
+  // R consumă RP, iar X consumă surplusul curent prin TL.
+  const baza = bind.freeBase != null ? bind.freeBase : round2(m.total + m.dayExtra + sdslHours - norma);
+  const monthOnlyDelta = bind.delta != null ? bind.delta : baza;
+  const prev = bind.freePrev != null ? bind.freePrev : prevCarry;
+  const total = bind.carryOut != null ? bind.carryOut : round2(baza + prev);
   syncOvertimeLaws(total);
   ui.lastPlan = null; ui.lastRows = null;
   const rec = carryRec(c, c.year, c.month);
 
-  document.getElementById('ore-lucrate').textContent = fmtHours(m.total);
-  document.getElementById('norma').textContent = fmtHours(norma);
+  document.getElementById('ore-lucrate').textContent = fmtHours(bind.worked != null ? bind.worked : m.total);
+  document.getElementById('norma').textContent = fmtHours(bind.required != null ? bind.required : norma);
   const ex = document.getElementById('ore-extra');
   ex.textContent = (monthOnlyDelta >= 0 ? '+' : '') + fmtHours(monthOnlyDelta);
   ex.style.color = monthOnlyDelta >= 0 ? '#1D9E75' : '#e53e3e';
 
   const prevField = document.getElementById('extra-prev');
-  if (prevField && document.activeElement !== prevField) prevField.value = prev;
+  if (prevField && document.activeElement !== prevField) prevField.value = prevCarry;
   const prevMode = document.getElementById('prev-mode');
   if (prevMode) prevMode.textContent = ((c.prevOverride || {})[monthKey(c.year, c.month)] != null) ? '✎ editat manual' : '↻ automat din luna trecută';
   document.getElementById('day-hours').value = c.dayHours;
@@ -1542,22 +1721,29 @@ function renderCalc() {
   const legendEl = document.getElementById('calc-legend');
   if (legendEl) legendEl.innerHTML =
     '<p class="calc-legend-text"><b>Legenda:</b> pentru 14 ore/zi și 13 ore/noapte variantele arată de forma „X ture zi + Y ture noapte + Z ore supl”. „Liber” = ture plătite din baza lunii (pontate − normă); „recuperare” = ore plătite de orele rămase (luna trecută + restul bazei); orele supl rămase intră în „Ore suplimentare pentru luna viitoare”.</p>';
-  const formula =
-    `<div class="line"><span>Ore pontate + extra zile${sdslHours ? ' + SDSL' : ''} − normă</span><span>${m.total} + ${m.dayExtra}${sdslHours ? ' + ' + sdslHours : ''} − ${norma} = ${baza}</span></div>` +
-    `<div class="line"><span>+ Ore rămase din luna trecută</span><span>${prev}</span></div>` +
-    `<div class="line big"><span>Total ore plus</span><span>${total}</span></div>`;
+  const formula = (engineRes && engineRes.formulas.length)
+    ? engineRes.formulas.map(f => `<div class="line"><span>${escapeHtml(f.id)} = ${escapeHtml(f.expr)}</span><span>${f.error ? escapeHtml(f.error) : f.value}</span></div>`).join('') + `<div class="line big"><span>Sold disponibil pentru ture libere</span><span>${total}</span></div>`
+    : `<div class="line"><span>Ore pontate + extra zile − normă</span><span>${m.total} + ${m.dayExtra} − ${norma} = ${baza}</span></div>` + `<div class="line"><span>+ Ore rămase din luna trecută</span><span>${prev}</span></div>` + `<div class="line big"><span>Total ore plus</span><span>${total}</span></div>`;
 
   if (total <= 0) {
     summary.innerHTML = formula +
       `<div class="line neg"><span>Rezultat</span><span>${total} ore (sub normă / datorie)</span></div>`;
     poss.innerHTML = '<div class="possibility">Nu rezultă ore plus, deci nu ies ture libere. Orele (sau datoria) se reportează în luna viitoare.</div>';
-    if (!rec.manual) { rec.v = total; saveState(); }
+    if (!rec.manual) { rec.v = (bind.carryOut != null) ? bind.carryOut : total; saveState(); }
     nextField.value = rec.v;
     return;
   }
 
-  const rows = enumerateVariants(total, dayH, nightH);
-  const splits = rows.map(r => splitVariant(r, baza, prev, dayH, nightH, ui.selectedFree));
+  // Dacă ai reținut orele pentru luna viitoare, calculele pornesc de la ele: acele ore se rezervă și nu se mai planifică în ture libere.
+  const hold = (rec.pinned && Number(rec.v) > 0) ? Number(rec.v) : 0;
+  const bazaEff = round2(baza - hold), totalEff = round2(total - hold);
+  if (hold > 0 && totalEff <= 0) {
+    summary.innerHTML = formula + `<div class="line neg"><span>Ore reținute pentru luna viitoare</span><span>${hold} h → nu rămân ore pentru ture libere</span></div>`;
+    poss.innerHTML = '<div class="possibility">Cu cele ' + hold + ' ore reținute pentru luna viitoare nu mai rămân ore pentru ture libere în luna asta.</div>';
+    return;
+  }
+  const rows = enumerateVariants(hold > 0 ? totalEff : total, dayH, nightH);
+  const splits = rows.map(r => { const sp = splitVariant(r, hold > 0 ? bazaEff : baza, prev, dayH, nightH, ui.selectedFree); if (hold > 0) sp.reportNext = round2(sp.reportNext + hold); return sp; });
   const maxFree = Math.max(...splits.map(s => s.freeCount));
   const best = splits.findIndex(s => s.freeCount === maxFree);
 
@@ -1578,7 +1764,7 @@ function renderCalc() {
     const s2 = splits[i]; if (!s2) return;
     ui.selectedPoss = Number(i);
     c.chosenVariant = c.chosenVariant || {}; c.chosenVariant[monthKey(c.year, c.month)] = vSig(rows[i]);
-    if (!rec.pinned) { rec.v = round2(s2.reportNext); rec.manual = false; }   // orele reținute nu se suprascriu
+    if (!rec.pinned) { rec.v = (() => { const b = runEngine(c, c.year, c.month).bind; return b.carryOut != null ? b.carryOut : round2(s2.reportNext); })(); rec.manual = false; }   // orele reținute nu se suprascriu
     saveState(); renderAll();
   };
   ui.lastPlan = (selected != null && selected >= 0 && splits[selected]) ? Object.assign({ total, baza, prev }, splits[selected]) : null;
@@ -1593,13 +1779,13 @@ function renderCalc() {
     const freeDesc = [sw(s.freeZ, 'tură zi', 'ture zi'), sw(s.freeN, 'tură noapte', 'ture noapte')].filter(Boolean).join(' + ') || '0 ture';
     const recDesc = [sw(s.recZ, 'tură zi', 'ture zi'), sw(s.recN, 'tură noapte', 'ture noapte')].filter(Boolean).join(' + ') || '0 ture';
     const basePart = baza >= 0 ? `+ ${s.rem}h (rămase din bază)` : `− ${round2(-baza)}h (deficit lunar)`;
-    const explain = `<div class="rec-line">Ture libere din baza lunii (${Math.max(0, baza)}h): ${freeDesc} → rămân <b>${s.rem}h</b>. ` +
-      `Recuperare = ${prev}h (luna trecută) ${basePart} = <b>${s.recPool}h</b> → ${recDesc} (${s.recHours}h) → <b>${s.reportNext}h</b> luna viitoare.</div>`;
+    const explain = `<div class="rec-line"><b>Recuperare</b> (din ${prev}h aduse din luna trecută): ${recDesc} (${s.recHours}h)` + (s.prevLeft > 0 ? ` → ${s.prevLeft}h rămase se adună la luna curentă` : '') + `. ` +
+      `<b>Libere</b> (din luna curentă: ${Math.max(0, baza)}h${s.prevLeft > 0 ? ' + ' + s.prevLeft + 'h' : ''}): ${freeDesc} → <b>${s.reportNext}h</b> rămân neplanificate pentru luna viitoare.${hold > 0 ? ' (din care ' + hold + 'h reținute de tine)' : ''}</div>`;
     return `<div class="possibility ${i === best ? 'best' : ''} ${isSel ? 'selected' : ''}" data-i="${i}" data-leftover="${s.reportNext}">
       <span class="poss-check" aria-hidden="true">${isSel ? '✓' : ''}</span>
       <div class="poss-body">
         <div class="ptitle">${i === best ? '★ Varianta cu cele mai multe ture libere' : 'Variantă alternativă'}</div>
-        <div class="pdesc">${rawDesc} → <strong>${freeDesc} liber + ${recDesc} recuperare</strong> + ${s.reportNext} ore suplimentare</div>
+        <div class="pdesc">${rawDesc} → <strong>${recDesc} recuperare + ${freeDesc} liber</strong> + ${s.reportNext} ore în plus</div>
         ${explain}
         <div class="chips">
           ${r.z ? `<span class="chip zi">${r.z} zi</span>` : ''}
@@ -1615,8 +1801,9 @@ function renderCalc() {
     el.onclick = () => ui.pickVariant(Number(el.dataset.i));
   });
 
-  if (!rec.manual && selected >= 0 && splits[selected] && rec.v !== splits[selected].reportNext) {
-    rec.v = splits[selected].reportNext; saveState(); nextField.value = rec.v;
+  if (!rec.manual && selected >= 0 && splits[selected]) {
+    const reportValue = (bind.carryOut != null) ? bind.carryOut : splits[selected].reportNext;
+    if (rec.v !== reportValue) { rec.v = reportValue; saveState(); nextField.value = rec.v; }
   }
 }
 
@@ -1626,7 +1813,7 @@ const LEG_CLS = { zi:'leg-zi', noapte:'leg-noapte', liber:'leg-liber', rec:'leg-
 
 function renderLegend() {
   const c = cal();
-  const items = [...c.types, ...LEAVE_TYPES];
+  const items = allTypesOf(c);
   let html = items.map(t => {
     const lc = LEG_CLS[t.cls] || 'leg-liber';
     const st = t.bg ? ` style="background:${t.bg};border-color:${t.bg}"` : '';
@@ -1760,6 +1947,64 @@ function addBlankPattern() {
   saveState(); renderAll();
 }
 
+// ---------- Profil de calcul și blocuri informative configurabile ----------
+const DASHBOARD_WIDGETS = [
+  {id:'stat-worked', name:'Card: ore pontate', title:'ore pontate luna asta'},
+  {id:'stat-norm', name:'Card: norma lunară', title:'ore de efectuat luna curentă (norma)'},
+  {id:'stat-extra', name:'Card: ore extra / minus', title:'ore extra / minus'},
+  {id:'stat-planned', name:'Card: ore planificate în serviciu', title:'ore planificate în serviciu'},
+  {id:'stat-sdsl', name:'Card: ore SDSL', title:'ore SDSL luna asta'},
+  {id:'free-widget', name:'Rezumat rapid calendar', title:'Rezumat rapid calendar'},
+  {id:'legend-section', name:'Legendă', title:'Legendă'},
+  {id:'sec-calc', name:'Ore din luna anterioară / viitoare', title:'Ore din luna anterioară și pentru luna viitoare'},
+  {id:'calc-section', name:'Calcul ture libere', title:'Câte ture libere ies pe luna curentă'},
+  {id:'sdsl-section', name:'Calcul SDSL', title:'Calcul SDSL · orele lucrate în zile libere legale'},
+  {id:'sec-salariu', name:'Salariu și estimări', title:'Salariu (estimare și plată pe tură)'}
+];
+function applyDashboardPreferences() {
+  const c=cal(), prefs=c.dashboardWidgets || {};
+  DASHBOARD_WIDGETS.forEach(w=>{
+    const el=document.getElementById(w.id); if(!el) return;
+    const p=prefs[w.id] || {};
+    el.style.display=p.visible===false?'none':'';
+    el.dataset.dashboardOrder=String(Number(p.order)||0);
+    const head=el.querySelector('.menu-head');
+    if(head) { const caret=head.querySelector('.caret'); head.textContent=p.title || w.title; if(caret) head.prepend(caret); }
+    else if(el.classList.contains('stat')) { const label=el.querySelector('.stat-lbl'); if(label) label.textContent=p.title || w.title; }
+    el.classList.toggle('dashboard-mobile-hidden',p.mobile===false);
+    el.classList.toggle('dashboard-desktop-hidden',p.desktop===false);
+  });
+  const parents=DASHBOARD_WIDGETS.map(w=>document.getElementById(w.id)).filter(Boolean);
+  const groups=new Map(); parents.forEach(el=>{const parent=el.parentNode;if(!groups.has(parent))groups.set(parent,[]);groups.get(parent).push(el);});
+  groups.forEach((items,parent)=>{
+    if(!items.some(el=>prefs[el.id] && prefs[el.id].order!=null))return;
+    const sorted=items.slice().sort((a,b)=>(Number(prefs[a.id]?.order ?? DASHBOARD_WIDGETS.findIndex(w=>w.id===a.id)))-(Number(prefs[b.id]?.order ?? DASHBOARD_WIDGETS.findIndex(w=>w.id===b.id))));
+    const firstInDom=items.slice().sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1)[0];
+    const marker=document.createComment('dashboard-widget-order-anchor'); parent.insertBefore(marker,firstInDom);
+    items.forEach(el=>parent.removeChild(el)); sorted.forEach(el=>parent.insertBefore(el,marker)); parent.removeChild(marker);
+  });
+}
+function renderDashboardSettings() {
+  const host=document.getElementById('dashboard-widget-settings'); if(!host) return;
+  const prefs=cal().dashboardWidgets || {};
+  host.innerHTML=DASHBOARD_WIDGETS.map((w,i)=>{const p=prefs[w.id]||{};return `<div class="widget-pref" data-widget-pref="${w.id}"><b>${w.name}</b><label><input type="checkbox" data-w-visible ${p.visible===false?'':'checked'}> Afișează</label><label><input type="checkbox" data-w-desktop ${p.desktop===false?'':'checked'}> Desktop</label><label><input type="checkbox" data-w-mobile ${p.mobile===false?'':'checked'}> Mobil</label><input type="text" data-w-title maxlength="60" placeholder="Titlu personalizat" value="${escapeHtml(p.title||'')}"/><select data-w-order><option value="${i}" selected>Ordine ${i+1}</option>${DASHBOARD_WIDGETS.map((_,j)=>`<option value="${j}" ${Number(p.order)===j?'selected':''}>Ordine ${j+1}</option>`).join('')}</select></div>`}).join('');
+  host.querySelectorAll('[data-widget-pref]').forEach(row=>{
+    const id=row.dataset.widgetPref;
+    row.querySelectorAll('input,select').forEach(el=>el.onchange=el.oninput=()=>{
+      const c=cal(); c.dashboardWidgets=c.dashboardWidgets||{}; const p=c.dashboardWidgets[id]||{};
+      p.visible=row.querySelector('[data-w-visible]').checked;
+      p.desktop=row.querySelector('[data-w-desktop]').checked;
+      p.mobile=row.querySelector('[data-w-mobile]').checked;
+      p.title=row.querySelector('[data-w-title]').value.trim(); p.order=Number(row.querySelector('[data-w-order]').value)||0;
+      c.dashboardWidgets[id]=p; saveState(); applyDashboardPreferences();
+    });
+  });
+}
+function renderFormulaSettings() { if (window.CalcUI) CalcUI.render(); }
+function saveFormulaSettings() {}
+function selectFormulaProfile(id) { const c = cal(); const cc = ensureCalc(c); if (cc.profiles.some(p => p.id === id)) { cc.activeId = id; saveState(); renderAll(); } }
+async function createFormulaProfile() {}
+
 // ---------- Settings panel ----------
 function openSettings() {
   const m = document.getElementById('settings-modal');
@@ -1768,6 +2013,8 @@ function openSettings() {
   renderPatternList();
   renderCategoryPanel();
   renderFilterButtons();
+  renderFormulaSettings();
+  renderDashboardSettings();
   const c = cal();
   document.getElementById('keep-existing').checked = c.keepExisting !== false;
   document.getElementById('set-currency').value = c.currency || '€';
@@ -1846,6 +2093,7 @@ function renderAll() {
   renderSDSL();
   renderCalc();
   renderSalary();
+  applyDashboardPreferences();
   renderFilterButtons();
   renderGenControls();
   renderTypeOptions();
@@ -2306,28 +2554,116 @@ async function checkSupabaseSession() {
   });
 }
 
-async function loadDataFromSupabase(userId) {
-  if (!supabaseClient) return;
-  if (navigator.onLine === false) { markCloudPending(); return; }
+async function loadDataFromSupabase(userId, force) {
+  if (!supabaseClient) return false;
+  if (navigator.onLine === false) { markCloudPending(); return false; }
   try {
     const { data, error } = await supabaseClient
       .from('user_data')
-      .select('config_json')
+      .select('config_json, updated_at')
       .eq('user_id', userId)
-      .single();
-
-    if (error) return;
+      .maybeSingle();
+    if (error) throw error;
     if (data && data.config_json) {
+      const localSnapshot = JSON.stringify(state);
+      const remoteSnapshot = JSON.stringify(data.config_json);
+      if (!force && localCloudDirty && localSnapshot !== remoteSnapshot) {   // force = alegerea a fost făcută deja în fereastra de conectare
+        const useCloud = await uiConfirm('Există date diferite pe acest dispozitiv și în contul Supabase. Vrei să încarci datele din cloud? Dacă alegi Anulează, păstrăm acest dispozitiv și îl sincronizăm în cloud.', 'Conflict de sincronizare');
+        if (!useCloud) {
+          localCloudDirty = true; setAccountStatus('Ai păstrat datele locale. Le sincronizăm în cont…');
+          await pushToSupabase(true); subscribeCloudChanges(userId); return true;
+        }
+      }
       state = data.config_json;
       if (state.calendars) state.calendars.forEach(normalizeCalendar);
       if (!state.holidaysData || !state.holidaysData.days) state.holidaysData = defaultHolidayState();
-      saveState();
+      lastCloudUpdatedAt = data.updated_at || null;
+      localCloudDirty = false;
+      suppressCloudPush = true;
+      try {
+        const raw = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, raw);
+        liveStateSig = raw;
+      } finally { suppressCloudPush = false; }
       renderAll();
+    } else {
+      // Nu există încă rând în cloud: datele locale vor fi încărcate la primul push.
+      localCloudDirty = true;
+      scheduleCloudPush();
     }
+    subscribeCloudChanges(userId);
+    return true;
   } catch (e) {
-    /* Offline/eroare de rețea: datele locale rămân; doar arătăm starea în cloud. */
     if (navigator.onLine === false) markCloudPending();
+    else setAccountStatus('⚠ Nu am putut citi datele din cloud. Datele locale au fost păstrate.', 'err');
+    return false;
   }
+}
+
+// Actualizări în timp real: când același cont modifică datele pe alt dispozitiv,
+// actualizăm automat această sesiune. Nu suprascriem modificările locale încă nesincronizate.
+async function applyIncomingCloudRow(row, forceApply) {
+  if (!row || !row.config_json) return false;
+  const incomingAt = row.updated_at || null;
+  if (incomingAt && lastCloudUpdatedAt && incomingAt <= lastCloudUpdatedAt) return false;
+  if ((localCloudDirty || cloudPending) && !forceApply) {
+    if (JSON.stringify(row.config_json) === JSON.stringify(state)) { lastCloudUpdatedAt=incomingAt; localCloudDirty=false; clearCloudPending(); return false; }
+    pendingCloudRow=row;
+    setAccountStatus('⚠ Alt dispozitiv a modificat datele. Alege dacă păstrezi acest dispozitiv sau încarci versiunea din cloud.', 'err');
+    if (!cloudConflictPrompt) {
+      cloudConflictPrompt=true;
+      Promise.resolve(uiConfirm('Un alt dispozitiv a modificat datele sincronizate. Dacă alegi OK, încarci versiunea din cloud și înlocuiești modificările locale. Dacă alegi Anulează, păstrezi acest dispozitiv și trimiți datele lui în cloud.', 'Conflict de sincronizare')).then(async useCloud=>{
+        cloudConflictPrompt=false; const pending=pendingCloudRow; pendingCloudRow=null; if(!pending)return;
+        if(useCloud) await applyIncomingCloudRow(pending,true); else { localCloudDirty=true; await pushToSupabase(true); }
+      }).catch(()=>{cloudConflictPrompt=false;});
+    }
+    return false;
+  }
+  state = row.config_json;
+  localCloudDirty = false;
+  if (state.calendars) state.calendars.forEach(normalizeCalendar);
+  if (!state.holidaysData || !state.holidaysData.days) state.holidaysData = defaultHolidayState();
+  lastCloudUpdatedAt = incomingAt;
+  suppressCloudPush = true;
+  try {
+    const raw = JSON.stringify(state);
+    localStorage.setItem(STORAGE_KEY, raw);
+    liveStateSig = raw;
+  } finally { suppressCloudPush = false; }
+  renderAll();
+  setAccountStatus('✓ Date actualizate automat de pe alt dispozitiv.', 'ok');
+  return true;
+}
+
+async function pollCloudState(userId) {
+  if (!supabaseClient || !userId || navigator.onLine === false || document.hidden) return;
+  try {
+    const { data, error } = await supabaseClient.from('user_data')
+      .select('config_json, updated_at').eq('user_id', userId).maybeSingle();
+    if (!error && data) applyIncomingCloudRow(data);
+  } catch (e) { /* polling-ul este doar fallback pentru Realtime */ }
+}
+
+function subscribeCloudChanges(userId) {
+  if (!supabaseClient || !userId) return;
+  if (cloudRealtimeChannel) {
+    try { supabaseClient.removeChannel(cloudRealtimeChannel); } catch (e) {}
+    cloudRealtimeChannel = null;
+  }
+  if (typeof supabaseClient.channel === 'function') {
+    cloudRealtimeChannel = supabaseClient.channel('user-data-' + userId)
+      .on('postgres_changes', {
+        event: '*', schema: 'public', table: 'user_data', filter: 'user_id=eq.' + userId
+      }, payload => {
+        const row = payload && payload.new;
+        if (row && row.user_id === userId) applyIncomingCloudRow(row);
+      })
+      .subscribe();
+  }
+  // Realtime poate să nu fie activat pentru tabel în setările proiectului.
+  // Polling-ul oferă un fallback pentru actualizări între dispozitive.
+  clearInterval(cloudPollTimer);
+  cloudPollTimer = setInterval(() => pollCloudState(userId), 20000);
 }
 
 let cloudTimer = null;
@@ -2364,13 +2700,26 @@ async function pushToSupabase(announce) {
   if (!supabaseClient || !currentUser) return false;
   if (navigator.onLine === false) { markCloudPending(); return false; }
   try {
+    // Trimitem un instantaneu. Dacă utilizatorul mai modifică ceva în timpul
+    // cererii, nu marcăm acea modificare nouă drept sincronizată.
+    const snapshot = JSON.parse(JSON.stringify(state));
+    const snapshotRaw = JSON.stringify(snapshot);
+    const updatedAt = new Date().toISOString();
     const { error } = await supabaseClient.from('user_data').upsert({
       user_id: currentUser.id,
-      config_json: state,
-      updated_at: new Date().toISOString()
+      config_json: snapshot,
+      updated_at: updatedAt
     });
     if (error) throw error;
-    clearCloudPending();
+    lastCloudUpdatedAt = updatedAt;
+    const currentRaw = JSON.stringify(state);
+    if (currentRaw === snapshotRaw) {
+      localCloudDirty = false;
+      clearCloudPending();
+    } else {
+      localCloudDirty = true;
+      scheduleCloudPush();
+    }
     clearTimeout(cloudRetryTimer); cloudRetryTimer = null;
     if (announce) setAccountStatus(`✓ Sincronizat cu Supabase la ${new Date().toLocaleTimeString('ro-RO')}.`, 'ok');
     return true;
@@ -2427,6 +2776,9 @@ async function doAccountLogin() {
 }
 
 async function doAccountLogout() {
+  if (cloudRealtimeChannel && supabaseClient) { try { await supabaseClient.removeChannel(cloudRealtimeChannel); } catch (e) {} cloudRealtimeChannel = null; }
+  clearInterval(cloudPollTimer); cloudPollTimer = null;
+  localCloudDirty = false;
   if (supabaseClient) await supabaseClient.auth.signOut();
   currentUser = null;
   renderAccountButton();
@@ -2639,7 +2991,7 @@ function computeSalary() {
   for (let d = 1; d <= days; d++) {
     const k = key(c.year, c.month, d);
     const all = (c.assignments[k] || []).map(id => typeById(c, id)).filter(Boolean);
-    if (all.some(t => t.group === 'leave')) r.concedii++;
+    if (all.some(t => isLeaveType(t))) r.concedii++;
     const det = (c.dayDetails || {})[k];
     // Aceeași regulă ca în calendar: turele suprapuse nu se adună, se ia ora
     // turei adăugate ultima (sau editarea manuală), deci Detalii urmează calendarul.
@@ -2747,8 +3099,8 @@ function buildIcsEvents() {
       const k = key(y, m, d);
       const ids = c.assignments[k] || [];
       const det = (c.dayDetails || {})[k];
-      const real = ids.map(id => typeById(c, id)).filter(t => t && t.group !== 'leave' && !isBlankShift(t));
-      const leave = ids.map(id => typeById(c, id)).filter(t => t && t.group === 'leave');
+      const real = ids.map(id => typeById(c, id)).filter(t => t && !isLeaveType(t) && !isBlankShift(t));
+      const leave = ids.map(id => typeById(c, id)).filter(t => t && isLeaveType(t));
       if (real.length) {
         const hours = effectiveDayHours(c, y, m, d);
         const isNight = real.some(t => t.id === 'N' || String(t.code || '').toUpperCase() === 'N' || t.cls === 'noapte');
@@ -3273,6 +3625,9 @@ function bindEvents() {
     if (v) v.textContent = cal().noteOpacity + '%';
   });
 
+  const saveFormulaBtn=document.getElementById('formula-save'); if(saveFormulaBtn) saveFormulaBtn.onclick=saveFormulaSettings;
+  const formulaSelect=document.getElementById('formula-profile-select'); if(formulaSelect) formulaSelect.onchange=e=>selectFormulaProfile(e.target.value);
+  const formulaAdd=document.getElementById('formula-add-profile'); if(formulaAdd) formulaAdd.onclick=createFormulaProfile;
   document.getElementById('pt-generate').onclick = generateShiftType;
   document.getElementById('pt-add').onclick = addBlankPattern;
   document.getElementById('cat-add').onclick = addCategory;
@@ -3325,6 +3680,9 @@ function bindEvents() {
     document.getElementById('f-category').value = firstCat;
     document.getElementById('f-code').value = '';
     document.getElementById('f-hours').value = '';
+    const roleInput=document.getElementById('f-role'); if(roleInput)roleInput.value='work';
+    const bucketInput=document.getElementById('f-bucket'); if(bucketInput)bucketInput.value='OTHER';
+    const nightInput=document.getElementById('f-is-night'); if(nightInput)nightInput.checked=false;
     document.getElementById('f-break').value = cal().defaultBreak || 0;
     ['f-start','f-end','f-start2','f-end2'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('f-color').value = '#E6F1FB';
@@ -3397,12 +3755,19 @@ function updateFormHint() {
   }
 }
 
+// Rolul („funcționalitatea”) unei ture: cum se calculează în ore și în concedii.
+const LEAVE_ROLES = ['co', 'cos', 'cs', 'cm', 'leave'];
+function roleIsLeave(role) { const rd = roleDef(role); return rd ? rd.effect === 'leave' : LEAVE_ROLES.includes(role); }
+const ROLE_CLS = { work:'zi', co:'co', cos:'cos', cs:'cos', cm:'cm', leave:'co', free:'liber', rest:'liber', recup:'rec' };
 function saveShiftForm() {
   const c = cal();
   const name = document.getElementById('f-name').value.trim();
   const category = document.getElementById('f-category').value;
   const code = document.getElementById('f-code').value.trim() || (name ? name[0].toUpperCase() : '?');
-  const hoursIn = Number(document.getElementById('f-hours').value);
+  const hoursRaw = document.getElementById('f-hours').value;
+  const hoursIn = hoursRaw === '' ? '' : Number(hoursRaw);
+  const roleSel = (document.getElementById('f-role') || {}).value || 'work';
+  const calcSel = (document.getElementById('f-calc') || {}).value || 'workdays';
   const breakMin = Math.max(0, Number(document.getElementById('f-break').value) || 0);
   const st  = document.getElementById('f-start').value;
   const en  = document.getElementById('f-end').value;
@@ -3411,26 +3776,34 @@ function saveShiftForm() {
   if (!name) { uiAlert('Scrie denumirea turei.'); return; }
   const auto = cal().autoCalc !== false;
   const hasClock = auto && !!(st && en && st !== en);
-  const hours = hasClock
+  // Dacă ai scris tu orele pontate, rămân exact cum le-ai scris (nu se recalculează din ore de început/sfârșit).
+  // Dacă ai scris tu orele pontate, rămân exact cum le-ai scris (nu se recalculează din ore de început/sfârșit).
+  const _existing = (ui.formMode === 'edit' && ui.editing) ? typeById(c, ui.editing) : null;
+  const _clockH = hasClock ? MECHANICS.shiftHours({ hours:null, clock:{ start:st, end:en, start2:st2, end2:en2, split: !!(st2 && en2) }, breakMin }) : null;
+  const hours = (ui.hoursTouched && hoursIn !== '' && !isNaN(hoursIn)) ? Number(hoursIn) : (_existing && _existing.hoursFixed && hasClock && !ui.hoursTouched) ? Number(_existing.hours) : hasClock
     ? MECHANICS.shiftHours({ hours:null, clock:{ start:st, end:en, start2:st2, end2:en2, split: !!(st2 && en2) }, breakMin })
     : Number(hoursIn);
+  const hoursFixed = hasClock && (ui.hoursTouched ? Math.abs(hours - _clockH) > 1e-9 : !!(_existing && _existing.hoursFixed && Math.abs(hours - _existing.hours) < 1e-9));
   if (isNaN(hours) || hours < 0 || hours > 24) { uiAlert('Orele trebuie să fie între 0 și 24.'); return; }
 
   const chosenCat = c.categories.find(x => x.name === category);
   const useColor = !!document.getElementById('f-use-color').checked;
   const hex = document.getElementById('f-color').value || '#E6F1FB';
   const data = {
-    name, category, code, hours, group:'shift',
-    cls: chosenCat ? chosenCat.cls : (CATEGORY_CLS[category] || 'rec'),
+    name, category, code, hours, hoursFixed, group: roleIsLeave(roleSel) ? 'leave' : 'shift', role: roleSel, calc: calcSel, balanceHours: roleSel === 'recup' ? Number(hours) || 0 : undefined, balanceBucket: roleSel === 'leave' ? ((document.getElementById('f-bucket')||{}).value || 'OTHER') : undefined,
+    blank: roleSel === 'rest',
+    cls: ROLE_CLS[roleSel] || (chosenCat ? chosenCat.cls : (CATEGORY_CLS[category] || 'rec')),
     bg: useColor ? hex : null,
     fg: useColor ? contrastColor(hex) : null,
     breakMin,
     clock: hasClock ? { start:st, end:en, start2:st2, end2:en2, split: !!(st2 && en2) } : null,
     skipNonWorking: !!(document.getElementById('f-skip-nonwork') || {}).checked,
+    isNight: (document.getElementById('f-is-night') || {}).checked ? true : undefined,
   };
 
   if (ui.formMode === 'edit' && ui.editing) {
-    const t = c.types.find(x => x.id === ui.editing);
+    let t = c.types.find(x => x.id === ui.editing);
+    if (!t) { const b0 = LEAVE_TYPES.find(x => x.id === ui.editing); if (b0) { t = Object.assign({}, b0); c.types.push(t); } }
     if (!t) return;
     Object.assign(t, data);
   } else {
@@ -3441,11 +3814,11 @@ function saveShiftForm() {
 
 async function deleteShift() {
   if (ui.formMode !== 'edit' || !ui.editing) return;
-  const c = cal(), t = c.types.find(x => x.id === ui.editing);
+  const c = cal(), t = typeById(c, ui.editing);
   if (!t) return;
-  if (t.builtin) { uiAlert('Turele de bază nu se pot șterge, dar le poți edita.'); return; }
   if (!(await uiConfirm(`Ștergi tura „${t.name}”?`, 'Șterge'))) return;
   c.types = c.types.filter(x => x.id !== t.id);
+  if (t.builtin || LEAVE_TYPES.some(x => x.id === t.id)) { c.deletedTypes = c.deletedTypes || []; if (!c.deletedTypes.includes(t.id)) c.deletedTypes.push(t.id); }
   Object.keys(c.assignments).forEach(k => {
     c.assignments[k] = (c.assignments[k] || []).filter(id => id !== t.id);
     if (!c.assignments[k].length) delete c.assignments[k];
@@ -3455,8 +3828,8 @@ async function deleteShift() {
 
 function openEditor(id) {
   const t = typeById(cal(), id);
-  if (!t || t.group === 'leave') return;
-  ui.formMode = 'edit'; ui.editing = id;
+  if (!t) return;
+  ui.formMode = 'edit'; ui.editing = id; ui.hoursTouched = false;
   document.getElementById('form-title').textContent = `Editează tura: ${t.name}`;
   document.getElementById('f-name').value = t.name;
   const catSel = document.getElementById('f-category');
@@ -3468,6 +3841,10 @@ function openEditor(id) {
   document.getElementById('f-hours').value = MECHANICS.shiftHours(t);
   document.getElementById('f-break').value = t.breakMin || 0;
   const sk = document.getElementById('f-skip-nonwork'); if (sk) sk.checked = !!t.skipNonWorking;
+  const resolvedRole = t.role || (t.group === 'leave' ? (/cos/i.test(t.code + t.name) ? 'cos' : /cm|medical/i.test(t.code + t.name) ? 'cm' : 'co') : (isBlankShift(t) ? 'rest' : 'work'));
+  const rs = document.getElementById('f-role'); if (rs) rs.value = resolvedRole;
+  const bucket=document.getElementById('f-bucket'); if(bucket) bucket.value=t.balanceBucket || (resolvedRole==='co'?'CO':resolvedRole==='cos'?'CS':resolvedRole==='cm'?'CM':'OTHER');
+  const cs = document.getElementById('f-calc'); if (cs) cs.value = t.calc || 'workdays';
   document.getElementById('f-use-color').checked = !!t.bg;
   document.getElementById('f-color').value = t.bg || '#E6F1FB';
   const ck = t.clock || {};
@@ -3475,6 +3852,7 @@ function openEditor(id) {
   document.getElementById('f-end').value    = ck.end || '';
   document.getElementById('f-start2').value = ck.start2 || '';
   document.getElementById('f-end2').value   = ck.end2 || '';
+  const nightBox=document.getElementById('f-is-night'); if(nightBox) nightBox.checked=t.isNight===true;
   document.getElementById('f-delete').style.display = 'inline-block';
   document.getElementById('shift-form').style.display = 'block';
   const btn = document.getElementById('btn-new-shift');
@@ -3514,7 +3892,7 @@ function openDayEditor(d) {
       (prevNames.length && !hasManualHours(c, c.year, c.month, d)
         ? ` + ore după miezul nopții din ${escapeHtml(prevNames.join(' + '))}` : '')
     : '0h (zi nelucrătoare)';
-  const allTypes = [...c.types, ...LEAVE_TYPES];
+  const allTypes = allTypesOf(c);
   const opts = allTypes.map(t => `<option value="${t.id}">${escapeHtml(t.name)} (${MECHANICS.shiftHours(t)}h)</option>`).join('');
   const box = document.getElementById('day-editor');
   const monthName = new Date(c.year, c.month, d).toLocaleDateString('ro-RO', { month:'long', year:'numeric' });
@@ -3526,9 +3904,16 @@ function openDayEditor(d) {
       <select id="day-add-type" class="grow">${opts}</select>
       <button class="mini-btn" id="day-add-btn">+ Adaugă tură</button>
     </div>
+    <div class="dd-hours">
+      <b>Orele pontate în această zi</b>
+      ${ids.map(id => { const t = typeById(c, id); if (!t) return ''; const sh = (det.shiftHours || {})[id]; return `<label class="dd-sh">${escapeHtml(t.name)} (${escapeHtml(t.code)})<input type="number" class="ore-input" step="0.5" min="0" max="24" data-shid="${escapeHtml(id)}" data-def="${MECHANICS.shiftHours(t)}" value="${sh != null ? sh : MECHANICS.shiftHours(t)}" /></label>`; }).join('')}
+      <label>Cum se iau în calcul turele din zi
+        <select id="day-mode"><option value="last"${(det.hoursMode || 'last') === 'last' ? ' selected' : ''}>Doar ultima tură adăugată (implicit)</option><option value="sum"${det.hoursMode === 'sum' ? ' selected' : ''}>Suma orelor tuturor turelor</option><option value="manual"${det.hoursMode === 'manual' ? ' selected' : ''}>Total stabilit de mine</option></select>
+      </label>
+    </div>
     <div class="row wrap-row" style="margin-top:10px">
-      <label>Ore pontate în această zi (gol = calcul automat)
-        <input type="number" id="day-hours-in" class="ore-input" step="0.5" min="0" max="24" value="${det.hoursOverride != null ? det.hoursOverride : ''}" placeholder="auto" />
+      <label>Total ore pontate în zi (doar la „stabilit de mine”; gol = automat)
+        <input type="number" id="day-hours-in" class="ore-input" step="0.5" min="0" max="24" value="${det.hoursMode === 'manual' && det.hoursOverride != null ? det.hoursOverride : ''}" placeholder="auto" />
       </label>
       <label>Ore suplimentare ziua
         <input type="number" id="day-extra-in" class="ore-input" step="1" value="${det.extra || 0}" />
@@ -3557,10 +3942,20 @@ function openDayEditor(d) {
   };
   document.getElementById('day-save').onclick = () => {
     c.dayDetails = c.dayDetails || {};
-    const h = document.getElementById('day-hours-in').value;
     const e = document.getElementById('day-extra-in').value;
     const n = document.getElementById('day-note-in').value;
-    c.dayDetails[k] = { hoursOverride: h === '' ? null : Number(h), extra: Number(e) || 0, note:n };
+    const mode = document.getElementById('day-mode').value;
+    const shiftHours = {}; let edited = false, sum = 0, lastVal = null;
+    box.querySelectorAll('[data-shid]').forEach(inp => {
+      const v = inp.value === '' ? Number(inp.dataset.def) : Number(inp.value);
+      shiftHours[inp.dataset.shid] = v; sum += v; lastVal = v;
+      if (Math.abs(v - Number(inp.dataset.def)) > 1e-9) edited = true;
+    });
+    let ho = null;
+    if (mode === 'manual') { const h = document.getElementById('day-hours-in').value; ho = h === '' ? null : Number(h); }
+    else if (mode === 'sum') ho = round2(sum);
+    else if (edited && lastVal != null) ho = round2(lastVal);
+    c.dayDetails[k] = { hoursOverride: ho, hoursMode: mode, shiftHours: edited || mode === 'sum' ? shiftHours : null, extra: Number(e) || 0, note:n };
     saveState(); closeDayEditor(); renderAll();
     // Mesajul fluxului: calendarul a fost verificat și validat → pasul 3 (totaluri/salariu).
     if (Object.keys(c.assignments || {}).length > 0) activateWizard(3);

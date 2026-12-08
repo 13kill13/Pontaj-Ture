@@ -82,10 +82,12 @@
     [data-theme="dark"] .badge { background:#16372c; color:#7be0b8; }
     [data-theme="dark"] .step, [data-theme="dark"] .card, [data-theme="dark"] .note { background:var(--card); border-color:var(--line); }
     [data-theme="dark"] .note { background:#2b2614; color:#f4e6b3; }
-  </style>
+  .page-back{margin:0 0 12px}.page-back button{border:1px solid #d5ded9;background:transparent;color:inherit;border-radius:9px;padding:8px 12px;font:inherit;cursor:pointer}.page-back button:hover{border-color:#1D9E75;color:#1D9E75}
+</style>
 </head>
 <body>
   <div class="wrap">
+    <nav class="page-back"><button type="button" onclick="backToPreviousPage()">← Înapoi</button></nav>
     <header>
       <div class="badge">📱 Varianta pentru iPhone și iPad</div>
       <h1>Turele tale, <span>în buzunar.</span></h1>
@@ -198,5 +200,6 @@
       });
     })();
   </script>
+<script>function backToPreviousPage(){try{if(document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){history.back();return;}}catch(e){}location.href='index.html';}</script>
 </body>
 </html>

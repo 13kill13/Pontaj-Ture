@@ -169,6 +169,7 @@
       '<tbody>' +
       '<tr><td><strong>CO</strong></td><td>Concediu de odihnă</td><td>Se raportează la zilele lucrătoare legale; „îngheață” turele planificate pe perioada concediului și diminuează norma de realizat.</td></tr>' +
       '<tr><td><strong>COS</strong></td><td>Concediu de odihnă suplimentar</td><td>Zile suplimentare acordate peste CO de bază (în funcție de vechime, condiții de muncă/vătămări sau statut profesional); urmează aceeași logică de evidență a zilelor acordate.</td></tr>' +
+      '<tr><td><strong>CS</strong></td><td>Concediu de studii</td><td>Se marchează separat de CO și COS; în aplicație are categoria proprie (H_CS) și scade din obligația lunară ca orice concediu.</td></tr>' +
       '<tr><td><strong>CM</strong></td><td>Concediu medical</td><td>Acoperă incapacitatea temporară de muncă pe baza certificatului medical; zilele/orele aferente sunt justificate și se scad din norma de muncă.</td></tr>' +
       '<tr><td><strong>MAI</strong></td><td>Reguli / concedii / învoiri specifice MAI</td><td>Aplicabile personalului MAI conform actelor normative și dispozițiilor interne (evidență separată a zilelor/orelor și compensărilor specifice).</td></tr>' +
       '</tbody>' +

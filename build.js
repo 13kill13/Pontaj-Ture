@@ -9,7 +9,7 @@ const root = __dirname;
 const dist = path.join(root, 'dist');
 fs.mkdirSync(dist, { recursive: true });
 
-for (const file of ['index.html', 'calculator-salariu.html', 'iphone.html', 'styles.css', 'app.js', 'MECHANICS.md', 'mechanics-data.json', 'holidays-data.json', 'manifest.json', 'icon.svg', 'sw.js', 'guides-data.json', 'guides.js', 'modules/day-details.js', 'modules/dialogs.js', 'modules/salary.js', 'modules/sectors.js', 'modules/ux.js', 'modules/ux2.js', 'modules/auth.js', 'modules/i18n.js', 'theme.js', 'instalare.html']) {
+for (const file of ['index.html', 'calculator-salariu.html', 'iphone.html', 'styles.css', 'app.js', 'MECHANICS.md', 'mechanics-data.json', 'holidays-data.json', 'manifest.json', 'icon.svg', 'sw.js', 'guides-data.json', 'guides.js', 'modules/day-details.js', 'modules/dialogs.js', 'modules/calc-engine.js', 'modules/calc-ui.js', 'modules/salary.js', 'modules/sectors.js', 'modules/ux.js', 'modules/ux2.js', 'modules/auth.js', 'modules/i18n.js', 'theme.js', 'instalare.html']) {
   fs.mkdirSync(path.dirname(path.join(dist, file)), { recursive: true });
   fs.copyFileSync(path.join(root, file), path.join(dist, file));
 }

@@ -228,13 +228,14 @@
   /* ---------- Pe PC cifrele stau lângă calendar (în coloana din dreapta), pe telefon sub el ---------- */
   var wide = window.matchMedia('(min-width:1000px)');
   function placeStats() {
-    var tools = $('wb-tools'), calw = document.querySelector('.wb-cal'), st = document.querySelector('.stats.stats-4'), note = $('cal-stats-note'), fw = $('free-widget');
+    var tools = $('wb-tools'), calw = document.querySelector('.wb-cal'), st = document.querySelector('.stats.stats-4'), note = $('cal-stats-note'), fw = $('free-widget'), cc = $('custom-cards');
     if (!tools || !calw || !st) return;
     if (wide.matches) {
       var first = tools.querySelector('.tools-title'); tools.insertBefore(st, first); if (note) tools.insertBefore(note, first);
+      if (cc) tools.insertBefore(cc, first);
       if (fw) tools.appendChild(fw);                       // ture libere: în dreapta, sub blocul cu ture
     } else {
-      var anchor = $('hol-month-note'); if (anchor) { anchor.after(st); if (note) st.after(note); if (fw) (note || st).after(fw); }
+      var anchor = $('hol-month-note'); if (anchor) { anchor.after(st); if (cc) st.after(cc); if (note) (cc || st).after(note); if (fw) (note || cc || st).after(fw); }
     }
   }
   (wide.addEventListener ? wide.addEventListener.bind(wide, 'change') : wide.addListener.bind(wide))(placeStats);
