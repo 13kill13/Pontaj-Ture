@@ -2567,10 +2567,18 @@ async function loadDataFromSupabase(userId, force) {
     if (data && data.config_json) {
       const localSnapshot = JSON.stringify(state);
       const remoteSnapshot = JSON.stringify(data.config_json);
-      if (!force && localCloudDirty && localSnapshot !== remoteSnapshot) {   // force = alegerea a fost făcută deja în fereastra de conectare
-        const useCloud = await uiConfirm('Există date diferite pe acest dispozitiv și în contul Supabase. Vrei să încarci datele din cloud? Dacă alegi Anulează, păstrăm acest dispozitiv și îl sincronizăm în cloud.', 'Conflict de sincronizare');
-        if (!useCloud) {
-          localCloudDirty = true; setAccountStatus('Ai păstrat datele locale. Le sincronizăm în cont…');
+      if (!force && localCloudDirty && localSnapshot !== remoteSnapshot) {
+        const pick = await uiChoice(
+          'Există două versiuni diferite. Alege explicit versiunea care trebuie păstrată. Cealaltă va fi înlocuită.',
+          ['Încarcă versiunea din Supabase (înlocuiește datele acestui dispozitiv)', 'Păstrează versiunea acestui dispozitiv (înlocuiește datele din Supabase)']
+        );
+        if (pick === null || pick === undefined) {
+          setAccountStatus('Conflict nehotărât. Nu am înlocuit nicio versiune; datele locale au fost păstrate.', 'err');
+          return false;
+        }
+        if (pick === 1) {
+          localCloudDirty = true;
+          setAccountStatus('Ai ales versiunea locală. Se sincronizează în Supabase…');
           await pushToSupabase(true); subscribeCloudChanges(userId); return true;
         }
       }
@@ -2609,12 +2617,19 @@ async function applyIncomingCloudRow(row, forceApply) {
   if ((localCloudDirty || cloudPending) && !forceApply) {
     if (JSON.stringify(row.config_json) === JSON.stringify(state)) { lastCloudUpdatedAt=incomingAt; localCloudDirty=false; clearCloudPending(); return false; }
     pendingCloudRow=row;
-    setAccountStatus('⚠ Alt dispozitiv a modificat datele. Alege dacă păstrezi acest dispozitiv sau încarci versiunea din cloud.', 'err');
+    setAccountStatus('⚠ Alt dispozitiv a modificat datele. Alege explicit versiunea care trebuie păstrată.', 'err');
     if (!cloudConflictPrompt) {
       cloudConflictPrompt=true;
-      Promise.resolve(uiConfirm('Un alt dispozitiv a modificat datele sincronizate. Dacă alegi OK, încarci versiunea din cloud și înlocuiești modificările locale. Dacă alegi Anulează, păstrezi acest dispozitiv și trimiți datele lui în cloud.', 'Conflict de sincronizare')).then(async useCloud=>{
-        cloudConflictPrompt=false; const pending=pendingCloudRow; pendingCloudRow=null; if(!pending)return;
-        if(useCloud) await applyIncomingCloudRow(pending,true); else { localCloudDirty=true; await pushToSupabase(true); }
+      Promise.resolve(uiChoice(
+        'Un alt dispozitiv a modificat datele. Alege explicit ce versiune păstrezi; cealaltă va fi înlocuită.',
+        ['Încarcă versiunea din Supabase (înlocuiește datele locale)', 'Păstrează versiunea acestui dispozitiv (înlocuiește datele din Supabase)']
+      )).then(async pick=>{
+        cloudConflictPrompt=false;
+        const pending=pendingCloudRow; pendingCloudRow=null;
+        if (!pending) return;
+        if (pick === 0) await applyIncomingCloudRow(pending,true);
+        else if (pick === 1) { localCloudDirty=true; await pushToSupabase(true); }
+        else setAccountStatus('Conflict nehotărât. Nu am înlocuit nicio versiune; datele locale au fost păstrate.', 'err');
       }).catch(()=>{cloudConflictPrompt=false;});
     }
     return false;
