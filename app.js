@@ -1648,21 +1648,52 @@ function calculateConfiguredLedger(c) {
   v.profileName = p.name; v.bind = res.bind; v.engine = res; return v;
 }
 // Actualizează în lanț reportul lunilor anterioare (calculat de profil), ca „ore din luna anterioară” să nu rămână vechi
-// dacă ai modificat o lună fără s-o mai deschizi. Lunile editate manual, reținute sau cu variantă aleasă rămân neschimbate.
+// dacă ai modificat o lună fără s-o mai deschizi. Valorile editate manual sau reținute rămân neschimbate; variantele alese se recalculează.
+function calculateMonthCarry(c, y, m, engineResult) {
+  const res = engineResult || runEngine(c, y, m), bind = res.bind || {};
+  const total = bind.carryOut != null ? Number(bind.carryOut) : null;
+  // Profilurile care nu definesc separat baza și reportul anterior își păstrează
+  // formula proprie; nu le trecem prin allocatorul de ture libere.
+  if (bind.freeBase == null || bind.freePrev == null) return total == null ? 0 : round2(total);
+  const baza = Number(bind.freeBase), prev = Number(bind.freePrev);
+  const available = total == null ? round2(baza + prev) : total;
+  if (!(available > 0)) return round2(available);
+  const dayH = Number(c.dayHours) || 14, nightH = Number(c.nightHours) || 13;
+  const rows = enumerateVariants(available, dayH, nightH);
+  const splits = rows.map(r => splitVariant(r, baza, prev, dayH, nightH, ui.selectedFree));
+  const maxFree = Math.max(...splits.map(x => x.freeCount));
+  const best = splits.findIndex(x => x.freeCount === maxFree);
+  const sig = (c.chosenVariant || {})[monthKey(y, m)];
+  let idx = sig ? rows.findIndex(r => r.z + '-' + r.n === sig) : -1;
+  if (idx < 0) idx = best >= 0 ? best : 0;
+  return splits[idx].reportNext;
+}
 function refreshCarryChain(c, y, m) {
   for (let i = 6; i >= 1; i--) {
-    const dt = new Date(y, m - i, 1), py = dt.getFullYear(), pm = dt.getMonth(), mk = monthKey(py, pm);
+    const dt = new Date(y, m - i, 1), py = dt.getFullYear(), pm = dt.getMonth();
     let has = false; for (let d = 1; d <= daysInMonth(py, pm) && !has; d++) has = (c.assignments[key(py, pm, d)] || []).length > 0;
     const rec = carryRec(c, py, pm);
-    if (!has || rec.manual || rec.pinned || (c.chosenVariant || {})[mk]) continue;
-    try { const res = runEngine(c, py, pm); if (res.bind.carryOut != null) rec.v = round2(res.bind.carryOut); } catch (e) {}
+    if (!has || rec.manual || rec.pinned) continue;
+    try { rec.v = calculateMonthCarry(c, py, pm); } catch (e) {}
   }
 }
 function fmtCardValue(card) { return card.error ? '—' : CalcEngine.fmt(card.value, card.format); }
-function renderConfiguredLedger() {
+function renderConfiguredLedger(carryOverride) {
   const c = cal(), host = document.getElementById('ledger-24-48'); if (!host) return;
   try {
     const res = runEngine(c, c.year, c.month), p = calcProfile(c);
+    const reportIsDefault = (p.formulas || []).some(f => f.id === 'Report' && String(f.expr).trim() === 'RP - RC + S');
+    if (carryOverride != null && (p.bindings || {}).carryOut === 'Report' && reportIsDefault) {
+      const report = res.formulas.find(f => f.id === 'Report');
+      if (report) {
+        report.value = round2(carryOverride);
+        report.label = 'Report luna viitoare (după turele alese)';
+        report.expr = 'sold disponibil − orele alocate variantei selectate';
+      }
+      res.cards.forEach(card => {
+        if (card.expr === 'Report') { card.value = round2(carryOverride); card.title = 'Report luna viitoare (după turele alese)'; }
+      });
+    }
     const errs = res.formulas.filter(f => f.error);
     host.innerHTML = `<div class="ledger-head"><b>Bilanț · ${escapeHtml(p.name || 'Profil')}</b><span class="tag">calcule separate de SDSL</span></div>` +
       `<div class="ledger-grid">${res.cards.filter(x => x.visible !== false && x.place !== 'summary').map(x => `<div class="ledger-item${x.error ? ' bad' : ''}"${x.color ? ` style="border-color:${escapeHtml(x.color)}"` : ''}><span>${escapeHtml(x.title)}</span><b>${escapeHtml(fmtCardValue(x))}</b></div>`).join('')}</div>` +
@@ -1680,7 +1711,6 @@ function renderConfiguredLedger() {
 function renderCalc() {
   const c = cal();
   refreshCarryChain(c, c.year, c.month);
-  renderConfiguredLedger();
   let engineRes = null; try { engineRes = runEngine(c, c.year, c.month); } catch (e) {}
   const bind = engineRes ? engineRes.bind : {};
   const m = computeMonth();
@@ -1729,8 +1759,9 @@ function renderCalc() {
     summary.innerHTML = formula +
       `<div class="line neg"><span>Rezultat</span><span>${total} ore (sub normă / datorie)</span></div>`;
     poss.innerHTML = '<div class="possibility">Nu rezultă ore plus, deci nu ies ture libere. Orele (sau datoria) se reportează în luna viitoare.</div>';
-    if (!rec.manual) { rec.v = (bind.carryOut != null) ? bind.carryOut : total; saveState(); }
+    if (!rec.manual) { rec.v = (bind.carryOut != null) ? calculateMonthCarry(c, c.year, c.month, engineRes) : total; saveState(); }
     nextField.value = rec.v;
+    renderConfiguredLedger(rec.v);
     return;
   }
 
@@ -1740,6 +1771,7 @@ function renderCalc() {
   if (hold > 0 && totalEff <= 0) {
     summary.innerHTML = formula + `<div class="line neg"><span>Ore reținute pentru luna viitoare</span><span>${hold} h → nu rămân ore pentru ture libere</span></div>`;
     poss.innerHTML = '<div class="possibility">Cu cele ' + hold + ' ore reținute pentru luna viitoare nu mai rămân ore pentru ture libere în luna asta.</div>';
+    renderConfiguredLedger(rec.v);
     return;
   }
   const rows = enumerateVariants(hold > 0 ? totalEff : total, dayH, nightH);
@@ -1764,7 +1796,7 @@ function renderCalc() {
     const s2 = splits[i]; if (!s2) return;
     ui.selectedPoss = Number(i);
     c.chosenVariant = c.chosenVariant || {}; c.chosenVariant[monthKey(c.year, c.month)] = vSig(rows[i]);
-    if (!rec.pinned) { rec.v = (() => { const b = runEngine(c, c.year, c.month).bind; return b.carryOut != null ? b.carryOut : round2(s2.reportNext); })(); rec.manual = false; }   // orele reținute nu se suprascriu
+    if (!rec.pinned) { rec.v = round2(s2.reportNext); rec.manual = false; }   // reportul este ce rămâne după turele alese
     saveState(); renderAll();
   };
   ui.lastPlan = (selected != null && selected >= 0 && splits[selected]) ? Object.assign({ total, baza, prev }, splits[selected]) : null;
@@ -1802,9 +1834,10 @@ function renderCalc() {
   });
 
   if (!rec.manual && selected >= 0 && splits[selected]) {
-    const reportValue = (bind.carryOut != null) ? bind.carryOut : splits[selected].reportNext;
+    const reportValue = round2(splits[selected].reportNext);
     if (rec.v !== reportValue) { rec.v = reportValue; saveState(); nextField.value = rec.v; }
   }
+  renderConfiguredLedger(rec.v);
 }
 
 // ---------- Rendering: legend (follows the configured shifts) ----------
@@ -1951,7 +1984,7 @@ function addBlankPattern() {
 const DASHBOARD_WIDGETS = [
   {id:'stat-worked', name:'Card: ore pontate', title:'ore pontate luna asta'},
   {id:'stat-norm', name:'Card: norma lunară', title:'ore de efectuat luna curentă (norma)'},
-  {id:'stat-extra', name:'Card: ore extra / minus', title:'ore extra / minus'},
+  {id:'stat-extra', name:'Card: ore extra / minus', title:'ore extra / minus · luna curentă'},
   {id:'stat-planned', name:'Card: ore planificate în serviciu', title:'ore planificate în serviciu'},
   {id:'stat-sdsl', name:'Card: ore SDSL', title:'ore SDSL luna asta'},
   {id:'free-widget', name:'Rezumat rapid calendar', title:'Rezumat rapid calendar'},

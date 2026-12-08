@@ -28,8 +28,15 @@ r = run([edited], { Norma: 0, RP: 0 }); assert.strictEqual(r.vars.RC, 15);
 // R singur folosește orele lui implicite
 r = run([day([R13])], { Norma: 0, RP: 0 }); assert.strictEqual(r.vars.RC, 13);
 
-// 4. ThP rămâne chiar dacă tura e anulată cu X; TL e separat
+// 4. ThP rămâne chiar dacă tura e anulată cu X; TL e separat.
 r = run([day([Z, X]), day([N])], { Norma: 0, RP: 0 }); assert.strictEqual(r.vars.ThP, 27); assert.strictEqual(r.vars.TL, 14);
+
+// 4b. „Ore extra / minus” este soldul lunii curente (S), fără reportul anterior (RP).
+// Reportul adună RP; aplicarea lui nu schimbă S. X reduce S prin TL.
+r = run([day([Z]), day([Z])], { Norma: 14, RP: 3 });
+assert.deepStrictEqual([r.vars.S, r.vars.Report], [14, 17], 'sold curent separat de report');
+r = run([day([Z, X]), day([Z])], { Norma: 14, RP: 3 });
+assert.deepStrictEqual([r.vars.S, r.vars.Report, r.vars.TL], [0, 3, 14], 'X reduce soldul curent; RP rămâne separat');
 
 // 5. Concediul nu se numără în weekend / sărbători (decât dacă metoda e „toate zilele”)
 r = run([day([CO]), day([CO], { weekend: true }), day([CO], { legal: true })], { Norma: 0, RP: 0 }); assert.strictEqual(r.vars.H_CO, 8);
