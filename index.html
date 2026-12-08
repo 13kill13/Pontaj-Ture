@@ -82,19 +82,15 @@
         <div class="filters" id="holiday-filters-main" aria-label="Ce zile libere arăți în calendar"></div>
         <button class="chip-icon" id="btn-update-holidays-quick" title="Actualizează zilele libere" aria-label="Actualizează zilele libere">↻</button>
       </div>
-      <details class="hol-det" id="hol-det"><summary>Detalii: zile libere, sărbători, vacanțe și punți</summary>
-        <p class="hint hol-month-note" id="hol-month-note"></p>
-        <div class="hol-list" id="hol-list"></div>
-      </details>
       <div class="stats stats-4">
     <div class="stat" id="stat-worked"><div class="stat-val" id="ore-lucrate">—</div><div class="stat-lbl">ore pontate luna asta</div></div>
     <div class="stat" id="stat-norm"><div class="stat-val" id="norma">—</div><div class="stat-lbl">ore de efectuat luna curentă (norma)</div></div>
-    <div class="stat" id="stat-extra"><div class="stat-val" id="ore-extra">—</div><div class="stat-lbl">ore extra / minus</div></div>
+    <div class="stat" id="stat-extra"><div class="stat-val" id="ore-extra">—</div><div class="stat-lbl">ore extra / minus · luna curentă</div></div>
     <div class="stat stat-sdsl" id="stat-sdsl"><div class="stat-val" id="sdsl-stat">—</div><div class="stat-lbl">ore SDSL luna asta</div></div>
   </div>
   <div class="stats custom-cards" id="custom-cards" style="display:none"></div>
   <div class="free-widget" id="free-widget"></div>
-  <p class="hint" id="cal-stats-note">Doar modificările din calendar. Orele de recuperare intră în calcul mai jos, la „Câte ture libere ies”.</p>
+  <p class="hint" id="cal-stats-note">„Ore extra / minus” arată soldul calculat numai pentru luna curentă; reportul anterior este ținut separat. Reportul pentru luna viitoare arată soldul rămas după recuperările și turele libere alese.</p>
 
     
       <div class="section" id="legend-section">
@@ -107,6 +103,14 @@
       <div id="day-editor" class="editor day-editor" style="display:none"></div>
     </div>
       </div>
+    </section>
+
+    <section class="section holiday-details-section" id="holiday-details-section" aria-label="Detalii zile libere">
+      <details class="hol-det" id="hol-det">
+        <summary>Detalii: zile libere, sărbători, vacanțe și punți</summary>
+        <p class="hint hol-month-note" id="hol-month-note"></p>
+        <div class="hol-list" id="hol-list"></div>
+      </details>
     </section>
 
     <div class="section gen-section" id="sec-generator">
@@ -295,7 +299,7 @@
         <button class="mini-btn pin-btn" id="carry-pin" title="Păstrează aceste ore pentru luna viitoare">📌 Reține orele</button>
         <button class="mini-btn ghost" id="carry-reset" title="Revine la calculul automat">↻ Auto</button>
       </div>
-      <p class="hint">Se completează automat cu orele care rămân după alegerea turelor libere. Poți modifica valoarea liber (+ sau −): luna următoare va porni chiar de aici. Butonul „↻ Auto” șterge editarea și revine la calculul automat. Orele rămase din luna anterioară apar în socoteala de mai jos.</p>
+      <p class="hint">Se completează automat cu soldul neconsumat la închiderea lunii curente, după recuperările și turele libere alese. Include și orele reportate anterior care nu au fost consumate. „Ore extra / minus” rămâne separat și arată numai soldul lunii curente. Poți modifica reportul manual; „↻ Auto” revine la calcul.</p>
       </div>
     </div>
     </div>
