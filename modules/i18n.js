@@ -39,7 +39,7 @@
 ['Punți / concediu sugerat','Bridge days / suggested leave','Puentes / vacaciones sugeridas'],['Concedii','Leave','Permisos'],['Detalii ziua','Day details','Detalles del día'],['Cu cât timp înainte de tură','How long before the shift','Cuánto antes del turno'],
 ['Arată în calendar','Show in calendar','Mostrar en el calendario'],['Ore / tură zi','Hours / day shift','Horas / turno de día'],['Ore / tură noapte','Hours / night shift','Horas / turno de noche'],['Mod afișare ore','Hour display','Formato de horas'],
 ['Română','Romanian','Rumano'],['English','English','Inglés'],['Español','Spanish','Español'],['Reîncarcă ultima versiune','Reload latest version','Recargar la última versión'],['Ture','Shifts','Turnos'],['Salariu pe ture (luna afișată)','Pay per shift (displayed month)','Pago por turno (mes mostrado)'],
-['Notificare de test','Test notification','Notificación de prueba'],['Zile pe an (norma ta)','Days per year','Días por año'],['Domeniul tău','Your sector','Tu sector'],['Zile CO pe an','Annual leave days','Días de vacaciones']
+['Notificare de test','Test notification','Notificación de prueba'],['Zile de concediu pe an','Annual leave days','Días de vacaciones al año'],['Domeniul tău','Your sector','Tu sector'],['Zile CO pe an','Annual leave days','Días de vacaciones']
   ];
   var DICT = { en: {}, es: {} };
   T.forEach(function (r) { DICT.en[r[0]] = r[1]; DICT.es[r[0]] = r[2]; });

@@ -3,6 +3,22 @@
 Format: cea mai nouă versiune sus. Site: https://pontajture.pages.dev/ · Supabase: `hhrrurdxryblpsifksuk` · Repository: `13kill13/Pontaj-Ture`.
 Acest proiect este separat de Pontaj Ture Business (alt repository, alt proiect Supabase, alt proiect Cloudflare).
 
+## 2.1 — Studio de calcul, Normă configurabilă și audit complet (09.12.2026)
+
+### Funcționalități
+- **Studio de calcul lateral (non-blocant)**: înlocuiește vechiul meniu monolitic din Setări cu un panou lateral (`🧮` în bara de sus și din Setări/Bilanț) deschis direct lângă calendar pe desktop, iar pe mobil include modul `👁 Calendar` (bară compactă jos) ca să poți vedea și edita zilele din calendar fără să închizi editorul de formule.
+- **5 file clare + paletă lipicioasă cu valori live**: `Profil & Normă`, `Ture & Roluri`, `Variabile`, `Formule` (cu paletă lipicioasă de variabile/funcții care arată valorile live și inserează la cursor) și `Carduri & Legături`, plus bară inferioară permanentă cu validare și totaluri live.
+- **Normă lunară de lucru configurabilă și calcul automat 28/29/30/31 zile**: variabile calendaristice automate (`ZILE_LUNA`, `ZILE_LUCRATOARE`, `ZILE_NELUCRATOARE`, `ZILE_WEEKEND`, `ZILE_LEGALE_LV`, `ZILE_LEGALE`, `NORMA_AUTO`, `NORMA_MANUALA`), formulă editabilă pentru `Norma`, preseturi rapide (8h/zi, 7h/zi, `(ZILE_LUNA - ZILE_NELUCRATOARE) * 8`) și suprascriere manuală per lună.
+- **Construire complet de la zero**: șablonul `+ De la zero (gol)` pornește complet gol (fără categorii, constante, formule sau carduri preumplute), iar parserul acceptă acum atât `,` cât și `;` ca separator în funcții (`IF(...)`, `MIN(...)`, `MAX(...)`).
+- **Buton „Azi” funcțional** în antetul calendarului (înlocuiește vechiul buton `🔄` care nu făcea nimic).
+
+### Corecții și curățenie
+- **Date și calcule**: eliminate tabelele hardcodate greșite `NORMA` din 2025/2026 (`app.js`, `calculator-salariu.html`, `guides.js`), corectat calculul scutirii la salariul minim (`modules/salary.js`), corectat venitul pe oră (`incomePerHour` fără împărțirea eronată la 2) și moneda implicită `lei`.
+- **Sincronizare Supabase**: reparate pierderile de date la revenirea online (`pendingSync` restaurat la pornire, verificare conflict înainte de suprascriere, fără rescrieri silențioase cu ceas desincronizat), eliminate funcțiile vechi nefolosite (`jsonstorage.net`).
+- **Import / migrare / SW / build**: reparat importul JSON pe un singur calendar, normalizarea turelor vechi fără `code`, cache-uirea per-URL în `sw.js`, cache-busting pe toate cele 4 pagini HTML și generarea pictogramelor PNG oficiale (calendar verde identic cu `icon.svg`) în `build.js`.
+- **UI, texte și duplicate**: unificată terminologia („Normă lunară de lucru” vs „Concedii (zile anuale)”), eliminate controalele duplicate și cele nefuncționale (`#game-invites-toggle`, dublul meniu `.ics`, fila duplicată Zile libere, resturile de decompilare APK), și curățat repository-ul de fișiere temporare (`investigation.cany/`, `build-apk.js`, `capture/`, `inbox/`, `usage.json`, `craft.json`, `feed.json`).
+- **Securitate SQL (`schema.sql`)**: eliminate politicile RLS duplicate și adăugat `revoke execute on function public.rls_auto_enable() from public, anon, authenticated;`.
+
 ## 2.0 — Calcul personalizat (pregătit 06.12.2026, **nepublicat încă**)
 
 ### Funcționalități

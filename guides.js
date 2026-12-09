@@ -78,19 +78,19 @@
       '<table class="ot-table">' +
       '<thead><tr><th>Luna</th><th>Zile lucrătoare</th><th>Normă ore (8h/zi)</th></tr></thead>' +
       '<tbody>' +
-      '<tr><td>Ianuarie</td><td>20</td><td>160 ore</td></tr>' +
+      '<tr><td>Ianuarie</td><td>18</td><td>144 ore</td></tr>' +
       '<tr><td>Februarie</td><td>20</td><td>160 ore</td></tr>' +
       '<tr><td>Martie</td><td>22</td><td>176 ore</td></tr>' +
       '<tr><td>Aprilie</td><td>20</td><td>160 ore</td></tr>' +
-      '<tr><td>Mai</td><td>19</td><td>152 ore</td></tr>' +
-      '<tr><td>Iunie</td><td>20</td><td>160 ore</td></tr>' +
+      '<tr><td>Mai</td><td>20</td><td>160 ore</td></tr>' +
+      '<tr><td>Iunie</td><td>21</td><td>168 ore</td></tr>' +
       '<tr><td>Iulie</td><td>23</td><td>184 ore</td></tr>' +
       '<tr><td>August</td><td>21</td><td>168 ore</td></tr>' +
       '<tr><td>Septembrie</td><td>22</td><td>176 ore</td></tr>' +
       '<tr><td>Octombrie</td><td>22</td><td>176 ore</td></tr>' +
-      '<tr><td>Noiembrie</td><td>19</td><td>152 ore</td></tr>' +
+      '<tr><td>Noiembrie</td><td>20</td><td>160 ore</td></tr>' +
       '<tr><td>Decembrie</td><td>21</td><td>168 ore</td></tr>' +
-      '<tr><td><strong>TOTAL 2026</strong></td><td><strong>249</strong></td><td><strong>1992 ore</strong></td></tr>' +
+      '<tr><td><strong>TOTAL 2026</strong></td><td><strong>250</strong></td><td><strong>2000 ore</strong></td></tr>' +
       '</tbody>' +
       '</table>' +
       '<h3>Cum se calculează orele suplimentare</h3>' +

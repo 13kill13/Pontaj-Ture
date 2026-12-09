@@ -114,7 +114,7 @@
           <button type="button" class="pull-btn" id="pull-noapte">🌙 Preia orele de noapte din calendar</button>
           <div class="field-note" id="noapte-note" style="margin-top:0"></div>
         </div>
-        <small class="sml">Se completează automat cu orele turelor de noapte din lunii/anului aleși. Îl poți edita liber; butonul de mai sus îl reîmprospătează. Sporul de noapte implicit e 25% (legal).</small>
+        <small class="sml">Se completează automat cu orele turelor de noapte din luna și anul alese. Îl poți edita liber; butonul de mai sus îl reîmprospătează. Sporul de noapte implicit e 25% (legal).</small>
       </div>
 
       <div class="input-group">
@@ -170,13 +170,13 @@
           <option value="160" selected>Februarie 2026 — 160 ore</option>
           <option value="176">Martie 2026 — 176 ore</option>
           <option value="160">Aprilie 2026 — 160 ore</option>
-          <option value="152">Mai 2026 — 152 ore</option>
-          <option value="160">Iunie 2026 — 160 ore</option>
+          <option value="160">Mai 2026 — 160 ore</option>
+          <option value="168">Iunie 2026 — 168 ore</option>
           <option value="184">Iulie 2026 — 184 ore</option>
           <option value="168">August 2026 — 168 ore</option>
           <option value="176">Septembrie 2026 — 176 ore</option>
           <option value="176">Octombrie 2026 — 176 ore</option>
-          <option value="152">Noiembrie 2026 — 152 ore</option>
+          <option value="160">Noiembrie 2026 — 160 ore</option>
           <option value="168">Decembrie 2026 — 168 ore</option>
         </select>
       </div>
@@ -268,18 +268,6 @@
     var BONUS_KEY = 'salariu-net-sporuri-v1';
     var bonusSeq = 0;
 
-    function getDeducere(brut, dependenti) {
-      // Deducere personală 2026 conform legislației (identică cu site-ul de referință)
-      if (brut <= 2000) {
-        var baza = [300, 400, 500, 600, 700][Math.min(dependenti, 4)];
-        return baza;
-      } else if (brut <= 3600) {
-        var baza2 = [300, 400, 500, 600, 700][Math.min(dependenti, 4)];
-        return Math.round(baza2 * (1 - (brut - 2000) / 1600));
-      }
-      return 0;
-    }
-
     function fmt(n) { return Number(n || 0).toLocaleString('ro-RO'); }
     function round2(n) { return Math.round(n * 100) / 100; }
 
@@ -328,10 +316,6 @@
     // SDSL = orele lucrate sâmbăta, duminica și în zilele libere legale,
     // preluate din luna/anul alese, din calendarul activ salvat în browser.
     var WEEKEND_KEY = 'salariu-net-sdsl-v1';
-    var NORMA = {
-      2025:[168,160,168,168,160,168,184,168,176,184,160,160],
-      2026:[144,160,176,160,160,168,184,168,176,176,160,168]
-    };
     var MONTHS = ['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
     var MECH = window.APK_MECHANICS || null;
     var HDAY = window.HOLIDAYS_DATA || { days:{} };
@@ -346,7 +330,12 @@
       } catch (e) { return null; }
     }
     function normaFor(y, m) {
-      if (NORMA[y] && NORMA[y][m] != null) return NORMA[y][m];
+      var cal = activeCalendar();
+      if (cal && cal.monthNormOverrides) {
+        var k = y + '-' + String(m + 1).padStart(2, '0');
+        var ov = Number(cal.monthNormOverrides[k]);
+        if (Number.isFinite(ov) && ov > 0) return ov;
+      }
       var wd = 0, dim = new Date(y, m + 1, 0).getDate();
       for (var d = 1; d <= dim; d++) { var dow = new Date(y, m, d).getDay(); if (dow !== 0 && dow !== 6 && !isLegalDate(new Date(y, m, d))) wd++; }
       return wd * 8;

@@ -49,8 +49,9 @@ r = run([day([{ id: 'T', code: 'T75', role: 'plata75', hours: 4 }, { id: 'T2', c
 assert.strictEqual(r.vars.P75, 6); assert.strictEqual(r.vars.SPOR, 4.5);
 assert.deepStrictEqual(E.validate(p), []);
 
-// 7. Parser: IF, funcții, erori
+// 7. Parser: IF, funcții (virgulă ȘI punct-și-virgulă), erori
 assert.strictEqual(E.evaluate('IF(S > 0, MAX(S, 2), ABS(S)) * 2 + ROUND(1.234, 1)', { S: 3 }), 7.2);
+assert.strictEqual(E.evaluate('IF(S > 0; MAX(S; 2); ABS(S)) * 2 + ROUND(1.234; 1)', { S: 3 }), 7.2);
 assert.strictEqual(E.evaluate('IF(A >= 10 && B < 3, 1, 0)', { A: 10, B: 2 }), 1);
 assert.throws(() => E.evaluate('A + 1', {}), /Variabilă necunoscută/);
 assert.throws(() => E.evaluate('1 / 0', {}), /zero/);
@@ -62,4 +63,28 @@ const bad = E.newProfile('gol'); bad.formulas.unshift({ id: 'A', label: '', expr
 assert.ok(E.validate(bad).some(x => /definită mai jos/.test(x.msg)));
 bad.formulas.push({ id: 'B', label: '', expr: '3', format: 'ore', desc: '' }); assert.ok(E.validate(bad).some(x => /deja folosit/.test(x.msg)));
 
-console.log('OK: Popa Raul, Alexa Robert, R preia orele turei de dedesubt, ThP/TL cu X, concedii, roluri proprii, parser și validare.');
+// 9. Norma configurabilă de la zero (28/29/30/31 zile automat + ORE_ZI_NORMA + suprascriere manuală)
+const pMed = E.newProfile('gol');
+assert.strictEqual(pMed.categories.length, 0);
+assert.strictEqual(pMed.formulas.length, 0);
+pMed.constants.push({ id: 'ORE_ZI', label: 'Ore normă / zi (medic)', value: 7 });
+pMed.formulas.push({ id: 'Norma', label: 'Norma lunară', expr: '(ZILE_LUNA - ZILE_NELUCRATOARE) * ORE_ZI', format: 'ore', desc: '' });
+pMed.formulas.push({ id: 'Sold', label: 'Sold', expr: 'ORE_PONTATE - Norma', format: 'ore+', desc: '' });
+assert.deepStrictEqual(E.validate(pMed), []);
+// Feb 2026 (28 zile: 8 weekend, 0 legale L-V -> 20 zile lucrătoare × 7 = 140 h)
+r = run([], { ZILE_LUNA: 28, ZILE_WEEKEND: 8, ZILE_LEGALE_LV: 0, ZILE_NELUCRATOARE: 8, ZILE_LUCRATOARE: 20, ORE_PONTATE: 150, RP: 0 }, pMed);
+assert.strictEqual(r.vars.Norma, 140);
+assert.strictEqual(r.vars.Sold, 10);
+// Feb 2028 bisect (29 zile: 8 weekend, 0 legale L-V -> 21 zile lucrătoare × 7 = 147 h)
+r = run([], { ZILE_LUNA: 29, ZILE_WEEKEND: 8, ZILE_LEGALE_LV: 0, ZILE_NELUCRATOARE: 8, ZILE_LUCRATOARE: 21, ORE_PONTATE: 147, RP: 0 }, pMed);
+assert.strictEqual(r.vars.Norma, 147);
+assert.strictEqual(r.vars.Sold, 0);
+// Profil MAI cu NORMA_MANUALA = 0 folosește ZILE_LUCRATOARE * ORE_ZI_NORMA, iar cu NORMA_MANUALA > 0 folosește valoarea manuală
+const pMai = E.newProfile('mai-24-48');
+assert.deepStrictEqual(E.validate(pMai), []);
+r = run([], { ZILE_LUNA: 31, ZILE_LUCRATOARE: 21, ZILE_NELUCRATOARE: 10, NORMA_MANUALA: 0, RP: 0 }, pMai);
+assert.strictEqual(r.vars.Norma, 168);
+r = run([], { ZILE_LUNA: 31, ZILE_LUCRATOARE: 21, ZILE_NELUCRATOARE: 10, NORMA_MANUALA: 152, RP: 0 }, pMai);
+assert.strictEqual(r.vars.Norma, 152);
+
+console.log('OK: Popa Raul, Alexa Robert, R preia orele turei de dedesubt, ThP/TL cu X, concedii, roluri proprii, Norma configurabilă (28/29/30/31 zile), separator `;`, parser și validare.');

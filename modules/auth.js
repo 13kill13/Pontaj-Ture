@@ -223,10 +223,10 @@
         setAccountStatus('Autentificare reușită, dar conflictul a rămas nerezolvat. Nu am înlocuit nicio versiune.', 'err');
         return;
       }
-      if (pick === 1) { localCloudDirty = true; await pushToSupabase(true); }
+      if (pick === 1) { localCloudDirty = true; await pushToSupabase(true, true); }
       else { await loadDataFromSupabase(user.id, true); }
     } else if (cloud) { await loadDataFromSupabase(user.id, true); }
-    else { await pushToSupabase(false); }
+    else { await pushToSupabase(false, true); }
     view = 'account'; render(); uiToast(okText, 'ok'); close();
   }
 

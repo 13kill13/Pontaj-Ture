@@ -104,17 +104,17 @@
     var co = leaveStats(c, 'CO', Number(c.coDays) || 21), cos = leaveStats(c, 'COS', Number(c.cosDays) || 0), cs = leaveStats(c, 'CS', 0), cm = leaveStats(c, 'CM', Number(c.cmDays) || 183);
     var n = new Date(), z = function (k) { return Math.abs(k) === 1 ? 'zi' : 'zile'; };
     var row = function (name, l) {
-      var left = l.left < 0 ? '<b class="over">' + Math.abs(l.left) + ' peste normă</b>' : '<b>' + l.left + '</b> ' + z(l.left) + ' rămase';
+      var left = l.left < 0 ? '<b class="over">' + Math.abs(l.left) + ' peste limita anuală</b>' : '<b>' + l.left + '</b> ' + z(l.left) + ' rămase';
       return '<div class="lv-row"><div class="lv-name">' + name + '<span class="muted"> din ' + l.ent + '</span></div>' +
         '<div class="lv-nums"><span>luate <b>' + l.taken + '</b></span><span>planificate <b>' + l.planned + '</b></span><span>' + left + '</span>' + (l.skipped ? '<span class="muted">(' + l.skipped + ' în weekend/sărbători, nu se scad)</span>' : '') + '</div></div>';
     };
     return '<details class="fw-leave" data-k="leave"' + (fwOpen.leave !== false ? ' open' : '') + '><summary class="fw-leave-t">🏖 Concedii ' + c.year + (c.year === n.getFullYear() ? ' · azi ' + n.getDate() + '.' + (n.getMonth() + 1) : '') + '</summary>' +
       row('CO · concediu de odihnă', co) + (cos.ent || cos.taken || cos.planned ? row('COS · odihnă suplimentar', cos) : '') + (cs.taken || cs.planned ? '<div class="lv-row"><div class="lv-name">CS · concediu de studii</div><div class="lv-nums"><span>luate <b>' + cs.taken + '</b></span><span>planificate <b>' + cs.planned + '</b></span></div></div>' : '') +
       '<div class="lv-row"><div class="lv-name">CM · concediu medical<span class="muted"> limită orientativă ' + cm.ent + '</span></div><div class="lv-nums"><span>luate <b>' + cm.taken + '</b></span><span>planificate <b>' + cm.planned + '</b></span></div></div>' +
-      '<details class="lv-help" data-k="help"' + (fwOpen.help ? ' open' : '') + '><summary>Cum modifici zilele de concediu (în funcție de angajator)</summary>' +
-      '<p>Normele diferă de la un angajator la altul. Apasă <button type="button" class="lv-link" data-act="set-calc">Setări → Calcul</button> și acolo:</p>' +
+      '<details class="lv-help" data-k="help"' + (fwOpen.help ? ' open' : '') + '><summary>Cum modifici zilele anuale de concediu (în funcție de angajator)</summary>' +
+      '<p>Zilele de concediu diferă de la un angajator la altul. Apasă <button type="button" class="lv-link" data-act="set-calc">Setări → Calcul</button> și acolo:</p>' +
       '<ol><li>alegi <b>Domeniul</b> tău: se completează valori orientative;</li><li>sau scrii direct <b>Zile CO</b>, <b>Zile COS</b> și <b>Limita CM</b>;</li><li>bifezi „Numără și weekendurile” dacă angajatorul scade și zilele nelucrătoare.</li></ol>' +
-      '<ul><li>Privat: minimum 20 de zile lucrătoare CO pe an (Codul Muncii), de regulă 21 în contract.</li><li>Bugetar: după vechime și actul de salarizare; întreabă la resurse umane.</li><li>MAI / ANP: 32 zile CO (38 zile CO cu peste 10 ani vechime in campul muncii) + 5 zile COS.</li><li>Medici și asistenți: conform contractului colectiv din unitate.</li></ul>' +
+      '<ul><li>Privat: minimum 20 de zile lucrătoare CO pe an (Codul Muncii), de regulă 21 în contract.</li><li>Bugetar: după vechime și actul de salarizare; întreabă la resurse umane.</li><li>MAI / ANP: 32 zile CO (38 zile CO cu peste 10 ani vechime în câmpul muncii) + 5 zile COS.</li><li>Medici și asistenți: conform contractului colectiv din unitate.</li></ul>' +
       '<p class="muted">Valorile sunt orientative: contractul și vechimea ta contează.</p></details></details>';
   }
   function syncLeaveFields(c) {
@@ -167,7 +167,7 @@
       var c = cal(), d = dom.value; c.domain = d;
       if (DEFAULTS[d]) { c.coDays = DEFAULTS[d][0]; c.cosDays = DEFAULTS[d][1]; }
       if (window.SectorInfo && d) SectorInfo.setDomain(d);
-      saveState(); renderFreeWidget(); uiToast('Normele de concediu au fost completate pentru domeniul ales. Le poți ajusta.', 'ok');
+      saveState(); renderFreeWidget(); uiToast('Zilele anuale de concediu au fost completate orientativ pentru domeniul ales. Le poți ajusta.', 'ok');
     };
     [['set-co-days', 'coDays', 21], ['set-cos-days', 'cosDays', 0], ['set-cm-days', 'cmDays', 183]].forEach(function (x) {
       var el = $(x[0]); if (el) el.onchange = function () { var v = Number(el.value); cal()[x[1]] = isNaN(v) ? x[2] : v; saveState(); renderFreeWidget(); };
@@ -175,7 +175,7 @@
     var ca = $('set-co-all'); if (ca) ca.onchange = function () { cal().coCountAll = ca.checked; saveState(); renderFreeWidget(); };
   })();
   var _rc = window.renderCalc;
-  window.renderCalc = function () { _rc.apply(this, arguments); renderFreeWidget(); paintPins(); };
+  window.renderCalc = function () { _rc.apply(this, arguments); renderFreeWidget(); paintPins(); renderPlanned(); };
 
   /* ---------- Lista de sărbători din luna afișată (lizibilă, cu categoria clară) ---------- */
   var CATLBL = { legal: ['Zi liberă legală', 'nelucrătoare'], religios: ['Sărbătoare religioasă', 'se lucrează normal'], vacanta: ['Vacanță școlară', ''], punte: ['Punte / concediu sugerat', ''] };
@@ -190,7 +190,6 @@
       return '<div class="hl-row"><span class="hl-day">' + r.d + '<small>' + dow + '</small></span><span class="hl-name">' + esc(r.h.name) + '</span><span class="hl-cat ' + r.h.cat + '">' + l[0] + (l[1] ? ' · ' + l[1] : '') + '</span></div>';
     }).join('') : '';
   }
-  var MONTH_NAMES = {};
   var _rcal = window.renderCalendar;
   window.renderCalendar = function () {
     _rcal.apply(this, arguments);
@@ -221,10 +220,6 @@
     return Math.round(tot * 100) / 100;
   }
   window.nightHoursInMonth = nightHoursInMonth;
-  function estInputs() {
-    var g = function (id) { var e = $(id); return e ? e.value : ''; };
-    return { brut: g('est-brut'), dep: g('est-dep'), pn: g('est-pn'), pe: g('est-pe'), pw: g('est-pw'), pl: g('est-pl'), paid: ($('est-paid') || {}).checked, u26: ($('est-u26') || {}).checked };
-  }
   function renderEstimate() {
     var out = $('est-out'); if (!out) return;
     var c = cal(), s = c.salary || (c.salary = {});
@@ -234,11 +229,13 @@
     if ($('est-paid')) $('est-paid').checked = !!s.platite; if ($('est-u26')) $('est-u26').checked = !!s.sub26;
     var brut = Number(s.brut) || 0;
     if (!brut) { out.innerHTML = '<p class="hint">Scrie salariul brut de bază ca să vezi estimarea netului pentru ' + MONTHS_RO[c.month] + ' ' + c.year + '.</p>'; return; }
-    var m = computeMonth(), norma = getNorma(c.year, c.month), det = computeSDSLDetails(c, c.year, c.month);
+    var m = computeMonth(), det = computeSDSLDetails(c, c.year, c.month);
     var oreNoapte = nightHoursInMonth(c, c.year, c.month);
-    var bnd = {}; try { bnd = runEngine(c, c.year, c.month).bind; } catch (e) {}
-    var oreExtra = s.platite ? Math.max(0, bnd.overtime != null ? bnd.overtime : Math.round((m.total + m.dayExtra - norma) * 100) / 100) : 0;   // legătura „ore suplimentare” din Setări → Calcul
-    var tarif = brut / norma, custom = 0;
+    var eng = null; try { eng = runEngine(c, c.year, c.month); } catch (e) {}
+    var bnd = eng ? eng.bind : {};
+    var norma = (typeof effectiveNorma === 'function') ? effectiveNorma(c, c.year, c.month, eng) : getNorma(c.year, c.month);
+    var oreExtra = s.platite ? Math.max(0, bnd.overtime != null ? bnd.overtime : Math.round((m.total + m.dayExtra - norma) * 100) / 100) : 0;   // legătura „ore suplimentare” din Studio de calcul
+    var tarif = norma > 0 ? brut / norma : 0, custom = 0;
     try { custom = SalaryCalc.customSporuri(JSON.parse(localStorage.getItem('salariu-net-sporuri-v1') || '[]'), brut, tarif); } catch (e) {}
     var r = SalaryCalc.compute({ y: c.year, m: c.month, brut: brut, norma: norma, oreNoapte: oreNoapte, oreExtra: oreExtra, oreWeekend: det.weekend, oreLegale: det.legal,
       pNoapte: s.pNoapte, pExtra: s.pExtra, pWeekend: s.pWeekend, pLegal: s.pLegal, dep: s.dep, sub26: s.sub26, altele: custom });
@@ -341,8 +338,6 @@
     var c = cal(), b = {}; try { b = runEngine(c, c.year, c.month).bind; } catch (e) {}
     tile.textContent = b.planned != null ? fmtHours(b.planned) : '—';
   }
-  var _rc2 = window.renderCalc;
-  window.renderCalc = function () { _rc2.apply(this, arguments); renderPlanned(); };
 
   /* ---------- Glisare (swipe) stânga/dreapta pe calendar = luna următoare / anterioară ---------- */
   (function swipe() {

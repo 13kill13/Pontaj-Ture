@@ -81,52 +81,27 @@ ALTER TABLE ONLY "public"."user_data"
 
 
 
-CREATE POLICY "Utilizatorii isi pot actualiza propriile date" ON "public"."user_data" FOR UPDATE USING (("auth"."uid"() = "user_id"));
-
-
-
-CREATE POLICY "Utilizatorii isi pot insera propriile date" ON "public"."user_data" FOR INSERT WITH CHECK (("auth"."uid"() = "user_id"));
-
-
-
-CREATE POLICY "Utilizatorii isi pot vedea propriile date" ON "public"."user_data" FOR SELECT USING (("auth"."uid"() = "user_id"));
-
-
-
 ALTER TABLE "public"."user_data" ENABLE ROW LEVEL SECURITY;
-
 
 CREATE POLICY "user_data_delete_own" ON "public"."user_data" FOR DELETE TO "authenticated" USING (("auth"."uid"() = "user_id"));
 
-
-
 CREATE POLICY "user_data_insert_own" ON "public"."user_data" FOR INSERT TO "authenticated" WITH CHECK (("auth"."uid"() = "user_id"));
-
-
 
 CREATE POLICY "user_data_select_own" ON "public"."user_data" FOR SELECT TO "authenticated" USING (("auth"."uid"() = "user_id"));
 
-
-
 CREATE POLICY "user_data_update_own" ON "public"."user_data" FOR UPDATE TO "authenticated" USING (("auth"."uid"() = "user_id")) WITH CHECK (("auth"."uid"() = "user_id"));
-
-
 
 GRANT USAGE ON SCHEMA "public" TO "postgres";
 GRANT USAGE ON SCHEMA "public" TO "anon";
 GRANT USAGE ON SCHEMA "public" TO "authenticated";
 GRANT USAGE ON SCHEMA "public" TO "service_role";
 
-
-
-GRANT ALL ON FUNCTION "public"."rls_auto_enable"() TO "anon";
-GRANT ALL ON FUNCTION "public"."rls_auto_enable"() TO "authenticated";
+REVOKE ALL ON FUNCTION "public"."rls_auto_enable"() FROM PUBLIC;
+REVOKE ALL ON FUNCTION "public"."rls_auto_enable"() FROM "anon";
+REVOKE ALL ON FUNCTION "public"."rls_auto_enable"() FROM "authenticated";
 GRANT ALL ON FUNCTION "public"."rls_auto_enable"() TO "service_role";
 
-
-
-GRANT ALL ON TABLE "public"."user_data" TO "anon";
-GRANT ALL ON TABLE "public"."user_data" TO "authenticated";
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE "public"."user_data" TO "authenticated";
 GRANT ALL ON TABLE "public"."user_data" TO "service_role";
 
 

@@ -243,7 +243,6 @@
 
   /* ---------- Început: luna curentă (opțional) și calendarul în prim-plan ---------- */
   if (prefs.today) { var c0 = cal(), n0 = new Date(); c0.year = n0.getFullYear(); c0.month = n0.getMonth(); c0.view = 'month'; saveState(); }
-  renderAll();
   window.scrollTo(0, 0);
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 })();
