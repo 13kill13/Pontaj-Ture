@@ -510,8 +510,24 @@
     return errs;
   }
 
-  /* ---------- Camera MRZ live helper ---------- */
+  /* ---------- Camera MRZ live + Scanare automată OCR-B locală ---------- */
+  var camScanTimer = null;
+  var camScanning = false;
+  var camAttempt = 0;
+  var camLastMatch = '';
+
+  function setCamStatus(msg, kind) {
+    var el = $('op-cam-status');
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'op-cam-status' + (kind ? (' ' + kind) : '');
+  }
+
   function stopCamera() {
+    if (camScanTimer) { clearTimeout(camScanTimer); camScanTimer = null; }
+    camScanning = false;
+    camAttempt = 0;
+    camLastMatch = '';
     if (cameraStream) {
       cameraStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
       cameraStream = null;
@@ -519,25 +535,133 @@
     var box = $('op-cam-box');
     if (box) box.style.display = 'none';
   }
+
+  async function scanCurrentCameraFrame(forceAccept) {
+    var vid = $('op-cam-video');
+    if (!cameraStream || !vid || !vid.videoWidth) return false;
+    if (camScanning) return false;
+    camScanning = true;
+    camAttempt++;
+    try {
+      setCamStatus('🔍 Scanez automat banda MRZ (încercarea ' + camAttempt + ')…', '');
+      var best = await S().scanMrzFromVideo(vid, function (st, pct) {
+        if (st && st !== 'recognizing text') {
+          setCamStatus('⚙️ Inițializez motorul OCR-B local (' + pct + '%) — prima dată ~2–3 sec, apoi 100% offline…', '');
+        }
+      });
+      if (!cameraStream) return false;
+      if (best && best.parsed && best.parsed.valid) {
+        var sig = (best.parsed.fullName || '') + '|' + (best.parsed.docSeries || '') + (best.parsed.docNumber || '');
+        var okStrong = !!best.parsed.checksPassed || forceAccept || (camLastMatch && camLastMatch === sig && best.score >= 28);
+        camLastMatch = sig;
+        if (okStrong) {
+          try { if (navigator.vibrate) navigator.vibrate(70); } catch (e) {}
+          stopCamera();
+          var inp = $('op-mrz-input');
+          if (inp) inp.value = best.mrzText;
+          applyMrzToPv(best.mrzText);
+          return true;
+        }
+        setCamStatus('⏳ Detectat „' + best.parsed.fullName + '” — confirm cifrele de control, ține actul nemișcat…', 'ok');
+      } else if (forceAccept) {
+        setCamStatus('⚠ Nu am detectat clar cele 2–3 linii MRZ. Apropie puțin actul, evită reflexiile sau folosește „🖼️ Poză act”.', 'err');
+      } else {
+        setCamStatus('🔍 Aliniază cele 2–3 linii MRZ de jos în chenarul verde (încercarea ' + camAttempt + ')…', '');
+      }
+    } catch (err) {
+      setCamStatus('⚠ Eroare OCR: ' + (err && err.message ? err.message : 'verifică lumina și încearcă din nou.'), 'err');
+    } finally {
+      camScanning = false;
+    }
+    return false;
+  }
+
+  function scheduleLiveScan() {
+    if (!cameraStream) return;
+    camScanTimer = setTimeout(async function () {
+      if (!cameraStream) return;
+      var done = await scanCurrentCameraFrame(false);
+      if (!done && cameraStream) scheduleLiveScan();
+    }, 650);
+  }
+
   function startCamera() {
     var box = $('op-cam-box'), vid = $('op-cam-video');
     if (!box || !vid) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      uiToast('Camera nu este disponibilă în acest browser — folosește introducerea rapidă MRZ / CNP de mai jos.', 'err');
+      uiToast('Camera live nu este disponibilă — folosește butonul „🖼️ Poză CI / Pașaport” de lângă el!', 'err');
       return;
     }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (stream) {
+    stopCamera();
+    box.style.display = 'grid';
+    setCamStatus('📷 Pornesc camera și motorul OCR-B local…', '');
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: false
+    }).then(function (stream) {
       cameraStream = stream;
+      // Încercăm autofocus continuu pe telefoanele care îl suportă
+      try {
+        var tr = stream.getVideoTracks()[0];
+        if (tr && tr.applyConstraints) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function () {});
+      } catch (e) {}
       vid.srcObject = stream;
-      box.style.display = 'grid';
       vid.play().catch(function () {});
+      // Pre-încălzim worker-ul OCR-B local și pornim scanarea automată
+      S().getOcrWorker(function (st, pct) {
+        if (st && st !== 'recognizing text') {
+          setCamStatus('⚙️ Pregătesc motorul OCR-B local (' + pct + '%) — după prima încărcare merge 100% offline…', '');
+        }
+      }).then(function () {
+        if (cameraStream) {
+          setCamStatus('✓ Scanare automată activă — aliniază zona MRZ în chenarul verde!', 'ok');
+          scheduleLiveScan();
+        }
+      }).catch(function (err) {
+        setCamStatus('⚠ ' + (err && err.message ? err.message : 'Nu am putut porni motorul OCR.'), 'err');
+      });
     }).catch(function () {
-      uiToast('Nu am putut accesa camera (verifică permisiunea browserului) — poți folosi câmpul MRZ / CNP de mai jos.', 'err');
+      box.style.display = 'none';
+      uiToast('Nu am putut accesa camera live (verifică permisiunea) — încearcă butonul „🖼️ Poză CI / Pașaport”.', 'err');
     });
   }
 
+  async function scanMrzPhotoFile(file, targetMode) {
+    if (!file || !S().scanMrzFromFile) return;
+    var statusEl = targetMode === 'verify' ? $('v-mrz-out') : $('op-scan-status');
+    var setMsg = function (t, cls) {
+      if (!statusEl) return;
+      statusEl.innerHTML = '<span class="' + (cls || '') + '">' + esc(t) + '</span>';
+    };
+    setMsg('⚙️ Scanez automat fotografia (100% local pe dispozitiv)…', '');
+    try {
+      var best = await S().scanMrzFromFile(file, function (st, pct) {
+        if (st && st !== 'recognizing text') setMsg('⚙️ ' + st + ' (' + pct + '%)…', '');
+      });
+      if (!best || !best.parsed || !best.parsed.valid) {
+        setMsg('⚠ Nu am putut citi clar zona MRZ din poză. Încearcă o fotografie mai luminoasă, fără reflexii, cu cele 2–3 linii de jos clare.', 'bad');
+        uiToast('Nu am detectat zona MRZ în fotografie — încearcă o poză mai clară, de aproape.', 'err');
+        return;
+      }
+      if (targetMode === 'verify') {
+        var vinp = $('v-mrz-in');
+        if (vinp) vinp.value = best.mrzText;
+        var vgo = $('v-mrz-go');
+        if (vgo) vgo.click();
+        uiToast('🪪 MRZ extras automat din poză: ' + best.parsed.fullName, 'ok');
+      } else {
+        var minp = $('op-mrz-input');
+        if (minp) minp.value = best.mrzText;
+        applyMrzToPv(best.mrzText);
+      }
+    } catch (err) {
+      setMsg('⚠ Eroare scanare: ' + (err && err.message ? err.message : 'încearcă din nou.'), 'bad');
+    }
+  }
+
   function applyMrzToPv(raw) {
-    var r = S().parseMRZ ? S().parseMRZ(raw) : { valid: false, error: 'Scanner indisponibil.' };
+    var best = S().extractBestMrzFromText ? S().extractBestMrzFromText(raw) : null;
+    var r = (best && best.parsed && best.parsed.valid) ? best.parsed : (S().parseMRZ ? S().parseMRZ(raw) : { valid: false, error: 'Scanner indisponibil.' });
     if (!r.valid) { uiToast('⚠ ' + (r.error || 'MRZ invalid.'), 'err'); return false; }
     var p = opState.pv;
     p.personType = 'pf';
@@ -548,6 +672,7 @@
     p.citizenship = r.citizenship || 'Română';
     p.nationality = r.nationality || 'Română';
     if (r.cnp) p.cnp = r.cnp;
+    if (r.cnpInfo && r.cnpInfo.county && !p.domCounty) p.domCounty = r.cnpInfo.county;
     p.age = r.age;
     p.minorStatus = r.minorStatus || 'adult';
     var warn = r.expired ? ' ⚠️ DOCUMENT EXPIRAT (' + r.expiryDate + ')!' : '';
@@ -745,21 +870,28 @@
       body = '<div class="op-wiz-card">' +
         '<h3>Pas 2 · Contravenient & Scanare Document de Identitate (100% offline)</h3>' +
         '<div class="op-scan-box">' +
-          '<div class="row wrap-row" style="justify-content:space-between;align-items:center">' +
-            '<b>🪪 Scanare rapidă CI / CEI / Pașaport (MRZ ICAO 9303) — datele rămân strict local</b>' +
-            '<div class="row" style="gap:6px">' +
-              '<button type="button" class="mini-btn primary" id="op-cam-start">📷 Deschide camera</button>' +
+          '<div class="row wrap-row" style="justify-content:space-between;align-items:center;gap:8px">' +
+            '<b>🪪 Scaner automat CI / CEI / Pașaport (OCR-B local · 100% pe dispozitiv)</b>' +
+            '<div class="row wrap-row" style="gap:6px">' +
+              '<button type="button" class="mini-btn primary" id="op-cam-start">📷 Scanează live (auto)</button>' +
+              '<label class="mini-btn op-file-btn" title="Fă o poză clară actului sau alege o imagine — extrage automat MRZ">🖼️ Poză CI / Pașaport<input type="file" id="op-mrz-file" accept="image/*" capture="environment" style="display:none" /></label>' +
               '<button type="button" class="mini-btn" id="op-mrz-demo" title="Completează un exemplu fictiv MRZ pentru test">🧪 Test MRZ</button>' +
             '</div>' +
           '</div>' +
           '<div id="op-cam-box" class="op-cam-box" style="display:none">' +
-            '<div class="op-cam-stage"><video id="op-cam-video" playsinline muted></video><div class="op-cam-guide"><span>Încadrează zona MRZ (cele 2–3 linii de jos ale CI/Pașaportului)</span></div></div>' +
-            '<div class="row" style="gap:8px"><button type="button" class="mini-btn" id="op-cam-stop">✕ Închide camera</button><span class="hint" style="margin:0">Poți folosi și tastatura telefonului (Google Lens / Live Text) pentru a lipi direct cele 2 linii MRZ mai jos.</span></div>' +
+            '<div class="op-cam-stage"><video id="op-cam-video" playsinline muted></video><div class="op-cam-guide"><div class="op-cam-scanline"></div><span>Aliniază cele 2–3 linii MRZ de jos aici (citește automat)</span></div></div>' +
+            '<div id="op-cam-status" class="op-cam-status"></div>' +
+            '<div class="row wrap-row" style="gap:8px">' +
+              '<button type="button" class="mini-btn primary" id="op-cam-snap">📸 Captează acum</button>' +
+              '<button type="button" class="mini-btn" id="op-cam-stop">✕ Închide camera</button>' +
+              '<span class="hint" style="margin:0">Ține actul paralel cu chenarul, fără reflexii. Citește automat în 1–2 secunde.</span>' +
+            '</div>' +
           '</div>' +
-          '<textarea id="op-mrz-input" rows="2" placeholder="Lipește aici cele 2–3 linii MRZ de jos de pe CI / Pașaport (ex. IDROUPOPESCU<<ION<<<<<<<<...) și apasă Extrage"></textarea>' +
+          '<div id="op-scan-status" class="op-vtool-out"></div>' +
+          '<textarea id="op-mrz-input" rows="2" placeholder="Sau lipește aici cele 2–3 linii MRZ de jos de pe CI / Pașaport (se extrage automat la lipire)…"></textarea>' +
           '<div class="row wrap-row" style="gap:8px">' +
             '<button type="button" class="mini-btn primary" id="op-mrz-parse">⚡ Extrage automat din MRZ</button>' +
-            '<span class="hint" style="margin:0">Sau introdu direct <b>C.N.P.</b> mai jos — verifică automat cifra de control, vârsta, județul și dacă e minor!</span>' +
+            '<span class="hint" style="margin:0">Poți introduce și direct <b>C.N.P.</b> mai jos — verifică automat cifra de control, vârsta, județul și dacă e minor!</span>' +
           '</div>' +
         '</div>' +
         minorAlert +
@@ -1024,8 +1156,8 @@
         '</div>' +
         '<div class="op-vtool full">' +
           '<label><b>3. Decodor & Validator Cifre Control MRZ (CI / CEI / Pașaport ICAO 9303)</b></label>' +
-          '<textarea id="v-mrz-in" rows="2" placeholder="Lipește 2–3 linii MRZ pentru verificare cifre control și extragere date…"></textarea>' +
-          '<div class="row wrap-row" style="gap:6px;margin-top:6px"><button type="button" class="mini-btn primary" id="v-mrz-go">Verifică MRZ</button><button type="button" class="mini-btn" id="v-mrz-send-pv">→ Trimite datele direct în Wizard PV</button></div>' +
+          '<textarea id="v-mrz-in" rows="2" placeholder="Lipește 2–3 linii MRZ sau încarcă o poză cu actul pentru extragere automată…"></textarea>' +
+          '<div class="row wrap-row" style="gap:6px;margin-top:6px"><button type="button" class="mini-btn primary" id="v-mrz-go">Verifică MRZ</button><label class="mini-btn op-file-btn">🖼️ Scanează poză act<input type="file" id="v-mrz-file" accept="image/*" capture="environment" style="display:none" /></label><button type="button" class="mini-btn" id="v-mrz-send-pv">→ Trimite datele direct în Wizard PV</button></div>' +
           '<div id="v-mrz-out" class="op-vtool-out"></div>' +
         '</div>' +
       '</div>' +
@@ -1142,6 +1274,23 @@
     // Camera & MRZ
     var cs = $('op-cam-start'); if (cs) cs.onclick = startCamera;
     var cst = $('op-cam-stop'); if (cst) cst.onclick = stopCamera;
+    var csnap = $('op-cam-snap'); if (csnap) csnap.onclick = function () { scanCurrentCameraFrame(true); };
+    var mfile = $('op-mrz-file');
+    if (mfile) mfile.onchange = function () {
+      if (mfile.files && mfile.files[0]) {
+        scanMrzPhotoFile(mfile.files[0], 'pv');
+        mfile.value = '';
+      }
+    };
+    var minp = $('op-mrz-input');
+    if (minp) minp.onpaste = function () {
+      setTimeout(function () {
+        var v = (minp.value || '').trim();
+        if (v.split(/\r?\n/).filter(function (l) { return l.trim().length >= 24; }).length >= 2) {
+          applyMrzToPv(v);
+        }
+      }, 60);
+    };
     var mdemo = $('op-mrz-demo');
     if (mdemo) mdemo.onclick = function () {
       var el = $('op-mrz-input');
@@ -1250,6 +1399,13 @@
         'Nume: <b>' + esc(r.fullName) + '</b> · Act: <b>' + esc(r.docType + ' ' + r.docSeries + r.docNumber) + '</b> · Cetățenie: <b>' + esc(r.nationality) + '</b> · Născut: <b>' + esc(r.birthDate) + '</b>' +
         ' · Expiră: <b class="' + (r.expired ? 'bad' : '') + '">' + esc(r.expiryDate) + (r.expired ? ' (EXPIRAT!)' : '') + '</b>' +
         (r.cnp ? (' · CNP: <b>' + esc(r.cnp) + '</b>') : '');
+    };
+    var vfile = $('v-mrz-file');
+    if (vfile) vfile.onchange = function () {
+      if (vfile.files && vfile.files[0]) {
+        scanMrzPhotoFile(vfile.files[0], 'verify');
+        vfile.value = '';
+      }
     };
     var vsend = $('v-mrz-send-pv');
     if (vsend) vsend.onclick = function () {

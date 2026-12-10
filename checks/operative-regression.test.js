@@ -116,4 +116,17 @@ Data.VERIFIERS.forEach(function (v) {
   assert.ok(v.url.startsWith('https://'), 'Verifier URL must be https: ' + v.name);
 });
 
-console.log('✓ operative-regression.test.js: toate cele 9 suite au trecut (CNP, MRZ TD1/TD2/TD3, VIN, Dataset Operativ).');
+// 10. Auto-corecție OCR zgomotos (1DROU -> IDROU, O->0, I->1, linii parazite)
+const noisyOcr = [
+  'ROMANIA CARTE DE IDENTITATE',
+  '1DR0UP0PESCU<<ANDRE1<<<<<<<<<<<<<<<<',
+  'TM123456<OROU95O4I21M3004124I3501290',
+  'noise 123'
+].join('\n');
+const bestNoisy = Scanners.extractBestMrzFromText(noisyOcr);
+assert.ok(bestNoisy && bestNoisy.parsed && bestNoisy.parsed.valid, 'Noisy OCR should be repaired & parsed');
+assert.strictEqual(bestNoisy.parsed.checksPassed, true, 'Repaired MRZ should pass all ICAO check digits');
+assert.strictEqual(bestNoisy.parsed.fullName, 'Popescu Andrei');
+assert.strictEqual(bestNoisy.parsed.cnp, '1950412350129');
+
+console.log('✓ operative-regression.test.js: toate cele 10 suite au trecut (CNP, MRZ TD1/TD2/TD3, OCR auto-corecție, VIN, Dataset Operativ).');
