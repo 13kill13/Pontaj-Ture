@@ -1,9 +1,10 @@
 /* Calcul salariu net — folosit de aplicație (Salariu) ȘI de „Calculator salariu net”, ca să dea același rezultat. */
 (function (g) {
   function r2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
-  // Salariul minim brut garantat în plată (HG 4050 → 4325 lei de la 1 iulie 2026) și suma netaxabilă (OUG 89/2025).
+  // Salariul minim brut garantat în plată (HG 4050 → 4325 lei de la 1 iulie 2026) și suma netaxabilă (OUG 156/2024, OUG 89/2025).
   function minWage(y, m) { return (y < 2026 || (y === 2026 && m < 6)) ? 4050 : 4325; }
   function exempt(y, m) { if (y < 2026) return 300; if (y === 2026) return m < 6 ? 300 : 200; return 0; }
+  function exemptCap(y, m) { return (y < 2026 || (y === 2026 && m < 6)) ? 4300 : 4600; }
   // Deducerea personală de bază: 20% / 25% / 30% / 35% / 40% din salariul minim (0–4+ persoane), scade în trepte de 50 lei
   // până la 0 la venit brut = salariul minim + 2.000 lei. Suplimentar sub 26 ani: +15% din salariul minim, aceeași condiție.
   function deduction(brutTotal, dep, sub26, y, m) {
@@ -25,7 +26,9 @@
     var custom = r2(o.altele || 0);
     var totalSporuri = r2(sporNoapte + extraOre + sporExtra + sporWeekend + sporLegal + custom);
     var brutTotal = r2(brut + totalSporuri);
-    var sm = minWage(y, m), scutit = (brut > 0 && brutTotal <= sm + 0.5) ? exempt(y, m) : 0;
+    // Scutirea la salariul minim se aplică dacă salariul de bază = salariul minim și venitul brut total nu depășește plafonul legal (4.300 / 4.600 lei).
+    var sm = minWage(y, m), cap = exemptCap(y, m);
+    var scutit = (brut > 0 && Math.abs(brut - sm) <= 0.5 && brutTotal <= cap + 0.5) ? exempt(y, m) : 0;
     var baza = Math.max(0, brutTotal - scutit);
     var cas = r2(baza * 0.25), cass = r2(baza * 0.10);
     var ded = deduction(brutTotal, o.dep || 0, !!o.sub26, y, m);

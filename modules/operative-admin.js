@@ -1,0 +1,675 @@
+/* Pontaj Ture — Modul Operativ: Ecran prezentare cu lacăt, Formular verificare,
+   Chat privat 1-la-1 (cu Realtime) și Panou Administrator (aprobare 1-click + coduri acces). */
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function D() { return window.OperativeData || { BRANCHES: [] }; }
+  function getSb() {
+    if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
+    if (typeof window !== 'undefined' && window.supabaseClient) return window.supabaseClient;
+    return null;
+  }
+  function getUser() {
+    return (typeof currentUser !== 'undefined' && currentUser && !currentUser._p) ? currentUser : null;
+  }
+  function fmtTime(iso) {
+    if (!iso) return '';
+    try {
+      var d = new Date(iso);
+      return d.toLocaleDateString('ro-RO', { day: '2-digit', month: '2-digit' }) + ' ' +
+        d.toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+  function branchLabel(id) {
+    var b = (D().BRANCHES || []).find(function (x) { return x.id === id; });
+    return b ? (b.icon + ' ' + b.name) : (id || 'MAI / General');
+  }
+
+  var state = {
+    isAdmin: false,
+    myAccess: null,
+    adminAlerts: 0,
+    pendingCount: 0,
+    unreadUser: 0,
+    myMessages: [],
+    adminRequests: [],
+    adminFilter: 'pending',
+    selectedReqUserId: null,
+    adminMessages: [],
+    adminCodes: [],
+    adminSubView: 'requests', // 'requests' | 'codes'
+    rtChannel: null,
+    rtBoundUserId: null
+  };
+
+  /* ---------- Notificări & Sincronizare Supabase ---------- */
+  function notifyDesktop(title, body) {
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body: body, icon: 'icon-192.png' });
+      }
+    } catch (e) {}
+  }
+
+  function updateNavBadge() {
+    var link = $('nav-operativ');
+    if (!link) return;
+    var verified = window.OperativeModule && OperativeModule.isVerified();
+    var badgeCount = state.isAdmin ? state.adminAlerts : (state.unreadUser || 0);
+    var html = '🛡️ Operativ';
+    if (!verified) html += ' <span class="op-nav-lock" aria-hidden="true">🔒</span>';
+    if (badgeCount > 0) html += ' <span class="op-nav-alert" title="Cereri sau mesaje necitite">' + badgeCount + '</span>';
+    link.innerHTML = html;
+    link.style.display = '';
+    var sec = $('sec-operativ');
+    if (sec) sec.classList.remove('op-locked');
+  }
+
+  async function refreshStatus(quiet) {
+    var sb = getSb(), u = getUser();
+    if (!sb || !u) {
+      state.isAdmin = false;
+      state.myAccess = null;
+      state.adminAlerts = 0;
+      state.pendingCount = 0;
+      state.unreadUser = 0;
+      stopRealtime();
+      updateNavBadge();
+      return;
+    }
+    try {
+      var r = await sb.rpc('get_operative_my_status');
+      if (r.error) throw r.error;
+      var d = r.data || {};
+      var prevAlerts = state.adminAlerts;
+      state.isAdmin = !!d.is_admin;
+      state.myAccess = d.access || null;
+      state.adminAlerts = Number(d.admin_alerts) || 0;
+      state.pendingCount = Number(d.pending_count) || 0;
+      state.unreadUser = (d.access && Number(d.access.unread_user)) || 0;
+
+      if ((state.isAdmin || (state.myAccess && state.myAccess.approved)) && window.OperativeModule) {
+        if (!OperativeModule.isVerified()) {
+          OperativeModule.grantVerified({
+            verified: true,
+            method: state.isAdmin ? 'admin' : 'supabase',
+            branch: (state.myAccess && state.myAccess.branch) || 'all',
+            label: state.isAdmin ? 'Administrator Pontaj Ture' : ((state.myAccess && state.myAccess.note) || 'Cont aprobat'),
+            verifiedAt: (state.myAccess && state.myAccess.updated_at) || new Date().toISOString()
+          });
+          if (!quiet && typeof uiToast === 'function') {
+            uiToast(state.isAdmin ? '👑 Conectat ca Administrator — Modulul Operativ și Panoul Admin sunt active.' : '🛡️ Accesul Operativ a fost aprobat și salvat offline!', 'ok');
+          }
+        }
+      }
+
+      if (state.isAdmin && state.adminAlerts > prevAlerts && !quiet) {
+        var msg = '🔔 Ai ' + state.adminAlerts + (state.adminAlerts === 1 ? ' cerere/mesaj nou' : ' cereri/mesaje noi') + ' în Modulul Operativ → Admin.';
+        if (typeof uiToast === 'function') uiToast(msg, 'ok');
+        notifyDesktop('Pontaj Ture — Modul Operativ', msg);
+      }
+
+      startRealtime(u.id);
+      updateNavBadge();
+      if (document.body.dataset.activeView === 'operativ' && window.OperativeModule) {
+        OperativeModule.render();
+      }
+    } catch (e) {
+      updateNavBadge();
+    }
+  }
+
+  function stopRealtime() {
+    var sb = getSb();
+    if (state.rtChannel && sb) {
+      try { sb.removeChannel(state.rtChannel); } catch (e) {}
+    }
+    state.rtChannel = null;
+    state.rtBoundUserId = null;
+  }
+
+  function startRealtime(uid) {
+    var sb = getSb();
+    if (!sb || typeof sb.channel !== 'function' || state.rtBoundUserId === uid) return;
+    stopRealtime();
+    state.rtBoundUserId = uid;
+    try {
+      state.rtChannel = sb.channel('operative-live-' + uid)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'operative_access' }, function () {
+          refreshStatus(false);
+          if (state.isAdmin && document.body.dataset.activeView === 'operativ') loadAdminData();
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'operative_messages' }, function (payload) {
+          var row = payload && payload.new;
+          if (!row) return;
+          if (state.isAdmin && row.sender_role === 'user') {
+            refreshStatus(false);
+            if (state.selectedReqUserId === row.request_user_id) loadMessages(row.request_user_id, true);
+            if (document.body.dataset.activeView === 'operativ') loadAdminData();
+          } else if (!state.isAdmin && row.request_user_id === uid && row.sender_role === 'admin') {
+            if (typeof uiToast === 'function') uiToast('💬 Mesaj nou de la Administrator în Modulul Operativ!', 'ok');
+            notifyDesktop('Pontaj Ture — Răspuns Administrator', row.body);
+            refreshStatus(true);
+            loadMessages(uid, false);
+          }
+        })
+        .subscribe();
+    } catch (e) {}
+  }
+
+  async function loadMessages(requestUserId, isAdminView) {
+    var sb = getSb();
+    if (!sb || !requestUserId) return;
+    try {
+      var r = await sb.from('operative_messages')
+        .select('id,request_user_id,sender_role,body,created_at')
+        .eq('request_user_id', requestUserId)
+        .order('created_at', { ascending: true })
+        .limit(80);
+      if (r.error) throw r.error;
+      if (isAdminView) {
+        state.adminMessages = r.data || [];
+        renderAdminChatBox();
+      } else {
+        state.myMessages = r.data || [];
+        renderUserChatBox();
+      }
+      sb.rpc('mark_operative_read', { p_request_user_id: requestUserId }).then(function () {
+        if (!isAdminView) state.unreadUser = 0;
+        updateNavBadge();
+      });
+    } catch (e) {}
+  }
+
+  /* ---------- 1. Ecran Prezentare cu Lacăt + Formular Verificare + Chat Privat ---------- */
+  function renderLockedShowcase(host) {
+    var u = getUser();
+    var acc = state.myAccess;
+    var hasReq = !!(acc && (acc.status === 'pending' || acc.status === 'rejected'));
+
+    var featureCards = [
+      ['⚖️', 'Legislație & Fapte Contravenționale (Offline)', '30+ articole filtrate pe arme (Poliția de Frontieră, Rutieră, Ordine Publică, Jandarmerie, ISU, OG 2/2001), competențe, regulă minor, cuantum + ½ în 15 zile și link oficial legislatie.just.ro.'],
+      ['📝', 'Wizard Proces-Verbal (5 pași · 3 exemplare A4)', 'Modele completate și albe/necompletate pe arme (inclusiv model IGPF cu Înștiințare de plată + Dovadă), concurs de contravenții, slider amendă și validator anti-nulitate OG 2/2001.'],
+      ['🪪', 'Scanare locală CI / Pașaport (MRZ) & CNP', 'Extrage automat nume, serie/număr, cetățenie și CNP 100% local pe dispozitiv, cu detecție automată contravenient minor. Zero date personale salvate în cloud.'],
+      ['📋', 'Proceduri Operative pe Arme (Offline)', 'Checklist-uri operative de intervenție și control pe teren, disponibile fără conexiune la internet.'],
+      ['🌐', 'Hub Verificări (Offline + Web Verificări)', 'Decodoare offline CNP / VIN / MRZ + acces rapid către RAR ITP, AIDA RCA, TollRo Rovinietă, IGPR Auto Furate, Persoane Urmărite și PRADO UE.']
+    ].map(function (f) {
+      return '<div class="op-teaser-card">' +
+        '<div class="op-teaser-head"><span class="op-teaser-ico">' + f[0] + '</span><b>' + esc(f[1]) + '</b><span class="op-lock-pill">🔒 Verificat</span></div>' +
+        '<p>' + esc(f[2]) + '</p>' +
+      '</div>';
+    }).join('');
+
+    var verifyRightHtml = '';
+    if (!u) {
+      verifyRightHtml =
+        '<p class="hint" style="margin:0 0 10px">Pentru a solicita verificarea și a discuta în <b>chat privat</b> cu administratorul, conectează-te sau creează un cont gratuit (durează 30 de secunde).</p>' +
+        '<button type="button" class="mini-btn primary" id="op-lock-login">👤 Conectează-te / Creează cont pentru verificare</button>' +
+        '<p class="hint" style="margin:10px 0 0;font-size:11.5px">După aprobare, accesul se salvează local pe dispozitiv și funcționează și <b>100% offline</b>.</p>';
+    } else if (!hasReq) {
+      verifyRightHtml =
+        '<p class="hint" style="margin:0 0 8px">Conectat ca <b>' + esc(u.email) + '</b>. Completează cererea de mai jos — administratorul primește notificare imediat și poți continua în chat privat pentru confirmare.</p>' +
+        '<div class="op-form-grid">' +
+          '<label>Armă / Structură' +
+            '<select id="opr-branch">' +
+              (D().BRANCHES || []).filter(function (b) { return b.id !== 'all'; }).map(function (b) {
+                return '<option value="' + b.id + '">' + b.icon + ' ' + esc(b.name) + '</option>';
+              }).join('') +
+            '</select>' +
+          '</label>' +
+          '<label>Grad / Nume orientativ<input type="text" id="opr-name" maxlength="100" placeholder="ex. Ag. Popescu A." /></label>' +
+          '<label>Structură / Unitate (opțional)<input type="text" id="opr-unit" maxlength="100" placeholder="ex. IPJ / SPF / IJJ / ISU…" /></label>' +
+          '<label>Contact pentru verificare (WhatsApp / Tel / Email)<input type="text" id="opr-contact" maxlength="140" placeholder="ex. email instituțional sau nr. WhatsApp" /></label>' +
+          '<label class="full">Mesaj către administrator (fără date clasificate sau CNP!)' +
+            '<textarea id="opr-msg" rows="2" placeholder="Salut! Doresc acces la Modulul Operativ — putem confirma prin…"></textarea>' +
+          '</label>' +
+        '</div>' +
+        '<div class="row wrap-row" style="gap:8px;margin-top:8px">' +
+          '<button type="button" class="mini-btn primary" id="opr-submit">📩 Trimite cererea & Deschide chat privat</button>' +
+        '</div>' +
+        '<div id="opr-status" class="hint" style="margin:6px 0 0"></div>';
+    } else {
+      var stCls = acc.status === 'rejected' ? 'err' : 'warn';
+      var stTxt = acc.status === 'rejected'
+        ? '❌ Cererea anterioară nu a fost aprobată momentan. Poți răspunde administratorului mai jos pentru clarificări.'
+        : '⏳ Cererea ta de verificare este în așteptare. Administratorul a fost notificat — folosește chatul privat de mai jos pentru detalii de confirmare.';
+      verifyRightHtml =
+        '<div class="op-alert ' + stCls + '" style="margin-bottom:8px">' + stTxt +
+          (acc.admin_note ? ('<br><b>Notă administrator:</b> ' + esc(acc.admin_note)) : '') +
+        '</div>' +
+        '<div class="op-chat-wrap">' +
+          '<div class="op-chat-head"><b>💬 Chat privat cu Administratorul</b><button type="button" class="mini-btn" id="opr-recheck">↻ Verifică aprobarea</button></div>' +
+          '<div id="op-user-chat-log" class="op-chat-log"><p class="hint">Se încarcă conversația…</p></div>' +
+          '<div class="op-chat-send">' +
+            '<input type="text" id="op-user-chat-in" maxlength="1500" placeholder="Scrie un mesaj privat către administrator…" />' +
+            '<button type="button" class="mini-btn primary" id="op-user-chat-go">Trimite</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    host.innerHTML =
+      '<div class="op-showcase">' +
+        '<div class="op-hero-lock">' +
+          '<div class="op-hero-badge">🛡️ Acces restricționat · Personal verificat (MAI / ANP / Structuri)</div>' +
+          '<h2>Modul Operativ — Legislație Offline, Wizard PV & Verificări</h2>' +
+          '<p>Uneltele operative de mai jos sunt vizibile ca prezentare, însă <b>conținutul real este protejat și accesibil doar personalului verificat</b>. După activare prin cod sau aprobare de la administrator, totul funcționează <b>100% offline</b> direct pe telefon sau PC.</p>' +
+        '</div>' +
+        '<div class="op-teaser-grid">' + featureCards + '</div>' +
+        '<div class="op-unlock-grid">' +
+          '<div class="op-wiz-card">' +
+            '<h3>🔑 1. Ai deja un cod de acces?</h3>' +
+            '<p class="hint" style="margin:0">Introdu codul primit de la administrator (se validează securizat în Supabase, apoi rămâne activ offline pe acest dispozitiv).</p>' +
+            '<div class="row wrap-row" style="gap:8px">' +
+              '<input type="text" id="op-inline-code" class="grow" placeholder="ex. MAI-XXXX-2026" autocomplete="off" style="min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-main);font-weight:700;text-transform:uppercase" />' +
+              '<button type="button" class="mini-btn primary" id="op-inline-redeem">🔓 Activează</button>' +
+            '</div>' +
+            '<div id="op-inline-msg" class="hint" style="margin:0"></div>' +
+          '</div>' +
+          '<div class="op-wiz-card">' +
+            '<h3>💬 2. Solicită verificare & Chat privat</h3>' +
+            verifyRightHtml +
+          '</div>' +
+        '</div>' +
+        '<p class="hint" style="margin:4px 0 0;font-size:11.5px;text-align:center"><b>Disclaimer:</b> Pontaj Ture este o aplicație independentă și NU reprezintă MAI, Poliția Română, Poliția de Frontieră, Jandarmeria, ISU sau ANP. Nu introduceți date clasificate în formularul de contact.</p>' +
+      '</div>';
+
+    // Bind Activare cu cod inline
+    var rbtn = $('op-inline-redeem');
+    if (rbtn) rbtn.onclick = async function () {
+      var code = ($('op-inline-code').value || '').trim();
+      var mEl = $('op-inline-msg');
+      if (!code) { mEl.textContent = '⚠ Introdu codul de acces.'; mEl.style.color = '#d93838'; return; }
+      var sb = getSb();
+      if (!sb) { mEl.textContent = '⚠ Necesită conexiune la internet pentru prima activare.'; mEl.style.color = '#d93838'; return; }
+      mEl.textContent = 'Se verifică codul…'; mEl.style.color = '';
+      try {
+        var r = await sb.rpc('redeem_operative_code', { p_code: code });
+        if (r.error) throw r.error;
+        var d = r.data || {};
+        if (!d.ok) { mEl.textContent = '⚠ ' + (d.error || 'Cod invalid.'); mEl.style.color = '#d93838'; return; }
+        if (window.OperativeModule) {
+          OperativeModule.grantVerified({ verified: true, method: 'code', branch: d.branch || 'mai', label: d.label || 'Verificat', verifiedAt: d.verified_at || new Date().toISOString() });
+          if (typeof uiToast === 'function') uiToast('🛡️ Modulul Operativ a fost activat! Funcționează acum și offline.', 'ok');
+          OperativeModule.render();
+        }
+        updateNavBadge();
+      } catch (err) {
+        mEl.textContent = '⚠ Eroare: ' + (err && err.message ? err.message : 'verifică conexiunea.');
+        mEl.style.color = '#d93838';
+      }
+    };
+
+    var lbtn = $('op-lock-login');
+    if (lbtn) lbtn.onclick = function () { if (typeof openAccountModal === 'function') openAccountModal(); };
+
+    var subBtn = $('opr-submit');
+    if (subBtn) subBtn.onclick = async function () {
+      var sb = getSb();
+      var stEl = $('opr-status');
+      if (!sb || !getUser()) { stEl.textContent = '⚠ Conectează-te întâi în cont.'; stEl.style.color = '#d93838'; return; }
+      var msg = ($('opr-msg').value || '').trim();
+      var contact = ($('opr-contact').value || '').trim();
+      if (!msg && !contact) { stEl.textContent = '⚠ Completează o metodă de contact sau un scurt mesaj pentru administrator.'; stEl.style.color = '#d93838'; return; }
+      subBtn.disabled = true;
+      stEl.textContent = 'Se trimite cererea…'; stEl.style.color = '';
+      try {
+        var r = await sb.rpc('submit_operative_request', {
+          p_branch: $('opr-branch').value || 'mai',
+          p_full_name: ($('opr-name').value || '').trim(),
+          p_unit: ($('opr-unit').value || '').trim(),
+          p_contact_info: contact,
+          p_message: msg || ('Solicit acces operativ (' + branchLabel($('opr-branch').value) + '). Contact: ' + contact)
+        });
+        if (r.error) throw r.error;
+        if (r.data && !r.data.ok) throw new Error(r.data.error || 'Eroare trimitere');
+        if (typeof uiToast === 'function') uiToast('📩 Cererea a fost trimisă administratorului! Poți scrie oricând în chatul privat.', 'ok');
+        await refreshStatus(true);
+        if (window.OperativeModule) OperativeModule.render();
+      } catch (err) {
+        subBtn.disabled = false;
+        stEl.textContent = '⚠ ' + (err && err.message ? err.message : 'Eroare conexiune.');
+        stEl.style.color = '#d93838';
+      }
+    };
+
+    var recheck = $('opr-recheck');
+    if (recheck) recheck.onclick = async function () {
+      await refreshStatus(false);
+      if (u) await loadMessages(u.id, false);
+      if (window.OperativeModule && !OperativeModule.isVerified() && typeof uiToast === 'function') {
+        uiToast('⏳ Cererea este încă în verificare. Vei fi notificat imediat ce administratorul o aprobă.', 'ok');
+      }
+    };
+
+    var uSend = $('op-user-chat-go'), uIn = $('op-user-chat-in');
+    if (uSend && uIn && u) {
+      var doSendUser = async function () {
+        var txt = (uIn.value || '').trim();
+        if (!txt) return;
+        uSend.disabled = true;
+        try {
+          var r = await getSb().rpc('send_operative_message', { p_request_user_id: u.id, p_body: txt });
+          if (r.error) throw r.error;
+          uIn.value = '';
+          await loadMessages(u.id, false);
+        } catch (err) {
+          if (typeof uiToast === 'function') uiToast('⚠ Eroare trimitere mesaj: ' + (err.message || ''), 'err');
+        }
+        uSend.disabled = false;
+      };
+      uSend.onclick = doSendUser;
+      uIn.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); doSendUser(); } };
+      loadMessages(u.id, false);
+    }
+  }
+
+  function renderUserChatBox() {
+    var log = $('op-user-chat-log');
+    if (!log) return;
+    if (!state.myMessages.length) {
+      log.innerHTML = '<p class="hint" style="margin:0">Nu există încă mesaje. Scrie-i administratorului mai jos.</p>';
+      return;
+    }
+    log.innerHTML = state.myMessages.map(function (m) {
+      var mine = m.sender_role === 'user';
+      return '<div class="op-msg ' + (mine ? 'mine' : 'theirs') + '">' +
+        '<div class="op-msg-meta">' + (mine ? 'Tu' : '👑 Administrator') + ' · ' + esc(fmtTime(m.created_at)) + '</div>' +
+        '<div class="op-msg-body">' + esc(m.body).replace(/\n/g, '<br>') + '</div>' +
+      '</div>';
+    }).join('');
+    log.scrollTop = log.scrollHeight;
+  }
+
+  /* ---------- 2. Panou Administrator (Cereri + Chat Privat + Manager Coduri) ---------- */
+  async function loadAdminData() {
+    var sb = getSb();
+    if (!sb || !state.isAdmin) return;
+    try {
+      var r1 = await sb.rpc('admin_list_operative_requests');
+      if (!r1.error && r1.data && r1.data.ok) {
+        state.adminRequests = r1.data.requests || [];
+        if (!state.selectedReqUserId && state.adminRequests.length) {
+          var firstOther = state.adminRequests.find(function (x) { return x.status === 'pending'; }) || state.adminRequests[0];
+          if (firstOther) state.selectedReqUserId = firstOther.user_id;
+        }
+      }
+      var r2 = await sb.rpc('admin_list_codes');
+      if (!r2.error && r2.data && r2.data.ok) {
+        state.adminCodes = r2.data.codes || [];
+      }
+      var host = $('op-admin-root');
+      if (host) paintAdminRoot(host);
+      if (state.selectedReqUserId && state.adminSubView === 'requests') {
+        loadMessages(state.selectedReqUserId, true);
+      }
+    } catch (e) {}
+  }
+
+  function renderAdminTabHtml() {
+    if (!state.isAdmin) {
+      return '<div class="op-wiz-card"><p class="hint">Acces rezervat administratorilor.</p></div>';
+    }
+    return '<div id="op-admin-root" class="op-admin-root"><p class="hint">Se încarcă Panoul Administrator…</p></div>';
+  }
+
+  function paintAdminRoot(host) {
+    if (!host) return;
+    var pendingN = state.adminRequests.filter(function (r) { return r.status === 'pending'; }).length;
+    var subBar =
+      '<div class="row wrap-row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">' +
+        '<div class="seg" id="op-adm-sub">' +
+          '<button type="button" class="' + (state.adminSubView === 'requests' ? 'on' : '') + '" data-asub="requests">📬 Cereri & Chat' + (pendingN ? (' (' + pendingN + ')') : '') + '</button>' +
+          '<button type="button" class="' + (state.adminSubView === 'codes' ? 'on' : '') + '" data-asub="codes">🔑 Coduri de Acces (' + state.adminCodes.length + ')</button>' +
+        '</div>' +
+        '<button type="button" class="mini-btn" id="op-adm-refresh">↻ Reîmprospătează</button>' +
+      '</div>';
+
+    if (state.adminSubView === 'codes') {
+      var rows = state.adminCodes.length ? state.adminCodes.map(function (c) {
+        return '<tr>' +
+          '<td><b>' + esc(c.label || 'Cod') + '</b></td>' +
+          '<td>' + esc(branchLabel(c.branch)) + '</td>' +
+          '<td>' + c.uses_count + (c.max_uses ? (' / ' + c.max_uses) : ' / ∞') + '</td>' +
+          '<td><span class="op-st-pill ' + (c.active ? 'approved' : 'rejected') + '">' + (c.active ? 'Activ' : 'Dezactivat') + '</span></td>' +
+          '<td><button type="button" class="mini-btn" data-toggle-code="' + c.id + '" data-next="' + (c.active ? '0' : '1') + '">' + (c.active ? 'Dezactivează' : 'Reactivează') + '</button></td>' +
+        '</tr>';
+      }).join('') : '<tr><td colspan="5" class="hint">Nu există coduri create.</td></tr>';
+
+      host.innerHTML = subBar +
+        '<div class="op-wiz-card">' +
+          '<h3>🔑 Generează cod de acces nou (fără SQL)</h3>' +
+          '<p class="hint" style="margin:0">Poți genera un cod de unică folosință (max 1 utilizare) pentru un coleg anume sau un cod de echipă (ex. 20 utilizări). Codurile sunt salvate securizat cu hash SHA-256 în Supabase.</p>' +
+          '<div class="op-form-grid">' +
+            '<label>Cod de acces' +
+              '<div class="row" style="gap:6px"><input type="text" id="adm-new-code" placeholder="ex. IGPF-8492" style="text-transform:uppercase;font-weight:800" /><button type="button" class="mini-btn" id="adm-gen-rnd" title="Generează cod aleator">🎲</button></div>' +
+            '</label>' +
+            '<label>Armă implicită' +
+              '<select id="adm-new-branch">' +
+                (D().BRANCHES || []).map(function (b) { return '<option value="' + b.id + '">' + b.icon + ' ' + esc(b.name) + '</option>'; }).join('') +
+              '</select>' +
+            '</label>' +
+            '<label>Etichetă (doar pentru tine)<input type="text" id="adm-new-label" placeholder="ex. Coleg SPF Nădlac / Echipă Rutieră" maxlength="80" /></label>' +
+            '<label>Limită utilizări (gol = nelimitat)<input type="number" id="adm-new-max" min="1" max="500" placeholder="ex. 1 sau 10" /></label>' +
+          '</div>' +
+          '<div class="row wrap-row" style="gap:8px">' +
+            '<button type="button" class="mini-btn primary" id="adm-create-code">+ Creează codul</button>' +
+            '<span id="adm-code-msg" class="hint" style="margin:0"></span>' +
+          '</div>' +
+          '<div style="overflow-x:auto;margin-top:8px">' +
+            '<table class="ys-tbl"><thead><tr><th>Etichetă</th><th>Armă</th><th>Utilizări</th><th>Statut</th><th>Acțiune</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+          '</div>' +
+        '</div>';
+
+      bindAdminCommon(host);
+      var rnd = $('adm-gen-rnd');
+      if (rnd) rnd.onclick = function () {
+        var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        var part = '';
+        for (var i = 0; i < 6; i++) part += chars[Math.floor(Math.random() * chars.length)];
+        $('adm-new-code').value = 'MAI-' + part;
+      };
+      var cbtn = $('adm-create-code');
+      if (cbtn) cbtn.onclick = async function () {
+        var code = ($('adm-new-code').value || '').trim().toUpperCase();
+        var msgEl = $('adm-code-msg');
+        if (code.length < 5) { msgEl.textContent = '⚠ Codul trebuie să aibă minim 5 caractere.'; msgEl.style.color = '#d93838'; return; }
+        var maxV = $('adm-new-max').value ? Number($('adm-new-max').value) : null;
+        try {
+          var r = await getSb().rpc('admin_create_code', {
+            p_code: code,
+            p_branch: $('adm-new-branch').value || 'mai',
+            p_label: ($('adm-new-label').value || '').trim() || ('Cod ' + code),
+            p_max_uses: maxV
+          });
+          if (r.error) throw r.error;
+          if (r.data && !r.data.ok) throw new Error(r.data.error);
+          try { await navigator.clipboard.writeText(code); } catch (e) {}
+          if (typeof uiToast === 'function') uiToast('✓ Cod creat și copiat: ' + code, 'ok');
+          await loadAdminData();
+        } catch (err) {
+          msgEl.textContent = '⚠ ' + (err && err.message ? err.message : 'Eroare creare cod.');
+          msgEl.style.color = '#d93838';
+        }
+      };
+      host.querySelectorAll('[data-toggle-code]').forEach(function (b) {
+        b.onclick = async function () {
+          await getSb().rpc('admin_toggle_code', { p_id: Number(b.dataset.toggleCode), p_active: b.dataset.next === '1' });
+          await loadAdminData();
+        };
+      });
+      return;
+    }
+
+    // Sub-view: Cereri & Chat Privat
+    var filtered = state.adminRequests.filter(function (r) {
+      if (state.adminFilter === 'all') return true;
+      return r.status === state.adminFilter;
+    });
+    var sel = state.adminRequests.find(function (r) { return r.user_id === state.selectedReqUserId; }) || filtered[0] || null;
+    if (sel) state.selectedReqUserId = sel.user_id;
+
+    var filterBar = '<div class="row wrap-row" style="gap:6px;margin-bottom:8px">' +
+      [['pending', '⏳ În așteptare'], ['approved', '✅ Aprobate'], ['rejected', '❌ Respinse'], ['all', 'Toate']].map(function (f) {
+        var cnt = f[0] === 'all' ? state.adminRequests.length : state.adminRequests.filter(function (x) { return x.status === f[0]; }).length;
+        return '<button type="button" class="mini-btn' + (state.adminFilter === f[0] ? ' primary' : '') + '" data-afilt="' + f[0] + '">' + f[1] + ' (' + cnt + ')</button>';
+      }).join('') +
+    '</div>';
+
+    var listHtml = filtered.length ? filtered.map(function (r) {
+      var active = sel && sel.user_id === r.user_id;
+      return '<button type="button" class="op-req-item' + (active ? ' on' : '') + '" data-sel-req="' + esc(r.user_id) + '">' +
+        '<div class="op-req-top"><b>' + esc(r.full_name || r.email || 'Utilizator') + '</b>' +
+          '<span class="op-st-pill ' + esc(r.status) + '">' + (r.status === 'approved' ? 'Aprobat' : (r.status === 'rejected' ? 'Respins' : 'În așteptare')) + '</span>' +
+          (r.unread_admin > 0 ? ('<span class="op-nav-alert">' + r.unread_admin + '</span>') : '') +
+        '</div>' +
+        '<div class="op-req-sub">' + esc(r.email || '') + ' · ' + esc(branchLabel(r.branch)) + '</div>' +
+        (r.last_message ? ('<div class="op-req-prev">„' + esc(r.last_message.slice(0, 75)) + '”</div>') : '') +
+      '</button>';
+    }).join('') : '<p class="hint" style="margin:8px">Nicio cerere în această categorie.</p>';
+
+    var detailHtml = sel ? (
+      '<div class="op-adm-det-head">' +
+        '<div>' +
+          '<h3>' + esc(sel.full_name || sel.email || 'Solicitant') + '</h3>' +
+          '<div class="hint" style="margin:2px 0 0">Email: <b>' + esc(sel.email || '—') + '</b> · Armă: <b>' + esc(branchLabel(sel.branch)) + '</b>' +
+            (sel.unit ? (' · Unitate: <b>' + esc(sel.unit) + '</b>') : '') +
+            (sel.contact_info ? ('<br>Contact verificare: <b>' + esc(sel.contact_info) + '</b>') : '') +
+          '</div>' +
+        '</div>' +
+        '<span class="op-st-pill ' + esc(sel.status) + '">' + (sel.status === 'approved' ? '✅ Aprobat' : (sel.status === 'rejected' ? '❌ Respins' : '⏳ În așteptare')) + '</span>' +
+      '</div>' +
+      '<div class="op-adm-actions">' +
+        '<input type="text" id="adm-dec-note" class="grow" placeholder="Notă / mesaj opțional la decizie…" value="' + esc(sel.admin_note || '') + '" />' +
+        '<button type="button" class="mini-btn primary" id="adm-approve">✅ Aprobă accesul</button>' +
+        '<button type="button" class="mini-btn danger" id="adm-reject">❌ Respinge / Revocă</button>' +
+      '</div>' +
+      '<div class="op-chat-wrap">' +
+        '<div class="op-chat-head"><b>💬 Chat privat 1-la-1 cu solicitantul</b><small class="hint" style="margin:0">Doar tu și solicitantul vedeți această conversație</small></div>' +
+        '<div id="op-adm-chat-log" class="op-chat-log"><p class="hint">Se încarcă mesajele…</p></div>' +
+        '<div class="op-chat-send">' +
+          '<input type="text" id="op-adm-chat-in" maxlength="1500" placeholder="Scrie un mesaj de verificare (ex. solicitare confirmare)…" />' +
+          '<button type="button" class="mini-btn primary" id="op-adm-chat-go">Trimite</button>' +
+        '</div>' +
+      '</div>'
+    ) : '<div class="op-wiz-card"><p class="hint">Selectează o cerere din stânga pentru a vedea detaliile și chatul privat.</p></div>';
+
+    host.innerHTML = subBar + filterBar +
+      '<div class="op-adm-split">' +
+        '<div class="op-req-list">' + listHtml + '</div>' +
+        '<div class="op-adm-detail">' + detailHtml + '</div>' +
+      '</div>';
+
+    bindAdminCommon(host);
+    host.querySelectorAll('[data-afilt]').forEach(function (b) {
+      b.onclick = function () { state.adminFilter = b.dataset.afilt; paintAdminRoot(host); };
+    });
+    host.querySelectorAll('[data-sel-req]').forEach(function (b) {
+      b.onclick = function () {
+        state.selectedReqUserId = b.dataset.selReq;
+        paintAdminRoot(host);
+        loadMessages(state.selectedReqUserId, true);
+      };
+    });
+    if (sel) {
+      var ap = $('adm-approve'), rj = $('adm-reject');
+      if (ap) ap.onclick = async function () {
+        await getSb().rpc('admin_set_operative_status', {
+          p_user_id: sel.user_id, p_status: 'approved', p_branch: sel.branch || 'mai',
+          p_admin_note: ($('adm-dec-note').value || '').trim()
+        });
+        if (typeof uiToast === 'function') uiToast('✅ Accesul a fost APROBAT pentru ' + (sel.email || 'utilizator') + '!', 'ok');
+        await refreshStatus(true);
+        await loadAdminData();
+      };
+      if (rj) rj.onclick = async function () {
+        await getSb().rpc('admin_set_operative_status', {
+          p_user_id: sel.user_id, p_status: 'rejected', p_branch: sel.branch || 'mai',
+          p_admin_note: ($('adm-dec-note').value || '').trim()
+        });
+        if (typeof uiToast === 'function') uiToast('Acces revocat / cerere respinsă.', 'ok');
+        await refreshStatus(true);
+        await loadAdminData();
+      };
+      var aSend = $('op-adm-chat-go'), aIn = $('op-adm-chat-in');
+      if (aSend && aIn) {
+        var doSendAdm = async function () {
+          var txt = (aIn.value || '').trim();
+          if (!txt) return;
+          aSend.disabled = true;
+          try {
+            var r = await getSb().rpc('send_operative_message', { p_request_user_id: sel.user_id, p_body: txt });
+            if (r.error) throw r.error;
+            aIn.value = '';
+            await loadMessages(sel.user_id, true);
+          } catch (err) {
+            if (typeof uiToast === 'function') uiToast('⚠ Eroare mesaj: ' + (err.message || ''), 'err');
+          }
+          aSend.disabled = false;
+        };
+        aSend.onclick = doSendAdm;
+        aIn.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); doSendAdm(); } };
+      }
+      renderAdminChatBox();
+    }
+  }
+
+  function renderAdminChatBox() {
+    var log = $('op-adm-chat-log');
+    if (!log) return;
+    if (!state.adminMessages.length) {
+      log.innerHTML = '<p class="hint" style="margin:0">Nu există încă mesaje în această conversație.</p>';
+      return;
+    }
+    log.innerHTML = state.adminMessages.map(function (m) {
+      var mine = m.sender_role === 'admin';
+      return '<div class="op-msg ' + (mine ? 'mine' : 'theirs') + '">' +
+        '<div class="op-msg-meta">' + (mine ? '👑 Tu (Admin)' : 'Solicitant') + ' · ' + esc(fmtTime(m.created_at)) + '</div>' +
+        '<div class="op-msg-body">' + esc(m.body).replace(/\n/g, '<br>') + '</div>' +
+      '</div>';
+    }).join('');
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function bindAdminCommon(host) {
+    host.querySelectorAll('[data-asub]').forEach(function (b) {
+      b.onclick = function () { state.adminSubView = b.dataset.asub; paintAdminRoot(host); };
+    });
+    var ref = $('op-adm-refresh');
+    if (ref) ref.onclick = function () { refreshStatus(true); loadAdminData(); };
+  }
+
+  /* ---------- Inițializare & Hook pe Auth ---------- */
+  function init() {
+    updateNavBadge();
+    if (window.OperativeModule && OperativeModule.render) OperativeModule.render();
+    setTimeout(function () { refreshStatus(true); }, 1000);
+    var sb = getSb();
+    if (sb && sb.auth && typeof sb.auth.onAuthStateChange === 'function') {
+      sb.auth.onAuthStateChange(function (ev) {
+        if (ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED') setTimeout(function () { refreshStatus(false); }, 400);
+        if (ev === 'SIGNED_OUT') {
+          state.isAdmin = false; state.myAccess = null; state.adminAlerts = 0; state.unreadUser = 0;
+          stopRealtime(); updateNavBadge();
+          if (window.OperativeModule) OperativeModule.render();
+        }
+      });
+    }
+  }
+
+  window.OperativeAdmin = {
+    isAdmin: function () { return !!state.isAdmin; },
+    adminAlerts: function () { return state.adminAlerts || 0; },
+    refreshStatus: refreshStatus,
+    updateNavBadge: updateNavBadge,
+    renderLockedShowcase: renderLockedShowcase,
+    renderAdminTabHtml: renderAdminTabHtml,
+    loadAdminData: loadAdminData
+  };
+
+  if (document.readyState !== 'loading') init();
+  else document.addEventListener('DOMContentLoaded', init);
+})();

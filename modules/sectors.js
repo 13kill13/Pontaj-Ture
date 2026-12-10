@@ -24,15 +24,15 @@
       sarb: 'Munca în zile de repaus și sărbători legale se compensează cu timp liber; dacă nu se poate, se acordă majorarea prevăzută de Legea 153/2017 (100%).',
       co: 'Personal contractual: minimum 20 de zile lucrătoare (Codul Muncii). Funcționari publici: Codul administrativ și ordinele instituției.',
       legi: ['Legea-cadru 153/2017 privind salarizarea personalului plătit din fonduri publice', 'OUG 57/2019 – Codul administrativ', CM, 'Se discută o nouă lege a salarizării – verifică versiunea în vigoare.', COMMON_FISCAL] },
-    pol: { label: 'MAI – polițist', stat: 'fpss', prog: 'p12',
-      norma: 'Program normal de 8 ore/zi (40/săptămână); în structurile operative ture de 12/24–12/48, 24/48 sau altele stabilite prin ordin (Legea 360/2002 – Statutul polițistului).',
+    pol: { label: 'MAI – polițist', stat: 'fpss', prog: 'p3',
+      norma: 'Program de 8 ore/zi (40/săptămână) — cel mai frecvent în 3 schimburi (06–14 / 14–22 / 22–06) — sau ture operative de 12/24–12/48 ori 24/48, stabilite prin ordin (Legea 360/2002 – Statutul polițistului).',
       max: 'Limitele europene (48 h/săptămână, în medie) cu derogările pentru intervenții operative și situații neprevăzute.',
       noapte: 'Spor pentru orele de noapte conform Legii-cadru 153/2017 (22:00–06:00).',
       supl: MAI_SUPL, sarb: MAI_SARB,
       co: 'Concediu de odihnă și zile libere conform Statutului polițistului și ordinelor MAI.',
       legi: ['Legea 360/2002 – Statutul polițistului', 'Legea-cadru 153/2017', 'OUG (feb. 2025) privind plata muncii suplimentare a personalului MAI', 'Ordinele MAI de aplicare și regulamentul structurii'] },
     isu: { label: 'MAI – pompier / ISU', stat: 'mil', prog: 'p24',
-      norma: 'Program normal de 8 ore/zi sau ture 24/48 (aprox. 91–93 de ture pe an) ori 12/24–12/48. Fiecare inspectorat stabilește prin ordin cum se ponteză orele din tura de 24 h (în aplicație: Z 14 h, N 13 h – editabile).',
+      norma: 'Program normal de 8 ore/zi sau ture 24/48 (aprox. 91–93 de ture pe an) ori 12/24–12/48. Implicit aplicația folosește 12 h zi / 12 h noapte; dacă inspectoratul tău pontează altfel (ex. 14 h / 13 h sau 24 h), poți edita orele turelor din paletă (✎) sau din Studio.',
       max: 'Limitele europene (48 h/săptămână, în medie), cu derogările pentru situații de urgență.',
       noapte: 'Spor pentru orele de noapte conform Legii-cadru 153/2017 (22:00–06:00).',
       supl: MAI_SUPL, sarb: MAI_SARB,
@@ -54,21 +54,21 @@
       co: 'Concediu de odihnă conform Legii 293/2004 și ordinelor ANP.',
       legi: ['Legea 293/2004 – Statutul funcționarilor publici cu statut special din ANP', 'Legea-cadru 153/2017', 'OUG (feb. 2025) privind plata muncii suplimentare', 'Ordinele ANP și regulamentul unității'] },
     med: { label: 'Sănătate – medic', stat: 'cim', prog: 'pg',
-      norma: 'Normă de 7 ore/zi (35 h/săptămână) în medie; în spitale, activitate curentă de dimineață + gărzi (OMS 870/2004).',
-      max: 'Gărzile de 24 h sunt reglementate separat; după gardă urmează 24 de ore de repaus. Spitalele pot organiza gărzi de 12, 18 sau 24 de ore (ordin MS recent).',
+      norma: 'Normă de 7 ore/zi (35 h/săptămână) în medie, în 2 variante (OMS 870/2004 actualizat prin OMS 1.077/2026): 6h activitate curentă + gardă pentru completarea normei, sau 7h/zi.',
+      max: 'Gărzile de 24 h sunt reglementate separat; după gardă urmează repausul legal. Spitalele pot organiza gărzi de 12, 18 sau 24 de ore.',
       noapte: 'Gărzile se salarizează cu tarif orar; gărzile peste norma obligatorie se fac cu contract cu timp parțial.',
       supl: 'Orice activitate peste programul normal de 7 ore face parte din norma lunară; depășirea este temporară. Gărzile în afara normei se plătesc separat (Legea 153/2017, anexa II).',
       sarb: 'Garda în sărbători legale începe dimineața și durează 24 de ore; plata după anexa II la Legea 153/2017.',
       co: 'Concediu conform Codului Muncii și contractului; norma de gărzi se programează lunar.',
-      legi: ['Legea 95/2006 – reforma în domeniul sănătății', 'OMS 870/2004 – timpul de muncă în unitățile sanitare', 'Legea-cadru 153/2017, anexa II (sănătate)', CM] },
+      legi: ['Legea 95/2006 – reforma în domeniul sănătății', 'OMS 870/2004 actualizat prin OMS 1.077/2026 – timpul de muncă și gărzile', 'Legea-cadru 153/2017, anexa II (sănătate)', CM] },
     asis: { label: 'Sănătate – asistent medical / personal în ture', stat: 'cim', prog: 'p12',
-      norma: 'Ture de 8 ore cu 16 libere sau de 12 ore cu 24 libere (OMS 870/2004, art. 13); norma 7–8 ore/zi după funcție.',
+      norma: 'Conform OMS 870/2004 (art. 13) și OMS 1.077/2026: 8 ore/zi (3 schimburi 8/16 sau program de zi, cu gărzi/continuitate opționale) ori ture de 12 ore cu 24 libere. Norma este de regulă 8 ore/zi (sau 6–7 h în secții cu condiții speciale).',
       max: 'Limita europeană de 48 h/săptămână, ca medie pe perioada de referință.',
       noapte: 'Spor de noapte de 25%; anexa II la Legea 153/2017 poate prevedea în regimul 12/24 un spor de 15% în locul celui de noapte – verifică în fluturaș ce se aplică la unitatea ta.',
       supl: 'Compensate cu timp liber în 60 de zile (sectorul public); dacă nu e posibil, plătite cu sporul prevăzut de lege.',
       sarb: 'Timp liber corespunzător sau majorare conform Legii 153/2017.',
       co: 'Concediu conform Codului Muncii și contractului colectiv din sănătate.',
-      legi: ['OMS 870/2004', 'Legea-cadru 153/2017, anexa II', CM, 'Contractul colectiv de muncă din unitate'] },
+      legi: ['OMS 870/2004 actualizat prin OMS 1.077/2026', 'Legea-cadru 153/2017, anexa II', CM, 'Contractul colectiv de muncă din unitate'] },
     alt: { label: 'Alt domeniu în ture (transport, port, industrie, retail)', stat: 'cim', prog: 'p3',
       norma: 'Norma legală de 8 ore/zi și 40 ore/săptămână; programul în ture se stabilește prin contract și regulamentul intern.',
       max: 'Maximum 48 de ore/săptămână, ca medie pe perioada de referință (art. 114).',
@@ -87,10 +87,10 @@
   };
   var PROG = {
     p8:  { label: 'Program normal, 8 ore/zi, luni–vineri', pattern: '8/5-birou', note: 'Pontezi 8 ore/zi; norma lunii = zile lucrătoare × 8. În aplicație: tipul „8/5 birou”.' },
-    p12: { label: 'Ture de 12 ore (12/24 – 12/48)', pattern: '12/24-12/48', note: 'Cu 12 ore reale folosește „12 h zi + noapte”; dacă unitatea ponteză 14 h (zi) și 13 h (noapte), folosește 12/24–12/48 cu Z/N.' },
-    p24: { label: 'Tură de 24 ore (24/48)', pattern: '24/48', note: 'Câte ore se ponteză dintr-o tură de 24 h rezultă din ordinul unității (în aplicație 14 h zi / 13 h noapte, editabile în Setări → Calcul).' },
+    p12: { label: 'Ture de 12 ore (12/24 – 12/48)', pattern: '12/24-12/48', note: 'Implicit aplicația folosește 12 ore zi + 12 ore noapte. Dacă unitatea ta pontează altfel (ex. 14 h zi și 13 h noapte), editează orele turelor Z și N cu butonul ✎ din paletă sau din Studio de calcul.' },
+    p24: { label: 'Tură de 24 ore (24/48)', pattern: '24/48', note: 'Numărul de ore pontate dintr-o tură de 24 h depinde de ordinul unității (implicit 12 h zi / 12 h noapte, editabile liber din paletă ✎ sau Studio de calcul).' },
     p3:  { label: '3 schimburi de 8 ore (dimineață / după-amiază / noapte)', pattern: '8/3-rotativ', note: 'Dimineață 06–14, după-amiază 14–22, noapte 22–06; sporul de noapte se aplică orelor dintre 22:00 și 06:00.' },
-    pg:  { label: 'Normă + gărzi medicale', pattern: '24/48', note: 'Garda se marchează cu tura de 24 h (sau Z/N). Garda peste norma legală se plătește separat.' }
+    pg:  { label: 'Normă + gărzi medicale', pattern: '24/48', note: 'Garda se marchează cu tura G24 sau G12. Garda peste norma legală se plătește separat.' }
   };
   var ORDER = ['priv', 'bug', 'pol', 'isu', 'jand', 'anp', 'med', 'asis', 'alt'];
 
@@ -140,7 +140,7 @@
       row('Muncă de noapte', d.noapte) + row('Ore suplimentare', d.supl) + row('Zile libere legale lucrate', d.sarb) + row('Concediu de odihnă', d.co) +
       '<div class="sec-row"><b>Legislație relevantă</b><ul>' + d.legi.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>' +
       '<div class="sec-actions"><button class="mini-btn primary" id="sec-apply">Folosește programul în Generator</button><button class="mini-btn" id="sec-salary">Deschide Salariul</button></div>' +
-      '<p class="hint">Informativ, actualizat noiembrie 2026; nu înlocuiește consultanța juridică. Verifică mereu contractul colectiv, regulamentul intern și ordinele unității.</p></div>';
+      '<p class="hint">Verificat decembrie 2026 (HG 146/2026, OUG 89/2025, OMS 1.077/2026). Sărbătorile legale și norma lunară se actualizează automat pentru orice an; modificările legislative noi nu au un API oficial și sunt actualizate periodic în aplicație — verifică mereu contractul colectiv și ordinele unității.</p></div>';
     $('sec-apply').onclick = function () {
       var sel = $('tura-type');
       if (sel) { sel.value = p.pattern; sel.dispatchEvent(new Event('change')); }

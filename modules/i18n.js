@@ -24,7 +24,7 @@
 ['💰 Calculează salariul net (cu sporuri)','💰 Calculate net salary (with bonuses)','💰 Calcular salario neto (con pluses)'],['📱 Instalează aplicația (telefon și PC)','📱 Install the app (phone & PC)','📱 Instalar la app (móvil y PC)'],
 ['Despre aplicatie','About the app','Acerca de la aplicación'],['Cum funcționează?','How does it work?','¿Cómo funciona?'],['Funcționează pe telefon?','Does it work on phones?','¿Funciona en el móvil?'],['Se păstrează datele?','Is my data kept?','¿Se guardan los datos?'],
 ['🔔 Notificări pentru programul de ture','🔔 Shift notifications','🔔 Notificaciones de turnos'],['Setări','Settings','Ajustes'],['Aspect','Appearance','Apariencia'],['Pontaj','Time tracking','Fichaje'],['Tipuri de tură','Shift types','Tipos de turno'],
-['Categorii și culori','Categories & colors','Categorías y colores'],['Calcul','Calculation','Cálculo'],['Avansat','Advanced','Avanzado'],['Date','Data','Datos'],['Temă','Theme','Tema'],['Automat','Automatic','Automático'],['Luminos','Light','Claro'],['Întunecat','Dark','Oscuro'],
+['Grupe de ture (culori)','Shift groups (colors)','Grupos de turnos (colores)'],['Calcul','Calculation','Cálculo'],['Avansat','Advanced','Avanzado'],['Date','Data','Datos'],['Temă','Theme','Tema'],['Automat','Automatic','Automático'],['Luminos','Light','Claro'],['Întunecat','Dark','Oscuro'],
 ['Mărimea textului','Text size','Tamaño del texto'],['Mic','Small','Pequeño'],['Normal','Normal','Normal'],['Mare','Large','Grande'],['Compact','Compact','Compacto'],['Aerisit','Spacious','Espacioso'],['Animații','Animations','Animaciones'],
 ['Efecte și animații (ecran de pornire, apariții, tranziții)','Effects & animations (splash, reveals, transitions)','Efectos y animaciones (inicio, apariciones, transiciones)'],['Salt la pornire','On startup','Al iniciar'],
 ['Deschide mereu luna curentă','Always open the current month','Abrir siempre el mes actual'],['Altele','Other','Otros'],['Concediu de odihnă','Annual leave','Vacaciones anuales'],['Ore suplimentare','Overtime','Horas extra'],
@@ -39,7 +39,7 @@
 ['Punți / concediu sugerat','Bridge days / suggested leave','Puentes / vacaciones sugeridas'],['Concedii','Leave','Permisos'],['Detalii ziua','Day details','Detalles del día'],['Cu cât timp înainte de tură','How long before the shift','Cuánto antes del turno'],
 ['Arată în calendar','Show in calendar','Mostrar en el calendario'],['Ore / tură zi','Hours / day shift','Horas / turno de día'],['Ore / tură noapte','Hours / night shift','Horas / turno de noche'],['Mod afișare ore','Hour display','Formato de horas'],
 ['Română','Romanian','Rumano'],['English','English','Inglés'],['Español','Spanish','Español'],['Reîncarcă ultima versiune','Reload latest version','Recargar la última versión'],['Ture','Shifts','Turnos'],['Salariu pe ture (luna afișată)','Pay per shift (displayed month)','Pago por turno (mes mostrado)'],
-['Notificare de test','Test notification','Notificación de prueba'],['Zile pe an (norma ta)','Days per year','Días por año'],['Domeniul tău','Your sector','Tu sector'],['Zile CO pe an','Annual leave days','Días de vacaciones']
+['Notificare de test','Test notification','Notificación de prueba'],['Zile de concediu pe an','Annual leave days','Días de vacaciones al año'],['Domeniul tău','Your sector','Tu sector'],['Zile CO pe an','Annual leave days','Días de vacaciones']
   ];
   var DICT = { en: {}, es: {} };
   T.forEach(function (r) { DICT.en[r[0]] = r[1]; DICT.es[r[0]] = r[2]; });

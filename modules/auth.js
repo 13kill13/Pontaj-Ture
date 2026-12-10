@@ -101,7 +101,8 @@
         '<div class="acc-actions"><button class="auth-submit" id="acc-sync-btn">↻ Sincronizează acum</button><button class="auth-submit ghost" id="acc-logout">Deconectare</button></div>' +
         '<div id="auth-msg" class="auth-msg" hidden></div>' +
         '<details class="acc-box"><summary>Schimbă parola</summary><form id="auth-form" novalidate>' + pwField('auth-pass', 'Parolă nouă', 'new-password') + pwField('auth-pass2', 'Repetă parola nouă', 'new-password') + '<button class="auth-submit" type="submit">Schimbă parola</button></form></details>' +
-        '<details class="acc-box"><summary>Copie de siguranță</summary><p class="auth-sub">Un fișier JSON cu toate calendarele tale, independent de cont.</p><div class="acc-actions"><button class="auth-submit ghost" id="acc-export">📤 Exportă</button><button class="auth-submit ghost" id="acc-import">📥 Importă</button></div></details>';
+        '<details class="acc-box"><summary>Copie de siguranță</summary><p class="auth-sub">Un fișier JSON cu toate calendarele tale, independent de cont.</p><div class="acc-actions"><button class="auth-submit ghost" id="acc-export">📤 Exportă</button><button class="auth-submit ghost" id="acc-import">📥 Importă</button></div></details>' +
+        '<details class="acc-box"><summary>🛡️ Modul Operativ (MAI / structuri)</summary><p class="auth-sub">Legislație contravențională offline, Wizard PV pe arme, scanare CI/MRZ, proceduri și verificări — disponibil cu cod de acces sau aprobare manuală.</p><div class="acc-actions"><button class="auth-submit ghost" id="acc-op-btn">🔐 Gestionează accesul operativ</button></div></details>';
     }
     b.innerHTML = h;
     bind();
@@ -124,6 +125,7 @@
     var lo = $('acc-logout'); if (lo) lo.onclick = async function () { await doAccountLogout(); view = 'login'; pendingEmail = ''; render(); uiToast('Te-ai deconectat. Datele rămân pe acest dispozitiv.', 'ok'); };
     var ex = $('acc-export'); if (ex) ex.onclick = function () { exportBackup(); };
     var im = $('acc-import'); if (im) im.onclick = function () { close(); openImportModal(); };
+    var opb = $('acc-op-btn'); if (opb) opb.onclick = function () { close(); if (window.OperativeModule) OperativeModule.openAccessModal(); };
   }
 
   /* ---------- Acțiuni ---------- */
@@ -223,10 +225,12 @@
         setAccountStatus('Autentificare reușită, dar conflictul a rămas nerezolvat. Nu am înlocuit nicio versiune.', 'err');
         return;
       }
-      if (pick === 1) { localCloudDirty = true; await pushToSupabase(true); }
+      if (pick === 1) { localCloudDirty = true; await pushToSupabase(true, true); }
       else { await loadDataFromSupabase(user.id, true); }
     } else if (cloud) { await loadDataFromSupabase(user.id, true); }
-    else { await pushToSupabase(false); }
+    else { await pushToSupabase(false, true); }
+    if (window.OperativeModule && OperativeModule.syncSupabaseApproval) OperativeModule.syncSupabaseApproval(true);
+    if (window.OperativeAdmin && OperativeAdmin.refreshStatus) OperativeAdmin.refreshStatus(false);
     view = 'account'; render(); uiToast(okText, 'ok'); close();
   }
 

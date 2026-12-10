@@ -3,11 +3,8 @@
    Static app — no dependencies, everything saved in localStorage
    ========================================================= */
 
-// ---------- Real numbers (from the reference site) ----------
-const NORMA = {
-  2025: [168, 160, 168, 168, 160, 168, 184, 168, 176, 184, 160, 160],
-  2026: [144, 160, 176, 160, 160, 168, 184, 168, 176, 176, 160, 168],
-};
+// ---------- Norma lunară: calculată dinamic din calendar (28/29/30/31 zile, luni–vineri fără sărbători legale) ----------
+// Profilul din „Studio de calcul” poate defini propria formulă pentru Norma (ex. ZILE_LUCRATOARE * 8 sau * 7).
 
 // ---------- Zile libere (sursă publică: zilelibere.com + Codul Muncii) ----------
 // holidays-data.js (generat la build din holidays-data.json) pune datele pe window.
@@ -408,13 +405,13 @@ const MECHANICS = Object.assign({
 // ---------- Type catalogue ----------
 function builtinTypes() {
   return [
-    { id:'Z',    name:'Zi',            code:'Z',    hours:14, group:'shift', role:'work', builtin:true, cls:'zi',     category:TURE_CATEGORY,
-      clock:{start:'07:00',end:'21:00',split:false}, breakMin:0 },
-    { id:'N',    name:'Noapte',        code:'N',    hours:13, group:'shift', role:'work', builtin:true, cls:'noapte', category:TURE_CATEGORY,
-      clock:{start:'20:00',end:'09:00',split:false}, breakMin:0 },
+    { id:'Z',    name:'Zi',            code:'Z',    hours:12, group:'shift', role:'work', builtin:true, cls:'zi',     category:TURE_CATEGORY,
+      clock:{start:'07:00',end:'19:00',split:false}, breakMin:0 },
+    { id:'N',    name:'Noapte',        code:'N',    hours:12, group:'shift', role:'work', builtin:true, cls:'noapte', category:TURE_CATEGORY,
+      clock:{start:'19:00',end:'07:00',split:false}, breakMin:0 },
     { id:'L',    name:'Liber',         code:'L',    hours:0,  group:'shift', role:'rest', builtin:true, cls:'liber',  category:TURE_CATEGORY, blank:true },
     { id:'X',    name:'Tură liberă',   code:'X',    hours:0,  group:'shift', role:'free', builtin:true, cls:'liber', category:TURE_CATEGORY, blank:false, balanceMode:'cancel' },
-    { id:'R',    name:'Recuperare',    code:'R',    hours:13, group:'shift', role:'recup', balanceHours:13, builtin:true, cls:'rec',    category:TURE_CATEGORY },
+    { id:'R',    name:'Recuperare',    code:'R',    hours:12, group:'shift', role:'recup', balanceHours:12, builtin:true, cls:'rec',    category:TURE_CATEGORY },
     { id:'P',    name:'Pregătire',     code:'P',    hours:8,  group:'shift', role:'work', builtin:true, cls:'preg',   category:TURE_CATEGORY },
     { id:'Cont', name:'Continuitate',  code:'Cont.',hours:12, group:'shift', role:'work', builtin:true, cls:'cont',   category:TURE_CATEGORY },
     { id:'Psih', name:'Psihologic',    code:'Psih', hours:8,  group:'shift', role:'work', builtin:true, cls:'psih',   category:TURE_CATEGORY },
@@ -434,12 +431,12 @@ function builtinTypes() {
       clock:{start:'19:00',end:'07:00',split:false}, breakMin:0 },
     { id:'Sarb', name:'Sărbătoare',   code:'Săr',  hours:0,  group:'shift', builtin:true, cls:'ort',    category:'Sărbători' },
     // „TureZ” — altă categorie pentru TureZ(Zi), N(Noapte), L(Liber), R(Recuperare), P(Pregatire), Cont.(Continuitate), Psih(Psihologic).
-    { id:'TZ_TureZ', name:'TureZ',       code:'TureZ', hours:14, group:'shift', role:'work', builtin:true, cls:'zi',     category:TUREZ_CATEGORY,
-      clock:{start:'07:00',end:'21:00',split:false}, breakMin:0 },
-    { id:'TZ_Noapte', name:'Noapte',     code:'N',     hours:13, group:'shift', role:'work', builtin:true, cls:'noapte', category:TUREZ_CATEGORY,
-      clock:{start:'20:00',end:'09:00',split:false}, breakMin:0 },
+    { id:'TZ_TureZ', name:'TureZ',       code:'TureZ', hours:12, group:'shift', role:'work', builtin:true, cls:'zi',     category:TUREZ_CATEGORY,
+      clock:{start:'07:00',end:'19:00',split:false}, breakMin:0 },
+    { id:'TZ_Noapte', name:'Noapte',     code:'N',     hours:12, group:'shift', role:'work', builtin:true, cls:'noapte', category:TUREZ_CATEGORY,
+      clock:{start:'19:00',end:'07:00',split:false}, breakMin:0 },
     { id:'TZ_Liber',  name:'Liber',      code:'L',     hours:0,  group:'shift', role:'rest', builtin:true, cls:'liber',  category:TUREZ_CATEGORY, blank:true },
-    { id:'TZ_Recuperare', name:'Recuperare', code:'R', hours:13, group:'shift', role:'recup', balanceHours:13, builtin:true, cls:'rec',     category:TUREZ_CATEGORY },
+    { id:'TZ_Recuperare', name:'Recuperare', code:'R', hours:12, group:'shift', role:'recup', balanceHours:12, builtin:true, cls:'rec',     category:TUREZ_CATEGORY },
     { id:'TZ_Pregatire',  name:'Pregatire',  code:'P', hours:8,  group:'shift', builtin:true, cls:'preg',   category:TUREZ_CATEGORY },
     { id:'TZ_Cont',   name:'Continuitate', code:'Cont.', hours:12, group:'shift', role:'work', builtin:true, cls:'cont',  category:TUREZ_CATEGORY },
     { id:'TZ_Psih',   name:'Psihologic',   code:'Psih',  hours:8,  group:'shift', role:'work', builtin:true, cls:'psih',   category:TUREZ_CATEGORY },
@@ -456,7 +453,7 @@ const LEAVE_TYPES = [
 const STORAGE_KEY = 'ore-ture-state-v1';
 let state = loadState();
 let liveStateSig = null;   // ultima stare salvată văzută de sincronizarea automată
-let localCloudDirty = false; // există modificări locale care nu au ajuns încă în cloud
+let localCloudDirty = !!(state && state.pendingSync); // păstrează modificările offline peste reîncărcări
 let suppressCloudPush = false; // nu trimitem în cloud datele tocmai descărcate din cloud
 let cloudRealtimeChannel = null;
 let cloudPollTimer = null;
@@ -527,10 +524,15 @@ function openOvertimeDetail() {
 }
 function closeOvertimeDetail() {
   const m = document.getElementById('overtime-detail-modal');
-  if (m) m.style.display = 'none';
+  if (m) {
+    m.classList.remove('open');
+    m.style.display = 'none';
+  }
 }
 function backToAppFromOvertimeDetail() {
   closeOvertimeDetail();
+  if (typeof window.goToSection === 'function') window.goToSection('sec-calendar');
+  else window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function loadState() {
@@ -586,6 +588,16 @@ function normalizeCalendar(c) {
   c.types = (c.types || []).map(t => ({ category:'Altele', ...t }));
   // Turele de bază adăugate în versiuni noi apar și în calendarele salvate mai demult.
   if (!c.deletedTypes) c.deletedTypes = [];
+  if (!c.monthNormOverrides || typeof c.monthNormOverrides !== 'object') c.monthNormOverrides = {};
+  if (!Array.isArray(c.types)) c.types = [];
+  c.types.forEach(t => {
+    if (!t || typeof t !== 'object') return;
+    if (!t.id && t.code) t.id = String(t.code);
+    if (!t.code && t.id) t.code = String(t.id);
+    if (!t.name) t.name = t.code || t.id || 'Tură';
+    if (!t.category) t.category = TURE_CATEGORY;
+    if (t.hours == null || !Number.isFinite(Number(t.hours))) t.hours = 0;
+  });
   ensureCalc(c);
   builtinTypes().forEach(b => { if (!c.types.some(t => t.id === b.id) && !c.deletedTypes.includes(b.id)) c.types.push(b); });
   if (!c.prevOverride) c.prevOverride = {};
@@ -594,7 +606,7 @@ function normalizeCalendar(c) {
   if (!c.salary) c.salary = { brut:'', dep:0, sub26:false, pNoapte:25, pExtra:75, pWeekend:50, pLegal:100, platite:false };
   c.patternTypes = (c.patternTypes || []).filter(p => p && p.id && Array.isArray(p.zile) && p.zile.length);
   if (c.keepExisting == null) c.keepExisting = true;
-  if (c.currency == null) c.currency = (APK_MECHANICS && APK_MECHANICS.settings && APK_MECHANICS.settings.tipoMoneda) || '€';
+  if (c.currency == null) c.currency = 'lei';
   if (c.genScope == null) c.genScope = 'month';
   if (c.genStart == null) c.genStart = 1;
   c.categories = (c.categories && c.categories.length) ? c.categories : defaultCategories();
@@ -604,11 +616,11 @@ function normalizeCalendar(c) {
   });
   // The seven named shift codes live together in the "Ture" category.
   c.types.forEach(t => { if (BUILTIN_SHIFT_IDS.indexOf(t.id) !== -1) t.category = TURE_CATEGORY; });
-  // Setări scrise pentru Pontaj Ture (vezi MECHANICS.md §1).
-  if (c.language == null) c.language = (APK_MECHANICS && APK_MECHANICS.settings && APK_MECHANICS.settings.Idioma) || 'ro';
+  // Setări salvate separat pentru fiecare calendar.
+  if (c.language == null) c.language = 'ro';
   if (c.incomePerHour == null) c.incomePerHour = 0;
   if (c.badgeFont == null) c.badgeFont = 10;
-  if (c.tipoHoras == null) c.tipoHoras = (APK_MECHANICS && APK_MECHANICS.settings && APK_MECHANICS.settings.TipoHoras) || '0';
+  if (c.tipoHoras == null) c.tipoHoras = '0';
   if (c.autoCalc !== false && c.autoCalc !== true) c.autoCalc = true;
   if (c.defaultBreak == null) c.defaultBreak = 0;
   if (!c.formulaConfig) c.formulaConfig = formulaDefaults();
@@ -631,10 +643,8 @@ function normalizeCalendar(c) {
   // Zilele libere (L) dintr-un program generat: se păstrează doar ca informație
   // de afișare, ca celula să rămână complet goală (fără X, L, culoare sau text).
   c.blankDays = c.blankDays || {};
-  // Salariu pe tură (ca pe site-ul de referință)
   if (c.payPerShift === undefined) c.payPerShift = null;
   if (c.doubleMultiplier == null) c.doubleMultiplier = 2;
-  if (c.gameInvites == null) c.gameInvites = true;
   // Notificări pentru programul de ture (setare per calendar).
   c.notify = Object.assign({ enabled:false, lead:120, days:3, types:[], sound:true, todaySummary:true }, c.notify || {});
   c.notify.lead = Math.min(1440, Math.max(5, Number(c.notify.lead) || 120));
@@ -646,13 +656,15 @@ function normalizeCalendar(c) {
   refreshTypeClasses(c);
 }
 function saveState() {
+  if (!suppressCloudPush) {
+    state._rev = (Number(state._rev) || 0) + 1;
+    localCloudDirty = true;
+    state.pendingSync = true;
+  }
   const raw = JSON.stringify(state);
   localStorage.setItem(STORAGE_KEY, raw);
   liveStateSig = raw;   // scrierile locale nu trebuie reconstruite ca „străine” la focus
-  if (!suppressCloudPush) {
-    localCloudDirty = true;
-    if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
-  }
+  if (!suppressCloudPush && typeof scheduleCloudPush === 'function') scheduleCloudPush();
 }
 
 function makeCalendar(name) {
@@ -661,9 +673,9 @@ function makeCalendar(name) {
     id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
     name: name || 'Calendar nou',
     year: now.getFullYear(), month: now.getMonth(),
-    pattern: '12/24-12/48', customHours: 14,
+    pattern: '12/24-12/48', customHours: 12,
     patternTypes: [], keepExisting: true,
-    currency: (APK_MECHANICS && APK_MECHANICS.settings && APK_MECHANICS.settings.tipoMoneda) || '€',
+    currency: 'lei',
     genScope: 'month', genStart: 1,
     rangeFrom: { d:1, m:now.getMonth(), y:now.getFullYear() },
     rangeTo: { d:daysInMonth(now.getFullYear(), now.getMonth()), m:now.getMonth(), y:now.getFullYear() },
@@ -677,17 +689,18 @@ function makeCalendar(name) {
     assignments: {},
     dayDetails: {},
     blankDays: {},
+    compareWithId: '',
     view: 'month',
     filters: { legal:true, religios:true, vacanta:true, punte:true },
     holidaysUpdated: HOLIDAYS_DATA.updated || '',
     carry: {}, // 'YYYY-MM' -> { v: ore pentru luna următoare, manual: bool }
-    dayHours: 14, nightHours: 13,
+    dayHours: 12, nightHours: 12,
     sdslInclude: false,
-    payPerShift: null, doubleMultiplier: 2, gameInvites: true,
+    payPerShift: null, doubleMultiplier: 2,
     notify: { enabled:false, lead:120, days:3, types:[], sound:true, todaySummary:true },
-    language: (APK_MECHANICS && APK_MECHANICS.settings && APK_MECHANICS.settings.Idioma) || 'ro',
+    language: 'ro',
     incomePerHour: 0, badgeFont: 10,
-    tipoHoras: (APK_MECHANICS && APK_MECHANICS.settings && APK_MECHANICS.settings.TipoHoras) || '0',
+    tipoHoras: '0',
     autoCalc: true, defaultBreak: 0,
     noteBg: '#ffffff', noteText: '#1a1a1a', noteOpacity: 100,
   };
@@ -721,17 +734,33 @@ function carryIn(c, y, m) {
 }
 function carryOut(c, y, m) { return round2(carryRec(c, y, m).v); }
 
-function getNorma(year, month) {
-  const active = (typeof state !== 'undefined' && state && Array.isArray(state.calendars)) ? state.calendars.find(x => x.id === state.activeId) : null;
-  if (active && active.monthNormOverrides && active.monthNormOverrides[monthKey(year,month)] != null && Number.isFinite(Number(active.monthNormOverrides[monthKey(year,month)]))) return Number(active.monthNormOverrides[monthKey(year,month)]);
-  if (NORMA[year]) return NORMA[year][month];
-  let wd = 0;
-  const days = daysInMonth(year, month);
-  for (let d = 1; d <= days; d++) {
+function monthCalendarStats(year, month) {
+  const dim = daysInMonth(year, month);
+  let weekendN = 0, legalN = 0, legalWeekdayN = 0, workN = 0;
+  for (let d = 1; d <= dim; d++) {
     const dow = new Date(year, month, d).getDay();
-    if (dow !== 0 && dow !== 6 && !holidaysFor(year, month, d).some(h => h.cat === 'legal')) wd++;
+    const weekend = dow === 0 || dow === 6;
+    const legal = holidaysFor(year, month, d).some(h => h.cat === 'legal');
+    if (weekend) weekendN++;
+    if (legal) legalN++;
+    if (legal && !weekend) legalWeekdayN++;
+    if (!weekend && !legal) workN++;
   }
-  return wd * 8;
+  const nonWorkN = dim - workN;
+  return { dim, weekendN, legalN, legalWeekdayN, nonWorkN, workN, normaAuto: workN * 8 };
+}
+function manualNormaFor(c, year, month) {
+  if (!c || !c.monthNormOverrides) return 0;
+  const raw = c.monthNormOverrides[monthKey(year, month)];
+  if (raw == null || raw === '') return 0;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? round2(n) : 0;
+}
+function getNorma(year, month) {
+  const active = activeCalendarSafe();
+  const manual = manualNormaFor(active, year, month);
+  if (manual > 0) return manual;
+  return monthCalendarStats(year, month).normaAuto;
 }
 // "TipoHoras" from the original app: 0 = whole hours, 1 = hours with decimals.
 function fmtHours(v) {
@@ -751,11 +780,32 @@ function toggleTheme() {
 }
 
 // ---------- Rendering: calendars ----------
+function compareCalendar(c) {
+  c = c || cal();
+  if (!c || !c.compareWithId || c.compareWithId === c.id) return null;
+  return state.calendars.find(x => x.id === c.compareWithId) || null;
+}
+function renderCompareSelect() {
+  const sel = document.getElementById('compare-select');
+  if (!sel) return;
+  const c = cal();
+  const others = state.calendars.filter(x => x.id !== c.id);
+  const activeCmp = compareCalendar(c);
+  if (c.compareWithId && !activeCmp) c.compareWithId = '';
+  const firstLbl = activeCmp ? '✕ Oprește comparația' : '👥 Compară calendar…';
+  sel.innerHTML =
+    `<option value="">${firstLbl}</option>` +
+    others.map(o => `<option value="${o.id}" ${o.id === c.compareWithId ? 'selected' : ''}>👥 ${escapeHtml(o.name)}</option>`).join('') +
+    `<option value="__io__">⇄ Import / Export calendar coleg…</option>` +
+    `<option value="__new__">+ Calendar nou coleg / partener…</option>`;
+  sel.classList.toggle('active-cmp', !!activeCmp);
+}
 function renderCalendarSelect() {
   const sel = document.getElementById('calendar-select');
   sel.innerHTML = state.calendars.map(c =>
     `<option value="${c.id}" ${c.id === state.activeId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
   ).join('');
+  renderCompareSelect();
 }
 
 // ---------- Rendering: palettes ----------
@@ -808,15 +858,25 @@ function renderCategoryPanel() {
   const c = cal();
   const list = document.getElementById('cat-list');
   if (!list) return;
-  list.innerHTML = c.categories.map((cat, i) => `
-    <div class="cat-row">
-      <span class="cat-swatch" style="background:var(${clsVar(cat.cls)})"></span>
-      <input class="cat-name-input" data-i="${i}" value="${escapeHtml(cat.name)}" maxlength="30" title="Denumirea categoriei" />
-      <select class="color-select" data-i="${i}" title="Culoarea categoriei">
-        ${COLOR_OPTIONS.map(([v,n]) => `<option value="${v}" ${v === cat.cls ? 'selected' : ''}>${n}</option>`).join('')}
-      </select>
-      <button class="mini-btn danger" data-delcat="${i}" title="Șterge categoria">🗑</button>
-    </div>`).join('');
+  const allT = allTypesOf(c);
+  list.innerHTML = c.categories.map((cat, i) => {
+    const members = allT.filter(t => (t.category || 'Altele') === cat.name).map(t => t.code || t.id);
+    const memHtml = members.length
+      ? `<div class="cat-members">Ture în grupă: ${members.map(m => `<span class="cat-chip">${escapeHtml(m)}</span>`).join('')}</div>`
+      : '<div class="cat-members muted">Nicio tură atribuită încă acestei grupe.</div>';
+    return `
+    <div class="cat-row-wrap">
+      <div class="cat-row">
+        <span class="cat-swatch" style="background:var(${clsVar(cat.cls)})"></span>
+        <input class="cat-name-input" data-i="${i}" value="${escapeHtml(cat.name)}" maxlength="30" title="Denumirea grupei" />
+        <select class="color-select" data-i="${i}" title="Culoarea grupei">
+          ${COLOR_OPTIONS.map(([v,n]) => `<option value="${v}" ${v === cat.cls ? 'selected' : ''}>${n}</option>`).join('')}
+        </select>
+        <button class="mini-btn danger" data-delcat="${i}" title="Șterge grupa">🗑</button>
+      </div>
+      ${memHtml}
+    </div>`;
+  }).join('');
   list.querySelectorAll('.cat-name-input').forEach(inp => {
     inp.onchange = () => renameCategory(Number(inp.dataset.i), inp.value.trim());
   });
@@ -881,8 +941,33 @@ function renderCalendar() {
   document.getElementById('view-year').classList.toggle('active', yearView);
   if (monthGrid) monthGrid.style.display = yearView ? 'none' : 'grid';
   if (yearGrid) yearGrid.style.display = yearView ? 'grid' : 'none';
+  const ys = document.getElementById('year-summary');
+  if (ys) ys.style.display = yearView ? 'grid' : 'none';
   const yh = document.getElementById('year-hint');
   if (yh) yh.style.display = yearView ? 'block' : 'none';
+  const cmpCal = compareCalendar(c);
+  const cmpBanner = document.getElementById('compare-banner');
+  if (cmpBanner) {
+    if (cmpCal && !yearView) {
+      cmpBanner.style.display = 'flex';
+      cmpBanner.innerHTML =
+        `<span>👥 Suprapus peste calendar: <b>${escapeHtml(cmpCal.name)}</b></span>` +
+        `<span class="cmp-banner-actions">` +
+          `<button type="button" class="mini-btn" id="cmp-io-banner-btn" title="Importă sau exportă calendare">⇄ Import / Export</button>` +
+          `<button type="button" class="mini-btn" id="cmp-switch-btn">Deschide „${escapeHtml(cmpCal.name)}”</button>` +
+          `<button type="button" class="mini-btn" id="cmp-clear-btn">✕ Oprește</button>` +
+        `</span>`;
+      const iob = document.getElementById('cmp-io-banner-btn');
+      if (iob) iob.onclick = () => { if (window.Professions) Professions.openCompareIO(); };
+      const sw = document.getElementById('cmp-switch-btn');
+      if (sw) sw.onclick = () => { state.activeId = cmpCal.id; saveState(); renderAll(); };
+      const cl = document.getElementById('cmp-clear-btn');
+      if (cl) cl.onclick = () => { c.compareWithId = ''; saveState(); renderCompareSelect(); renderCalendar(); };
+    } else {
+      cmpBanner.style.display = 'none';
+      cmpBanner.innerHTML = '';
+    }
+  }
   if (yearView) { renderYearCalendar(); return; }
 
   const y = c.year, m = c.month;
@@ -967,8 +1052,19 @@ function renderCalendar() {
         ).join('')}</div>`
       : '';
 
+    let cmpHtml = '';
+    if (cmpCal) {
+      const cmpIds = cmpCal.assignments[k] || [];
+      const cmpTypes = cmpIds.map(id => typeById(cmpCal, id)).filter(t => t && !t.blank);
+      if (cmpTypes.length) {
+        const cmpCode = cmpTypes.map(t => t.code || t.id).join('+');
+        const cmpTip = `${cmpCal.name}: ${cmpTypes.map(t => t.name).join(' + ')}`;
+        cmpHtml = `<span class="cmp-badge" title="${escapeHtml(cmpTip)}">👥 ${escapeHtml(cmpCode)}</span>`;
+      }
+    }
+
     const editBtn = explicitBlank ? '' : `<span class="day-edit-btn" data-editday="${d}" title="Editează ziua ${d}">✎</span>`;
-    html += `<div class="${cls}" data-d="${d}"${styleAttr}>${editBtn}<span class="dnum">${d}</span>${hoursBadge}<div class="badges">${badges}</div>${holHtml}</div>`;
+    html += `<div class="${cls}" data-d="${d}"${styleAttr}>${editBtn}<span class="dnum">${d}</span>${hoursBadge}<div class="badges">${badges}</div>${holHtml}${cmpHtml}</div>`;
   }
   monthGrid.innerHTML = html;
   monthGrid.querySelectorAll('.day:not(.empty)').forEach(el => {
@@ -1043,6 +1139,35 @@ function renderYearCalendar() {
   });
   const hint = document.getElementById('year-hint');
   if (hint) hint.textContent = `Previzualizare actualizată pentru anul ${c.year}. Apasă o zi ca să o deschizi și să o editezi — modificările apar imediat aici.`;
+  const ys = document.getElementById('year-summary');
+  if (ys) {
+    let totW = 0, totN = 0, totS = 0, totSdsl = 0;
+    const mRows = [];
+    for (let m = 0; m < 12; m++) {
+      let eng = null; try { eng = runEngine(c, c.year, m); } catch (e) {}
+      const nH = effectiveNorma(c, c.year, m, eng);
+      const wH = eng && eng.vars ? (Number(eng.vars.ORE_PONTATE) || 0) : 0;
+      const sH = eng && eng.bind && eng.bind.delta != null ? Number(eng.bind.delta) : round2(wH - nH);
+      const sdH = eng && eng.vars ? (Number(eng.vars.SDSL) || 0) : 0;
+      totW += wH; totN += nH; totS += sH; totSdsl += sdH;
+      mRows.push({ m, nH, wH, sH, sdH });
+    }
+    const sCls = totS > 0 ? ' pos' : (totS < 0 ? ' neg' : '');
+    ys.innerHTML =
+      `<div class="ys-kpis">` +
+        `<div class="ys-box"><span>Normă ${c.year}</span><b>${fmtHours(round2(totN))} h</b></div>` +
+        `<div class="ys-box"><span>Pontate ${c.year}</span><b>${fmtHours(round2(totW))} h</b></div>` +
+        `<div class="ys-box${sCls}"><span>Sold cumulat</span><b>${totS > 0 ? '+' : ''}${fmtHours(round2(totS))} h</b></div>` +
+        `<div class="ys-box"><span>SDSL ${c.year}</span><b>${fmtHours(round2(totSdsl))} h</b></div>` +
+      `</div>` +
+      `<details class="ys-det"><summary>Tabel pe cele 12 luni (${c.year})</summary>` +
+        `<table class="ys-tbl"><thead><tr><th>Luna</th><th>Normă</th><th>Pontate</th><th>Sold</th><th>SDSL</th></tr></thead><tbody>` +
+        mRows.map(r => `<tr data-jump-m="${r.m}"><td><b>${MONTHS_RO[r.m]}</b></td><td>${fmtHours(r.nH)} h</td><td>${fmtHours(r.wH)} h</td><td class="${r.sH > 0 ? 'pos' : (r.sH < 0 ? 'neg' : '')}">${r.sH > 0 ? '+' : ''}${fmtHours(r.sH)} h</td><td>${fmtHours(r.sdH)} h</td></tr>`).join('') +
+        `</tbody></table></details>`;
+    ys.querySelectorAll('[data-jump-m]').forEach(tr => {
+      tr.onclick = () => { c.month = Number(tr.dataset.jumpM); c.view = 'month'; saveState(); renderAll(); };
+    });
+  }
 }
 
 function onDayClick(d) {
@@ -1489,10 +1614,10 @@ function renderSDSL() {
     ? det.days.map(row).join('')
     : '<div class="sdsl-row muted">Nu există ore pontate în această lună.</div>';
 
-  // Toate combinațiile de ture libere din orele SDSL (zi 14h / noapte 13h).
-  const dayH = Number(c.dayHours) || 14, nightH = Number(c.nightHours) || 13;
+  // Toate combinațiile de ture libere din orele SDSL (implicit zi 12h / noapte 12h, editabile).
+  const dayH = Number(c.dayHours) || 12, nightH = Number(c.nightHours) || 12;
   const combos = [];
-  const minShift = Math.min(dayH, nightH) || 13;
+  const minShift = Math.min(dayH, nightH) || 12;
   if (det.total >= minShift) {
     for (let z = 0; z <= Math.floor(det.total / dayH); z++) {
       for (let n = 0; n <= Math.floor((det.total - z * dayH) / nightH); n++) {
@@ -1624,24 +1749,47 @@ function calcProfile(c) {
   return cc.profiles.find(p => p.id === cc.activeId) || cc.profiles[0];
 }
 function buildEngineCtx(c, y, m) {
-  const dim = daysInMonth(y, m), days = [];
-  let legalN = 0, weekendN = 0, workN = 0, worked = 0, extra = 0;
+  const st = monthCalendarStats(y, m), dim = st.dim, days = [];
+  let worked = 0, extra = 0;
   for (let d = 1; d <= dim; d++) {
     const dow = new Date(y, m, d).getDay(), legal = holidaysFor(y, m, d).some(h => h.cat === 'legal'), weekend = dow === 0 || dow === 6;
-    if (legal) legalN++; if (weekend) weekendN++; if (!weekend && !legal) workN++;
     const k = key(y, m, d), det = (c.dayDetails || {})[k] || null;
     const types = (c.assignments[k] || []).map(id => typeById(c, id)).filter(Boolean);
     const eff = effectiveDayHours(c, y, m, d); worked += eff; extra += Number(det && det.extra) || 0;
     days.push({ d, weekend, legal, types, effectiveHours: eff, shiftHours: det && det.shiftHours ? det.shiftHours : null, det });
   }
   let sd = { total: 0, weekend: 0, legal: 0 }; try { sd = computeSDSLDetails(c, y, m); } catch (e) {}
-  const builtins = { Norma: getNorma(y, m), RP: carryIn(c, y, m), ORE_PONTATE: round2(worked), ORE_EXTRA_ZILE: round2(extra),
-    SDSL: round2(sd.total || 0), SDSL_WEEKEND: round2(sd.weekend || 0), SDSL_LEGAL: round2(sd.legal || 0),
+  const normaManual = manualNormaFor(c, y, m);
+  const builtins = {
+    Norma: normaManual > 0 ? normaManual : st.normaAuto,
+    NORMA_AUTO: st.normaAuto,
+    NORMA_MANUALA: normaManual,
+    ZILE_LUNA: dim,
+    ZILE_LUCRATOARE: st.workN,
+    ZILE_NELUCRATOARE: st.nonWorkN,
+    ZILE_WEEKEND: st.weekendN,
+    ZILE_LEGALE_LV: st.legalWeekdayN,
+    ZILE_LEGALE: st.legalN,
+    RP: carryIn(c, y, m),
+    ORE_PONTATE: round2(worked),
+    ORE_EXTRA_ZILE: round2(extra),
+    SDSL: round2(sd.total || 0),
+    SDSL_WEEKEND: round2(sd.weekend || 0),
+    SDSL_LEGAL: round2(sd.legal || 0),
     ORE_NOAPTE: (typeof nightHoursInMonth === 'function') ? nightHoursInMonth(c, y, m) : 0,
-    ZILE_LUNA: dim, ZILE_LUCRATOARE: workN, ZILE_LEGALE: legalN, ZILE_WEEKEND: weekendN, DAY_H: Number(c.dayHours) || 14, NIGHT_H: Number(c.nightHours) || 13, AN: y, LUNA: m + 1 };
+    DAY_H: Number(c.dayHours) || 12,
+    NIGHT_H: Number(c.nightHours) || 12,
+    AN: y,
+    LUNA: m + 1
+  };
   return { days, builtins, roleOf: shiftRole, typeHours: (t, day) => dayTypeHours(c, t, day && day.det) };
 }
 function runEngine(c, y, m) { return CalcEngine.compute(buildEngineCtx(c, y, m), calcProfile(c)); }
+function effectiveNorma(c, y, m, engineRes) {
+  const res = engineRes || (() => { try { return runEngine(c, y, m); } catch (e) { return null; } })();
+  if (res && res.vars && res.vars.Norma != null && isFinite(Number(res.vars.Norma))) return round2(Number(res.vars.Norma));
+  return getNorma(y, m);
+}
 function calculateConfiguredLedger(c) {
   const res = runEngine(c, c.year, c.month), p = calcProfile(c);
   const v = Object.assign({}, res.vars); v.formulas = {}; res.formulas.forEach(f => { v.formulas[f.id] = f.expr; });
@@ -1659,34 +1807,238 @@ function refreshCarryChain(c, y, m) {
   }
 }
 function fmtCardValue(card) { return card.error ? '—' : CalcEngine.fmt(card.value, card.format); }
-function renderConfiguredLedger() {
-  const c = cal(), host = document.getElementById('ledger-24-48'); if (!host) return;
+function inferCardTier(card, hasExplicitHero) {
+  if (card.tier === 'hero' || card.tier === 'normal' || card.tier === 'compact') return card.tier;
+  const ex = String(card.expr || '').trim();
+  if (!hasExplicitHero && (ex === 'Norma' || ex === 'S' || ex === 'HP' || ex === 'ORE_PONTATE')) return 'hero';
+  if (/^(RP|RC|TL|H_|SDSL|ORE_NOAPTE)/.test(ex)) return 'compact';
+  return 'normal';
+}
+function ensureCardTiers(cards) {
+  const hasExplicitHero = cards.some(x => x.tier === 'hero');
+  cards.forEach(x => { x.tier = inferCardTier(x, hasExplicitHero); });
+}
+function moveBilantCard(idx, delta) {
+  const c = cal(), p = calcProfile(c);
+  const cards = p.cards || [];
+  if (idx < 0 || idx >= cards.length || !delta) return;
+  ensureCardTiers(cards);
+  const tierOrder = ['hero', 'normal', 'compact'];
+  const curTier = cards[idx].tier;
+  const sameTier = [];
+  cards.forEach((x, i) => { if (x.visible !== false && x.tier === curTier) sameTier.push(i); });
+  const pos = sameTier.indexOf(idx);
+  if (pos < 0) return;
+  const nextPos = pos + (delta < 0 ? -1 : 1);
+  if (nextPos >= 0 && nextPos < sameTier.length) {
+    const targetIdx = sameTier[nextPos];
+    const tmp = cards[idx]; cards[idx] = cards[targetIdx]; cards[targetIdx] = tmp;
+  } else {
+    // La marginea secțiunii, trece lin în secțiunea vecină (Mare ↔ Mediu ↔ Mic)
+    const nextTierIdx = tierOrder.indexOf(curTier) + (delta < 0 ? -1 : 1);
+    if (nextTierIdx < 0 || nextTierIdx >= tierOrder.length) return;
+    const nextTier = tierOrder[nextTierIdx];
+    const item = cards.splice(idx, 1)[0];
+    item.tier = nextTier;
+    const destIdxs = [];
+    cards.forEach((x, i) => { if (x.visible !== false && x.tier === nextTier) destIdxs.push(i); });
+    if (delta < 0) {
+      const insertAt = destIdxs.length ? destIdxs[destIdxs.length - 1] + 1 : cards.length;
+      cards.splice(insertAt, 0, item);
+    } else {
+      const insertAt = destIdxs.length ? destIdxs[0] : 0;
+      cards.splice(insertAt, 0, item);
+    }
+  }
+  saveState(); renderConfiguredLedger(); if (window.CalcUI) CalcUI.render();
+}
+function reorderBilantCardTo(fromIdx, toIdx) {
+  const c = cal(), p = calcProfile(c);
+  const cards = p.cards || [];
+  if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= cards.length || toIdx >= cards.length) return;
+  ensureCardTiers(cards);
+  const targetTier = cards[toIdx].tier;
+  const item = cards.splice(fromIdx, 1)[0];
+  item.tier = targetTier;
+  cards.splice(toIdx, 0, item);
+  saveState(); renderConfiguredLedger(); if (window.CalcUI) CalcUI.render();
+}
+function cycleBilantCardTier(idx) {
+  const c = cal(), p = calcProfile(c);
+  const cards = p.cards || [];
+  const card = cards[idx]; if (!card) return;
+  ensureCardTiers(cards);
+  const order = ['hero', 'normal', 'compact'];
+  card.tier = order[(order.indexOf(card.tier) + 1) % order.length];
+  saveState(); renderConfiguredLedger(); if (window.CalcUI) CalcUI.render();
+}
+function hideBilantCard(idx) {
+  const c = cal(), p = calcProfile(c);
+  const card = (p.cards || [])[idx]; if (!card) return;
+  card.visible = false;
+  saveState(); renderConfiguredLedger(); if (window.CalcUI) CalcUI.render();
+  if (typeof uiToast === 'function') uiToast(`Cardul „${card.title}” a fost ascuns. Îl poți reactiva din „+ Card”.`);
+}
+function toggleBilantReorder() {
+  ui.bilantReorder = !ui.bilantReorder;
+  renderConfiguredLedger();
+}
+function renderConfiguredLedger(precomputed) {
+  const c = cal(), host = document.getElementById('bilant-panel') || document.getElementById('ledger-24-48');
+  if (!host) return;
   try {
-    const res = runEngine(c, c.year, c.month), p = calcProfile(c);
+    const res = precomputed || runEngine(c, c.year, c.month), p = calcProfile(c);
     const errs = res.formulas.filter(f => f.error);
-    host.innerHTML = `<div class="ledger-head"><b>Bilanț · ${escapeHtml(p.name || 'Profil')}</b><span class="tag">calcule separate de SDSL</span></div>` +
-      `<div class="ledger-grid">${res.cards.filter(x => x.visible !== false && x.place !== 'summary').map(x => `<div class="ledger-item${x.error ? ' bad' : ''}"${x.color ? ` style="border-color:${escapeHtml(x.color)}"` : ''}><span>${escapeHtml(x.title)}</span><b>${escapeHtml(fmtCardValue(x))}</b></div>`).join('')}</div>` +
-      `<details class="ledger-gloss"><summary>Ce înseamnă abrevierile</summary><ul>${[['Norma', 'Norma lunii: orele de efectuat conform calendarului.'], ['RP', 'Report anterior: ore aduse din luna trecută.']].map(a => `<li><b>${a[0]}</b> — ${a[1]}</li>`).join('')}${(p.categories || []).map(k => `<li><b>${escapeHtml(k.id)}</b> — ${escapeHtml(k.label)}${k.desc ? '. ' + escapeHtml(k.desc) : ''}</li>`).join('')}${res.formulas.map(f => `<li><b>${escapeHtml(f.id)}</b> — ${escapeHtml(f.label || '')}${f.desc ? '. ' + escapeHtml(f.desc) : ''} <i>(${escapeHtml(f.expr)})</i></li>`).join('')}</ul></details>` +
-      `<p class="hint">Formule active: ${res.formulas.map(f => `${escapeHtml(f.id)} = ${escapeHtml(f.expr)}`).join('; ')}.</p>` +
+    const st = monthCalendarStats(c.year, c.month);
+    const manualNorm = manualNormaFor(c, c.year, c.month);
+    const reorderOn = !!ui.bilantReorder;
+    const allCards = res.cards.map((x, idx) => Object.assign({ _idx: idx }, x)).filter(x => x.visible !== false);
+    const hasExplicitHero = allCards.some(x => x.tier === 'hero');
+    const hero = [], normal = [], compact = [];
+    allCards.forEach(x => {
+      const t = inferCardTier(x, hasExplicitHero);
+      if (t === 'hero') hero.push(x);
+      else if (t === 'compact') compact.push(x);
+      else normal.push(x);
+    });
+    const visualOrder = hero.concat(normal, compact);
+    const firstVisIdx = visualOrder.length ? visualOrder[0]._idx : -1;
+    const lastVisIdx = visualOrder.length ? visualOrder[visualOrder.length - 1]._idx : -1;
+
+    // Progres față de obligația / norma lunii
+    const reqH = Number(res.bind.required != null ? res.bind.required : res.vars.Norma) || 0;
+    const doneH = Number(res.bind.planned != null ? res.bind.planned : res.vars.ORE_PONTATE) || 0;
+    const pct = reqH > 0 ? Math.max(0, Math.min(100, Math.round((doneH / reqH) * 100))) : 0;
+    const overH = reqH > 0 ? round2(doneH - reqH) : 0;
+
+    const tierBadge = { hero: 'Mare', normal: 'Mediu', compact: 'Mic' };
+    const cardHtml = (x, kind) => {
+      const isSigned = x.format === 'ore+';
+      const valNum = Number(x.value) || 0;
+      const tone = x.error ? ' bad' : (isSigned ? (valNum > 0 ? ' pos' : (valNum < 0 ? ' neg' : '')) : '');
+      const zeroCls = (kind === 'compact' && !x.error && Math.abs(valNum) < 1e-9) ? ' is-zero' : '';
+      const visCls = (x.desktop === false ? ' dashboard-desktop-hidden' : '') + (x.mobile === false ? ' dashboard-mobile-hidden' : '');
+      const isNorma = String(x.expr || '').trim() === 'Norma';
+      const sub = isNorma
+        ? `<small class="bl-sub">${manualNorm > 0 ? 'suprascrisă manual' : `${st.workN} zile lucr.${st.legalN ? ` · ${st.legalN} legale` : ''}`}</small>`
+        : '';
+      const style = x.color ? ` style="--card-accent:${escapeHtml(x.color)}"` : '';
+      if (reorderOn) {
+        const upDis = x._idx === firstVisIdx ? ' disabled' : '';
+        const dnDis = x._idx === lastVisIdx ? ' disabled' : '';
+        return `<div class="bl-card bl-${kind} bl-reordering${tone}${visCls}"${style} draggable="true" data-cidx="${x._idx}">` +
+          `<div class="bl-re-top"><span class="bl-drag" title="Trage pentru a muta">⋮⋮</span><span class="bl-lbl">${escapeHtml(x.title)}</span><b class="bl-val">${escapeHtml(fmtCardValue(x))}</b></div>` +
+          `<div class="bl-re-bar">` +
+            `<button type="button" class="bl-re-btn" data-mv="-1" data-cidx="${x._idx}"${upDis} title="Mută mai sus">↑</button>` +
+            `<button type="button" class="bl-re-btn" data-mv="1" data-cidx="${x._idx}"${dnDis} title="Mută mai jos">↓</button>` +
+            `<button type="button" class="bl-re-btn grow" data-tier="${x._idx}" title="Schimbă mărimea (Mare / Mediu / Mic)">${tierBadge[kind]}</button>` +
+            `<button type="button" class="bl-re-btn danger" data-hide="${x._idx}" title="Ascunde cardul">✕</button>` +
+          `</div>` +
+        `</div>`;
+      }
+      const action = isNorma ? `if(window.CalcUI&&CalcUI.open)CalcUI.open('profil')` : `if(window.CalcUI&&CalcUI.open)CalcUI.open('cards',${x._idx})`;
+      const titleTip = `${x.title} = ${x.expr} (apasă pentru a edita în Studio)`;
+      return `<button type="button" class="bl-card bl-${kind}${tone}${zeroCls}${visCls}"${style} title="${escapeHtml(titleTip)}" onclick="${action}">` +
+        `<span class="bl-lbl">${escapeHtml(x.title)}</span>` +
+        `<b class="bl-val">${escapeHtml(fmtCardValue(x))}</b>` +
+        sub +
+        `<span class="bl-edit-ico" aria-hidden="true">✎</span>` +
+      `</button>`;
+    };
+
+    const progressHtml = reqH > 0
+      ? `<div class="bl-prog-wrap" title="Progres față de obligația / norma lunii">` +
+          `<div class="bl-prog-top"><span>Progres lună</span><b>${fmtHours(doneH)} / ${fmtHours(reqH)} h (${pct}%${overH > 0 ? `, +${fmtHours(overH)} h` : ''})</b></div>` +
+          `<div class="bl-prog-bar"><i style="width:${pct}%"></i></div>` +
+        `</div>`
+      : '';
+
+    const emptyHtml = `<div class="bl-empty"><p class="hint" style="margin:0 0 8px">Profilul „${escapeHtml(p.name || 'Profil')}” nu are încă carduri configurate.</p>` +
+      `<button type="button" class="mini-btn primary" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')">+ Adaugă carduri în Bilanț</button></div>`;
+
+    const reorderHint = reorderOn
+      ? '<p class="hint" style="margin:0">Trage orice card oriunde (inclusiv între secțiuni) sau apasă <b>↑ / ↓</b> ca să îl muți cu un pas.</p>'
+      : '';
+
+    const sectionsHtml = allCards.length
+      ? (hero.length ? `<div class="bl-hero-grid${reorderOn ? ' bl-re-grid' : ''}">${hero.map(x => cardHtml(x, 'hero')).join('')}</div>` : '') +
+        (normal.length ? `<div class="bl-norm-grid${reorderOn ? ' bl-re-grid' : ''}">${normal.map(x => cardHtml(x, 'normal')).join('')}</div>` : '') +
+        (compact.length ? `<div class="bl-sec-lbl">Detalii, concedii & sporuri</div><div class="bl-comp-grid${reorderOn ? ' bl-re-grid' : ''}">${compact.map(x => cardHtml(x, 'compact')).join('')}</div>` : '')
+      : emptyHtml;
+
+    host.innerHTML =
+      `<div class="bl-head">` +
+        `<div class="bl-title-wrap"><b class="bl-title">Bilanț · ${escapeHtml(p.name || 'Profil')}</b><span class="bl-month">${escapeHtml(MONTHS_RO[c.month])} ${c.year}</span></div>` +
+        `<div class="bl-actions">` +
+          `<button type="button" class="mini-btn${reorderOn ? ' primary' : ''}" onclick="toggleBilantReorder()" title="Schimbă ordinea și mărimea cardurilor direct aici">${reorderOn ? '✓ Gata' : '⇅ Ordine'}</button>` +
+          `<button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')" title="Adaugă sau editează cardurile">+ Card</button>` +
+          `<button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('profil')" title="Configurează norma și formulele">⚙ Normă</button>` +
+          `<button type="button" class="mini-btn" onclick="if(window.Professions)Professions.openTimesheetPrint()" title="Fișă de pontaj lunar (PDF / Excel)">📋</button>` +
+          `<button type="button" class="mini-btn" onclick="if(window.CalendarExtras)CalendarExtras.openRequestsModal()" title="Generator Cereri CO / Recuperare / Centralizator Ore">📄</button>` +
+        `</div>` +
+      `</div>` +
+      reorderHint +
+      progressHtml +
+      sectionsHtml +
+      `<details class="ledger-gloss"><summary>Abrevieri și formule active</summary><ul>` +
+        [['Norma', 'Norma lunară de lucru (28/29/30/31 zile automat minus weekend și sărbători legale L–V, sau formula/valoarea ta).'], ['RP', 'Report anterior: ore aduse din luna trecută.'], ['SDSL', 'Ore lucrate în weekend și zile libere legale (informativ, separat de sold).']].map(a => `<li><b>${a[0]}</b> — ${a[1]}</li>`).join('') +
+        (p.constants || []).map(k => `<li><b>${escapeHtml(k.id)}</b> — ${escapeHtml(k.label || 'Constantă')} (= ${escapeHtml(k.value)})</li>`).join('') +
+        (p.categories || []).map(k => `<li><b>${escapeHtml(k.id)}</b> — ${escapeHtml(k.label)}${k.desc ? '. ' + escapeHtml(k.desc) : ''}</li>`).join('') +
+        res.formulas.map(f => `<li><b>${escapeHtml(f.id)}</b> — ${escapeHtml(f.label || '')}${f.desc ? '. ' + escapeHtml(f.desc) : ''} <i>(${escapeHtml(f.expr)})</i></li>`).join('') +
+      `</ul></details>` +
       (errs.length ? `<p class="error-text">${errs.map(f => escapeHtml(f.id + ': ' + f.error)).join(' · ')}</p>` : '');
-    const sum = document.getElementById('custom-cards');
-    if (sum) {
-      const mine = res.cards.filter(x => x.visible !== false && x.place === 'summary');
-      sum.innerHTML = mine.map(x => `<div class="stat custom-stat${x.desktop === false ? ' dashboard-desktop-hidden' : ''}${x.mobile === false ? ' dashboard-mobile-hidden' : ''}"${x.color ? ` style="border-color:${escapeHtml(x.color)}"` : ''}><div class="stat-val">${escapeHtml(fmtCardValue(x))}</div><div class="stat-lbl">${escapeHtml(x.title)}</div></div>`).join('');
-      sum.style.display = mine.length ? '' : 'none';
+
+    if (reorderOn) {
+      host.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => moveBilantCard(Number(b.dataset.cidx), Number(b.dataset.mv)));
+      host.querySelectorAll('[data-tier]').forEach(b => b.onclick = () => cycleBilantCardTier(Number(b.dataset.tier)));
+      host.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => hideBilantCard(Number(b.dataset.hide)));
+      let dragIdx = null;
+      host.querySelectorAll('.bl-reordering').forEach(el => {
+        el.ondragstart = e => {
+          if (e.target && e.target.closest('button')) { e.preventDefault(); return; }
+          dragIdx = Number(el.dataset.cidx);
+          el.classList.add('dragging');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', String(dragIdx));
+          }
+        };
+        el.ondragend = () => {
+          dragIdx = null;
+          el.classList.remove('dragging');
+          host.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over'));
+        };
+        el.ondragenter = e => { e.preventDefault(); el.classList.add('drag-over'); };
+        el.ondragover = e => {
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          el.classList.add('drag-over');
+        };
+        el.ondragleave = e => {
+          if (!el.contains(e.relatedTarget)) el.classList.remove('drag-over');
+        };
+        el.ondrop = e => {
+          e.preventDefault();
+          el.classList.remove('drag-over');
+          const raw = dragIdx != null ? dragIdx : parseInt((e.dataTransfer && e.dataTransfer.getData('text/plain')) || '', 10);
+          const toIdx = Number(el.dataset.cidx);
+          dragIdx = null;
+          if (Number.isInteger(raw) && raw !== toIdx) reorderBilantCardTo(raw, toIdx);
+        };
+      });
     }
   } catch (e) { host.innerHTML = `<p class="error-text">Eroare în calcul: ${escapeHtml(e.message)}</p>`; }
 }
 function renderCalc() {
   const c = cal();
   refreshCarryChain(c, c.year, c.month);
-  renderConfiguredLedger();
   let engineRes = null; try { engineRes = runEngine(c, c.year, c.month); } catch (e) {}
+  renderConfiguredLedger(engineRes);
   const bind = engineRes ? engineRes.bind : {};
   const m = computeMonth();
-  const norma = getNorma(c.year, c.month);
-  const dayH = Number(c.dayHours) || 14;
-  const nightH = Number(c.nightHours) || 13;
+  const norma = effectiveNorma(c, c.year, c.month, engineRes);
+  const dayH = Number(c.dayHours) || 12;
+  const nightH = Number(c.nightHours) || 12;
   const sdslHours = 0; // SDSL rămâne exclusiv informativ și nu se adună din nou la sold.
   const prevCarry = carryIn(c, c.year, c.month);
   // Profilul configurabil este sursa de adevăr pentru bilanț. SDSL rămâne separat;
@@ -1699,20 +2051,24 @@ function renderCalc() {
   ui.lastPlan = null; ui.lastRows = null;
   const rec = carryRec(c, c.year, c.month);
 
-  document.getElementById('ore-lucrate').textContent = fmtHours(bind.worked != null ? bind.worked : m.total);
-  document.getElementById('norma').textContent = fmtHours(bind.required != null ? bind.required : norma);
+  const olEl = document.getElementById('ore-lucrate');
+  if (olEl) olEl.textContent = fmtHours(bind.worked != null ? bind.worked : m.total);
+  const nmEl = document.getElementById('norma');
+  if (nmEl) nmEl.textContent = fmtHours(bind.required != null ? bind.required : norma);
   const ex = document.getElementById('ore-extra');
-  ex.textContent = (monthOnlyDelta >= 0 ? '+' : '') + fmtHours(monthOnlyDelta);
-  ex.style.color = monthOnlyDelta >= 0 ? '#1D9E75' : '#e53e3e';
+  if (ex) {
+    ex.textContent = (monthOnlyDelta >= 0 ? '+' : '') + fmtHours(monthOnlyDelta);
+    ex.style.color = monthOnlyDelta >= 0 ? '#1D9E75' : '#e53e3e';
+  }
 
   const prevField = document.getElementById('extra-prev');
   if (prevField && document.activeElement !== prevField) prevField.value = prevCarry;
   const prevMode = document.getElementById('prev-mode');
   if (prevMode) prevMode.textContent = ((c.prevOverride || {})[monthKey(c.year, c.month)] != null) ? '✎ editat manual' : '↻ automat din luna trecută';
-  document.getElementById('day-hours').value = c.dayHours;
-  document.getElementById('night-hours').value = c.nightHours;
+  const dhEl = document.getElementById('day-hours'); if (dhEl && document.activeElement !== dhEl) dhEl.value = c.dayHours;
+  const nhEl = document.getElementById('night-hours'); if (nhEl && document.activeElement !== nhEl) nhEl.value = c.nightHours;
   const nextField = document.getElementById('extra-next');
-  nextField.value = rec.v;
+  if (nextField && document.activeElement !== nextField) nextField.value = rec.v;
   const recBadge = document.getElementById('carry-mode');
   if (recBadge) recBadge.textContent = rec.manual ? '✎ editat manual' : '↻ actualizat automat';
 
@@ -1720,7 +2076,7 @@ function renderCalc() {
   const poss = document.getElementById('calc-possibilities');
   const legendEl = document.getElementById('calc-legend');
   if (legendEl) legendEl.innerHTML =
-    '<p class="calc-legend-text"><b>Legenda:</b> pentru 14 ore/zi și 13 ore/noapte variantele arată de forma „X ture zi + Y ture noapte + Z ore supl”. „Liber” = ture plătite din baza lunii (pontate − normă); „recuperare” = ore plătite de orele rămase (luna trecută + restul bazei); orele supl rămase intră în „Ore suplimentare pentru luna viitoare”.</p>';
+    `<p class="calc-legend-text"><b>Legenda:</b> pentru ${dayH} ore/zi și ${nightH} ore/noapte variantele arată de forma „X ture zi + Y ture noapte + Z ore supl.”. „Liber” = ture din baza lunii; „recuperare” = ture din orele aduse din luna trecută; orele rămase intră în „Ore suplimentare pentru luna viitoare”.</p>`;
   const formula = (engineRes && engineRes.formulas.length)
     ? engineRes.formulas.map(f => `<div class="line"><span>${escapeHtml(f.id)} = ${escapeHtml(f.expr)}</span><span>${f.error ? escapeHtml(f.error) : f.value}</span></div>`).join('') + `<div class="line big"><span>Sold disponibil pentru ture libere</span><span>${total}</span></div>`
     : `<div class="line"><span>Ore pontate + extra zile − normă</span><span>${m.total} + ${m.dayExtra} − ${norma} = ${baza}</span></div>` + `<div class="line"><span>+ Ore rămase din luna trecută</span><span>${prev}</span></div>` + `<div class="line big"><span>Total ore plus</span><span>${total}</span></div>`;
@@ -1729,8 +2085,9 @@ function renderCalc() {
     summary.innerHTML = formula +
       `<div class="line neg"><span>Rezultat</span><span>${total} ore (sub normă / datorie)</span></div>`;
     poss.innerHTML = '<div class="possibility">Nu rezultă ore plus, deci nu ies ture libere. Orele (sau datoria) se reportează în luna viitoare.</div>';
-    if (!rec.manual) { rec.v = (bind.carryOut != null) ? bind.carryOut : total; saveState(); }
-    nextField.value = rec.v;
+    const nextVal = (bind.carryOut != null) ? bind.carryOut : total;
+    if (!rec.manual && rec.v !== nextVal) { rec.v = nextVal; saveState(); }
+    if (nextField && document.activeElement !== nextField) nextField.value = rec.v;
     return;
   }
 
@@ -1747,11 +2104,12 @@ function renderCalc() {
   const maxFree = Math.max(...splits.map(s => s.freeCount));
   const best = splits.findIndex(s => s.freeCount === maxFree);
 
+  const curr = escapeHtml(c.currency || 'lei');
   summary.innerHTML = formula +
-    `<div class="line"><span>Bază pentru ture libere (pontate − normă)</span><span>${Math.max(0, baza)}</span></div>` +
+    `<div class="line"><span>Bază pentru ture libere (sold lunar)</span><span>${Math.max(0, baza)}</span></div>` +
     `<div class="line"><span>Ore din luna trecută (recuperare)</span><span>${prev}</span></div>` +
     (Number(c.incomePerHour) > 0
-      ? `<div class="line"><span>Venit estimat (${escapeHtml(c.currency || '€')}${c.incomePerHour}/h)</span><span>${escapeHtml(c.currency || '€')}${Math.round(Math.max(0, total / 2) * Number(c.incomePerHour) * 100) / 100}</span></div>`
+      ? `<div class="line"><span>Venit estimat (${c.incomePerHour} ${curr}/h × ${total} h)</span><span>${Math.round(Math.max(0, total) * Number(c.incomePerHour) * 100) / 100} ${curr}</span></div>`
       : '');
 
   // Varianta aleasă se ține minte pe lună (după structura ei), ca să nu se piardă la o reîncărcare sau sincronizare.
@@ -1949,16 +2307,12 @@ function addBlankPattern() {
 
 // ---------- Profil de calcul și blocuri informative configurabile ----------
 const DASHBOARD_WIDGETS = [
-  {id:'stat-worked', name:'Card: ore pontate', title:'ore pontate luna asta'},
-  {id:'stat-norm', name:'Card: norma lunară', title:'ore de efectuat luna curentă (norma)'},
-  {id:'stat-extra', name:'Card: ore extra / minus', title:'ore extra / minus'},
-  {id:'stat-planned', name:'Card: ore planificate în serviciu', title:'ore planificate în serviciu'},
-  {id:'stat-sdsl', name:'Card: ore SDSL', title:'ore SDSL luna asta'},
-  {id:'free-widget', name:'Rezumat rapid calendar', title:'Rezumat rapid calendar'},
+  {id:'bilant-panel', name:'Panou Bilanț (carduri calcul)', title:'Bilanț'},
+  {id:'free-widget', name:'Ture libere & Concedii', title:'Ture libere & Concedii'},
   {id:'legend-section', name:'Legendă', title:'Legendă'},
   {id:'sec-calc', name:'Ore din luna anterioară / viitoare', title:'Ore din luna anterioară și pentru luna viitoare'},
   {id:'calc-section', name:'Calcul ture libere', title:'Câte ture libere ies pe luna curentă'},
-  {id:'sdsl-section', name:'Calcul SDSL', title:'Calcul SDSL · orele lucrate în zile libere legale'},
+  {id:'sdsl-section', name:'Calcul SDSL', title:'Calcul SDSL · orele lucrate în weekend și zile libere legale'},
   {id:'sec-salariu', name:'Salariu și estimări', title:'Salariu (estimare și plată pe tură)'}
 ];
 function applyDashboardPreferences() {
@@ -1969,7 +2323,7 @@ function applyDashboardPreferences() {
     el.style.display=p.visible===false?'none':'';
     el.dataset.dashboardOrder=String(Number(p.order)||0);
     const head=el.querySelector('.menu-head');
-    if(head) { const caret=head.querySelector('.caret'); head.textContent=p.title || w.title; if(caret) head.prepend(caret); }
+    if(head) { const caret=head.querySelector('.caret'); head.textContent=' ' + (p.title || w.title); if(caret) head.prepend(caret); }
     else if(el.classList.contains('stat')) { const label=el.querySelector('.stat-lbl'); if(label) label.textContent=p.title || w.title; }
     el.classList.toggle('dashboard-mobile-hidden',p.mobile===false);
     el.classList.toggle('dashboard-desktop-hidden',p.desktop===false);
@@ -1987,7 +2341,11 @@ function applyDashboardPreferences() {
 function renderDashboardSettings() {
   const host=document.getElementById('dashboard-widget-settings'); if(!host) return;
   const prefs=cal().dashboardWidgets || {};
-  host.innerHTML=DASHBOARD_WIDGETS.map((w,i)=>{const p=prefs[w.id]||{};return `<div class="widget-pref" data-widget-pref="${w.id}"><b>${w.name}</b><label><input type="checkbox" data-w-visible ${p.visible===false?'':'checked'}> Afișează</label><label><input type="checkbox" data-w-desktop ${p.desktop===false?'':'checked'}> Desktop</label><label><input type="checkbox" data-w-mobile ${p.mobile===false?'':'checked'}> Mobil</label><input type="text" data-w-title maxlength="60" placeholder="Titlu personalizat" value="${escapeHtml(p.title||'')}"/><select data-w-order><option value="${i}" selected>Ordine ${i+1}</option>${DASHBOARD_WIDGETS.map((_,j)=>`<option value="${j}" ${Number(p.order)===j?'selected':''}>Ordine ${j+1}</option>`).join('')}</select></div>`}).join('');
+  host.innerHTML=DASHBOARD_WIDGETS.map((w,i)=>{
+    const p=prefs[w.id]||{};
+    const ord=p.order!=null?Number(p.order):i;
+    return `<div class="widget-pref" data-widget-pref="${w.id}"><b>${w.name}</b><label><input type="checkbox" data-w-visible ${p.visible===false?'':'checked'}> Afișează</label><label><input type="checkbox" data-w-desktop ${p.desktop===false?'':'checked'}> Desktop</label><label><input type="checkbox" data-w-mobile ${p.mobile===false?'':'checked'}> Mobil</label><input type="text" data-w-title maxlength="60" placeholder="Titlu personalizat" value="${escapeHtml(p.title||'')}"/><select data-w-order>${DASHBOARD_WIDGETS.map((_,j)=>`<option value="${j}" ${ord===j?'selected':''}>Poziția ${j+1}</option>`).join('')}</select></div>`;
+  }).join('');
   host.querySelectorAll('[data-widget-pref]').forEach(row=>{
     const id=row.dataset.widgetPref;
     row.querySelectorAll('input,select').forEach(el=>el.onchange=el.oninput=()=>{
@@ -2001,9 +2359,7 @@ function renderDashboardSettings() {
   });
 }
 function renderFormulaSettings() { if (window.CalcUI) CalcUI.render(); }
-function saveFormulaSettings() {}
 function selectFormulaProfile(id) { const c = cal(); const cc = ensureCalc(c); if (cc.profiles.some(p => p.id === id)) { cc.activeId = id; saveState(); renderAll(); } }
-async function createFormulaProfile() {}
 
 // ---------- Settings panel ----------
 function openSettings() {
@@ -2016,13 +2372,10 @@ function openSettings() {
   renderFormulaSettings();
   renderDashboardSettings();
   const c = cal();
-  document.getElementById('keep-existing').checked = c.keepExisting !== false;
-  document.getElementById('set-currency').value = c.currency || '€';
-  document.getElementById('set-theme-light').classList.toggle('active-mode', (state.theme || 'light') !== 'dark');
-  document.getElementById('set-theme-dark').classList.toggle('active-mode', state.theme === 'dark');
-  // Setări scrise pentru Pontaj Ture.
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   const chk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = v; };
+  chk('keep-existing', c.keepExisting !== false);
+  set('set-currency', c.currency || 'lei');
   set('set-language', c.language || 'ro');
   set('set-income', c.incomePerHour || 0);
   set('set-badge-font', c.badgeFont || 10);
@@ -2200,9 +2553,6 @@ function fetchWithTimeout(url, options) {
 // proxy-urile care ocolesc blocajul CORS. AllOrigins și Jina Reader sunt primele.
 const HOLIDAY_SOURCES = [
   { name:'proxy AllOrigins', url:'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://zilelibere.com/') },
-  { name:'proxy Jina Reader', url:'https://r.jina.ai/https://zilelibere.com/' },
-  { name:'zilelibere.com', url:'https://zilelibere.com/' },
-  { name:'proxy CodeTabs', url:'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent('https://zilelibere.com/') },
 ];
 function setHolidayStatus(text, kind) {
   ['holiday-status', 'holiday-status-main'].forEach(id => {
@@ -2308,20 +2658,25 @@ async function syncHolidaysHybrid(opts) {
   const year = new Date().getFullYear();
   const nager = await fetchNagerHolidays([year, year + 1]);
   let live = null, via = '';
-  for (const src of HOLIDAY_SOURCES) {
-    try {
-      const res = await fetchWithTimeout(src.url);
-      if (!res || !res.ok) continue;
-      const data = parseHolidays(await res.text());
-      if (data && Object.keys(data.days).length >= 8) { live = data; via = src.name; break; }
-    } catch (e) { /* timeout / CORS / rețea: încercăm următorul proxy */ }
+  if (options.force) {
+    for (const src of HOLIDAY_SOURCES) {
+      try {
+        const res = await fetchWithTimeout(src.url);
+        if (!res || !res.ok) continue;
+        const data = parseHolidays(await res.text());
+        if (data && Object.keys(data.days).length >= 8) { live = data; via = src.name; break; }
+      } catch (e) { /* timeout / CORS / rețea: încercăm următorul proxy */ }
+    }
   }
   const merged = mergeHolidaySources(base, nager.days, live);
   applyHolidayData(merged, true);
   state.holidaysData = merged;
   try { localStorage.setItem(HOLIDAY_CACHE_KEY, JSON.stringify(merged)); } catch (e) { /* storage full */ }
   (state.calendars || []).forEach(c => { c.holidaysUpdated = merged.updated; });
+  const prevSuppress = suppressCloudPush;
+  if (options.quiet) suppressCloudPush = true;
   saveState();
+  suppressCloudPush = prevSuppress;
   // Sărbătorile proaspete schimbă zilele SDSL: recalculăm calendarul și panoul.
   renderFilterButtons(); renderCalendar(); renderLegend(); renderSDSL();
   if (!options.quiet) {
@@ -2363,95 +2718,22 @@ function escapeHtml(s) {
 }
 
 /* =========================================================
-   Cont, sincronizare și import/export
-   Datele rămân pe dispozitiv; contul le poate trimite către un depozit online
-   public, iar codul de sincronizare / fișierul JSON funcționează întotdeauna
-   (îl poți trimite prin e-mail către tine și-l poți deschide pe alt dispozitiv).
+   Cont, sincronizare Supabase și import/export backup JSON
+   Interfața de cont este în modules/auth.js.
    ========================================================= */
-const ACCOUNT_KEY = 'ore-ture-account-v1';
-const CLOUD_BASE = 'https://api.jsonstorage.net/v1/json';
-let account = (function () {
-  try { return JSON.parse(localStorage.getItem(ACCOUNT_KEY) || 'null'); } catch (e) { return null; }
-})();
-function hashText(str) {
-  let h1 = 5381, h2 = 52711;
-  for (let i = 0; i < String(str).length; i++) {
-    const c = String(str).charCodeAt(i);
-    h1 = ((h1 * 33) ^ c) >>> 0;
-    h2 = ((h2 * 33) ^ (c + i)) >>> 0;
-  }
-  return h1.toString(36) + h2.toString(36);
-}
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim());
-}
-function accountIds(email, pass) {
-  const base = String(email).trim().toLowerCase() + '|' + String(pass);
-  return { userId:'ct_' + hashText(base), itemId:'setari' };
-}
-const ACCOUNT_DATA_PREFIX = 'ore-ture-cont-';
-// Fișierul de configurare e simplu JSON (nu criptat), ca să poată fi pus în
-// Google Drive / Dropbox sau trimis prin e-mail și deschis cu „📥 Importă”.
-function configPayload() {
-  return {
-    app:'Pontaj Ture', format:1, email:(account && account.email) || '',
-    exported:new Date().toISOString(), state:state
-  };
-}
-function configFileName() {
-  const who = (account && account.email ? account.email.replace(/[^a-z0-9._-]/gi,'_') : 'cont');
-  return 'pontaj-ture-configurare-' + who + '-' + new Date().toISOString().slice(0,10) + '.json';
-}
-function downloadConfig(quiet) {
-  try {
-    downloadJson(configFileName(), configPayload());
-    if (!quiet) setAccountStatus('✓ Fișierul de configurare a fost descărcat. Pune-l în Google Drive sau trimite-l pe e-mail către tine.', 'ok');
-    return true;
-  } catch (e) {
-    if (!quiet) setAccountStatus('⚠ Browserul nu a permis descărcarea fișierului.', 'err');
-    return false;
-  }
-}
-async function mailConfig() {
-  const box = document.getElementById('account-code');
-  const code = box && box.value ? box.value : await makeSyncCode(state, (account && account.pass) || '');
-  const subject = 'Configurare Pontaj Ture' + (account && account.email ? ' — ' + account.email : '');
-  const body = 'Salvează acest cod într-un fișier (ex. configurare.txt) în Google Drive sau pe telefonul celălalt.\n\n' +
-    'Pe celălalt dispozitiv: deschide Pontaj Ture → 👤 Cont → lipește codul în „Cod de sincronizare” → „⬇ Preia din cod”.\n\n' + code;
-  window.location.href = 'mailto:' + encodeURIComponent((account && account.email) || '') +
-    '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-  setAccountStatus('✓ S-a deschis aplicația de e-mail cu codul de configurare în corpul mesajului.', 'ok');
-}
-function b64encode(str) {
-  const bytes = new TextEncoder().encode(str);
-  let out = '';
-  for (let i = 0; i < bytes.length; i += 8192) out += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
-  return btoa(out);
 }
 function b64decode(code) {
   const bytes = Uint8Array.from(atob(code), c => c.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }
-function b64bytes(bytes) {
-  let out = '';
-  for (let i = 0; i < bytes.length; i += 8192) out += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
-  return btoa(out);
-}
-function bytesToHex(bytes) { return Array.from(bytes, b => ('0' + b.toString(16)).slice(-2)).join(''); }
 function hexToBytes(hex) { return new Uint8Array(String(hex).match(/../g).map(x => parseInt(x, 16))); }
 async function cryptoKey(pass, saltHex) {
   if (!window.crypto || !crypto.subtle) return null;
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({ name:'PBKDF2', salt:hexToBytes(saltHex), iterations:100000, hash:'SHA-256' },
     base, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
-}
-async function makeSyncCode(data, pass) {
-  const json = JSON.stringify(data);
-  const key = await cryptoKey(pass, 'c3547572653031'); // „cture01” — salt fix, derivat din parolă
-  if (!key) return 'CTURE-PLAIN:' + b64encode(json);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const cipher = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, new TextEncoder().encode(json));
-  return 'CTURE1:' + b64bytes(iv) + ':' + b64bytes(new Uint8Array(cipher));
 }
 async function readSyncCode(code, pass) {
   const s = String(code || '').trim();
@@ -2467,40 +2749,8 @@ async function readSyncCode(code, pass) {
   }
   return JSON.parse(s); // JSON obișnuit
 }
-function cloudUrls(ids) {
-  return [
-    { name:'JsonStorage', url:`${CLOUD_BASE}/${ids.userId}/${ids.itemId}` },
-    { name:'JsonStorage alternativ', url:`${CLOUD_BASE}/${ids.userId}/setari2` },
-  ];
-}
-async function cloudFetch(ids) {
-  for (const p of cloudUrls(ids)) {
-    try {
-      const r = await fetch(p.url, { cache:'no-store' });
-      if (r && r.ok) {
-        const payload = await r.json();
-        if (payload && (payload.state || payload.data)) return { provider:p.name, payload };
-      }
-    } catch (e) { /* depozitul refuză sau browserul blochează */ }
-  }
-  return null;
-}
-async function cloudPush(ids, code) {
-  for (const p of cloudUrls(ids)) {
-    try {
-      const r = await fetch(p.url, { method:'PUT', headers:{ 'Content-Type':'application/json' },
-        body:JSON.stringify({ app:'pontaj-ture', updated:new Date().toISOString(), state:code }) });
-      if (r && r.ok) return p.name;
-    } catch (e) { /* se încearcă următorul depozit */ }
-  }
-  return null;
-}
 /* =========================================================
-   Supabase — autentificare și sincronizare în cloud.
-   Configurarea și funcțiile de mai jos sunt exact cele furnizate.
-   Singura protecție adăugată este un gard pentru cazul în care SDK-ul
-   Supabase nu s-a încărcat (de exemplu fără internet): aplicația
-   trebuie să continue să funcționeze local, nu să se oprească la pornire.
+   Sincronizare Supabase (offline-first, protecție la conflicte)
    ========================================================= */
 const SUPABASE_URL = 'https://hhrrurdxryblpsifksuk.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_uiKSIGD9Ome5himN7OBWpA_TXmQK9iC';
@@ -2509,14 +2759,25 @@ const supabaseClient = (typeof supabase !== 'undefined' && typeof supabase.creat
   : null;
 
 let currentUser = null;
+let cloudTimer = null;
+let cloudPending = !!(state && state.pendingSync);
+let cloudRetryTimer = null;
+const CLOUD_OFFLINE_MSG = 'ℹ Ești offline. Modificările sunt salvate local și se vor sincroniza când revine internetul.';
+
+// Compară conținutul real (fără metadatele locale pendingSync / _rev) ca să nu apară conflicte false.
+function canonicalStateJson(obj) {
+  if (!obj || typeof obj !== 'object') return '';
+  const copy = Object.assign({}, obj);
+  delete copy.pendingSync;
+  delete copy._rev;
+  return JSON.stringify(copy);
+}
 
 async function checkSupabaseSession() {
   if (!supabaseClient) return;
   let session = null;
-  // Offline sau eroare de rețea la verificarea sesiunii: sesiunea nu se reia,
-  // dar datele locale rămân accesibile și deschiderea nu e blocată.
   try { ({ data: { session } } = await supabaseClient.auth.getSession()); }
-  catch (e) { /* eroare/offline: se continuă cu sesiunea dintr-un slot anterior sau gol */ }
+  catch (e) { /* offline / eroare rețea: aplicația continuă local */ }
   if (session && session.user) {
     currentUser = session.user;
     renderAccountButton();
@@ -2524,7 +2785,6 @@ async function checkSupabaseSession() {
     if (navigator.onLine === false) markCloudPending();
     else await loadDataFromSupabase(currentUser.id);
   }
-  // Ascultările stării contului (SUPABASE): SIGNED_IN, SIGNED_OUT, TOKEN_REFRESHED, PASSWORD_RECOVERY.
   supabaseClient.auth.onAuthStateChange(async (event, session) => {
     if (event === 'SIGNED_IN') {
       if (!currentUser) {
@@ -2534,7 +2794,6 @@ async function checkSupabaseSession() {
         if (currentUser) {
           setAccountStatus(`✓ Autentificat ca ${currentUser.email}. Datele se sincronizează automat cu Supabase.`);
           if (navigator.onLine !== false) await loadDataFromSupabase(currentUser.id);
-          refreshSyncCode();
         }
       }
     } else if (event === 'SIGNED_OUT') {
@@ -2549,7 +2808,6 @@ async function checkSupabaseSession() {
     if (event === 'TOKEN_REFRESHED' && currentUser) {
       renderAccountButton();
       updateAccountExtras();
-      refreshSyncCode();
     }
   });
 }
@@ -2565,28 +2823,34 @@ async function loadDataFromSupabase(userId, force) {
       .maybeSingle();
     if (error) throw error;
     if (data && data.config_json) {
-      const localSnapshot = JSON.stringify(state);
-      const remoteSnapshot = JSON.stringify(data.config_json);
-      if (!force && localCloudDirty && localSnapshot !== remoteSnapshot) {
+      const localSnapshot = canonicalStateJson(state);
+      const remoteSnapshot = canonicalStateJson(data.config_json);
+      if (!force && (localCloudDirty || cloudPending) && localSnapshot !== remoteSnapshot) {
         const pick = await uiChoice(
-          'Există două versiuni diferite. Alege explicit versiunea care trebuie păstrată. Cealaltă va fi înlocuită.',
+          'Există două versiuni diferite (modificări offline pe acest dispozitiv față de Supabase). Alege explicit versiunea care trebuie păstrată.',
           ['Încarcă versiunea din Supabase (înlocuiește datele acestui dispozitiv)', 'Păstrează versiunea acestui dispozitiv (înlocuiește datele din Supabase)']
         );
         if (pick === null || pick === undefined) {
           setAccountStatus('Conflict nehotărât. Nu am înlocuit nicio versiune; datele locale au fost păstrate.', 'err');
+          subscribeCloudChanges(userId);
           return false;
         }
         if (pick === 1) {
           localCloudDirty = true;
+          lastCloudUpdatedAt = data.updated_at || lastCloudUpdatedAt;
           setAccountStatus('Ai ales versiunea locală. Se sincronizează în Supabase…');
-          await pushToSupabase(true); subscribeCloudChanges(userId); return true;
+          await pushToSupabase(true, true);
+          subscribeCloudChanges(userId);
+          return true;
         }
       }
       state = data.config_json;
       if (state.calendars) state.calendars.forEach(normalizeCalendar);
       if (!state.holidaysData || !state.holidaysData.days) state.holidaysData = defaultHolidayState();
+      state.pendingSync = false;
       lastCloudUpdatedAt = data.updated_at || null;
       localCloudDirty = false;
+      cloudPending = false;
       suppressCloudPush = true;
       try {
         const raw = JSON.stringify(state);
@@ -2595,7 +2859,6 @@ async function loadDataFromSupabase(userId, force) {
       } finally { suppressCloudPush = false; }
       renderAll();
     } else {
-      // Nu există încă rând în cloud: datele locale vor fi încărcate la primul push.
       localCloudDirty = true;
       scheduleCloudPush();
     }
@@ -2608,34 +2871,47 @@ async function loadDataFromSupabase(userId, force) {
   }
 }
 
-// Actualizări în timp real: când același cont modifică datele pe alt dispozitiv,
-// actualizăm automat această sesiune. Nu suprascriem modificările locale încă nesincronizate.
 async function applyIncomingCloudRow(row, forceApply) {
   if (!row || !row.config_json) return false;
   const incomingAt = row.updated_at || null;
-  if (incomingAt && lastCloudUpdatedAt && incomingAt <= lastCloudUpdatedAt) return false;
+  const sameContent = canonicalStateJson(row.config_json) === canonicalStateJson(state);
+  const incomingRev = Number(row.config_json._rev) || 0;
+  const localRev = Number(state._rev) || 0;
+  if (!forceApply && sameContent) {
+    if (incomingAt) lastCloudUpdatedAt = incomingAt;
+    localCloudDirty = false;
+    clearCloudPending();
+    return false;
+  }
+  if (!forceApply && incomingAt && lastCloudUpdatedAt && incomingAt === lastCloudUpdatedAt && incomingRev <= localRev) return false;
   if ((localCloudDirty || cloudPending) && !forceApply) {
-    if (JSON.stringify(row.config_json) === JSON.stringify(state)) { lastCloudUpdatedAt=incomingAt; localCloudDirty=false; clearCloudPending(); return false; }
-    pendingCloudRow=row;
+    pendingCloudRow = row;
     setAccountStatus('⚠ Alt dispozitiv a modificat datele. Alege explicit versiunea care trebuie păstrată.', 'err');
     if (!cloudConflictPrompt) {
-      cloudConflictPrompt=true;
+      cloudConflictPrompt = true;
       Promise.resolve(uiChoice(
         'Un alt dispozitiv a modificat datele. Alege explicit ce versiune păstrezi; cealaltă va fi înlocuită.',
         ['Încarcă versiunea din Supabase (înlocuiește datele locale)', 'Păstrează versiunea acestui dispozitiv (înlocuiește datele din Supabase)']
-      )).then(async pick=>{
-        cloudConflictPrompt=false;
-        const pending=pendingCloudRow; pendingCloudRow=null;
+      )).then(async pick => {
+        cloudConflictPrompt = false;
+        const pending = pendingCloudRow; pendingCloudRow = null;
         if (!pending) return;
-        if (pick === 0) await applyIncomingCloudRow(pending,true);
-        else if (pick === 1) { localCloudDirty=true; await pushToSupabase(true); }
-        else setAccountStatus('Conflict nehotărât. Nu am înlocuit nicio versiune; datele locale au fost păstrate.', 'err');
-      }).catch(()=>{cloudConflictPrompt=false;});
+        if (pick === 0) await applyIncomingCloudRow(pending, true);
+        else if (pick === 1) {
+          localCloudDirty = true;
+          lastCloudUpdatedAt = pending.updated_at || lastCloudUpdatedAt;
+          await pushToSupabase(true, true);
+        } else {
+          setAccountStatus('Conflict nehotărât. Nu am înlocuit nicio versiune; datele locale au fost păstrate.', 'err');
+        }
+      }).catch(() => { cloudConflictPrompt = false; });
     }
     return false;
   }
   state = row.config_json;
   localCloudDirty = false;
+  cloudPending = false;
+  state.pendingSync = false;
   if (state.calendars) state.calendars.forEach(normalizeCalendar);
   if (!state.holidaysData || !state.holidaysData.days) state.holidaysData = defaultHolidayState();
   lastCloudUpdatedAt = incomingAt;
@@ -2655,8 +2931,8 @@ async function pollCloudState(userId) {
   try {
     const { data, error } = await supabaseClient.from('user_data')
       .select('config_json, updated_at').eq('user_id', userId).maybeSingle();
-    if (!error && data) applyIncomingCloudRow(data);
-  } catch (e) { /* polling-ul este doar fallback pentru Realtime */ }
+    if (!error && data) await applyIncomingCloudRow(data);
+  } catch (e) { /* polling-ul este fallback pentru Realtime */ }
 }
 
 function subscribeCloudChanges(userId) {
@@ -2675,22 +2951,16 @@ function subscribeCloudChanges(userId) {
       })
       .subscribe();
   }
-  // Realtime poate să nu fie activat pentru tabel în setările proiectului.
-  // Polling-ul oferă un fallback pentru actualizări între dispozitive.
   clearInterval(cloudPollTimer);
   cloudPollTimer = setInterval(() => pollCloudState(userId), 20000);
 }
 
-let cloudTimer = null;
-let cloudPending = false;
-const CLOUD_OFFLINE_MSG = 'ℹ Ești offline. Modificările sunt salvate local și se vor sincroniza când revine internetul.';
-// Marcăm starea ca „în așteptare” fără să trecem iar prin saveState(), ca să nu
-// intrăm într-o buclă: saveState() apelează chiar această funcție de sincronizare.
-// În timp ce e offline, (re)încearcă sincronizarea Supabase la 30 de secunde.
-let cloudRetryTimer = null;
 function scheduleCloudRetry() {
   if (cloudRetryTimer || navigator.onLine !== false) return;
-  cloudRetryTimer = setTimeout(() => { cloudRetryTimer = null; pushToSupabase(false); }, 30000);
+  cloudRetryTimer = setTimeout(() => {
+    cloudRetryTimer = null;
+    if (localCloudDirty || cloudPending) pushToSupabase(false);
+  }, 30000);
 }
 function setCloudPending(pending) {
   cloudPending = !!pending;
@@ -2699,7 +2969,7 @@ function setCloudPending(pending) {
     const raw = JSON.stringify(state);
     localStorage.setItem(STORAGE_KEY, raw);
     liveStateSig = raw;
-  } catch (e) { /* spațiu insuficient: mesajul rămâne în memorie */ }
+  } catch (e) {}
 }
 function markCloudPending() {
   if (!cloudPending) setCloudPending(true);
@@ -2708,27 +2978,34 @@ function markCloudPending() {
 function clearCloudPending() {
   if (cloudPending || state.pendingSync) setCloudPending(false);
 }
-// O singură funcție de scriere în cloud, folosită de salvare, de buton și de
-// evenimentul „online”. Verifică întâi navigator.onLine, apoi face upsert în
-// tabela user_data (user_id, config_json, updated_at).
-async function pushToSupabase(announce) {
-  if (!supabaseClient || !currentUser) return false;
+
+// Scriere sigură în cloud: verifică înainte dacă alt dispozitiv a actualizat rândul în timp ce eram offline,
+// ca să nu suprascrie silențios modificări mai noi.
+async function pushToSupabase(announce, forceOverwrite) {
+  if (!supabaseClient || !currentUser || currentUser._p) return false;
   if (navigator.onLine === false) { markCloudPending(); return false; }
   try {
-    // Trimitem un instantaneu. Dacă utilizatorul mai modifică ceva în timpul
-    // cererii, nu marcăm acea modificare nouă drept sincronizată.
+    if (!forceOverwrite && lastCloudUpdatedAt) {
+      const check = await supabaseClient.from('user_data')
+        .select('config_json, updated_at').eq('user_id', currentUser.id).maybeSingle();
+      if (!check.error && check.data && check.data.updated_at && check.data.updated_at !== lastCloudUpdatedAt &&
+          canonicalStateJson(check.data.config_json) !== canonicalStateJson(state)) {
+        await applyIncomingCloudRow(check.data, false);
+        return false;
+      }
+    }
     const snapshot = JSON.parse(JSON.stringify(state));
-    const snapshotRaw = JSON.stringify(snapshot);
+    snapshot.pendingSync = false;
+    const snapshotCanonical = canonicalStateJson(snapshot);
     const updatedAt = new Date().toISOString();
-    const { error } = await supabaseClient.from('user_data').upsert({
+    const { data, error } = await supabaseClient.from('user_data').upsert({
       user_id: currentUser.id,
       config_json: snapshot,
       updated_at: updatedAt
-    });
+    }).select('updated_at').maybeSingle();
     if (error) throw error;
-    lastCloudUpdatedAt = updatedAt;
-    const currentRaw = JSON.stringify(state);
-    if (currentRaw === snapshotRaw) {
+    lastCloudUpdatedAt = (data && data.updated_at) || updatedAt;
+    if (canonicalStateJson(state) === snapshotCanonical) {
       localCloudDirty = false;
       clearCloudPending();
     } else {
@@ -2744,56 +3021,34 @@ async function pushToSupabase(announce) {
   }
 }
 function scheduleCloudPush() {
-  if (!supabaseClient || !currentUser) return;
+  if (!supabaseClient || !currentUser || currentUser._p) return;
   if (navigator.onLine === false) { markCloudPending(); scheduleCloudRetry(); return; }
   clearTimeout(cloudTimer);
   cloudTimer = setTimeout(() => { pushToSupabase(false); }, 1000);
 }
-// Coada offline: imediat ce internetul revine, trimitem tot ce s-a adunat.
+// Când revine internetul: dacă avem modificări locale le trimitem (cu verificare de conflict);
+// altfel doar verificăm dacă au apărut modificări pe alt dispozitiv — nu suprascriem niciodată cloud-ul cu date vechi!
 window.addEventListener('online', () => {
-  if (!supabaseClient || !currentUser) return;
+  if (!supabaseClient || !currentUser || currentUser._p) return;
   clearTimeout(cloudTimer);
-  pushToSupabase(true);
+  if (localCloudDirty || cloudPending) pushToSupabase(true);
+  else pollCloudState(currentUser.id);
 });
-window.addEventListener('offline', () => { if (currentUser) { markCloudPending(); scheduleCloudRetry(); } });
+window.addEventListener('offline', () => {
+  if (currentUser && (localCloudDirty || cloudPending)) { markCloudPending(); scheduleCloudRetry(); }
+});
+
 function setAccountStatus(text, kind) {
   const el = document.getElementById('account-status');
   if (!el) return;
   el.className = 'account-status' + (kind ? ' ' + kind : '');
   el.innerHTML = `<span class="cloud-dot${kind === 'ok' ? ' on' : ''}"></span>${escapeHtml(text)}`;
 }
-async function doAccountLogin() {
-  const email = document.getElementById('account-email').value.trim();
-  const pass = document.getElementById('account-pass').value;
-  if (!email || !pass) return uiAlert('Completează e-mailul și parola.');
-  if (navigator.onLine === false) { markCloudPending(); return; }
-  if (!supabaseClient) return uiAlert('Librăria Supabase nu s-a putut încărca. Verifică conexiunea la internet și reîncarcă pagina.');
-
-  let { data, error } = await supabaseClient.auth.signInWithPassword({ email, password: pass });
-  if (error) {
-    let signUpRes = await supabaseClient.auth.signUp({ email, password: pass });
-    if (signUpRes.error) {
-      uiAlert('Eroare: ' + signUpRes.error.message);
-      setAccountStatus('⚠ ' + signUpRes.error.message, 'err');
-      return;
-    }
-    data = signUpRes.data;
-  }
-  if (data && data.user) {
-    currentUser = data.user;
-    renderAccountButton();
-    updateAccountExtras();
-    await loadDataFromSupabase(currentUser.id);
-    uiAlert('Autentificat cu succes!');
-    setAccountStatus(`✓ Autentificat ca ${currentUser.email}. Datele se sincronizează automat cu Supabase.`, 'ok');
-    await refreshSyncCode();
-  }
-}
-
 async function doAccountLogout() {
   if (cloudRealtimeChannel && supabaseClient) { try { await supabaseClient.removeChannel(cloudRealtimeChannel); } catch (e) {} cloudRealtimeChannel = null; }
   clearInterval(cloudPollTimer); cloudPollTimer = null;
   localCloudDirty = false;
+  clearCloudPending();
   if (supabaseClient) await supabaseClient.auth.signOut();
   currentUser = null;
   renderAccountButton();
@@ -2801,97 +3056,19 @@ async function doAccountLogout() {
   hideAccountRecovery();
   setAccountStatus('✓ Deconectat. Datele rămân salvate pe acest dispozitiv.', 'ok');
 }
-// ——— Forgot password (Am uitat parola) ———
-async function doAccountForgotPassword() {
-  const email = document.getElementById('account-email').value.trim();
-  if (!email) { setAccountStatus('⚠ Completează e-mailul mai întâi.', 'err'); return; }
-  if (!supabaseClient) { setAccountStatus('⚠ Librăria Supabase nu s-a putut încărca. Verifică conexiunea la internet și reîncarcă pagina.', 'err'); return; }
-  setAccountStatus('⏳ Trimitem linkul de resetare…');
-  try {
-    await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
-    setAccountStatus('✓ Verifică e-mailul și urmează linkul de resetare.');
-  } catch (e) {
-    setAccountStatus('⚠ ' + (e.message || 'Eroare la resetarea parolei.'), 'err');
-  }
-}
-// ——— Schimbare parolă (updateUser) ———
-function updateAccountExtras() {
-  const row = document.getElementById('account-change-pass-row');
-  if (row) row.style.display = currentUser ? '' : 'none';
-}
-function showAccountRecovery() {
-  const box = document.getElementById('account-recovery-box');
-  if (!box) return;
-  box.style.display = 'flex';
-  const e = document.getElementById('account-email');
-  if (e && !e.value && currentUser) e.value = currentUser.email;
-  setAccountStatus('✓ Revii din linkul de resetare — setează-ți noua parolă în câmpul de mai jos și apasă „Setează parola nouă”.');
-}
-function hideAccountRecovery() {
-  const box = document.getElementById('account-recovery-box');
-  if (box) box.style.display = 'none';
-}
-async function setAccountPassword(elId) {
-  const el = document.getElementById(elId);
-  const pass = el && el.value;
-  if (!pass) { setAccountStatus('⚠ Lipsește parola nouă.', 'err'); return; }
-  if (pass.length < 6) { setAccountStatus('⚠ Parola nouă trebuie să aibă cel puțin 6 caractere.', 'err'); return; }
-  if (!supabaseClient || !currentUser) { setAccountStatus('⚠ Trebuie să fii logat pentru a seta parola.', 'err'); return; }
-  setAccountStatus('⏳ Se setează parola nouă…');
-  try {
-    await supabaseClient.auth.updateUser({ password: pass });
-    setAccountStatus('✓ Parola a fost setată.');
-    hideAccountRecovery();
-  } catch (e) {
-    setAccountStatus('⚠ ' + (e.message || 'Eroare la setarea parolei.'), 'err');
-  }
-}
-async function doAccountChangePassword() {
-  await setAccountPassword('account-new-pass');
-}
-async function doAccountSetNewPassword() {
-  await setAccountPassword('account-recovery-pass');
-}
+function updateAccountExtras() {}
+function showAccountRecovery() {}
+function hideAccountRecovery() {}
 async function doAccountSync() {
-  if (!currentUser) { uiAlert('Loghează-te mai întâi.'); return; }
+  if (!currentUser) { uiAlert('Conectează-te mai întâi.'); return; }
   if (navigator.onLine === false) { markCloudPending(); return; }
   setAccountStatus('↻ Se sincronizează cu Supabase…');
-  await loadDataFromSupabase(currentUser.id);
-  await pushToSupabase(true);
-  if (!cloudPending) setAccountStatus(`✓ Sincronizat cu Supabase la ${new Date().toLocaleTimeString('ro-RO')}.`, 'ok');
-}
-async function doAccountLoadCode() {
-  const code = document.getElementById('account-code').value;
-  const pass = account && account.pass ? account.pass : (document.getElementById('account-pass').value || '');
-  if (!code.trim()) { setAccountStatus('Lipește mai întâi codul de sincronizare.', 'err'); return; }
-  try {
-    const data = await readSyncCode(code, pass);
-    if (!data || !Array.isArray(data.calendars) || !data.calendars.length) throw new Error('Cod invalid');
-    state = data; state.calendars.forEach(normalizeCalendar);
-    saveState(); renderAll();
-    setAccountStatus('✓ Datele au fost preluate din cod pe acest dispozitiv.', 'ok');
-  } catch (e) {
-    setAccountStatus('⚠ Codul nu poate fi citit. Verifică parola și faptul că ai copiat tot textul.', 'err');
+  if (localCloudDirty || cloudPending) {
+    await pushToSupabase(true);
+  } else {
+    await loadDataFromSupabase(currentUser.id);
+    if (!cloudPending) setAccountStatus(`✓ Sincronizat cu Supabase la ${new Date().toLocaleTimeString('ro-RO')}.`, 'ok');
   }
-}
-async function copyAccountCode() {
-  const box = document.getElementById('account-code');
-  if (!box || !box.value) { setAccountStatus('Nu există încă un cod de sincronizare.', 'err'); return; }
-  try { await navigator.clipboard.writeText(box.value); setAccountStatus('✓ Cod copiat. Trimite-l pe e-mail către tine.', 'ok'); }
-  catch (e) { box.select(); document.execCommand && document.execCommand('copy'); setAccountStatus('✓ Cod selectat — apasă Ctrl/Cmd+C.', 'ok'); }
-}
-// Cod de sincronizare — generat și completat automat: (1) la login (doAccountLogin)
-// și (2) când panoul de Cont e deschis deja logat (openAccountModal). Codul e valid
-// pe baza stării curente — poate fi copiat, trimis pe e-mail sau lipit pe alt dispozitiv.
-async function refreshSyncCode() {
-  const box = document.getElementById('account-code');
-  if (!box) return;
-  try {
-    const typed = document.getElementById('account-pass');
-    const pass = (account && account.pass) ? account.pass : (typed ? typed.value : '');
-    const code = await makeSyncCode(state, pass);
-    if (code) box.value = code;
-  } catch (e) { /* s-au refăcut codul deja — lăsăm ce am: textul păstrează ce a fost generat */ }
 }
 function renderAccountButton() {
   const b = document.getElementById('account-btn');
@@ -2904,19 +3081,8 @@ function renderAccountButton() {
     b.classList.remove('logged-in');
   }
 }
-function openAccountModal() {
-  renderAccountButton();
-  setAccountStatus(currentUser
-    ? `Logat ca ${currentUser.email}. Datele se sincronizează automat cu Supabase.`
-    : 'Nelogoat. Datele se salvează pe acest dispozitiv.');
-  if (currentUser) refreshSyncCode(); // cod valid generat automat, la încărcarea panoului logat
-  updateAccountExtras();
-  hideAccountRecovery();
-  const e = document.getElementById('account-email');
-  if (e && currentUser && currentUser.email && !e.value) e.value = currentUser.email;
-  document.getElementById('account-modal').style.display = 'flex';
-}
-function closeAccountModal() { document.getElementById('account-modal').style.display = 'none'; }
+function openAccountModal() {}
+function closeAccountModal() {}
 function openImportModal() {
   document.getElementById('import-status').textContent = 'Alege un fișier sau lipește textul JSON, apoi apasă „Importă”.';
   document.getElementById('import-modal').style.display = 'flex';
@@ -2941,7 +3107,7 @@ async function importData() {
   if (fileInput && fileInput.files && fileInput.files[0]) text = await fileInput.files[0].text();
   if (!text) { status.textContent = '⚠ Alege un fișier sau lipește conținutul JSON.'; return; }
   try {
-    const data = await readSyncCode(text, account && account.pass ? account.pass : '');
+    const data = await readSyncCode(text, '');
     const merge = document.getElementById('import-merge').checked;
     if (data && Array.isArray(data.calendars) && data.calendars.length) {
       data.calendars.forEach(normalizeCalendar);
@@ -2953,7 +3119,7 @@ async function importData() {
         state = { calendars:data.calendars, activeId:data.activeId || data.calendars[0].id,
                   theme:data.theme || state.theme };
       }
-    } else if (data && data.id && data.name && Array.isArray(data.assignments)) {
+    } else if (data && data.id && data.name && data.assignments && typeof data.assignments === 'object' && !Array.isArray(data.assignments)) {
       normalizeCalendar(data);
       const i = state.calendars.findIndex(c => c.id === data.id);
       if (i >= 0) state.calendars[i] = data; else state.calendars.push(data);
@@ -2966,36 +3132,19 @@ async function importData() {
     saveState(); renderAll(); renderAccountButton();
     status.textContent = '✓ Import finalizat. Verifică calendarele și setările; totul s-a salvat pe acest dispozitiv.';
   } catch (e) {
-    status.textContent = '⚠ Nu pot citi fișierul. Trebuie să fie un backup JSON exportat din aplicație sau un cod de sincronizare.';
+    status.textContent = '⚠ Nu pot citi fișierul. Trebuie să fie un backup JSON exportat din aplicație.';
   }
 }
 function bindAccountEvents() {
   const on = (id, evt, fn) => { const el = document.getElementById(id); if (el) el[evt] = fn; };
   on('account-btn','onclick',openAccountModal);
-  on('import-btn','onclick',openImportModal);
-  on('account-login','onclick',doAccountLogin);
-  on('account-sync','onclick',doAccountSync);
-  on('account-logout','onclick',doAccountLogout);
-  on('account-forgot','onclick',doAccountForgotPassword);
-  on('account-change-pass','onclick',doAccountChangePassword);
-  on('account-recovery-set','onclick',doAccountSetNewPassword);
-  on('account-download','onclick',() => downloadConfig(false));
-  on('account-mail','onclick',mailConfig);
-  on('account-code-copy','onclick',copyAccountCode);
-  on('account-code-load','onclick',doAccountLoadCode);
-  on('account-backup','onclick',exportBackup);
-  on('account-restore','onclick',openImportModal);
   on('import-do','onclick',importData);
   on('import-export','onclick',exportBackup);
-  document.querySelectorAll('.modal-overlay').forEach(m => {
-    if (m.id === 'account-modal' || m.id === 'import-modal') return;
-  });
   renderAccountButton();
 }
 
 /* =========================================================
    Salariu pe ture — „Setează plata pe tură ca să vezi salariul”
-   (comportament preluat de pe app.calculatorture.ro — forkă Pontaj Ture)
    ========================================================= */
 function computeSalary() {
   const c = cal();
@@ -3007,9 +3156,6 @@ function computeSalary() {
     const k = key(c.year, c.month, d);
     const all = (c.assignments[k] || []).map(id => typeById(c, id)).filter(Boolean);
     if (all.some(t => isLeaveType(t))) r.concedii++;
-    const det = (c.dayDetails || {})[k];
-    // Aceeași regulă ca în calendar: turele suprapuse nu se adună, se ia ora
-    // turei adăugate ultima (sau editarea manuală), deci Detalii urmează calendarul.
     const hours = effectiveDayHours(c, c.year, c.month, d);
     if (hours <= 0) continue;
     r.tureLucrate += 1;
@@ -3019,7 +3165,7 @@ function computeSalary() {
     else r.tureNormale++;
   }
   r.sdsl = computeSDSL(c, c.year, c.month);
-  r.norma = getNorma(c.year, c.month);
+  r.norma = effectiveNorma(c, c.year, c.month);
   if (c.payPerShift != null && c.payPerShift !== '') {
     const pay = Number(c.payPerShift) || 0, mult = Number(c.doubleMultiplier) || 2;
     r.salariu = Math.round((r.tureNormale * pay + r.duble * pay * mult) * 100) / 100;
@@ -3538,6 +3684,38 @@ function bindEvents() {
     state.activeId = e.target.value; ui.selectedPoss = null; ui.selectedFree = null; closeShiftForm();
     saveState(); renderAll();
   };
+  const cmpSel = document.getElementById('compare-select');
+  if (cmpSel) cmpSel.onchange = async e => {
+    const val = e.target.value;
+    const c = cal();
+    if (val === '__io__') {
+      renderCompareSelect();
+      if (window.Professions && Professions.openCompareIO) Professions.openCompareIO();
+      return;
+    }
+    if (val === '__new__') {
+      const name = await uiPrompt('Numele calendarului de comparat (ex. Coleg / Partener)', 'Partener', 'Creează');
+      if (!name || !name.trim()) { renderCompareSelect(); return; }
+      const nc = makeCalendar(name.trim());
+      state.calendars.push(nc);
+      c.compareWithId = nc.id;
+      nc.compareWithId = c.id;
+      state.activeId = nc.id;
+      saveState(); renderAll();
+      if (typeof uiToast === 'function') uiToast(`Calendarul „${nc.name}” a fost creat și conectat pentru comparație. Adaugă turele lui sau revino la „${c.name}”.`, 'ok');
+      return;
+    }
+    c.compareWithId = val || '';
+    saveState(); renderCompareSelect(); renderCalendar();
+    if (val && typeof uiToast === 'function') {
+      const other = compareCalendar(c);
+      if (other) uiToast(`👥 Suprapui acum turele din „${other.name}” pe calendar.`, 'ok');
+    }
+  };
+  const cmpIoBtn = document.getElementById('btn-compare-io');
+  if (cmpIoBtn) cmpIoBtn.onclick = () => {
+    if (window.Professions && Professions.openCompareIO) Professions.openCompareIO();
+  };
   document.getElementById('cal-new').onclick = async () => {
     const name = await uiPrompt('Numele noului calendar', 'Calendar nou', 'Creează');
     if (!name) return;
@@ -3565,16 +3743,19 @@ function bindEvents() {
     renderTypeOptions();
   };
   function setTypeHours(id, elId, fallback) {
-    const t = cal().types.find(x => x.id === id);
-    if (t) { t.hours = Number(document.getElementById(elId).value) || fallback; t.clock = null; }
-    saveState(); renderPalettes(); renderLegend(); renderCalc();
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const val = Number(el.value) || fallback;
+    const c = cal();
+    const t = c.types.find(x => x.id === id);
+    if (t) { t.hours = val; t.clock = null; }
+    if (id === 'Z') c.dayHours = val;
+    if (id === 'N') c.nightHours = val;
+    saveState(); renderPalettes(); renderLegend(); renderCalc(); renderSDSL(); renderSalary();
   }
-  document.getElementById('custom-ore-input').oninput = e => {
-    cal().customHours = Number(e.target.value) || 14;
-    setTypeHours('Z', 'custom-ore-input', 14);
-  };
-  document.getElementById('custom-zi-hours').oninput = () => { setTypeHours('Z', 'custom-zi-hours', 14); };
-  document.getElementById('custom-noapte-hours').oninput = () => { setTypeHours('N', 'custom-noapte-hours', 13); };
+  const on = (id, evt, fn) => { const el = document.getElementById(id); if (el) el[evt] = fn; };
+  on('custom-zi-hours', 'oninput', () => setTypeHours('Z', 'custom-zi-hours', 14));
+  on('custom-noapte-hours', 'oninput', () => setTypeHours('N', 'custom-noapte-hours', 13));
 
   document.getElementById('btn-apply').onclick = () => { ui.paint = !ui.paint; renderPaintState(); };
   document.getElementById('gen-pattern').onclick = generatePattern;
@@ -3604,28 +3785,39 @@ function bindEvents() {
 
   document.getElementById('view-month').onclick = () => { cal().view = 'month'; saveState(); renderCalendar(); };
   document.getElementById('view-year').onclick  = () => { cal().view = 'year';  saveState(); renderCalendar(); };
-  document.getElementById('btn-refresh-year').onclick = () => { renderCalendar(); };
-  document.getElementById('btn-update-holidays').onclick = updateHolidays;
-  document.getElementById('btn-update-holidays-main').onclick = updateHolidays;
+  on('btn-today', 'onclick', () => {
+    const c = cal(), now = new Date();
+    c.view = 'month'; c.year = now.getFullYear(); c.month = now.getMonth();
+    saveState(); renderAll();
+    if (window.uiToast) uiToast('Ai revenit la luna curentă (' + MONTHS_RO[c.month] + ' ' + c.year + ').', 'ok');
+  });
+  on('btn-update-holidays', 'onclick', updateHolidays);
+  on('btn-update-holidays-main', 'onclick', updateHolidays);
 
-  // --- Panoul de setări (categoriile de tură au fost mutate aici, de pe ecranul principal) ---
-  document.getElementById('settings-btn').onclick = openSettings;
-  document.getElementById('settings-close').onclick = closeSettings;
-  document.getElementById('settings-modal').onclick = e => {
+  // --- Panoul de setări ---
+  on('settings-btn', 'onclick', openSettings);
+  on('settings-close', 'onclick', closeSettings);
+  on('settings-modal', 'onclick', e => {
     if (e.target.id === 'settings-modal') closeSettings();
-  };
+  });
   document.querySelectorAll('.set-tab').forEach(tab => tab.onclick = () => {
+    if (tab.dataset.tab === 'formule' && window.CalcUI && typeof CalcUI.open === 'function') {
+      closeSettings();
+      CalcUI.open();
+      return;
+    }
     document.querySelectorAll('.set-tab').forEach(t => t.classList.toggle('active', t === tab));
     document.querySelectorAll('.set-pane').forEach(p =>
       p.style.display = p.dataset.pane === tab.dataset.tab ? 'block' : 'none');
   });
-  document.getElementById('set-theme-light').onclick = () => setTheme('light');
-  document.getElementById('set-theme-dark').onclick = () => setTheme('dark');
-  document.getElementById('keep-existing').onchange = e => { cal().keepExisting = e.target.checked; saveState(); };
-  document.getElementById('set-currency').oninput = e => { cal().currency = e.target.value || '€'; saveState(); renderCalc(); };
+  on('btn-open-calc-studio', 'onclick', () => {
+    closeSettings();
+    if (window.CalcUI && CalcUI.open) CalcUI.open();
+  });
+  on('keep-existing', 'onchange', e => { cal().keepExisting = e.target.checked; saveState(); });
+  on('set-currency', 'oninput', e => { cal().currency = e.target.value || 'lei'; saveState(); renderCalc(); });
 
-  // --- Setări de Pontaj Ture ---
-  const on = (id, evt, fn) => { const el = document.getElementById(id); if (el) el[evt] = fn; };
+  // --- Setări avansate ---
   on('set-language', 'onchange', e => { cal().language = e.target.value; saveState(); renderCalendar(); });
   on('set-income', 'oninput', e => { cal().incomePerHour = Number(e.target.value) || 0; saveState(); renderCalc(); });
   on('set-badge-font', 'oninput', e => { cal().badgeFont = Number(e.target.value) || 10; saveState(); renderCalendar(); });
@@ -3640,12 +3832,9 @@ function bindEvents() {
     if (v) v.textContent = cal().noteOpacity + '%';
   });
 
-  const saveFormulaBtn=document.getElementById('formula-save'); if(saveFormulaBtn) saveFormulaBtn.onclick=saveFormulaSettings;
-  const formulaSelect=document.getElementById('formula-profile-select'); if(formulaSelect) formulaSelect.onchange=e=>selectFormulaProfile(e.target.value);
-  const formulaAdd=document.getElementById('formula-add-profile'); if(formulaAdd) formulaAdd.onclick=createFormulaProfile;
-  document.getElementById('pt-generate').onclick = generateShiftType;
-  document.getElementById('pt-add').onclick = addBlankPattern;
-  document.getElementById('cat-add').onclick = addCategory;
+  on('pt-generate', 'onclick', generateShiftType);
+  on('pt-add', 'onclick', addBlankPattern);
+  on('cat-add', 'onclick', addCategory);
 
   document.getElementById('prev-month').onclick = () => changeMonth(-1);
   document.getElementById('next-month').onclick = () => changeMonth(1);
@@ -3656,10 +3845,10 @@ function bindEvents() {
   const autoBox = document.getElementById('auto-extra');
   if (autoBox) autoBox.style.display = 'none';
   document.getElementById('day-hours').oninput = e => {
-    cal().dayHours = Number(e.target.value) || 14; saveState(); renderSDSL(); renderCalc(); renderSalary();
+    cal().dayHours = Number(e.target.value) || 12; saveState(); renderSDSL(); renderCalc(); renderSalary();
   };
   document.getElementById('night-hours').oninput = e => {
-    cal().nightHours = Number(e.target.value) || 13; saveState(); renderSDSL(); renderCalc();
+    cal().nightHours = Number(e.target.value) || 12; saveState(); renderSDSL(); renderCalc();
   };
   const sdslInclude = document.getElementById('sdsl-include');
   if (sdslInclude) sdslInclude.onchange = e => {
@@ -3696,7 +3885,7 @@ function bindEvents() {
     document.getElementById('f-code').value = '';
     document.getElementById('f-hours').value = '';
     const roleInput=document.getElementById('f-role'); if(roleInput)roleInput.value='work';
-    const bucketInput=document.getElementById('f-bucket'); if(bucketInput)bucketInput.value='OTHER';
+    const bucketInput=document.getElementById('f-bucket'); if(bucketInput)bucketInput.value='';
     const nightInput=document.getElementById('f-is-night'); if(nightInput)nightInput.checked=false;
     document.getElementById('f-break').value = cal().defaultBreak || 0;
     ['f-start','f-end','f-start2','f-end2'].forEach(id => document.getElementById(id).value = '');
@@ -3723,8 +3912,6 @@ function bindEvents() {
     cal().doubleMultiplier = Number(e.target.value) || 2;
     saveState(); renderSalary();
   };
-  const gtoggle = document.getElementById('game-invites-toggle');
-  if (gtoggle) gtoggle.onchange = e => { cal().gameInvites = e.target.checked; saveState(); };
   on('btn-sal-detalii', 'onclick', () => toggleSalaryPanel('detalii'));
   on('btn-sal-setari', 'onclick', () => toggleSalaryPanel('setari'));
   on('btn-sal-open', 'onclick', () => {
@@ -3734,7 +3921,6 @@ function bindEvents() {
   on('btn-game-play', 'onclick', openGame);
 
   // --- Export calendar (.ics) ---
-  on('btn-ics-toggle', 'onclick', toggleIcsPanel);
   on('btn-ics-export', 'onclick', exportIcs);
   on('ics-alarm2', 'onchange', e => {
     const row = document.getElementById('ics-alarm2-row');
@@ -3858,7 +4044,7 @@ function openEditor(id) {
   const sk = document.getElementById('f-skip-nonwork'); if (sk) sk.checked = !!t.skipNonWorking;
   const resolvedRole = t.role || (t.group === 'leave' ? (/cos/i.test(t.code + t.name) ? 'cos' : /cm|medical/i.test(t.code + t.name) ? 'cm' : 'co') : (isBlankShift(t) ? 'rest' : 'work'));
   const rs = document.getElementById('f-role'); if (rs) rs.value = resolvedRole;
-  const bucket=document.getElementById('f-bucket'); if(bucket) bucket.value=t.balanceBucket || (resolvedRole==='co'?'CO':resolvedRole==='cos'?'CS':resolvedRole==='cm'?'CM':'OTHER');
+  const bucket=document.getElementById('f-bucket'); if(bucket) bucket.value=t.balanceBucket || (resolvedRole==='co'?'CO':resolvedRole==='cos'?'COS':resolvedRole==='cs'?'CS':resolvedRole==='cm'?'CM':'');
   const cs = document.getElementById('f-calc'); if (cs) cs.value = t.calc || 'workdays';
   document.getElementById('f-use-color').checked = !!t.bg;
   document.getElementById('f-color').value = t.bg || '#E6F1FB';
@@ -4010,12 +4196,10 @@ function fillSelects() {
   fillSelects();
   document.getElementById('tura-type').value = cal().pattern;
   document.getElementById('custom-panel').style.display = cal().pattern === 'custom' ? 'block' : 'none';
-  document.getElementById('custom-ore-input').value = cal().customHours;
-  document.getElementById('custom-zi-hours').value = (cal().types.find(t => t.id === 'Z') || {}).hours || 14;
-  document.getElementById('custom-noapte-hours').value = (cal().types.find(t => t.id === 'N') || {}).hours || 13;
+  const czi = document.getElementById('custom-zi-hours'); if (czi) czi.value = (cal().types.find(t => t.id === 'Z') || {}).hours || 12;
+  const cno = document.getElementById('custom-noapte-hours'); if (cno) cno.value = (cal().types.find(t => t.id === 'N') || {}).hours || 12;
   bindEvents();
   bindLiveSync();
-  renderAll();
   initMenus();
   initNotifications();
   checkSupabaseSession();   // reia sesiunea și datele salvate în Supabase la pornire

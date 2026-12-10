@@ -1,5 +1,5 @@
 /* Pontaj Ture — motor de calcul configurabil (fără eval).
-   Profil = roluri + categorii de ore + constante + formule + carduri + legături.
+   Profil = roluri + categorii de ore + constante + formule (inclusiv Norma) + carduri + legături.
    Modulul e pur (fără DOM), deci rulează și în browser, și în Node (teste). */
 (function (root, factory) {
   var api = factory();
@@ -10,7 +10,7 @@
 
   /* ---------------------------------------------------------------- expresii */
   var ID = '[A-Za-z_\\u0102\\u00C2\\u00CE\\u0218\\u021A\\u0103\\u00E2\\u00EE\\u0219\\u021B][A-Za-z0-9_\\u0102\\u00C2\\u00CE\\u0218\\u021A\\u0103\\u00E2\\u00EE\\u0219\\u021B]*';
-  var TOK = new RegExp('\\s*(?:(\\d+(?:\\.\\d+)?)|(' + ID + ')|(>=|<=|==|!=|&&|\\|\\||[()+\\-*\\/%<>,=!]))', 'y');
+  var TOK = new RegExp('\\s*(?:(\\d+(?:\\.\\d+)?)|(' + ID + ')|(>=|<=|==|!=|&&|\\|\\||[()+\\-*\\/%<>,;=!]))', 'y');
   function tokenize(src) {
     var s = String(src == null ? '' : src), out = [], pos = 0, m;
     while (pos < s.length) {
@@ -45,7 +45,7 @@
         if (isOp('(')) {
           var f = t.v.toUpperCase(); if (!(f in FUNCS)) throw new Error('Funcție necunoscută: ' + t.v + '.');
           i++; var args = [];
-          if (!isOp(')')) { args.push(orE()); while (isOp(',')) { i++; args.push(orE()); } }
+          if (!isOp(')')) { args.push(orE()); while (isOp(',') || isOp(';')) { i++; args.push(orE()); } }
           expect(')', 'Lipsește paranteza închisă la ' + f + '.');
           var need = FUNCS[f]; if (need >= 0 && args.length !== need) throw new Error(f + ' cere ' + need + ' argument' + (need === 1 ? '' : 'e') + '.');
           if (need < 0 && !args.length) throw new Error(f + ' cere cel puțin un argument.');
@@ -112,12 +112,25 @@
     leave: 'Concediu: orele setate se pontează doar în zile lucrătoare (sau în toate, după metoda turei)'
   };
   var BUILTIN_VARS = [
-    ['Norma', 'Norma lunii (ore de efectuat conform calendarului)'], ['RP', 'Report anterior: ore aduse din luna trecută (editabile)'],
-    ['ORE_PONTATE', 'Ore pontate efectiv în lună (după anulări și concedii)'], ['ORE_EXTRA_ZILE', 'Ore extra adăugate manual pe zile'],
-    ['SDSL', 'Ore lucrate în weekend și zile libere legale'], ['SDSL_WEEKEND', 'Din SDSL: ore în weekend'], ['SDSL_LEGAL', 'Din SDSL: ore în zile libere legale'],
-    ['ORE_NOAPTE', 'Ore lucrate între 22:00 și 06:00'], ['ZILE_LUNA', 'Zile în lună'], ['ZILE_LUCRATOARE', 'Zile lucrătoare (luni–vineri, fără sărbători legale)'],
-    ['ZILE_LEGALE', 'Zile libere legale în lună'], ['ZILE_WEEKEND', 'Zile de weekend în lună'], ['DAY_H', 'Ore tură de zi (setare)'], ['NIGHT_H', 'Ore tură de noapte (setare)'],
-    ['AN', 'Anul'], ['LUNA', 'Luna (1–12)']
+    ['ZILE_LUNA', 'Total zile în lună (28, 29, 30 sau 31 — automat, inclusiv ani bisecți)', 'cal'],
+    ['ZILE_LUCRATOARE', 'Zile lucrătoare (luni–vineri, fără sărbători legale)', 'cal'],
+    ['ZILE_NELUCRATOARE', 'Total zile nelucrătoare (weekend + sărbători legale L–V)', 'cal'],
+    ['ZILE_WEEKEND', 'Zile de sâmbătă și duminică din lună', 'cal'],
+    ['ZILE_LEGALE_LV', 'Zile libere legale care pică de luni până vineri', 'cal'],
+    ['ZILE_LEGALE', 'Toate zilele libere legale din lună (inclusiv cele din weekend)', 'cal'],
+    ['NORMA_AUTO', 'Norma standard calculată automat (ZILE_LUCRATOARE × 8)', 'cal'],
+    ['NORMA_MANUALA', 'Valoare manuală introdusă doar pentru luna afișată (0 dacă lipsește)', 'cal'],
+    ['AN', 'Anul afișat', 'cal'],
+    ['LUNA', 'Luna afișată (1–12)', 'cal'],
+    ['RP', 'Report anterior: ore aduse din luna trecută (editabile)', 'pontaj'],
+    ['ORE_PONTATE', 'Ore pontate efectiv în lună (după anulări și concedii)', 'pontaj'],
+    ['ORE_EXTRA_ZILE', 'Ore extra adăugate manual pe zile', 'pontaj'],
+    ['SDSL', 'Ore lucrate în weekend și zile libere legale', 'pontaj'],
+    ['SDSL_WEEKEND', 'Din SDSL: ore în weekend', 'pontaj'],
+    ['SDSL_LEGAL', 'Din SDSL: ore în zile libere legale', 'pontaj'],
+    ['ORE_NOAPTE', 'Ore lucrate între 22:00 și 06:00', 'pontaj'],
+    ['DAY_H', 'Ore tură de zi (setare ture libere)', 'pontaj'],
+    ['NIGHT_H', 'Ore tură de noapte (setare ture libere)', 'pontaj']
   ];
   function defaultRoles() {
     return [
@@ -148,45 +161,207 @@
       cat('H_OTHER', 'Alte concedii', { desc: 'Alte concedii fără etichetă cunoscută.', buckets: ['OTHER'] })
     ];
   }
-  function card(id, title, expr, o) { return Object.assign({ id: id, title: title, expr: expr, format: 'ore', color: '', desktop: true, mobile: true, visible: true, place: 'ledger' }, o || {}); }
+  function card(id, title, expr, o) { return Object.assign({ id: id, title: title, expr: expr, format: 'ore', color: '', tier: 'normal', desktop: true, mobile: true, visible: true, place: 'ledger' }, o || {}); }
+  function normaFormula() {
+    return {
+      id: 'Norma',
+      label: 'Norma lunară de lucru',
+      expr: 'IF(NORMA_MANUALA > 0, NORMA_MANUALA, ZILE_LUCRATOARE * ORE_ZI_NORMA)',
+      format: 'ore',
+      desc: 'Se calculează automat pentru fiecare lună (28/29/30/31 zile minus weekend și sărbători legale L–V) × ore/zi. O poți modifica liber.'
+    };
+  }
+  function stdShiftProfile(name, desc, oreZi, extraCats, extraFormulas, cards) {
+    var baseCats = [
+      cat('ThP', 'Ore planificate (ture lucrate)', { roles: ['work'] }),
+      cat('H_CO', 'Ore concediu odihnă (CO)', { roles: ['co', 'cos'], buckets: ['CO', 'COS'] }),
+      cat('H_CM', 'Ore concediu medical (CM)', { roles: ['cm'], buckets: ['CM'] })
+    ].concat(extraCats || []);
+    var baseFormulas = [
+      normaFormula(),
+      { id: 'O', label: 'Ore de efectuat', expr: 'Norma', format: 'ore', desc: 'Norma lunară de lucru.' },
+      { id: 'HP', label: 'Ore lucrate efectiv (fără concedii)', expr: 'ORE_PONTATE - H_CO - H_CM', format: 'ore', desc: 'Orele lucrate efectiv în serviciu, fără concedii.' }
+    ].concat(extraFormulas || []).concat([
+      { id: 'S', label: 'Sold luna curentă', expr: 'ORE_PONTATE - Norma', format: 'ore+', desc: 'Ore pontate minus norma lunară.' },
+      { id: 'Report', label: 'Report luna viitoare', expr: 'RP + S', format: 'ore+', desc: 'Soldul adunat cu reportul din luna trecută.' }
+    ]);
+    return {
+      name: name, description: desc,
+      roles: defaultRoles(),
+      categories: baseCats,
+      constants: [{ id: 'ORE_ZI_NORMA', label: 'Ore normă / zi lucrătoare', value: oreZi }],
+      formulas: baseFormulas,
+      cards: cards,
+      bindings: { required: 'O', planned: 'ORE_PONTATE', worked: 'ORE_PONTATE', delta: 'S', carryOut: 'Report', freePrev: 'RP', freeBase: 'S', overtime: 'MAX(0, S)' }
+    };
+  }
+  function maiTemplate(name, desc) {
+    return {
+      name: name, description: desc,
+      roles: defaultRoles(), categories: maiCategories(),
+      constants: [{ id: 'ORE_ZI_NORMA', label: 'Ore normă / zi lucrătoare', value: 8 }],
+      formulas: [
+        normaFormula(),
+        { id: 'O', label: 'Obligația curentă', expr: 'Norma - RC - H_CO - H_COS - H_CS', format: 'ore', desc: 'Orele de efectuat în luna curentă.' },
+        { id: 'HP', label: 'Ore planificate în serviciu', expr: 'ThP - RC - TL - H_CO - H_COS - H_CS', format: 'ore', desc: 'Orele rămase de efectuat în serviciu după recuperări, libere și concedii.' },
+        { id: 'S', label: 'Sold luna curentă', expr: 'HP - O', format: 'ore+', desc: 'Surplus (+) sau deficit (−) al lunii.' },
+        { id: 'Report', label: 'Report luna viitoare', expr: 'RP - RC + S', format: 'ore+', desc: 'Orele care se duc în luna viitoare.' }
+      ],
+      cards: [
+        card('c7', 'Norma lunară', 'Norma', { tier: 'hero' }),
+        card('c10', 'Sold (S)', 'S', { format: 'ore+', tier: 'hero' }),
+        card('c9', 'Planificate în serviciu (HP)', 'HP', { tier: 'hero' }),
+        card('c8', 'Obligație curentă (O)', 'O', { tier: 'normal' }),
+        card('c1', 'Total planificate inițial (ThP)', 'ThP', { tier: 'normal' }),
+        card('c0', 'Ore pontate efectiv', 'ORE_PONTATE', { tier: 'normal' }),
+        card('c11', 'Report luna viitoare', 'Report', { format: 'ore+', tier: 'normal' }),
+        card('c2', 'Recuperare anterioară (RP)', 'RP', { tier: 'compact' }),
+        card('c3', 'Recuperare curentă (RC)', 'RC', { tier: 'compact' }),
+        card('c4', 'Ture libere X (TL)', 'TL', { tier: 'compact' }),
+        card('c5', 'Concediu CO', 'H_CO', { tier: 'compact' }),
+        card('c5b', 'Concediu COS', 'H_COS', { tier: 'compact' }),
+        card('c6', 'Studii CS', 'H_CS', { tier: 'compact' }),
+        card('c12', 'Ore SDSL (informativ)', 'SDSL', { tier: 'compact' })
+      ],
+      bindings: { required: 'O', planned: 'HP', worked: 'ORE_PONTATE', delta: 'S', carryOut: 'Report', freePrev: 'RP - RC', freeBase: 'S', overtime: 'MAX(0, S)' }
+    };
+  }
   function templates() {
     return {
-      'mai-24-48': {
-        name: '24/48 – MAI (exemplul de bază)', description: 'Bilanț cu recuperare (R), ture libere (X), concedii și report între luni.',
-        roles: defaultRoles(), categories: maiCategories(), constants: [],
-        formulas: [
-          { id: 'O', label: 'Obligația curentă', expr: 'Norma - RC - H_CO - H_COS - H_CS', format: 'ore', desc: 'Orele de efectuat în luna curentă.' },
-          { id: 'HP', label: 'Ore planificate în serviciu', expr: 'ThP - RC - TL - H_CO - H_COS - H_CS', format: 'ore', desc: 'Orele rămase de efectuat în serviciu după recuperări, libere și concedii.' },
-          { id: 'S', label: 'Sold luna curentă', expr: 'HP - O', format: 'ore+', desc: 'Surplus (+) sau deficit (−) al lunii.' },
-          { id: 'Report', label: 'Report luna viitoare', expr: 'RP - RC + S', format: 'ore+', desc: 'Orele care se duc în luna viitoare.' }
-        ],
-        cards: [
-          card('c1', 'Total ore planificate (ThP)', 'ThP'), card('c2', 'Recuperare anterioară (RP)', 'RP'), card('c3', 'Recuperare curentă (RC)', 'RC'), card('c4', 'Ture libere X (TL)', 'TL'),
-          card('c5', 'Ore CO (H_CO)', 'H_CO'), card('c5b', 'Ore COS (H_COS)', 'H_COS'), card('c6', 'Ore CS studii (H_CS)', 'H_CS'), card('c7', 'Norma lunii', 'Norma'),
-          card('c8', 'Obligație curentă (O)', 'O'), card('c9', 'Ore planificate în serviciu (HP)', 'HP'), card('c10', 'Sold (S)', 'S', { format: 'ore+' }), card('c11', 'Report luna viitoare', 'Report', { format: 'ore+' })
-        ],
-        bindings: { required: 'O', planned: 'HP', worked: 'ORE_PONTATE', delta: 'S', carryOut: 'Report', freePrev: 'RP - RC', freeBase: 'S', overtime: 'MAX(0, S)' }
-      },
-      'standard-8h': {
-        name: 'Program normal 8h (privat / bugetar)', description: 'Ore pontate față de normă; diferența se reportează.',
-        roles: defaultRoles(), categories: [
-          cat('ThP', 'Ore planificate (ture lucrate)', { roles: ['work'] }), cat('H_CO', 'Ore concediu odihnă', { roles: ['co', 'cos'], buckets: ['CO', 'COS'] }), cat('H_CM', 'Ore concediu medical', { roles: ['cm'], buckets: ['CM'] })
-        ], constants: [],
-        formulas: [
-          { id: 'O', label: 'Ore de efectuat', expr: 'Norma', format: 'ore', desc: 'Norma lunii.' },
-          { id: 'HP', label: 'Ore lucrate în serviciu', expr: 'ORE_PONTATE - H_CO - H_CM', format: 'ore', desc: 'Orele pontate fără concedii.' },
-          { id: 'S', label: 'Sold luna curentă', expr: 'ORE_PONTATE - Norma', format: 'ore+', desc: 'Ore pontate minus normă (concediile se pontează cu 8 ore pe zi lucrătoare).' },
-          { id: 'Report', label: 'Report luna viitoare', expr: 'RP + S', format: 'ore+', desc: 'Soldul adunat cu reportul anterior.' }
-        ],
-        cards: [card('c1', 'Ore de efectuat', 'O'), card('c2', 'Ore pontate', 'ORE_PONTATE'), card('c3', 'Sold', 'S', { format: 'ore+' }), card('c4', 'Report', 'Report', { format: 'ore+' })],
-        bindings: { required: 'O', planned: 'HP', worked: 'ORE_PONTATE', delta: 'S', carryOut: 'Report', freePrev: 'RP', freeBase: 'S', overtime: 'MAX(0, S)' }
-      },
+      'mai-3x8': maiTemplate('🚔 MAI – Poliție (3 schimburi × 8h)', 'Program în 3 schimburi de 8h (06–14 / 14–22 / 22–06), normă 8h/zi, recuperare (R), libere (X), CO/COS/CS și report între luni.'),
+      'mai-24-48': maiTemplate('🛡️ MAI – Poliție / Jandarmerie / ANP (12/24–12/48)', 'Bilanț 12/24–12/48 (implicit 12h zi / 12h noapte, editabile), normă 8h/zi, recuperare (R), ture libere (X), CO/COS/CS și report.'),
+      'mai-isu': maiTemplate('🚒 MAI – Pompieri / ISU (24/48)', 'Bilanț pentru ture 24/48 (implicit 12h/12h, editabile după ordinul unității), normă 8h/zi, recuperare (R), libere (X), concedii și report.'),
+      'medic-7h': stdShiftProfile(
+        '🩺 Sănătate – Medic (7h/zi + gărzi)',
+        'Normă 7h/zi lucrătoare (OMS 870/2004 & OMS 1.077/2026) + evidență separată pentru gărzi (G24 / G12).',
+        7,
+        [cat('Ore_Garzi', 'Ore gărzi (G24 / G12)', { desc: 'Ture marcate cu codul G24 sau G12.', codes: ['G24', 'G12'] })],
+        [{ id: 'Ore_Curente', label: 'Ore activitate curentă', expr: 'MAX(0, HP - Ore_Garzi)', format: 'ore', desc: 'Orele din programul curent de zi, fără gărzi.' }],
+        [
+          card('m1', 'Norma lunară (7h/zi)', 'Norma', { tier: 'hero' }),
+          card('m2', 'Sold (S)', 'S', { format: 'ore+', tier: 'hero' }),
+          card('m3', 'Total ore pontate', 'ORE_PONTATE', { tier: 'hero' }),
+          card('m4', 'Activitate curentă', 'Ore_Curente', { tier: 'normal' }),
+          card('m5', 'Ore gărzi (G24/G12)', 'Ore_Garzi', { tier: 'normal' }),
+          card('m6', 'Report luna viitoare', 'Report', { format: 'ore+', tier: 'normal' }),
+          card('m7', 'Ore SDSL (informativ)', 'SDSL', { tier: 'compact' }),
+          card('m8', 'Ore de noapte', 'ORE_NOAPTE', { tier: 'compact' }),
+          card('m9', 'Concediu CO', 'H_CO', { tier: 'compact' }),
+          card('m10', 'Medical CM', 'H_CM', { tier: 'compact' })
+        ]
+      ),
+      'asistent-12h': stdShiftProfile(
+        '🏥 Sănătate – Asistent medical (ture 12/24)',
+        'Ture 12/24–12/48 (OMS 870/2004 art. 13), normă 8h/zi lucrătoare, ore de noapte (22–06) și SDSL.',
+        8, [], [],
+        [
+          card('a1', 'Norma lunară', 'Norma', { tier: 'hero' }),
+          card('a2', 'Sold (S)', 'S', { format: 'ore+', tier: 'hero' }),
+          card('a3', 'Ore pontate', 'ORE_PONTATE', { tier: 'hero' }),
+          card('a4', 'Ore lucrate efectiv', 'HP', { tier: 'normal' }),
+          card('a5', 'Report luna viitoare', 'Report', { format: 'ore+', tier: 'normal' }),
+          card('a6', 'Ore de noapte (22–06)', 'ORE_NOAPTE', { tier: 'compact' }),
+          card('a7', 'Ore SDSL (weekend/ZL)', 'SDSL', { tier: 'compact' }),
+          card('a8', 'Concediu CO', 'H_CO', { tier: 'compact' }),
+          card('a9', 'Medical CM', 'H_CM', { tier: 'compact' })
+        ]
+      ),
+      'asistent-8h': stdShiftProfile(
+        '👩‍⚕️ Sănătate – Asistent medical (8h / 3 schimburi + gărzi)',
+        'Program 8h/zi (3 schimburi 8/16: S1/S2/S3) + opțional gărzi/continuitate (G12/G24), normă 8h/zi, noapte și SDSL.',
+        8,
+        [cat('Ore_Garzi', 'Ore gărzi / continuitate (G12/G24)', { desc: 'Ture marcate cu codul G12 sau G24.', codes: ['G12', 'G24'] })],
+        [],
+        [
+          card('a81', 'Norma lunară (8h/zi)', 'Norma', { tier: 'hero' }),
+          card('a82', 'Sold (S)', 'S', { format: 'ore+', tier: 'hero' }),
+          card('a83', 'Ore pontate', 'ORE_PONTATE', { tier: 'hero' }),
+          card('a84', 'Ore lucrate efectiv', 'HP', { tier: 'normal' }),
+          card('a85', 'Ore gărzi (G12/G24)', 'Ore_Garzi', { tier: 'normal' }),
+          card('a86', 'Report luna viitoare', 'Report', { format: 'ore+', tier: 'normal' }),
+          card('a87', 'Ore de noapte (22–06)', 'ORE_NOAPTE', { tier: 'compact' }),
+          card('a88', 'Ore SDSL (weekend/ZL)', 'SDSL', { tier: 'compact' }),
+          card('a89', 'Concediu CO', 'H_CO', { tier: 'compact' }),
+          card('a810', 'Medical CM', 'H_CM', { tier: 'compact' })
+        ]
+      ),
+      'industrie-3x8': stdShiftProfile(
+        '🏭 Industrie / Port (3 schimburi × 8h)',
+        '3 schimburi rotative de 8h (S1/S2/S3), normă 8h/zi lucrătoare, spor noapte și weekend.',
+        8, [], [],
+        [
+          card('i1', 'Norma lunară', 'Norma', { tier: 'hero' }),
+          card('i2', 'Sold (S)', 'S', { format: 'ore+', tier: 'hero' }),
+          card('i3', 'Ore pontate', 'ORE_PONTATE', { tier: 'hero' }),
+          card('i4', 'Ore de noapte (S3)', 'ORE_NOAPTE', { tier: 'normal' }),
+          card('i5', 'Report luna viitoare', 'Report', { format: 'ore+', tier: 'normal' }),
+          card('i6', 'Ore SDSL (weekend/ZL)', 'SDSL', { tier: 'compact' }),
+          card('i7', 'Concediu CO', 'H_CO', { tier: 'compact' }),
+          card('i8', 'Medical CM', 'H_CM', { tier: 'compact' })
+        ]
+      ),
+      'paza-12h': stdShiftProfile(
+        '🔒 Pază / Dispecerat (ture 12h)',
+        'Ture 12/24–12/48 (12h reale), evidență noapte 22–06, weekend/sărbători și ore suplimentare.',
+        8, [], [],
+        [
+          card('pz1', 'Norma lunară', 'Norma', { tier: 'hero' }),
+          card('pz2', 'Sold (S)', 'S', { format: 'ore+', tier: 'hero' }),
+          card('pz3', 'Ore pontate', 'ORE_PONTATE', { tier: 'hero' }),
+          card('pz4', 'Ore de noapte (22–06)', 'ORE_NOAPTE', { tier: 'normal' }),
+          card('pz5', 'Report luna viitoare', 'Report', { format: 'ore+', tier: 'normal' }),
+          card('pz6', 'Ore SDSL (weekend/ZL)', 'SDSL', { tier: 'compact' }),
+          card('pz7', 'Concediu CO', 'H_CO', { tier: 'compact' }),
+          card('pz8', 'Medical CM', 'H_CM', { tier: 'compact' })
+        ]
+      ),
+      'transport-ture': stdShiftProfile(
+        '🚛 Transport / Logistică',
+        'Ture 12h / program flexibil, evidență noapte, weekend și ore suplimentare.',
+        8, [], [],
+        [
+          card('tr1', 'Norma lunară', 'Norma', { tier: 'hero' }),
+          card('tr2', 'Sold (S)', 'S', { format: 'ore+', tier: 'hero' }),
+          card('tr3', 'Ore pontate', 'ORE_PONTATE', { tier: 'hero' }),
+          card('tr4', 'Ore de noapte', 'ORE_NOAPTE', { tier: 'normal' }),
+          card('tr5', 'Report luna viitoare', 'Report', { format: 'ore+', tier: 'normal' }),
+          card('tr6', 'Ore SDSL (weekend/ZL)', 'SDSL', { tier: 'compact' }),
+          card('tr7', 'Concediu CO', 'H_CO', { tier: 'compact' })
+        ]
+      ),
+      'standard-8h': stdShiftProfile(
+        '💼 Privat – Program normal 8h (L–V)',
+        'Program standard 8h/zi (Codul Muncii), normă automată pe lună și ore suplimentare.',
+        8, [], [],
+        [
+          card('c1', 'Norma lunară', 'Norma', { tier: 'hero' }),
+          card('c2', 'Ore pontate', 'ORE_PONTATE', { tier: 'hero' }),
+          card('c3', 'Sold', 'S', { format: 'ore+', tier: 'hero' }),
+          card('c4', 'Report luna viitoare', 'Report', { format: 'ore+', tier: 'normal' }),
+          card('c5', 'Ore SDSL (informativ)', 'SDSL', { tier: 'compact' }),
+          card('c6', 'Ore de noapte', 'ORE_NOAPTE', { tier: 'compact' }),
+          card('c7', 'Concediu CO', 'H_CO', { tier: 'compact' }),
+          card('c8', 'Medical CM', 'H_CM', { tier: 'compact' })
+        ]
+      ),
+      'bugetar-8h': stdShiftProfile(
+        '🏛️ Bugetar – Administrație (8h)',
+        'Program 8h/zi (Legea 153/2017), compensare ore suplimentare în 60 zile și evidență concedii.',
+        8, [], [],
+        [
+          card('b1', 'Norma lunară', 'Norma', { tier: 'hero' }),
+          card('b2', 'Ore pontate', 'ORE_PONTATE', { tier: 'hero' }),
+          card('b3', 'Sold', 'S', { format: 'ore+', tier: 'hero' }),
+          card('b4', 'Report luna viitoare', 'Report', { format: 'ore+', tier: 'normal' }),
+          card('b5', 'Concediu CO', 'H_CO', { tier: 'compact' }),
+          card('b6', 'Medical CM', 'H_CM', { tier: 'compact' }),
+          card('b7', 'Ore SDSL (informativ)', 'SDSL', { tier: 'compact' })
+        ]
+      ),
       'gol': {
-        name: 'Profil gol (de la zero)', description: 'Doar rolurile de bază; adaugi tu categoriile, formulele și cardurile.',
-        roles: defaultRoles(), categories: [cat('ThP', 'Ore planificate', { roles: ['work'] })], constants: [],
-        formulas: [{ id: 'S', label: 'Sold', expr: 'ORE_PONTATE - Norma', format: 'ore+', desc: '' }],
-        cards: [card('c1', 'Ore pontate', 'ORE_PONTATE'), card('c2', 'Norma', 'Norma'), card('c3', 'Sold', 'S', { format: 'ore+' })],
-        bindings: { required: 'Norma', planned: 'ThP', worked: 'ORE_PONTATE', delta: 'S', carryOut: 'RP + S', freePrev: 'RP', freeBase: 'S', overtime: 'MAX(0, S)' }
+        name: 'Profil gol (de la zero)', description: 'Pornire curată: fără formule sau categorii predefinite. Îți construiești propriile variabile, norme și formule.',
+        roles: defaultRoles(), categories: [], constants: [], formulas: [], cards: [],
+        bindings: { required: '', planned: '', worked: 'ORE_PONTATE', delta: '', carryOut: '', freePrev: 'RP', freeBase: '', overtime: '' }
       }
     };
   }
@@ -209,10 +384,9 @@
       addId('Categorie', c.id, 'cat:' + i);
       if (!(c.roles || []).length && !(c.buckets || []).length && !(c.typeIds || []).length && !(c.codes || []).length) out.push({ where: 'cat:' + i, msg: 'Categoria „' + c.id + '” nu are nicio condiție (rol, etichetă, tip sau cod).' });
     });
-    var known = {}; Object.keys(seen).forEach(function (k) { known[k] = 1; });
-    var defined = {}; BUILTIN_VARS.forEach(function (b) { defined[b[0]] = 1; });
+    // Norma rămâne disponibilă implicit și pentru profilurile mai vechi care nu au o formulă proprie „Norma”.
+    var defined = { Norma: 1 }; BUILTIN_VARS.forEach(function (b) { defined[b[0]] = 1; });
     (p.constants || []).forEach(function (c) { defined[c.id] = 1; }); (p.categories || []).forEach(function (c) { defined[c.id] = 1; });
-    var fseen = {};
     (p.formulas || []).forEach(function (f, i) {
       addId('Formulă', f.id, 'f:' + i);
       try { var ast = parse(f.expr); Object.keys(refs(ast)).forEach(function (r) { if (!defined[r]) out.push({ where: 'f:' + i, msg: 'Formula „' + f.id + '”: variabila „' + r + '” nu există sau este definită mai jos.' }); }); } catch (e) { out.push({ where: 'f:' + i, msg: 'Formula „' + f.id + '”: ' + e.message }); }
@@ -252,6 +426,15 @@
   }
   function compute(ctx, profile) {
     var vars = Object.assign({}, ctx.builtins || {}), errors = {};
+    // Compatibilitate cu apeluri simple (ex. teste) care pasează direct { Norma: 168 } fără zilele calendarului:
+    if (vars.NORMA_MANUALA == null && vars.ZILE_LUCRATOARE == null && vars.Norma != null) {
+      vars.NORMA_MANUALA = Number(vars.Norma) || 0;
+      vars.NORMA_AUTO = vars.NORMA_MANUALA;
+      vars.ZILE_LUCRATOARE = 0;
+    }
+    if (vars.NORMA_MANUALA == null) vars.NORMA_MANUALA = 0;
+    if (vars.NORMA_AUTO == null) vars.NORMA_AUTO = vars.ZILE_LUCRATOARE != null ? r2((Number(vars.ZILE_LUCRATOARE) || 0) * 8) : (Number(vars.Norma) || 0);
+    if (vars.Norma == null) vars.Norma = Number(vars.NORMA_MANUALA) > 0 ? Number(vars.NORMA_MANUALA) : Number(vars.NORMA_AUTO) || 0;
     (profile.constants || []).forEach(function (c) { vars[c.id] = Number(c.value) || 0; });
     (profile.categories || []).forEach(function (c) {
       var sum = 0;

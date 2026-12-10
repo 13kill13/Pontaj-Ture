@@ -8,10 +8,11 @@
 
   /* ---------- Preferințe de aspect (salvate pe dispozitiv) ---------- */
   var PREF_KEY = 'pontaj-ture-prefs-v1';
-  var defaults = { theme: 'auto', text: 'm', density: 'normal', motion: true, today: false, haptic: false };
+  var defaults = { theme: 'auto', text: 'm', density: 'normal', layout: 'tabs', motion: true, today: false, haptic: false };
   var prefs = (function () {
     try { return Object.assign({}, defaults, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) { return Object.assign({}, defaults); }
   })();
+  var activeView = 'calendar';
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
   function applyPrefs() {
     root.dataset.text = prefs.text; root.dataset.density = prefs.density;
@@ -20,11 +21,16 @@
       var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       applyTheme(dark ? 'dark' : 'light');
     } else { applyTheme(prefs.theme); }
+    var isTabs = (prefs.layout || 'tabs') === 'tabs';
+    document.body.classList.toggle('view-tabs', isTabs);
+    if (!isTabs) document.body.classList.remove('view-with-cal');
     var sync = function (id, v) { var w = $(id); if (w) w.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); };
-    sync('pref-theme', prefs.theme); sync('pref-text', prefs.text); sync('pref-density', prefs.density);
+    sync('pref-theme', prefs.theme); sync('pref-text', prefs.text); sync('pref-density', prefs.density); sync('pref-layout', prefs.layout || 'tabs');
     var m = $('pref-motion'); if (m) m.checked = !!prefs.motion;
     var t = $('pref-today'); if (t) t.checked = !!prefs.today;
     var h = $('pref-haptic'); if (h) h.checked = !!prefs.haptic;
+    if (isTabs && typeof setView === 'function') setView(activeView, { skipScroll: true });
+    if (window.Professions && typeof Professions.applyVisuals === 'function') Professions.applyVisuals();
   }
   if (window.matchMedia) {
     var mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -38,6 +44,8 @@
     try { state.theme = prefs.theme; saveState(); } catch (e) {}
     updateThemeBtn();
   };
+  var themeBtn = $('theme-toggle');
+  if (themeBtn) themeBtn.onclick = window.toggleTheme;
   // Butoanele „Luminos / Întunecat” din Setări → Pontaj salvau doar în calendar, iar la reîncărcare câștiga „Automat”.
   window.setTheme = function (t) {
     prefs.theme = t; savePrefs(); applyPrefs();
@@ -47,7 +55,6 @@
     if (l) l.classList.toggle('active-mode', t !== 'dark'); if (d) d.classList.toggle('active-mode', t === 'dark');
   };
   function updateThemeBtn() { var b = $('theme-toggle'); if (b) b.textContent = root.getAttribute('data-theme') === 'dark' ? '☀️' : '🌙'; }
-  applyPrefs(); updateThemeBtn();
 
   function bindSeg(id, key) {
     var w = $(id); if (!w) return;
@@ -55,7 +62,7 @@
       b.onclick = function () { prefs[key] = b.dataset.v; savePrefs(); applyPrefs(); updateThemeBtn(); };
     });
   }
-  bindSeg('pref-theme', 'theme'); bindSeg('pref-text', 'text'); bindSeg('pref-density', 'density');
+  bindSeg('pref-theme', 'theme'); bindSeg('pref-text', 'text'); bindSeg('pref-density', 'density'); bindSeg('pref-layout', 'layout');
   [['pref-motion', 'motion'], ['pref-today', 'today'], ['pref-haptic', 'haptic']].forEach(function (p) {
     var el = $(p[0]); if (el) el.onchange = function () { prefs[p[1]] = el.checked; savePrefs(); applyPrefs(); };
   });
@@ -93,21 +100,74 @@
   var _rps = window.renderPaintState;
   window.renderPaintState = function () { _rps.apply(this, arguments); var w = $('wb-tools'); if (w) w.classList.toggle('painting', !!ui.paint); };
 
-  /* ---------- Navigare pe categorii ---------- */
+  /* ---------- Navigare pe categorii (File separate sau Tot pe o pagină) ---------- */
   var track = $('nav-track'), nav = $('section-nav'), topbar = $('topbar');
   function stickyH() { return (topbar ? topbar.offsetHeight : 0) + (nav ? nav.offsetHeight : 0); }
+
+  var CAL_VIEWS = { program: 1, ture: 1, sdsl: 1, salariu: 1, zile: 1 };
+
+  function setView(viewId, opts) {
+    opts = opts || {};
+    var panels = document.querySelectorAll('.wrap > [data-view]');
+    if (!panels.length) return;
+    var found = false;
+    panels.forEach(function (el) { if (el.dataset.view === viewId) found = true; });
+    if (!found) viewId = 'calendar';
+    activeView = viewId;
+    document.body.dataset.activeView = viewId;
+    var isTabs = document.body.classList.contains('view-tabs');
+    document.body.classList.toggle('view-with-cal', isTabs && !!CAL_VIEWS[viewId]);
+    panels.forEach(function (el) {
+      el.classList.toggle('view-active', el.dataset.view === viewId);
+    });
+    if (track) {
+      var activeLink = null;
+      track.querySelectorAll('a').forEach(function (a) {
+        var on = (a.dataset.view || 'calendar') === viewId;
+        a.classList.toggle('active', on);
+        if (on) activeLink = a;
+      });
+      if (activeLink) {
+        var openList = (activeLink.dataset.open || '').split(',').filter(Boolean).concat(opts.openIds || []);
+        openList.forEach(function (m) { if (typeof menuOpen === 'function' && menuOpen(m) === false) applyMenuOpen(m, true); });
+        var center = activeLink.offsetLeft - (track.clientWidth - activeLink.offsetWidth) / 2;
+        if (Math.abs(track.scrollLeft - center) > 40) track.scrollTo({ left: Math.max(0, center), behavior: 'smooth' });
+      }
+    }
+    if (!opts.skipScroll) window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+  window.setAppView = setView;
+  window.getAppView = function () { return activeView; };
+
   function goTo(id, openIds) {
     var el = $(id); if (!el) return;
-    (openIds || []).forEach(function (m) { if (menuOpen(m) === false) applyMenuOpen(m, true); });
+    (openIds || []).forEach(function (m) { if (typeof menuOpen === 'function' && menuOpen(m) === false) applyMenuOpen(m, true); });
+    if (document.body.classList.contains('view-tabs')) {
+      var hostView = el.closest('[data-view]');
+      if (hostView) setView(hostView.dataset.view, { skipScroll: true, openIds: openIds });
+      if (!hostView || el === hostView) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      } else {
+        var ySub = el.getBoundingClientRect().top + window.pageYOffset - stickyH() - 10;
+        window.scrollTo({ top: Math.max(0, ySub), behavior: prefs.motion && !reduce ? 'smooth' : 'auto' });
+      }
+      return;
+    }
     var y = el.getBoundingClientRect().top + window.pageYOffset - stickyH() - 10;
     window.scrollTo({ top: Math.max(0, y), behavior: prefs.motion && !reduce ? 'smooth' : 'auto' });
   }
   window.goToSection = goTo;
+
   if (track) {
     track.querySelectorAll('a').forEach(function (a) {
       a.addEventListener('click', function (e) {
         e.preventDefault();
-        goTo(a.dataset.target, (a.dataset.open || '').split(',').filter(Boolean));
+        var opens = (a.dataset.open || '').split(',').filter(Boolean);
+        if (document.body.classList.contains('view-tabs') && a.dataset.view) {
+          setView(a.dataset.view, { openIds: opens });
+          return;
+        }
+        goTo(a.dataset.target, opens);
       });
     });
     var arrows = nav.querySelectorAll('.nav-arrow');
@@ -130,12 +190,13 @@
     window.addEventListener('pointerup', function () { setTimeout(function () { drag = null; }, 0); });
     track.addEventListener('click', function (e) { if (drag && drag.moved) { e.preventDefault(); e.stopPropagation(); } }, true);
     setTimeout(arrowState, 60);
-    // pastila activă urmează secțiunea vizibilă
+    // pastila activă urmează secțiunea vizibilă doar în modul „Tot pe o pagină”
     var links = {}; track.querySelectorAll('a').forEach(function (a) { links[a.dataset.target] = a; });
     var ids = Object.keys(links);
     var ticking = false;
     function spy() {
       ticking = false;
+      if (document.body.classList.contains('view-tabs')) return;
       var line = stickyH() + 24, cur = ids[0];
       ids.forEach(function (id) { var el = $(id); if (el && el.getBoundingClientRect().top <= line) cur = id; });
       if (window.innerHeight + window.pageYOffset >= document.body.scrollHeight - 4) cur = ids[ids.length - 1];
@@ -146,12 +207,21 @@
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
   }
 
+  // Inițializare preferințe & filă activă (inclusiv deep-link prin #hash)
+  if (location.hash) {
+    var targetEl = $(location.hash.slice(1));
+    var hv = targetEl && targetEl.closest ? targetEl.closest('[data-view]') : null;
+    if (hv && hv.dataset.view) activeView = hv.dataset.view;
+  }
+  applyPrefs(); updateThemeBtn();
+
   /* ---------- Acasă (numele aplicației) ---------- */
   var brand = $('brand-home');
   if (brand) brand.onclick = function () {
     document.querySelectorAll('.modal-overlay').forEach(function (m) { m.style.display = 'none'; });
     var ap = $('auth-page'); if (ap) ap.classList.remove('open');
     document.querySelectorAll('[data-menu-id]').forEach(function (h) { applyMenuOpen(h.dataset.menuId, false); });
+    if (document.body.classList.contains('view-tabs')) setView('calendar', { skipScroll: true });
     var c = cal(), n = new Date();
     c.view = 'month'; c.year = n.getFullYear(); c.month = n.getMonth();
     saveState(); renderAll();
@@ -225,25 +295,41 @@
     var back = $('seq-back'); if (back) back.onclick = function () { var p = seq.value.trim().split(/\s+/); p.pop(); seq.value = p.join(' '); };
   }
 
-  /* ---------- Pe PC cifrele stau lângă calendar (în coloana din dreapta), pe telefon sub el ---------- */
+  /* ---------- Pe PC: Stânga = Alege tura + Ture libere/Concedii · Centru = Calendar (sticky) · Dreapta = Bilanț ---------- */
   var wide = window.matchMedia('(min-width:1000px)');
   function placeStats() {
-    var tools = $('wb-tools'), calw = document.querySelector('.wb-cal'), st = document.querySelector('.stats.stats-4'), note = $('cal-stats-note'), fw = $('free-widget'), cc = $('custom-cards');
-    if (!tools || !calw || !st) return;
-    if (wide.matches) {
-      var first = tools.querySelector('.tools-title'); tools.insertBefore(st, first); if (note) tools.insertBefore(note, first);
-      if (cc) tools.insertBefore(cc, first);
-      if (fw) tools.appendChild(fw);                       // ture libere: în dreapta, sub blocul cu ture
+    var tools = $('wb-tools'), right = $('wb-right'), calw = document.querySelector('.wb-cal'), bp = $('bilant-panel'), fw = $('free-widget');
+    if (!tools || !calw || !bp) return;
+    if (wide.matches && right) {
+      right.appendChild(bp);
+      if (fw) tools.appendChild(fw);
     } else {
-      var anchor = $('hol-month-note'); if (anchor) { anchor.after(st); if (cc) st.after(cc); if (note) (cc || st).after(note); if (fw) (note || cc || st).after(fw); }
+      var anchor = $('hol-det') || $('holiday-filters-main');
+      if (anchor) { anchor.after(bp); if (fw) bp.after(fw); }
     }
   }
   (wide.addEventListener ? wide.addEventListener.bind(wide, 'change') : wide.addListener.bind(wide))(placeStats);
   placeStats();
 
+  /* ---------- Buton plutitor „Sus” (Up) ---------- */
+  (function scrollTopBtn() {
+    var btn = $('btn-scroll-top');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button'; btn.id = 'btn-scroll-top'; btn.className = 'scroll-top-btn';
+      btn.setAttribute('aria-label', 'Înapoi sus'); btn.title = 'Înapoi sus';
+      btn.innerHTML = '↑<span>Sus</span>';
+      document.body.appendChild(btn);
+    }
+    var ticking = false;
+    function upd() { ticking = false; btn.classList.toggle('show', window.pageYOffset > 260); }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    btn.onclick = function () { window.scrollTo({ top: 0, behavior: prefs.motion && !reduce ? 'smooth' : 'auto' }); };
+    upd();
+  })();
+
   /* ---------- Început: luna curentă (opțional) și calendarul în prim-plan ---------- */
   if (prefs.today) { var c0 = cal(), n0 = new Date(); c0.year = n0.getFullYear(); c0.month = n0.getMonth(); c0.view = 'month'; saveState(); }
-  renderAll();
   window.scrollTo(0, 0);
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 })();
