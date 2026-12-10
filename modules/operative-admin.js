@@ -596,8 +596,13 @@
       '</div>' +
       '<div class="op-adm-actions">' +
         '<input type="text" id="adm-dec-note" class="grow" placeholder="Notă / mesaj opțional la decizie…" value="' + esc(sel.admin_note || '') + '" />' +
-        '<button type="button" class="mini-btn primary" id="adm-approve">✅ Aprobă accesul</button>' +
-        '<button type="button" class="mini-btn danger" id="adm-reject">❌ Respinge / Revocă</button>' +
+        (sel.status === 'approved'
+          ? '<span class="op-st-pill approved" style="align-self:center;padding:6px 10px">✅ Acces deja aprobat</span>' +
+            '<button type="button" class="mini-btn danger" id="adm-reject">🔒 Revocă accesul</button>'
+          : (sel.status === 'rejected'
+            ? '<button type="button" class="mini-btn primary" id="adm-approve">✅ Aprobă accesul</button>'
+            : '<button type="button" class="mini-btn primary" id="adm-approve">✅ Aprobă accesul</button>' +
+              '<button type="button" class="mini-btn danger" id="adm-reject">❌ Respinge</button>')) +
       '</div>' +
       '<div class="op-chat-wrap">' +
         '<div class="op-chat-head"><b>💬 Chat privat 1-la-1 cu solicitantul</b><small class="hint" style="margin:0">Doar tu și solicitantul vedeți această conversație</small></div>' +

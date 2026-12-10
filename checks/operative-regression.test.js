@@ -102,9 +102,14 @@ assert.ok(rVinOk.region.includes('România'));
 const rVinBad = Scanners.parseVIN('UU1HSDJ9I54321098'); // conține I interzis
 assert.strictEqual(rVinBad.valid, false);
 
-// 9. Integritate dataset Operativ
+// 9. Integritate dataset Operativ (toate cele 7 modele PV inclusiv Silvic)
 assert.ok(Array.isArray(Data.BRANCHES) && Data.BRANCHES.length >= 6, 'At least 6 branches');
-assert.ok(Data.PV_MODELS && Data.PV_MODELS.igpf && Data.PV_MODELS.rutiera && Data.PV_MODELS.op && Data.PV_MODELS.igjr && Data.PV_MODELS.igsu && Data.PV_MODELS.general, 'All 6 PV models present');
+assert.ok(Data.PV_MODELS && Data.PV_MODELS.igpf && Data.PV_MODELS.rutiera && Data.PV_MODELS.silvic && Data.PV_MODELS.op && Data.PV_MODELS.igjr && Data.PV_MODELS.igsu && Data.PV_MODELS.general, 'All 7 PV models including silvic present');
+assert.strictEqual(Data.PV_MODELS.silvic.hasSilvicBlock, true, 'Silvic PV model must have hasSilvicBlock');
+assert.strictEqual(Data.PV_MODELS.rutiera.hasRadarBlock, true, 'Rutiera PV model must have hasRadarBlock');
+assert.strictEqual(Data.PV_MODELS.op.hasOpBlock, true, 'OP PV model must have hasOpBlock');
+assert.strictEqual(Data.PV_MODELS.igjr.hasIgjrBlock, true, 'IGJR PV model must have hasIgjrBlock');
+assert.strictEqual(Data.PV_MODELS.igsu.hasIsuBlock, true, 'IGSU PV model must have hasIsuBlock');
 assert.ok(Array.isArray(Data.OFFENSES) && Data.OFFENSES.length >= 20, 'At least 20 curated offenses');
 Data.OFFENSES.forEach(function (o) {
   assert.ok(o.id && o.law && o.prevArt && o.sancArt && o.title && o.lawUrl && o.source, 'Offense missing mandatory fields: ' + o.id);
@@ -129,4 +134,22 @@ assert.strictEqual(bestNoisy.parsed.checksPassed, true, 'Repaired MRZ should pas
 assert.strictEqual(bestNoisy.parsed.fullName, 'Popescu Andrei');
 assert.strictEqual(bestNoisy.parsed.cnp, '1950412350129');
 
-console.log('✓ operative-regression.test.js: toate cele 10 suite au trecut (CNP, MRZ TD1/TD2/TD3, OCR auto-corecție, VIN, Dataset Operativ).');
+// 11. Căutare full-text cu rădăcini românești (exploziv, lemnos, arme, deșeu, viteză) + Ghiduri & Quiz
+const Laws = require('../modules/operative-laws.js');
+assert.ok(Laws.ACTS.length >= 20, 'At least 20 Romanian legal acts');
+assert.ok(Laws.searchActs('exploziv').some(a => a.id === 'l126'), 'Searching "exploziv" must find Legea 126/1995');
+assert.ok(Laws.searchActs('lemnos').some(a => a.id === 'l171'), 'Searching "lemnos" must find Legea 171/2010');
+assert.ok(Laws.searchActs('arma').some(a => a.id === 'l295'), 'Searching "arma" must find Legea 295/2004');
+assert.ok(Laws.searchActs('deseu').some(a => a.id === 'oug92'), 'Searching "deseu" must find OUG 92/2021');
+const explMatches = Laws.EXTRA_OFFENSES.filter(o => Laws.matchesQuery([o.title, o.law, o.legalSummary, o.fieldGuide, o.keywords].join(' '), 'exploziv'));
+assert.ok(explMatches.length >= 2, 'Searching "exploziv" must match both contravention and crime entries in Legea 126/1995');
+const silvMatches = Laws.EXTRA_OFFENSES.filter(o => Laws.matchesQuery([o.title, o.law, o.legalSummary, o.fieldGuide, o.keywords].join(' '), 'materiale lemnoase'));
+assert.ok(silvMatches.length >= 3, 'Searching "materiale lemnoase" must match Legea 171/2010 entries');
+assert.ok(Laws.TIPIZATE.some(t => t.id === 'tpl-pv-silvic' && t.pvModel === 'silvic'), 'Silvic Tipizat must be present');
+assert.ok(Array.isArray(Laws.RETRAINING_GUIDES) && Laws.RETRAINING_GUIDES.length >= 7, 'At least 7 retraining guides');
+assert.ok(Array.isArray(Laws.RETRAINING_QUIZ) && Laws.RETRAINING_QUIZ.length >= 6, 'At least 6 retraining quiz questions');
+Laws.RETRAINING_QUIZ.forEach(q => {
+  assert.ok(q.q && Array.isArray(q.options) && q.options.length >= 3 && typeof q.correct === 'number' && q.explain, 'Quiz item valid: ' + q.id);
+});
+
+console.log('✓ operative-regression.test.js: toate cele 11 suite au trecut (CNP, MRZ, OCR, VIN, 7 Modele PV + Silvic, Căutare stem exploziv/lemnos, Ghiduri & Quiz).');

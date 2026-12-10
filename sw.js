@@ -13,7 +13,8 @@ const ASSETS = [
   './modules/calc-engine.js', './modules/calc-ui.js',
   './modules/salary.js', './modules/sectors.js', './modules/professions.js',
   './modules/ux.js', './modules/ux2.js',
-  './modules/calendar-extras.js',
+  './modules/calendar-extras.js', './modules/compare-qr.js',
+  './vendor/qr/qrcode.js', './vendor/qr/jsQR.js',
   './modules/operative-scanners.js', './modules/operative-data.js', './modules/operative-laws.js', './modules/operative-activity.js', './modules/operative-pv.js', './modules/operative-admin.js',
   './modules/auth.js', './modules/i18n.js',
   './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'

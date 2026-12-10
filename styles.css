@@ -1259,6 +1259,12 @@ body .wrap > .section[data-reveal], body .wrap > .share-actions[data-reveal], bo
 
 /* ----- masa de lucru: ture (stânga) · calendar (centru sticky) · bilanț (dreapta) ----- */
 .workbench { max-width:none; margin:0 0 14px; display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+@media (max-width:999px) {
+  .wb-head { order:1; }
+  .wb-cal { order:2; }
+  .wb-tools { order:3; }
+  .wb-right { order:4; }
+}
 .wb-head .row { gap:6px; flex-wrap:nowrap; }
 .wb-head select { min-height:40px; font-weight:600; border-radius:12px; }
 .wb-tools, .wb-cal, .wb-right { background:var(--bg-card); border:1px solid var(--border); border-radius:18px; padding:12px; box-shadow:0 1px 0 var(--shadow); }
@@ -2321,6 +2327,66 @@ mark.op-hl { background:#fef08a; color:#111827; padding:0 2px; border-radius:3px
 .pv-sign-note { display:block; font-family:system-ui, sans-serif; font-size:9px; color:#b91c1c; font-weight:700; margin-top:2px; }
 .pv-slip-tag { font-family:system-ui, sans-serif; font-size:10px; font-weight:800; color:#065f46; background:#ecfdf5; border:1px dashed #047857; border-radius:4px; padding:3px 7px; margin-bottom:6px; text-align:center; }
 .pv-slip-tag.agent { color:#1e3a8a; background:#eff6ff; border-color:#1d4ed8; }
+.pv-spec-box { border:1px solid #334155; background:#f8fafc; color:#0f172a; border-radius:6px; padding:7px 10px; margin:7px 0; font-size:11.5px; line-height:1.45; }
+.pv-spec-box.pv-spec-silvic { background:#f0fdf4; border-color:#166534; }
+
+/* Acte normative găsite la căutare (Legislație) */
+.op-matched-acts { background:color-mix(in srgb, var(--accent) 8%, var(--bg-card)); border:1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); border-radius:14px; padding:11px 13px; margin-bottom:10px; display:grid; gap:8px; }
+.op-matched-acts-h { font-size:12.5px; font-weight:800; color:var(--accent-dk); }
+[data-theme="dark"] .op-matched-acts-h { color:#6ee7b7; }
+.op-matched-acts-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:8px; }
+.op-mact-card { background:var(--bg-card); border:1px solid var(--border); border-radius:11px; padding:9px 11px; display:flex; flex-direction:column; justify-content:space-between; gap:6px; }
+.op-mact-card b { font-size:13px; color:var(--text-main); line-height:1.3; display:block; }
+.op-mact-card p { margin:4px 0 0; font-size:12px; color:var(--text-muted); line-height:1.4; }
+
+/* Rubrici specifice pe armă / tip PV în Wizard (Silvic, Rutieră Radar, OP, IGJR, ISU) */
+.op-spec-form { grid-column:1 / -1; background:color-mix(in srgb, var(--accent) 7%, var(--bg-stat)); border:1px solid color-mix(in srgb, var(--accent) 32%, var(--border)); border-radius:12px; padding:10px 12px; margin-top:4px; }
+.op-spec-form h4 { margin:0 0 8px; font-size:13px; font-weight:800; color:var(--text-main); }
+.op-spec-silvic-form { background:color-mix(in srgb, #16a34a 9%, var(--bg-stat)); border-color:color-mix(in srgb, #16a34a 40%, var(--border)); }
+
+/* Ghiduri Reinstruire Cadre & Quiz rapid (în Proceduri) */
+.op-guide-intro { background:color-mix(in srgb, var(--accent) 9%, var(--bg-card)); border:1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); border-radius:12px; padding:10px 13px; font-size:12.5px; color:var(--text-main); line-height:1.45; margin-bottom:10px; }
+.op-guide-card summary { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
+.op-guide-sum { margin:6px 0 8px; font-size:12.5px; color:var(--text-muted); line-height:1.45; }
+.op-guide-pts { margin:0; padding-left:18px; display:grid; gap:6px; font-size:12.8px; color:var(--text-main); line-height:1.48; }
+.op-quiz-list { display:grid; gap:12px; margin-top:10px; }
+.op-quiz-card { background:var(--bg-stat); border:1px solid var(--border); border-radius:12px; padding:11px 13px; display:grid; gap:8px; }
+.op-quiz-q { font-size:13.5px; color:var(--text-main); line-height:1.4; }
+.op-quiz-opts { display:grid; gap:6px; }
+.op-quiz-opt { text-align:left; background:var(--bg-card); color:var(--text-main); border:1px solid var(--border); border-radius:10px; padding:9px 11px; font-size:12.8px; cursor:pointer; display:flex; gap:8px; align-items:flex-start; transition:border-color .15s, background .15s; }
+.op-quiz-opt:hover { border-color:var(--accent); }
+.op-quiz-opt span { font-weight:800; color:var(--accent-dk); }
+.op-quiz-opt.ok { background:rgba(22,163,74,.14); border-color:#16a34a; color:var(--text-main); font-weight:700; }
+.op-quiz-opt.bad { background:rgba(220,38,38,.12); border-color:#dc2626; color:var(--text-main); }
+.op-quiz-exp { font-size:12.2px; padding:8px 10px; border-radius:9px; line-height:1.45; }
+.op-quiz-exp.ok { background:rgba(22,163,74,.12); color:#15803d; }
+.op-quiz-exp.bad { background:rgba(220,38,38,.11); color:#b91c1c; }
+[data-theme="dark"] .op-quiz-exp.ok { color:#86efac; }
+[data-theme="dark"] .op-quiz-exp.bad { color:#fca5a5; }
+
+/* Compară Calendare — Cod QR & Scanner + Slide-to-Reveal */
+.cmp-qr-box { border-color:color-mix(in srgb, var(--accent) 42%, var(--border)) !important; }
+.cmp-qr-grid { display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:center; margin-top:8px; }
+.cmp-qr-left { display:grid; justify-items:center; }
+.cmp-qr-left canvas { border-radius:12px; border:1px solid var(--border); background:#ffffff; box-shadow:0 4px 14px rgba(0,0,0,.08); max-width:100%; height:auto; }
+.cmp-qr-right { display:grid; gap:8px; align-content:start; }
+.cmp-qr-reticle { position:absolute; top:50%; left:50%; width:190px; height:190px; transform:translate(-50%,-50%); border:3px solid #22c55e; border-radius:16px; box-shadow:0 0 0 9999px rgba(0,0,0,.38); pointer-events:none; }
+@media (max-width:560px) { .cmp-qr-grid { grid-template-columns:1fr; justify-items:center; } .cmp-qr-right { width:100%; } }
+
+.cal-slide-host { position:relative; }
+.cal-slide-host.active { --cmp-split:50%; overflow:hidden; border-radius:14px; }
+.cal-slide-host.active > #cal { clip-path:inset(0 calc(100% - var(--cmp-split)) 0 0); }
+.cal-slide-overlay { position:absolute; inset:0; z-index:4; pointer-events:none; clip-path:inset(0 0 0 var(--cmp-split)); background:var(--bg-card); }
+.cal-slide-overlay .cmp-slide-grid { width:100%; height:100%; margin:0; }
+.cal-slide-labels { position:absolute; top:4px; left:6px; right:6px; z-index:6; display:flex; justify-content:space-between; pointer-events:none; }
+.csl-pill { font-size:10.5px; font-weight:800; padding:2px 8px; border-radius:999px; background:rgba(15,23,42,.82); color:#fff; backdrop-filter:blur(4px); box-shadow:0 2px 8px rgba(0,0,0,.18); }
+.csl-pill.right { background:color-mix(in srgb, var(--accent) 92%, #000); }
+.cal-slide-handle { position:absolute; top:0; bottom:0; left:var(--cmp-split); z-index:8; width:34px; margin-left:-17px; cursor:ew-resize; touch-action:none; display:flex; align-items:center; justify-content:center; user-select:none; }
+.csl-line { position:absolute; top:0; bottom:0; left:50%; width:3px; margin-left:-1.5px; background:var(--accent); box-shadow:0 0 0 1px #fff, 0 0 12px rgba(0,0,0,.35); }
+.csl-knob { position:relative; z-index:2; background:var(--accent); color:#fff; border:2px solid #fff; border-radius:999px; padding:4px 8px; font-size:12px; font-weight:900; letter-spacing:1px; box-shadow:0 4px 14px rgba(0,0,0,.32); white-space:nowrap; }
+.cmp-slide-bar { display:flex; align-items:center; gap:8px; margin-top:8px; padding:7px 10px; border-radius:12px; background:var(--bg-stat); border:1px solid var(--border); }
+.cmp-slide-bar input[type="range"] { flex:1; accent-color:var(--accent); cursor:ew-resize; }
+
 
 
 

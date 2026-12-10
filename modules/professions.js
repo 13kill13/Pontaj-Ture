@@ -629,6 +629,9 @@
     if (m) txt = b64UrlDecode(m[1]);
     else if (!txt.startsWith('{') && /^[A-Za-z0-9\-_=]+$/.test(txt)) txt = b64UrlDecode(txt);
     var obj = JSON.parse(txt);
+    if (obj && obj.ptQr && window.CompareQR && typeof CompareQR.expandCompactQrPayload === 'function') {
+      return CompareQR.expandCompactQrPayload(obj);
+    }
     if (obj && obj.ptShareCalendar && obj.calendar) return obj.calendar;
     if (obj && Array.isArray(obj.calendars) && obj.calendars.length) {
       return obj.calendars.find(function (x) { return x.id === obj.activeId; }) || obj.calendars[0];
@@ -814,7 +817,8 @@
     openOnboarding: openOnboarding,
     openTimesheetPrint: openTimesheetPrint,
     exportCsv: exportCsv,
-    openCompareIO: openCompareIO
+    openCompareIO: openCompareIO,
+    importCompareCalendar: importCompareCalendar
   };
 
   if (document.readyState !== 'loading') initUI();

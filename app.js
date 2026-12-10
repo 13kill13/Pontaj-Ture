@@ -666,6 +666,15 @@ function saveState() {
   liveStateSig = raw;   // scrierile locale nu trebuie reconstruite ca „străine” la focus
   if (!suppressCloudPush && typeof scheduleCloudPush === 'function') scheduleCloudPush();
 }
+function saveStateLocalOnly() {
+  const prev = suppressCloudPush;
+  suppressCloudPush = true;
+  try {
+    const raw = JSON.stringify(state);
+    localStorage.setItem(STORAGE_KEY, raw);
+    liveStateSig = raw;
+  } finally { suppressCloudPush = prev; }
+}
 
 function makeCalendar(name) {
   const now = new Date();
@@ -782,6 +791,7 @@ function toggleTheme() {
 // ---------- Rendering: calendars ----------
 function compareCalendar(c) {
   c = c || cal();
+  if (window._ptTempCompareCal && window._ptTempCompareCal.assignments) return window._ptTempCompareCal;
   if (!c || !c.compareWithId || c.compareWithId === c.id) return null;
   return state.calendars.find(x => x.id === c.compareWithId) || null;
 }
@@ -792,11 +802,11 @@ function renderCompareSelect() {
   const others = state.calendars.filter(x => x.id !== c.id);
   const activeCmp = compareCalendar(c);
   if (c.compareWithId && !activeCmp) c.compareWithId = '';
-  const firstLbl = activeCmp ? '✕ Oprește comparația' : '👥 Compară calendar…';
+  const firstLbl = activeCmp ? '✕ Oprește comparația' : '👥 Compară / QR…';
   sel.innerHTML =
     `<option value="">${firstLbl}</option>` +
     others.map(o => `<option value="${o.id}" ${o.id === c.compareWithId ? 'selected' : ''}>👥 ${escapeHtml(o.name)}</option>`).join('') +
-    `<option value="__io__">⇄ Import / Export calendar coleg…</option>` +
+    `<option value="__io__">📱 QR / Import / Export coleg…</option>` +
     `<option value="__new__">+ Calendar nou coleg / partener…</option>`;
   sel.classList.toggle('active-cmp', !!activeCmp);
 }
@@ -949,12 +959,13 @@ function renderCalendar() {
   const cmpBanner = document.getElementById('compare-banner');
   if (cmpBanner) {
     if (cmpCal && !yearView) {
+      const isTemp = !!(cmpCal._tempQr);
       cmpBanner.style.display = 'flex';
       cmpBanner.innerHTML =
-        `<span>👥 Suprapus peste calendar: <b>${escapeHtml(cmpCal.name)}</b></span>` +
+        `<span>👥 ${isTemp ? 'Suprapus din QR (temporar)' : 'Suprapus peste calendar'}: <b>${escapeHtml(cmpCal.name)}</b></span>` +
         `<span class="cmp-banner-actions">` +
-          `<button type="button" class="mini-btn" id="cmp-io-banner-btn" title="Importă sau exportă calendare">⇄ Import / Export</button>` +
-          `<button type="button" class="mini-btn" id="cmp-switch-btn">Deschide „${escapeHtml(cmpCal.name)}”</button>` +
+          `<button type="button" class="mini-btn" id="cmp-io-banner-btn" title="Cod QR, cameră sau Import/Export calendare">📱 QR / Import</button>` +
+          (!isTemp ? `<button type="button" class="mini-btn" id="cmp-switch-btn">Deschide „${escapeHtml(cmpCal.name)}”</button>` : '') +
           `<button type="button" class="mini-btn" id="cmp-clear-btn">✕ Oprește</button>` +
         `</span>`;
       const iob = document.getElementById('cmp-io-banner-btn');
@@ -962,7 +973,11 @@ function renderCalendar() {
       const sw = document.getElementById('cmp-switch-btn');
       if (sw) sw.onclick = () => { state.activeId = cmpCal.id; saveState(); renderAll(); };
       const cl = document.getElementById('cmp-clear-btn');
-      if (cl) cl.onclick = () => { c.compareWithId = ''; saveState(); renderCompareSelect(); renderCalendar(); };
+      if (cl) cl.onclick = () => {
+        window._ptTempCompareCal = null;
+        c.compareWithId = '';
+        saveState(); renderCompareSelect(); renderCalendar();
+      };
     } else {
       cmpBanner.style.display = 'none';
       cmpBanner.innerHTML = '';
@@ -2764,6 +2779,39 @@ let cloudPending = !!(state && state.pendingSync);
 let cloudRetryTimer = null;
 const CLOUD_OFFLINE_MSG = 'ℹ Ești offline. Modificările sunt salvate local și se vor sincroniza când revine internetul.';
 
+const CLOUD_TS_KEY = 'pt-cloud-ts-v1';
+let cloudPushInFlight = false;
+let cloudPushQueued = false;
+let lastPollAt = 0;
+
+function readSavedCloudTs(uid) {
+  try {
+    const m = JSON.parse(localStorage.getItem(CLOUD_TS_KEY) || '{}');
+    return (uid && m[uid]) || null;
+  } catch (e) { return null; }
+}
+function saveCloudTs(uid, ts) {
+  if (!uid || !ts) return;
+  try {
+    const m = JSON.parse(localStorage.getItem(CLOUD_TS_KEY) || '{}');
+    m[uid] = ts;
+    localStorage.setItem(CLOUD_TS_KEY, JSON.stringify(m));
+  } catch (e) {}
+}
+function sameCloudTs(a, b) {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const pa = Date.parse(a), pb = Date.parse(b);
+  return isFinite(pa) && isFinite(pb) && Math.abs(pa - pb) < 1500;
+}
+function syncVisualsAfterCloudPull() {
+  try {
+    if (state.theme && typeof applyTheme === 'function') applyTheme(state.theme);
+    if (window.Professions && typeof Professions.applyVisuals === 'function') Professions.applyVisuals();
+    window.dispatchEvent(new CustomEvent('pt-cloud-synced'));
+  } catch (e) {}
+}
+
 // Compară conținutul real (fără metadatele locale pendingSync / _rev) ca să nu apară conflicte false.
 function canonicalStateJson(obj) {
   if (!obj || typeof obj !== 'object') return '';
@@ -2780,6 +2828,7 @@ async function checkSupabaseSession() {
   catch (e) { /* offline / eroare rețea: aplicația continuă local */ }
   if (session && session.user) {
     currentUser = session.user;
+    if (!lastCloudUpdatedAt) lastCloudUpdatedAt = readSavedCloudTs(currentUser.id);
     renderAccountButton();
     updateAccountExtras();
     if (navigator.onLine === false) markCloudPending();
@@ -2789,15 +2838,17 @@ async function checkSupabaseSession() {
     if (event === 'SIGNED_IN') {
       if (!currentUser) {
         currentUser = session && session.user;
+        if (currentUser && !lastCloudUpdatedAt) lastCloudUpdatedAt = readSavedCloudTs(currentUser.id);
         renderAccountButton();
         updateAccountExtras();
         if (currentUser) {
-          setAccountStatus(`✓ Autentificat ca ${currentUser.email}. Datele se sincronizează automat cu Supabase.`);
+          setAccountStatus(`✓ Autentificat ca ${currentUser.email}. Datele se sincronizează automat cu Supabase.`, 'ok');
           if (navigator.onLine !== false) await loadDataFromSupabase(currentUser.id);
         }
       }
     } else if (event === 'SIGNED_OUT') {
       currentUser = null;
+      lastCloudUpdatedAt = null;
       renderAccountButton();
       updateAccountExtras();
       hideAccountRecovery();
@@ -2808,6 +2859,10 @@ async function checkSupabaseSession() {
     if (event === 'TOKEN_REFRESHED' && currentUser) {
       renderAccountButton();
       updateAccountExtras();
+      if (navigator.onLine !== false) {
+        subscribeCloudChanges(currentUser.id);
+        pollCloudState(currentUser.id, true);
+      }
     }
   });
 }
@@ -2825,7 +2880,14 @@ async function loadDataFromSupabase(userId, force) {
     if (data && data.config_json) {
       const localSnapshot = canonicalStateJson(state);
       const remoteSnapshot = canonicalStateJson(data.config_json);
+      const remoteNewer = !lastCloudUpdatedAt || (Date.parse(data.updated_at || '') > Date.parse(lastCloudUpdatedAt || '') + 1000);
       if (!force && (localCloudDirty || cloudPending) && localSnapshot !== remoteSnapshot) {
+        // Dacă cloud-ul NU a fost modificat de alt dispozitiv de la ultima noastră sincronizare, trimitem direct modificările locale!
+        if (!remoteNewer && lastCloudUpdatedAt) {
+          await pushToSupabase(false, true);
+          subscribeCloudChanges(userId);
+          return true;
+        }
         const pick = await uiChoice(
           'Există două versiuni diferite (modificări offline pe acest dispozitiv față de Supabase). Alege explicit versiunea care trebuie păstrată.',
           ['Încarcă versiunea din Supabase (înlocuiește datele acestui dispozitiv)', 'Păstrează versiunea acestui dispozitiv (înlocuiește datele din Supabase)']
@@ -2838,6 +2900,7 @@ async function loadDataFromSupabase(userId, force) {
         if (pick === 1) {
           localCloudDirty = true;
           lastCloudUpdatedAt = data.updated_at || lastCloudUpdatedAt;
+          saveCloudTs(userId, lastCloudUpdatedAt);
           setAccountStatus('Ai ales versiunea locală. Se sincronizează în Supabase…');
           await pushToSupabase(true, true);
           subscribeCloudChanges(userId);
@@ -2849,6 +2912,7 @@ async function loadDataFromSupabase(userId, force) {
       if (!state.holidaysData || !state.holidaysData.days) state.holidaysData = defaultHolidayState();
       state.pendingSync = false;
       lastCloudUpdatedAt = data.updated_at || null;
+      saveCloudTs(userId, lastCloudUpdatedAt);
       localCloudDirty = false;
       cloudPending = false;
       suppressCloudPush = true;
@@ -2858,9 +2922,10 @@ async function loadDataFromSupabase(userId, force) {
         liveStateSig = raw;
       } finally { suppressCloudPush = false; }
       renderAll();
+      syncVisualsAfterCloudPull();
     } else {
       localCloudDirty = true;
-      scheduleCloudPush();
+      await pushToSupabase(false, true);
     }
     subscribeCloudChanges(userId);
     return true;
@@ -2878,12 +2943,17 @@ async function applyIncomingCloudRow(row, forceApply) {
   const incomingRev = Number(row.config_json._rev) || 0;
   const localRev = Number(state._rev) || 0;
   if (!forceApply && sameContent) {
-    if (incomingAt) lastCloudUpdatedAt = incomingAt;
+    if (incomingAt) {
+      lastCloudUpdatedAt = incomingAt;
+      if (currentUser) saveCloudTs(currentUser.id, incomingAt);
+    }
     localCloudDirty = false;
     clearCloudPending();
     return false;
   }
-  if (!forceApply && incomingAt && lastCloudUpdatedAt && incomingAt === lastCloudUpdatedAt && incomingRev <= localRev) return false;
+  if (!forceApply && incomingAt && lastCloudUpdatedAt && sameCloudTs(incomingAt, lastCloudUpdatedAt) && incomingRev <= localRev) return false;
+  // Ignorăm rânduri mai vechi decât ultima versiune sincronizată deja pe acest dispozitiv
+  if (!forceApply && incomingAt && lastCloudUpdatedAt && (Date.parse(incomingAt) + 1500 < Date.parse(lastCloudUpdatedAt))) return false;
   if ((localCloudDirty || cloudPending) && !forceApply) {
     pendingCloudRow = row;
     setAccountStatus('⚠ Alt dispozitiv a modificat datele. Alege explicit versiunea care trebuie păstrată.', 'err');
@@ -2900,6 +2970,7 @@ async function applyIncomingCloudRow(row, forceApply) {
         else if (pick === 1) {
           localCloudDirty = true;
           lastCloudUpdatedAt = pending.updated_at || lastCloudUpdatedAt;
+          if (currentUser) saveCloudTs(currentUser.id, lastCloudUpdatedAt);
           await pushToSupabase(true, true);
         } else {
           setAccountStatus('Conflict nehotărât. Nu am înlocuit nicio versiune; datele locale au fost păstrate.', 'err');
@@ -2915,6 +2986,7 @@ async function applyIncomingCloudRow(row, forceApply) {
   if (state.calendars) state.calendars.forEach(normalizeCalendar);
   if (!state.holidaysData || !state.holidaysData.days) state.holidaysData = defaultHolidayState();
   lastCloudUpdatedAt = incomingAt;
+  if (currentUser) saveCloudTs(currentUser.id, incomingAt);
   suppressCloudPush = true;
   try {
     const raw = JSON.stringify(state);
@@ -2922,16 +2994,22 @@ async function applyIncomingCloudRow(row, forceApply) {
     liveStateSig = raw;
   } finally { suppressCloudPush = false; }
   renderAll();
+  syncVisualsAfterCloudPull();
   setAccountStatus('✓ Date actualizate automat de pe alt dispozitiv.', 'ok');
   return true;
 }
 
-async function pollCloudState(userId) {
-  if (!supabaseClient || !userId || navigator.onLine === false || document.hidden) return;
+async function pollCloudState(userId, forceNow) {
+  if (!supabaseClient || !userId || navigator.onLine === false || (document.hidden && !forceNow)) return;
+  const now = Date.now();
+  if (!forceNow && now - lastPollAt < 1500) return;
+  lastPollAt = now;
   try {
     const { data, error } = await supabaseClient.from('user_data')
       .select('config_json, updated_at').eq('user_id', userId).maybeSingle();
-    if (!error && data) await applyIncomingCloudRow(data);
+    if (!error && data) {
+      await applyIncomingCloudRow(data);
+    }
   } catch (e) { /* polling-ul este fallback pentru Realtime */ }
 }
 
@@ -2942,7 +3020,7 @@ function subscribeCloudChanges(userId) {
     cloudRealtimeChannel = null;
   }
   if (typeof supabaseClient.channel === 'function') {
-    cloudRealtimeChannel = supabaseClient.channel('user-data-' + userId)
+    cloudRealtimeChannel = supabaseClient.channel('user-data-' + userId + '-' + Date.now())
       .on('postgres_changes', {
         event: '*', schema: 'public', table: 'user_data', filter: 'user_id=eq.' + userId
       }, payload => {
@@ -2952,7 +3030,21 @@ function subscribeCloudChanges(userId) {
       .subscribe();
   }
   clearInterval(cloudPollTimer);
-  cloudPollTimer = setInterval(() => pollCloudState(userId), 20000);
+  cloudPollTimer = setInterval(() => pollCloudState(userId), 12000);
+}
+
+function ensureCloudAliveAndSync() {
+  if (!supabaseClient || !currentUser || currentUser._p || navigator.onLine === false) return;
+  // Pe telefoane (iOS/Android PWA), WebSocket-ul Realtime adoarme în fundal: îl reconectăm dacă a căzut.
+  const chState = cloudRealtimeChannel && cloudRealtimeChannel.state;
+  if (!cloudRealtimeChannel || (chState && chState !== 'joined' && chState !== 'joining')) {
+    subscribeCloudChanges(currentUser.id);
+  }
+  if (localCloudDirty || cloudPending) {
+    pushToSupabase(false);
+  } else {
+    pollCloudState(currentUser.id, true);
+  }
 }
 
 function scheduleCloudRetry() {
@@ -2960,7 +3052,7 @@ function scheduleCloudRetry() {
   cloudRetryTimer = setTimeout(() => {
     cloudRetryTimer = null;
     if (localCloudDirty || cloudPending) pushToSupabase(false);
-  }, 30000);
+  }, 20000);
 }
 function setCloudPending(pending) {
   cloudPending = !!pending;
@@ -2984,11 +3076,14 @@ function clearCloudPending() {
 async function pushToSupabase(announce, forceOverwrite) {
   if (!supabaseClient || !currentUser || currentUser._p) return false;
   if (navigator.onLine === false) { markCloudPending(); return false; }
+  if (cloudPushInFlight) { cloudPushQueued = true; return false; }
+  cloudPushInFlight = true;
   try {
     if (!forceOverwrite && lastCloudUpdatedAt) {
       const check = await supabaseClient.from('user_data')
         .select('config_json, updated_at').eq('user_id', currentUser.id).maybeSingle();
-      if (!check.error && check.data && check.data.updated_at && check.data.updated_at !== lastCloudUpdatedAt &&
+      if (!check.error && check.data && check.data.updated_at && !sameCloudTs(check.data.updated_at, lastCloudUpdatedAt) &&
+          Date.parse(check.data.updated_at) > Date.parse(lastCloudUpdatedAt) + 1500 &&
           canonicalStateJson(check.data.config_json) !== canonicalStateJson(state)) {
         await applyIncomingCloudRow(check.data, false);
         return false;
@@ -3002,9 +3097,10 @@ async function pushToSupabase(announce, forceOverwrite) {
       user_id: currentUser.id,
       config_json: snapshot,
       updated_at: updatedAt
-    }).select('updated_at').maybeSingle();
+    }, { onConflict: 'user_id' }).select('updated_at').maybeSingle();
     if (error) throw error;
     lastCloudUpdatedAt = (data && data.updated_at) || updatedAt;
+    saveCloudTs(currentUser.id, lastCloudUpdatedAt);
     if (canonicalStateJson(state) === snapshotCanonical) {
       localCloudDirty = false;
       clearCloudPending();
@@ -3018,24 +3114,47 @@ async function pushToSupabase(announce, forceOverwrite) {
   } catch (e) {
     markCloudPending();
     return false;
+  } finally {
+    cloudPushInFlight = false;
+    if (cloudPushQueued) {
+      cloudPushQueued = false;
+      if (localCloudDirty || cloudPending) scheduleCloudPush();
+    }
   }
 }
 function scheduleCloudPush() {
   if (!supabaseClient || !currentUser || currentUser._p) return;
   if (navigator.onLine === false) { markCloudPending(); scheduleCloudRetry(); return; }
   clearTimeout(cloudTimer);
-  cloudTimer = setTimeout(() => { pushToSupabase(false); }, 1000);
+  cloudTimer = setTimeout(() => { pushToSupabase(false); }, 450);
 }
-// Când revine internetul: dacă avem modificări locale le trimitem (cu verificare de conflict);
-// altfel doar verificăm dacă au apărut modificări pe alt dispozitiv — nu suprascriem niciodată cloud-ul cu date vechi!
+// Când revine internetul sau utilizatorul revine în aplicație (PC ↔ telefon): sincronizează imediat și reconectează Realtime!
 window.addEventListener('online', () => {
   if (!supabaseClient || !currentUser || currentUser._p) return;
   clearTimeout(cloudTimer);
-  if (localCloudDirty || cloudPending) pushToSupabase(true);
-  else pollCloudState(currentUser.id);
+  ensureCloudAliveAndSync();
 });
 window.addEventListener('offline', () => {
   if (currentUser && (localCloudDirty || cloudPending)) { markCloudPending(); scheduleCloudRetry(); }
+});
+document.addEventListener('visibilitychange', () => {
+  if (!supabaseClient || !currentUser || currentUser._p) return;
+  if (document.visibilityState === 'hidden') {
+    if (localCloudDirty || cloudPending) {
+      clearTimeout(cloudTimer);
+      pushToSupabase(false);
+    }
+  } else if (document.visibilityState === 'visible') {
+    ensureCloudAliveAndSync();
+  }
+});
+window.addEventListener('focus', () => { ensureCloudAliveAndSync(); });
+window.addEventListener('pageshow', (e) => { if (e && e.persisted) ensureCloudAliveAndSync(); });
+window.addEventListener('pagehide', () => {
+  if (supabaseClient && currentUser && !currentUser._p && (localCloudDirty || cloudPending)) {
+    clearTimeout(cloudTimer);
+    pushToSupabase(false);
+  }
 });
 
 function setAccountStatus(text, kind) {
@@ -3048,6 +3167,7 @@ async function doAccountLogout() {
   if (cloudRealtimeChannel && supabaseClient) { try { await supabaseClient.removeChannel(cloudRealtimeChannel); } catch (e) {} cloudRealtimeChannel = null; }
   clearInterval(cloudPollTimer); cloudPollTimer = null;
   localCloudDirty = false;
+  lastCloudUpdatedAt = null;
   clearCloudPending();
   if (supabaseClient) await supabaseClient.auth.signOut();
   currentUser = null;

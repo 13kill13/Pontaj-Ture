@@ -31,14 +31,16 @@ for (const file of staticFiles) {
 // Supabase SDK local (fără CDN, funcționează și offline).
 fs.copyFileSync(path.join(root, 'vendor', 'supabase.js'), path.join(dist, 'supabase.js'));
 
-// Motor OCR-B local pentru scanare automată MRZ (lazy-loaded la cerere, zero CDN extern).
-const ocrSrc = path.join(root, 'vendor', 'ocr');
-if (fs.existsSync(ocrSrc)) {
-  const ocrDst = path.join(dist, 'vendor', 'ocr');
-  fs.mkdirSync(ocrDst, { recursive: true });
-  for (const f of fs.readdirSync(ocrSrc)) {
-    const p = path.join(ocrSrc, f);
-    if (fs.statSync(p).isFile()) fs.copyFileSync(p, path.join(ocrDst, f));
+// Motoare locale OCR-B (MRZ) și QR (Compară Calendare) — lazy-loaded la cerere, zero CDN extern.
+for (const sub of ['ocr', 'qr']) {
+  const vSrc = path.join(root, 'vendor', sub);
+  if (fs.existsSync(vSrc)) {
+    const vDst = path.join(dist, 'vendor', sub);
+    fs.mkdirSync(vDst, { recursive: true });
+    for (const f of fs.readdirSync(vSrc)) {
+      const p = path.join(vSrc, f);
+      if (fs.statSync(p).isFile()) fs.copyFileSync(p, path.join(vDst, f));
+    }
   }
 }
 
