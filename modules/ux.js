@@ -23,6 +23,7 @@
     } else { applyTheme(prefs.theme); }
     var isTabs = (prefs.layout || 'tabs') === 'tabs';
     document.body.classList.toggle('view-tabs', isTabs);
+    if (!isTabs) document.body.classList.remove('view-with-cal');
     var sync = function (id, v) { var w = $(id); if (w) w.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); };
     sync('pref-theme', prefs.theme); sync('pref-text', prefs.text); sync('pref-density', prefs.density); sync('pref-layout', prefs.layout || 'tabs');
     var m = $('pref-motion'); if (m) m.checked = !!prefs.motion;
@@ -103,6 +104,8 @@
   var track = $('nav-track'), nav = $('section-nav'), topbar = $('topbar');
   function stickyH() { return (topbar ? topbar.offsetHeight : 0) + (nav ? nav.offsetHeight : 0); }
 
+  var CAL_VIEWS = { program: 1, ture: 1, sdsl: 1, salariu: 1, zile: 1 };
+
   function setView(viewId, opts) {
     opts = opts || {};
     var panels = document.querySelectorAll('.wrap > [data-view]');
@@ -111,6 +114,9 @@
     panels.forEach(function (el) { if (el.dataset.view === viewId) found = true; });
     if (!found) viewId = 'calendar';
     activeView = viewId;
+    document.body.dataset.activeView = viewId;
+    var isTabs = document.body.classList.contains('view-tabs');
+    document.body.classList.toggle('view-with-cal', isTabs && !!CAL_VIEWS[viewId]);
     panels.forEach(function (el) {
       el.classList.toggle('view-active', el.dataset.view === viewId);
     });
@@ -289,14 +295,13 @@
     var back = $('seq-back'); if (back) back.onclick = function () { var p = seq.value.trim().split(/\s+/); p.pop(); seq.value = p.join(' '); };
   }
 
-  /* ---------- Pe PC bilanțul stă lângă calendar (în coloana din dreapta), pe telefon sub el ---------- */
+  /* ---------- Pe PC: Stânga = Alege tura + Ture libere/Concedii · Centru = Calendar (sticky) · Dreapta = Bilanț ---------- */
   var wide = window.matchMedia('(min-width:1000px)');
   function placeStats() {
-    var tools = $('wb-tools'), calw = document.querySelector('.wb-cal'), bp = $('bilant-panel'), fw = $('free-widget');
+    var tools = $('wb-tools'), right = $('wb-right'), calw = document.querySelector('.wb-cal'), bp = $('bilant-panel'), fw = $('free-widget');
     if (!tools || !calw || !bp) return;
-    if (wide.matches) {
-      var first = tools.querySelector('.tools-title');
-      tools.insertBefore(bp, first);
+    if (wide.matches && right) {
+      right.appendChild(bp);
       if (fw) tools.appendChild(fw);
     } else {
       var anchor = $('hol-det') || $('holiday-filters-main');

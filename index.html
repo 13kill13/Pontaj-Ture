@@ -58,6 +58,7 @@
           </div>
           <div class="wb-cmp-pick">
             <select id="compare-select" aria-label="Compară cu alt calendar" title="Suprapune turele unui coleg sau partener pe calendar"></select>
+            <button type="button" class="mini-btn cmp-io-btn" id="btn-compare-io" title="Importă sau exportă calendarul unui coleg / partener pentru comparație">⇄</button>
           </div>
         </div>
       </div>
@@ -126,6 +127,7 @@
       <div id="day-editor" class="editor day-editor" style="display:none"></div>
     </div>
       </div>
+      <div class="wb-right" id="wb-right"></div>
     </section>
 
     <div class="section gen-section" id="sec-generator" data-view="program">
@@ -492,6 +494,7 @@
         <label class="chk ics-check"><input type="checkbox" id="ics-include-leave" /> Include CO/CM (toată ziua, fără alarmă)</label>
         <button class="co-cm-btn" id="btn-ics-export">📅 Descarcă fișierul .ics</button>
         <p class="hint" id="ics-status">Descarcă un fișier .ics și importă-l în Google Calendar, Apple Calendar sau Outlook (cu alarme native).</p>
+      </div>
       </div>
       </div>
     </div>

@@ -796,7 +796,8 @@ function renderCompareSelect() {
   sel.innerHTML =
     `<option value="">${firstLbl}</option>` +
     others.map(o => `<option value="${o.id}" ${o.id === c.compareWithId ? 'selected' : ''}>👥 ${escapeHtml(o.name)}</option>`).join('') +
-    `<option value="__new__">+ Calendar coleg / partener…</option>`;
+    `<option value="__io__">⇄ Import / Export calendar coleg…</option>` +
+    `<option value="__new__">+ Calendar nou coleg / partener…</option>`;
   sel.classList.toggle('active-cmp', !!activeCmp);
 }
 function renderCalendarSelect() {
@@ -952,9 +953,12 @@ function renderCalendar() {
       cmpBanner.innerHTML =
         `<span>👥 Suprapus peste calendar: <b>${escapeHtml(cmpCal.name)}</b></span>` +
         `<span class="cmp-banner-actions">` +
+          `<button type="button" class="mini-btn" id="cmp-io-banner-btn" title="Importă sau exportă calendare">⇄ Import / Export</button>` +
           `<button type="button" class="mini-btn" id="cmp-switch-btn">Deschide „${escapeHtml(cmpCal.name)}”</button>` +
           `<button type="button" class="mini-btn" id="cmp-clear-btn">✕ Oprește</button>` +
         `</span>`;
+      const iob = document.getElementById('cmp-io-banner-btn');
+      if (iob) iob.onclick = () => { if (window.Professions) Professions.openCompareIO(); };
       const sw = document.getElementById('cmp-switch-btn');
       if (sw) sw.onclick = () => { state.activeId = cmpCal.id; saveState(); renderAll(); };
       const cl = document.getElementById('cmp-clear-btn');
@@ -3683,6 +3687,11 @@ function bindEvents() {
   if (cmpSel) cmpSel.onchange = async e => {
     const val = e.target.value;
     const c = cal();
+    if (val === '__io__') {
+      renderCompareSelect();
+      if (window.Professions && Professions.openCompareIO) Professions.openCompareIO();
+      return;
+    }
     if (val === '__new__') {
       const name = await uiPrompt('Numele calendarului de comparat (ex. Coleg / Partener)', 'Partener', 'Creează');
       if (!name || !name.trim()) { renderCompareSelect(); return; }
@@ -3701,6 +3710,10 @@ function bindEvents() {
       const other = compareCalendar(c);
       if (other) uiToast(`👥 Suprapui acum turele din „${other.name}” pe calendar.`, 'ok');
     }
+  };
+  const cmpIoBtn = document.getElementById('btn-compare-io');
+  if (cmpIoBtn) cmpIoBtn.onclick = () => {
+    if (window.Professions && Professions.openCompareIO) Professions.openCompareIO();
   };
   document.getElementById('cal-new').onclick = async () => {
     const name = await uiPrompt('Numele noului calendar', 'Calendar nou', 'Creează');

@@ -560,6 +560,251 @@
     };
   }
 
+  /* ---------- Comparație calendare: Import / Export (.json + link / cod partajare coleg) ---------- */
+  function b64UrlEncode(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64UrlDecode(b64) {
+    var s = String(b64 || '').trim().replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    var bin = atob(s), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function buildSharePayload(c, compactForUrl) {
+    c = c || cal();
+    var usedIds = {};
+    var assign = {};
+    var keys = Object.keys(c.assignments || {});
+    if (compactForUrl && keys.length > 130) {
+      // Pentru link URL scurt, păstrăm luna curentă ± 2 luni (pentru JSON păstrăm absolut tot)
+      var minD = new Date(c.year, c.month - 1, 1), maxD = new Date(c.year, c.month + 3, 0);
+      keys.forEach(function (k) {
+        var p = k.split('-').map(Number);
+        if (p.length === 3) {
+          var dt = new Date(p[0], p[1] - 1, p[2]);
+          if (dt >= minD && dt <= maxD) assign[k] = c.assignments[k];
+        }
+      });
+    } else {
+      assign = c.assignments || {};
+    }
+    Object.keys(assign).forEach(function (k) {
+      (assign[k] || []).forEach(function (id) { usedIds[id] = 1; });
+    });
+    var types = (c.types || []).filter(function (t) { return !compactForUrl || usedIds[t.id]; }).map(function (t) {
+      return { id: t.id, name: t.name, code: t.code, hours: t.hours, group: t.group, role: t.role, cls: t.cls, bg: t.bg, fg: t.fg, blank: !!t.blank };
+    });
+    return {
+      ptShareCalendar: 1,
+      exportedAt: new Date().toISOString().slice(0, 10),
+      calendar: {
+        name: c.name || 'Coleg',
+        year: c.year,
+        month: c.month,
+        pattern: c.pattern,
+        types: types,
+        assignments: assign,
+        blankDays: compactForUrl ? {} : (c.blankDays || {})
+      }
+    };
+  }
+  function exportCompareJson(targetCal) {
+    var c = targetCal || cal();
+    var payload = buildSharePayload(c, false);
+    var slug = String(c.name || 'calendar').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'calendar';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+    a.download = 'calendar-coleg-' + slug + '.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    if (typeof uiToast === 'function') uiToast('📤 Fișierul calendarului „' + c.name + '” a fost descărcat.', 'ok');
+  }
+  function parseSharedInput(raw) {
+    var txt = String(raw || '').trim();
+    if (!txt) throw new Error('Nu ai introdus niciun fișier sau cod.');
+    var m = /#coleg=([A-Za-z0-9\-_]+)/.exec(txt);
+    if (m) txt = b64UrlDecode(m[1]);
+    else if (!txt.startsWith('{') && /^[A-Za-z0-9\-_=]+$/.test(txt)) txt = b64UrlDecode(txt);
+    var obj = JSON.parse(txt);
+    if (obj && obj.ptShareCalendar && obj.calendar) return obj.calendar;
+    if (obj && Array.isArray(obj.calendars) && obj.calendars.length) {
+      return obj.calendars.find(function (x) { return x.id === obj.activeId; }) || obj.calendars[0];
+    }
+    if (obj && obj.assignments && typeof obj.assignments === 'object') return obj;
+    throw new Error('Format necunoscut. Folosește un fișier .json sau un link exportat din Pontaj Ture.');
+  }
+  function importCompareCalendar(src, opts) {
+    opts = opts || {};
+    var active = cal();
+    var baseName = String(opts.name || src.name || 'Coleg').trim() || 'Coleg';
+    if (baseName.toLowerCase() === String(active.name || '').trim().toLowerCase() && !opts.allowSameAsActive) {
+      baseName = baseName + ' (coleg)';
+    }
+    var existing = opts.updateExisting
+      ? state.calendars.find(function (x) { return x.id !== active.id && String(x.name || '').trim().toLowerCase() === baseName.toLowerCase(); })
+      : null;
+    var dest = existing || makeCalendar(baseName);
+    if (!existing) state.calendars.push(dest);
+    // Combinăm / actualizăm tipurile custom și turele importate
+    if (Array.isArray(src.types)) {
+      src.types.forEach(function (st) {
+        if (!st || !st.id) return;
+        if (!dest.types.some(function (t) { return t.id === st.id; })) {
+          dest.types.push(Object.assign({ group: 'shift', role: 'work', cls: 'zi', category: 'Ture' }, st));
+        }
+      });
+    }
+    if (existing && opts.mergeAssignments) {
+      dest.assignments = Object.assign({}, dest.assignments || {}, src.assignments || {});
+    } else {
+      dest.assignments = JSON.parse(JSON.stringify(src.assignments || {}));
+    }
+    dest.blankDays = JSON.parse(JSON.stringify(src.blankDays || {}));
+    if (src.pattern) dest.pattern = src.pattern;
+    active.compareWithId = dest.id;
+    saveState();
+    renderAll();
+    return { calendar: dest, updated: !!existing, count: Object.keys(src.assignments || {}).length };
+  }
+  function openCompareIO() {
+    var modal = $('compare-io-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'compare-io-modal';
+      modal.className = 'modal-overlay';
+      modal.innerHTML =
+        '<div class="modal-card cmp-io-card">' +
+          '<div class="modal-header"><h2>👥 Compară calendare · Import / Export</h2><button type="button" class="modal-close" id="cmp-io-close" aria-label="Închide">✕</button></div>' +
+          '<div class="cmp-io-box">' +
+            '<h3>1. Exportă calendarul tău pentru un coleg / partener</h3>' +
+            '<p class="hint" style="margin:0">Trimite doar calendarul activ (<b id="cmp-io-active-name"></b>) — fără celelalte calendare sau parole.</p>' +
+            '<div class="row wrap-row" style="gap:8px">' +
+              '<button type="button" class="mini-btn primary" id="cmp-exp-json">⬇ Descarcă fișier (.json)</button>' +
+              '<button type="button" class="mini-btn" id="cmp-exp-link">🔗 Copiază link / cod WhatsApp</button>' +
+            '</div>' +
+            '<textarea id="cmp-exp-out" readonly style="display:none" aria-label="Link sau cod de partajare"></textarea>' +
+          '</div>' +
+          '<div class="cmp-io-box">' +
+            '<h3>2. Importă calendarul unui coleg / partener</h3>' +
+            '<p class="hint" style="margin:0">Încarcă fișierul <code>.json</code> sau lipește link-ul / codul primit. Calendarul tău nu se modifică — cel importat se adaugă separat și se suprapune automat cu <b>👥</b>.</p>' +
+            '<div class="row wrap-row" style="gap:8px">' +
+              '<label class="mini-btn primary" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">📂 Alege fișier .json<input type="file" id="cmp-imp-file" accept=".json,application/json" style="display:none" /></label>' +
+              '<label class="chk" style="margin:0;font-size:12px"><input type="checkbox" id="cmp-imp-update" checked /> Actualizează dacă există deja același nume</label>' +
+            '</div>' +
+            '<textarea id="cmp-imp-text" placeholder="Sau lipește aici link-ul (#coleg=...) ori conținutul JSON primit de la coleg…"></textarea>' +
+            '<div class="row wrap-row" style="justify-content:space-between;align-items:center">' +
+              '<input type="text" id="cmp-imp-name" class="grow" placeholder="Nume opțional (ex. Partener / Coleg Ion)" maxlength="32" style="min-height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input)" />' +
+              '<button type="button" class="mini-btn primary" id="cmp-imp-go">📥 Importă și compară</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cmp-io-box" id="cmp-io-existing-wrap">' +
+            '<h3>3. Calendare salvate pe acest dispozitiv</h3>' +
+            '<div class="cmp-io-list" id="cmp-io-list"></div>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(modal);
+      var closeM = function () { modal.style.display = 'none'; };
+      modal.onclick = function (e) { if (e.target === modal) closeM(); };
+      $('cmp-io-close').onclick = closeM;
+      $('cmp-exp-json').onclick = function () { exportCompareJson(cal()); };
+      $('cmp-exp-link').onclick = function () {
+        var payload = buildSharePayload(cal(), true);
+        var encoded = b64UrlEncode(JSON.stringify(payload));
+        var url = location.origin + location.pathname + '#coleg=' + encoded;
+        var out = $('cmp-exp-out');
+        if (out) { out.value = url; out.style.display = 'block'; out.select(); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            uiToast('🔗 Link-ul a fost copiat! Trimite-l colegului pe WhatsApp sau mesaj.', 'ok');
+          }, function () {
+            uiToast('🔗 Link generat mai jos — copiază-l și trimite-l colegului.', 'ok');
+          });
+        } else {
+          uiToast('🔗 Link generat mai jos — copiază-l și trimite-l colegului.', 'ok');
+        }
+      };
+      var doImport = function (rawText) {
+        try {
+          var src = parseSharedInput(rawText);
+          var customName = ($('cmp-imp-name') && $('cmp-imp-name').value || '').trim();
+          var upd = !!($('cmp-imp-update') && $('cmp-imp-update').checked);
+          var res = importCompareCalendar(src, { name: customName || undefined, updateExisting: upd, mergeAssignments: false });
+          if ($('cmp-imp-text')) $('cmp-imp-text').value = '';
+          if ($('cmp-imp-name')) $('cmp-imp-name').value = '';
+          modal.style.display = 'none';
+          uiToast('👥 Calendarul „' + res.calendar.name + '” a fost ' + (res.updated ? 'actualizat' : 'importat') + ' (' + res.count + ' zile) și suprapus pe calendar!', 'ok');
+        } catch (err) {
+          uiToast('⚠ ' + (err && err.message ? err.message : 'Nu am putut importa calendarul.'), 'err');
+        }
+      };
+      $('cmp-imp-file').onchange = function (e) {
+        var f = e.target.files && e.target.files[0]; if (!f) return;
+        var r = new FileReader();
+        r.onload = function () { doImport(r.result); e.target.value = ''; };
+        r.readAsText(f);
+      };
+      $('cmp-imp-go').onclick = function () { doImport(($('cmp-imp-text') || {}).value || ''); };
+    }
+    var c = cal();
+    var an = $('cmp-io-active-name'); if (an) an.textContent = c.name;
+    var out = $('cmp-exp-out'); if (out) { out.style.display = 'none'; out.value = ''; }
+    var list = $('cmp-io-list');
+    if (list) {
+      var others = state.calendars.filter(function (x) { return x.id !== c.id; });
+      if (!others.length) {
+        list.innerHTML = '<p class="hint" style="margin:0">Încă nu ai alt calendar salvat. Importă fișierul unui coleg mai sus sau creează unul din „+ Nou”.</p>';
+      } else {
+        list.innerHTML = others.map(function (o) {
+          var on = c.compareWithId === o.id;
+          var cnt = Object.keys(o.assignments || {}).length;
+          return '<div class="cmp-io-item' + (on ? ' on' : '') + '">' +
+            '<span><b>👥 ' + esc(o.name) + '</b> <small class="muted">(' + cnt + ' zile marcate)</small></span>' +
+            '<span class="row" style="gap:5px">' +
+              '<button type="button" class="mini-btn' + (on ? ' primary' : '') + '" data-cmp-pick="' + o.id + '">' + (on ? '✓ Activ' : 'Suprapune') + '</button>' +
+              '<button type="button" class="mini-btn" data-cmp-exp="' + o.id + '" title="Exportă acest calendar (.json)">⬇</button>' +
+            '</span>' +
+          '</div>';
+        }).join('');
+        list.querySelectorAll('[data-cmp-pick]').forEach(function (b) {
+          b.onclick = function () {
+            var id = b.dataset.cmpPick;
+            cal().compareWithId = (cal().compareWithId === id) ? '' : id;
+            saveState(); renderCompareSelect(); renderCalendar(); openCompareIO();
+          };
+        });
+        list.querySelectorAll('[data-cmp-exp]').forEach(function (b) {
+          b.onclick = function () {
+            var found = state.calendars.find(function (x) { return x.id === b.dataset.cmpExp; });
+            if (found) exportCompareJson(found);
+          };
+        });
+      }
+    }
+    modal.style.display = 'flex';
+  }
+
+  // Import automat dacă pagina a fost deschisă cu un link de partajare #coleg=...
+  (function checkSharedHash() {
+    if (!location.hash || location.hash.indexOf('#coleg=') !== 0) return;
+    try {
+      var src = parseSharedInput(location.hash);
+      setTimeout(function () {
+        var ask = typeof uiConfirm === 'function'
+          ? uiConfirm('Ai primit calendarul „' + (src.name || 'Coleg') + '” (' + Object.keys(src.assignments || {}).length + ' zile). Vrei să îl imporți și să îl suprapui pentru comparație?', 'Importă și compară')
+          : Promise.resolve(confirm('Importă calendarul „' + (src.name || 'Coleg') + '” pentru comparație?'));
+        ask.then(function (ok) {
+          try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+          if (!ok) return;
+          var res = importCompareCalendar(src, { updateExisting: true });
+          if (typeof uiToast === 'function') uiToast('👥 Calendarul „' + res.calendar.name + '” a fost importat și suprapus!', 'ok');
+        });
+      }, 450);
+    } catch (e) {}
+  })();
+
   window.Professions = {
     list: LIST,
     presets: ACCENT_PRESETS,
@@ -568,7 +813,8 @@
     applyVisuals: applyVisuals,
     openOnboarding: openOnboarding,
     openTimesheetPrint: openTimesheetPrint,
-    exportCsv: exportCsv
+    exportCsv: exportCsv,
+    openCompareIO: openCompareIO
   };
 
   if (document.readyState !== 'loading') initUI();

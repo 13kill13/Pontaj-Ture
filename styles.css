@@ -55,8 +55,8 @@
 select, input, textarea { color: var(--text-main); }
 select option, select optgroup { background-color: var(--bg-card); color: var(--text-main); }
 
-/* Niciun element nu se poate așeza înafara ecranului (fără scroll orizontal, notch-uri incluse). */
-html, body { overflow-x: hidden; }
+/* Niciun element nu se poate așeza înafara ecranului (fără scroll orizontal, păstrând position:sticky). */
+html, body { overflow-x: clip; }
 body {
   background:var(--bg-page); color:var(--text-main);
   font-family:-apple-system, BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
@@ -1225,9 +1225,9 @@ html[data-text="s"] body { font-size:13.5px; } html[data-text="l"] body { font-s
 html { scroll-behavior:auto; }
 body { padding:0 !important; background:var(--bg-page); color:var(--text-main); }
 body.auth-open { overflow:hidden; }
-body .wrap { max-width:1120px; background:transparent; box-shadow:none; border-radius:0; padding:14px 16px 48px; }
+body .wrap { max-width:1420px; background:transparent; box-shadow:none; border-radius:0; padding:14px 16px 48px; }
 body .wrap > .section, body .wrap > .info-block, body .wrap > .action-bar, body .wrap > .share-actions {
-  max-width:820px; margin-left:auto; margin-right:auto; }
+  max-width:860px; margin-left:auto; margin-right:auto; }
 body .wrap > .section:not(.workbench), body .wrap > .info-block { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:12px; margin-bottom:12px; box-shadow:0 1px 0 var(--shadow); }
 body .wrap > .gen-section { background:var(--bg-card); }
 body .wrap > .section[data-reveal], body .wrap > .share-actions[data-reveal], body .wrap > .info-block[data-reveal] { opacity:1; transform:none; }
@@ -1257,17 +1257,18 @@ body .wrap > .section[data-reveal], body .wrap > .share-actions[data-reveal], bo
 .section-nav.fade-r .nav-track { -webkit-mask-image:linear-gradient(270deg,transparent 0,#000 34px); mask-image:linear-gradient(270deg,transparent 0,#000 34px); }
 .section-nav.fade-l.fade-r .nav-track { -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%); mask-image:linear-gradient(90deg,transparent 0,#000 34px,#000 calc(100% - 34px),transparent 100%); }
 
-/* ----- masa de lucru: ture · calendar · cifre ----- */
+/* ----- masa de lucru: ture (stânga) · calendar (centru sticky) · bilanț (dreapta) ----- */
 .workbench { max-width:none; margin:0 0 14px; display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
 .wb-head .row { gap:6px; flex-wrap:nowrap; }
 .wb-head select { min-height:40px; font-weight:600; border-radius:12px; }
-.wb-tools, .wb-cal { background:var(--bg-card); border:1px solid var(--border); border-radius:18px; padding:12px; box-shadow:0 1px 0 var(--shadow); }
+.wb-tools, .wb-cal, .wb-right { background:var(--bg-card); border:1px solid var(--border); border-radius:18px; padding:12px; box-shadow:0 1px 0 var(--shadow); }
+.wb-right:empty { display:none; }
 .tools-title { font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:8px; }
 .palette { display:flex !important; gap:7px; overflow-x:auto; padding:2px 2px 8px; margin:0 -2px 6px; scroll-snap-type:x proximity; scrollbar-width:thin; }
 .pal-btn { flex:0 0 76px; min-height:56px; border-radius:12px; scroll-snap-align:start; transition:transform .12s; }
 .pal-btn:active { transform:scale(.95); }
 .pal-btn.selected { outline:3px solid var(--accent); outline-offset:1px; }
-body .apply-tura-btn { min-height:48px; font-size:15px; font-weight:700; border-radius:14px; width:100%; box-shadow:0 6px 16px -8px var(--accent); }
+body .apply-tura-btn { min-height:46px; font-size:14.5px; font-weight:700; border-radius:14px; width:100%; box-shadow:0 6px 16px -8px var(--accent); }
 body .apply-tura-btn.active-mode { background:var(--ink); border-color:var(--ink); color:var(--bg-card); }
 #paint-hint { display:none; margin-top:8px; } .wb-tools.painting #paint-hint { display:block; }
 .cal-toprow { margin-bottom:8px; }
@@ -1290,11 +1291,24 @@ body .apply-tura-btn.active-mode { background:var(--ink); border-color:var(--ink
 .wb-cal .stat { border-radius:14px; padding:8px 4px; }
 .wb-cal .stat-val { font-size:21px; font-weight:800; }
 .wb-cal .stat-lbl { font-size:10.5px; }
-@media (min-width:1000px) {
-  .workbench { grid-template-columns:minmax(0,1fr) 390px; grid-template-areas:"head head" "cal tools"; grid-template-rows:auto 1fr; gap:10px 18px; align-items:start; }
-  .wb-head { grid-area:head; } .wb-cal { grid-area:cal; padding:16px; } .wb-tools { grid-area:tools; position:sticky; top:calc(var(--topbar-h) + var(--nav-h) + 14px); }
-  .palette { display:grid !important; grid-template-columns:repeat(3,1fr); overflow:visible; }
+@media (min-width:1000px) and (max-width:1179px) {
+  .workbench { grid-template-columns:minmax(0,1fr) 340px; grid-template-areas:"head head" "cal right" "tools right"; grid-template-rows:auto auto 1fr; gap:12px 16px; align-items:start; }
+  .wb-head { grid-area:head; }
+  .wb-cal { grid-area:cal; padding:14px; position:sticky; top:calc(var(--topbar-h) + var(--nav-h) + 12px); align-self:start; }
+  .wb-tools { grid-area:tools; }
+  .wb-right { grid-area:right; }
+  .palette { display:grid !important; grid-template-columns:repeat(4,1fr); overflow:visible; }
   .pal-btn { flex:none; }
+  #paint-hint { display:block; }
+}
+@media (min-width:1180px) {
+  .workbench { grid-template-columns:270px minmax(0,1fr) 338px; grid-template-areas:"head head head" "tools cal right"; grid-template-rows:auto 1fr; gap:12px 16px; align-items:start; }
+  .wb-head { grid-area:head; }
+  .wb-tools { grid-area:tools; }
+  .wb-cal { grid-area:cal; padding:15px; position:sticky; top:calc(var(--topbar-h) + var(--nav-h) + 12px); align-self:start; }
+  .wb-right { grid-area:right; }
+  .palette { display:grid !important; grid-template-columns:repeat(3,1fr); overflow:visible; gap:6px; }
+  .pal-btn { flex:none; min-height:52px; }
   #paint-hint { display:block; }
 }
 .menu-head { min-height:42px; border-radius:12px; }
@@ -1450,10 +1464,8 @@ body .modal-card:not(:has(.set-pane)) .modal-header { padding:0 0 8px !important
 @media (max-width:640px) { body .modal-card { max-height:92vh; } }
 .modal-card::-webkit-scrollbar, .set-pane::-webkit-scrollbar { width:8px; } .set-pane::-webkit-scrollbar-thumb { background:var(--border); border-radius:8px; }
 
-/* ----- float discret (ferestre / carduri) + hover ----- */
+/* ----- float discret (ferestre) + hover ----- */
 @keyframes floaty { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
-html[data-motion="on"] .wb-cal { animation:floaty 8s ease-in-out infinite; }
-html[data-motion="on"] .wb-tools { animation:floaty 9s ease-in-out -2s infinite; }
 html[data-motion="on"] .modal-card, html[data-motion="on"] .dlg, html[data-motion="on"] .auth-main > #auth-body { animation:floaty 7s ease-in-out infinite; }
 html[data-motion="on"] body .wrap > .section:not(.workbench), html[data-motion="on"] body .wrap > .info-block { transition:transform .25s, box-shadow .25s, border-color .25s; }
 html[data-motion="on"] body .wrap > .section:not(.workbench):hover { transform:translateY(-3px); box-shadow:0 14px 30px -18px var(--shadow); border-color:var(--accent); }
@@ -1551,22 +1563,14 @@ html[data-motion="on"] .auth-main > #auth-body:focus-within { animation-play-sta
    ===================================================================== */
 .settings-tabs { flex-wrap:wrap !important; overflow:visible !important; gap:6px; }
 .set-tab { white-space:nowrap; }
-/* float pe fiecare casetă / bloc (pauză la hover, ca să poți apăsa liniștit) */
-@keyframes floatA { 0%,100% { transform:translateY(0); } 50% { transform:translateY(var(--fa,-4px)); } }
-html[data-motion="on"] .wb-head, html[data-motion="on"] .wb-cal, html[data-motion="on"] .wb-tools, html[data-motion="on"] .free-widget, html[data-motion="on"] .stat,
-html[data-motion="on"] body .wrap > .section:not(.workbench), html[data-motion="on"] body .wrap > .info-block, html[data-motion="on"] .sec-result, html[data-motion="on"] .poll,
-html[data-motion="on"] .sal-est, html[data-motion="on"] .carry-prev, html[data-motion="on"] .hl-row, html[data-motion="on"] .est-net, html[data-motion="on"] .pal-btn,
-html[data-motion="on"] .menu-head, html[data-motion="on"] .fw-var, html[data-motion="on"] .possibility, html[data-motion="on"] .filter-btn {
-  animation:floatA 7s ease-in-out infinite; --fa:-3px; }
-html[data-motion="on"] .wb-cal, html[data-motion="on"] .wb-tools { --fa:-4px; animation-duration:9s; }
-html[data-motion="on"] .stat, html[data-motion="on"] .pal-btn, html[data-motion="on"] .filter-btn, html[data-motion="on"] .fw-var, html[data-motion="on"] .menu-head, html[data-motion="on"] .hl-row { --fa:-2px; animation-duration:6s; }
-html[data-motion="on"] :is(.stat,.pal-btn,.filter-btn,.fw-var,.hl-row,.possibility,.menu-head):nth-child(2n) { animation-delay:-1.5s; }
-html[data-motion="on"] :is(.stat,.pal-btn,.filter-btn,.fw-var,.hl-row,.possibility,.menu-head):nth-child(3n) { animation-delay:-3.2s; }
-html[data-motion="on"] :is(.stat,.pal-btn,.filter-btn,.fw-var,.hl-row,.possibility,.menu-head):nth-child(5n) { animation-delay:-4.6s; }
-html[data-motion="on"] body .wrap > .section:nth-of-type(2n) { animation-delay:-2s; } html[data-motion="on"] body .wrap > .section:nth-of-type(3n) { animation-delay:-4s; }
-html[data-motion="on"] :is(.wb-head,.wb-cal,.wb-tools,.free-widget,.stat,.sec-result,.poll,.sal-est,.carry-prev,.hl-row,.est-net,.pal-btn,.menu-head,.fw-var,.possibility,.filter-btn,body .wrap > .section,body .wrap > .info-block):is(:hover,:focus-within) { animation-play-state:paused; translate:0 -2px; }
+/* float pe elementele decorative secundare (NU pe panourile principale sticky ale workbench-ului) */
+@keyframes floatA { 0%,100% { transform:translateY(0); } 50% { transform:translateY(var(--fa,-3px)); } }
+html[data-motion="on"] .stat, html[data-motion="on"] .sec-result, html[data-motion="on"] .sal-est,
+html[data-motion="on"] .carry-prev, html[data-motion="on"] .est-net {
+  animation:floatA 7s ease-in-out infinite; --fa:-2px; }
+html[data-motion="on"] :is(.stat,.sec-result,.sal-est,.carry-prev,.est-net):is(:hover,:focus-within) { animation-play-state:paused; }
 html[data-motion="on"] body .wrap > .section:not(.workbench):hover { transform:none; }
-/* ----- variante de ture libere în dreapta ----- */
+/* ----- variante de ture libere în stânga ----- */
 .fw-vars { display:grid; gap:6px; margin:10px 0 4px; max-height:230px; overflow-y:auto; padding:2px; scrollbar-width:thin; }
 .fw-var { display:grid; grid-template-columns:22px 1fr auto; align-items:center; gap:8px; text-align:left; min-height:44px; padding:6px 10px; border-radius:12px; border:1.5px solid var(--border); background:var(--bg-card); color:var(--text-main); font-size:13px; cursor:pointer; }
 .fw-var .ck { width:20px; height:20px; border-radius:50%; border:2px solid var(--border); display:grid; place-items:center; font-size:12px; color:#fff; }
@@ -1583,7 +1587,7 @@ body .hol-name { color:#fff !important; }
 .lv-nums { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--text-muted); margin-top:2px; } .lv-nums b { color:var(--text-main); }
 
 /* =====================================================================
-   v5 — săgeți peste paletă, 3 rânduri de ture, scroll propriu pe fiecare bloc din dreapta
+   v5 — săgeți peste paletă, 3 rânduri de ture, panouri aerisite în stânga
    ===================================================================== */
 .pal-wrap { position:relative; }
 .pal-arrow { position:absolute; top:0; bottom:8px; width:64px; border:0; padding:0; display:grid; place-items:center; color:#fff; cursor:pointer; opacity:0; transition:opacity .2s, background .2s; z-index:3; border-radius:12px; }
@@ -1597,12 +1601,11 @@ body .hol-name { color:#fff !important; }
 .lv-help b { color:var(--text-main); } .lv-help p { margin:4px 0; } .lv-help ul { margin:4px 0 4px 16px; padding:0; } .lv-help li { margin:2px 0; }
 .lv-link { background:none; border:0; padding:0; color:var(--accent); font-weight:700; cursor:pointer; text-decoration:underline; text-underline-offset:3px; font-size:inherit; }
 @media (min-width:1000px) {
-  /* fiecare bloc din dreapta are propriul scroll; coloana în sine nu mai derulează */
   .wb-tools { max-height:none; overflow:visible; }
-  .wb-tools .palette { max-height:184px; overflow-y:auto; overflow-x:hidden; padding-right:4px; }
-  .wb-tools .stats.stats-4 { max-height:230px; overflow-y:auto; scrollbar-width:thin; }
-  .wb-tools .free-widget { max-height:min(360px, calc(100vh - 640px)); min-height:200px; overflow-y:auto; scrollbar-width:thin; }
-  .wb-tools .fw-vars { max-height:150px; }
+  .wb-tools .palette { max-height:210px; overflow-y:auto; overflow-x:hidden; padding-right:4px; }
+  .wb-tools .free-widget { max-height:none; min-height:0; overflow:visible; }
+  .wb-tools .fw-vars { max-height:190px; }
+  .wb-cal { max-height:calc(100dvh - var(--topbar-h) - var(--nav-h) - 24px); overflow-y:auto; scrollbar-width:thin; }
 }
 
 .pin-btn { font-weight:700; border-color:var(--accent); color:var(--accent-dk); } .pin-btn.on { background:var(--accent); color:#fff; }
@@ -1646,19 +1649,39 @@ body .hol-name { color:#fff !important; }
    Studio de calcul (panou lateral non-blocant, lângă calendar)
    ===================================================================== */
 .cs-launcher { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:var(--accent-soft); border:1px solid var(--accent); border-radius:14px; padding:12px 14px; }
-.calc-studio { position:fixed; top:var(--topbar-h, 56px); right:0; bottom:0; width:min(540px, 45vw); z-index:130; background:var(--bg-card); border-left:1px solid var(--border); box-shadow:-12px 0 36px rgba(0,0,0,.14); display:none; flex-direction:column; color:var(--text-main); }
+.calc-studio { position:fixed; top:var(--topbar-h, 56px); right:0; bottom:0; width:min(520px, 43vw); z-index:130; background:var(--bg-card); border-left:1px solid var(--border); box-shadow:-12px 0 36px rgba(0,0,0,.14); display:none; flex-direction:column; color:var(--text-main); }
 .calc-studio.open { display:flex; }
 .calc-studio.peeking { display:none; }
 @media (min-width:1024px) {
   .calc-studio { top:calc(var(--topbar-h, 56px) + var(--nav-h, 44px)); }
-  body.calc-studio-open .wrap { margin-right:min(554px, 46vw); max-width:calc(100vw - min(566px, 47vw)); padding-right:18px; transition:margin-right .2s ease; }
+  body.calc-studio-open .wrap { margin-right:min(534px, 44vw); max-width:calc(100vw - min(546px, 45vw)); padding-right:16px; transition:margin-right .2s ease; }
   body.calc-studio-open #side-rail { display:none !important; }
   .cs-peek-btn { display:none; }
+  /* Când Studio de calcul e deschis, „Alege tura” se mută sus ca bară compactă de 1 rând,
+     iar Calendarul și Bilanțul live rămân mari și curate chiar lângă Studio. */
+  body.calc-studio-open .workbench {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"head" "tools" "cal" "right";
+    grid-template-rows:auto auto auto auto;
+    gap:10px;
+  }
+  body.calc-studio-open .wb-cal { position:static; }
+  body.calc-studio-open .wb-tools { padding:10px 12px; }
+  body.calc-studio-open .wb-tools .palette { display:flex !important; flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px; gap:6px; }
+  body.calc-studio-open .wb-tools .pal-btn { flex:0 0 70px; min-height:46px; }
+  body.calc-studio-open .wb-tools .free-widget { display:none; }
+  body.calc-studio-open .wb-tools #paint-hint { display:none; }
+  body.calc-studio-open .wb-tools.painting #paint-hint { display:block; }
+  body.calc-studio-open .wb-tools .apply-tura-btn { min-height:38px; font-size:13.5px; }
 }
-@media (min-width:1024px) and (max-width:1620px) {
-  body.calc-studio-open .workbench { grid-template-columns:1fr; grid-template-areas:"head" "cal" "tools"; }
-  body.calc-studio-open .wb-tools { position:static; max-height:none; overflow:visible; }
-  body.calc-studio-open .wb-tools .stats { grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); }
+@media (min-width:1700px) {
+  body.calc-studio-open .workbench {
+    grid-template-columns:minmax(0,1fr) 320px;
+    grid-template-areas:"head head" "tools tools" "cal right";
+    grid-template-rows:auto auto 1fr;
+    gap:12px 16px;
+  }
+  body.calc-studio-open .wb-cal { position:sticky; top:calc(var(--topbar-h) + var(--nav-h) + 12px); }
 }
 @media (max-width:1023px) {
   .calc-studio { left:0; width:100%; border-left:0; top:var(--topbar-h, 56px); }
@@ -1826,19 +1849,29 @@ body .hol-name { color:#fff !important; }
 
 .wb-head-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 .wb-cal-pick { flex:1 1 250px; min-width:0; }
-.wb-prof-pick { flex:0 1 290px; min-width:190px; }
-.wb-cmp-pick { flex:0 1 200px; min-width:150px; }
+.wb-prof-pick { flex:0 1 285px; min-width:190px; }
+.wb-cmp-pick { flex:0 1 240px; min-width:175px; display:flex; align-items:center; gap:5px; }
 .wb-prof-pick select { width:100%; min-height:40px; border-radius:12px; border:1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); background-color:color-mix(in srgb, var(--accent) 12%, var(--bg-card)); color:var(--text-main); font-weight:700; font-size:13px; padding:0 10px; cursor:pointer; }
-.wb-cmp-pick select { width:100%; min-height:40px; border-radius:12px; border:1px solid var(--border); background-color:var(--bg-card); color:var(--text-main); font-weight:600; font-size:12.5px; padding:0 10px; cursor:pointer; }
+.wb-cmp-pick select { flex:1; min-width:0; min-height:40px; border-radius:12px; border:1px solid var(--border); background-color:var(--bg-card); color:var(--text-main); font-weight:600; font-size:12.5px; padding:0 10px; cursor:pointer; }
 .wb-cmp-pick select.active-cmp { border-color:var(--accent); background-color:color-mix(in srgb, var(--accent) 14%, var(--bg-card)); font-weight:700; }
+.cmp-io-btn { flex:none; min-width:38px; min-height:40px; padding:0 9px; font-size:15px; font-weight:700; }
 @media (max-width:760px) { .wb-prof-pick, .wb-cmp-pick { flex:1 1 100%; } }
 
 /* Banner & etichetă suprapunere calendar al 2-lea */
 .cmp-banner { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:7px 10px; margin-bottom:8px; border-radius:11px; background:color-mix(in srgb, var(--accent) 12%, var(--bg-stat)); border:1px solid color-mix(in srgb, var(--accent) 40%, var(--border)); font-size:12px; color:var(--text-main); }
-.cmp-banner-actions { display:flex; gap:6px; align-items:center; }
+.cmp-banner-actions { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
 .cmp-badge { position:absolute; right:3px; bottom:3px; z-index:2; display:inline-flex; align-items:center; gap:2px; padding:1px 5px; border-radius:6px; background:color-mix(in srgb, var(--ink) 88%, transparent); color:var(--bg-card); font-size:9.5px; font-weight:800; line-height:1.25; letter-spacing:-.01em; pointer-events:none; max-width:calc(100% - 6px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; box-shadow:0 1px 2px rgba(0,0,0,.25); }
 [data-theme="dark"] .cmp-badge { background:rgba(230,242,236,.92); color:#0f1d17; }
 @media (max-width:600px) { .cmp-badge { font-size:8.5px; padding:1px 3px; right:2px; bottom:2px; } }
+
+/* Modal Import / Export comparație calendare */
+.cmp-io-card { max-width:560px; width:96%; }
+.cmp-io-box { background:var(--bg-stat); border:1px solid var(--border); border-radius:14px; padding:12px 14px; margin-bottom:10px; display:grid; gap:8px; }
+.cmp-io-box h3 { margin:0; font-size:14px; font-weight:800; color:var(--text-main); }
+.cmp-io-box textarea { width:100%; min-height:68px; border:1px solid var(--border); border-radius:10px; background:var(--bg-input); color:var(--text-main); padding:8px 10px; font:12px ui-monospace, SFMono-Regular, Menlo, monospace; resize:vertical; }
+.cmp-io-list { display:grid; gap:6px; }
+.cmp-io-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 10px; border-radius:10px; background:var(--bg-card); border:1px solid var(--border); font-size:13px; }
+.cmp-io-item.on { border-color:var(--accent); background:var(--accent-soft); }
 
 /* Marcare rapidă pe interval */
 .tools-apply-row { display:grid; grid-template-columns:1fr auto; gap:6px; align-items:stretch; }
@@ -1887,6 +1920,41 @@ body.view-tabs .wrap { padding-right:16px !important; min-height:calc(100dvh - 1
 body.view-tabs .wrap > [data-view].view-active { animation:viewFadeIn .18s ease-out; }
 @keyframes viewFadeIn { from { opacity:.6; transform:translateY(4px); } to { opacity:1; transform:none; } }
 html[data-motion="off"] body.view-tabs .wrap > [data-view].view-active { animation:none; }
+
+/* Pe PC, în filele de configurare/calcul (Program, Ture libere, SDSL, Salariu, Zile libere),
+   Calendarul rămâne sticky în prim-plan în stânga, iar panoul activ apare intuitiv lângă el în dreapta. */
+@media (min-width:1080px) {
+  body.view-tabs.view-with-cal:not(.calc-studio-open) .wrap {
+    display:grid;
+    grid-template-columns:minmax(480px, 1.08fr) minmax(380px, .92fr);
+    gap:12px 18px;
+    align-items:start;
+  }
+  body.view-tabs.view-with-cal:not(.calc-studio-open) .wrap > #sec-calendar {
+    display:grid !important;
+    grid-column:1;
+    grid-row:1 / span 12;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"head" "cal";
+    grid-template-rows:auto 1fr;
+    position:sticky;
+    top:calc(var(--topbar-h) + var(--nav-h) + 12px);
+    max-height:calc(100dvh - var(--topbar-h) - var(--nav-h) - 24px);
+    overflow-y:auto;
+    scrollbar-width:thin;
+    align-self:start;
+    margin-bottom:0;
+  }
+  body.view-tabs.view-with-cal:not(.calc-studio-open) #sec-calendar .wb-cal { position:static; max-height:none; overflow:visible; }
+  body.view-tabs.view-with-cal:not(.calc-studio-open) #sec-calendar #wb-tools,
+  body.view-tabs.view-with-cal:not(.calc-studio-open) #sec-calendar #wb-right { display:none !important; }
+  body.view-tabs.view-with-cal:not(.calc-studio-open) .wrap > [data-view].view-active {
+    grid-column:2;
+    max-width:none;
+    width:100%;
+    margin:0;
+  }
+}
 
 /* Modal Onboarding rapid (prima deschidere) */
 .ob-modal-card { max-width:740px; width:96%; }
