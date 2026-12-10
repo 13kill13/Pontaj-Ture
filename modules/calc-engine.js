@@ -161,7 +161,7 @@
       cat('H_OTHER', 'Alte concedii', { desc: 'Alte concedii fără etichetă cunoscută.', buckets: ['OTHER'] })
     ];
   }
-  function card(id, title, expr, o) { return Object.assign({ id: id, title: title, expr: expr, format: 'ore', color: '', desktop: true, mobile: true, visible: true, place: 'ledger' }, o || {}); }
+  function card(id, title, expr, o) { return Object.assign({ id: id, title: title, expr: expr, format: 'ore', color: '', tier: 'normal', desktop: true, mobile: true, visible: true, place: 'ledger' }, o || {}); }
   function normaFormula() {
     return {
       id: 'Norma',
@@ -185,9 +185,20 @@
           { id: 'Report', label: 'Report luna viitoare', expr: 'RP - RC + S', format: 'ore+', desc: 'Orele care se duc în luna viitoare.' }
         ],
         cards: [
-          card('c1', 'Total ore planificate (ThP)', 'ThP'), card('c2', 'Recuperare anterioară (RP)', 'RP'), card('c3', 'Recuperare curentă (RC)', 'RC'), card('c4', 'Ture libere X (TL)', 'TL'),
-          card('c5', 'Ore CO (H_CO)', 'H_CO'), card('c5b', 'Ore COS (H_COS)', 'H_COS'), card('c6', 'Ore CS studii (H_CS)', 'H_CS'), card('c7', 'Norma lunară de lucru', 'Norma'),
-          card('c8', 'Obligație curentă (O)', 'O'), card('c9', 'Ore planificate în serviciu (HP)', 'HP'), card('c10', 'Sold (S)', 'S', { format: 'ore+' }), card('c11', 'Report luna viitoare', 'Report', { format: 'ore+' })
+          card('c7', 'Norma lunară', 'Norma', { tier: 'hero' }),
+          card('c10', 'Sold (S)', 'S', { format: 'ore+', tier: 'hero' }),
+          card('c9', 'Planificate în serviciu (HP)', 'HP', { tier: 'hero' }),
+          card('c8', 'Obligație curentă (O)', 'O', { tier: 'normal' }),
+          card('c1', 'Total planificate inițial (ThP)', 'ThP', { tier: 'normal' }),
+          card('c0', 'Ore pontate efectiv', 'ORE_PONTATE', { tier: 'normal' }),
+          card('c11', 'Report luna viitoare', 'Report', { format: 'ore+', tier: 'normal' }),
+          card('c2', 'Recuperare anterioară (RP)', 'RP', { tier: 'compact' }),
+          card('c3', 'Recuperare curentă (RC)', 'RC', { tier: 'compact' }),
+          card('c4', 'Ture libere X (TL)', 'TL', { tier: 'compact' }),
+          card('c5', 'Concediu CO', 'H_CO', { tier: 'compact' }),
+          card('c5b', 'Concediu COS', 'H_COS', { tier: 'compact' }),
+          card('c6', 'Studii CS', 'H_CS', { tier: 'compact' }),
+          card('c12', 'Ore SDSL (informativ)', 'SDSL', { tier: 'compact' })
         ],
         bindings: { required: 'O', planned: 'HP', worked: 'ORE_PONTATE', delta: 'S', carryOut: 'Report', freePrev: 'RP - RC', freeBase: 'S', overtime: 'MAX(0, S)' }
       },
@@ -204,7 +215,14 @@
           { id: 'S', label: 'Sold luna curentă', expr: 'ORE_PONTATE - Norma', format: 'ore+', desc: 'Ore pontate minus normă (concediile se pontează cu 8 ore pe zi lucrătoare).' },
           { id: 'Report', label: 'Report luna viitoare', expr: 'RP + S', format: 'ore+', desc: 'Soldul adunat cu reportul anterior.' }
         ],
-        cards: [card('c1', 'Norma lunară de lucru', 'Norma'), card('c2', 'Ore pontate', 'ORE_PONTATE'), card('c3', 'Sold', 'S', { format: 'ore+' }), card('c4', 'Report', 'Report', { format: 'ore+' })],
+        cards: [
+          card('c1', 'Norma lunară', 'Norma', { tier: 'hero' }),
+          card('c2', 'Ore pontate', 'ORE_PONTATE', { tier: 'hero' }),
+          card('c3', 'Sold', 'S', { format: 'ore+', tier: 'hero' }),
+          card('c4', 'Report luna viitoare', 'Report', { format: 'ore+', tier: 'normal' }),
+          card('c5', 'Ore SDSL (informativ)', 'SDSL', { tier: 'compact' }),
+          card('c6', 'Ore de noapte', 'ORE_NOAPTE', { tier: 'compact' })
+        ],
         bindings: { required: 'O', planned: 'HP', worked: 'ORE_PONTATE', delta: 'S', carryOut: 'Report', freePrev: 'RP', freeBase: 'S', overtime: 'MAX(0, S)' }
       },
       'gol': {

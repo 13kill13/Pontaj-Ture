@@ -77,7 +77,7 @@
   peekBar.innerHTML = '<span id="cs-peek-stats">Studio de calcul</span><button type="button" class="mini-btn primary" id="cs-unpeek">🧮 Reia editarea</button><button type="button" class="mini-btn ghost" id="cs-peek-close" aria-label="Închide">✕</button>';
   document.body.appendChild(peekBar);
 
-  function openStudio(tab) {
+  function openStudio(tab, focusIdx) {
     if (tab) activeTab = tab;
     isOpen = true;
     isPeeking = false;
@@ -86,6 +86,16 @@
     peekBar.classList.remove('show');
     document.body.classList.add('calc-studio-open');
     renderStudio();
+    if (focusIdx != null) {
+      setTimeout(function () {
+        var el = studio.querySelector('[data-card-idx="' + focusIdx + '"]');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('cs-flash');
+          setTimeout(function () { el.classList.remove('cs-flash'); }, 1500);
+        }
+      }, 60);
+    }
   }
   function closeStudio() {
     isOpen = false;
@@ -163,6 +173,14 @@
     var ov = (c.monthNormOverrides || {})[monthKey(c.year, c.month)];
     var effNorm = (res && res.vars && res.vars.Norma != null) ? res.vars.Norma : getNorma(c.year, c.month);
 
+    var legalWeekendN = Math.max(0, (st.legalN || 0) - (st.legalWeekdayN || 0));
+    var legalNote = st.legalN
+      ? '<p class="hint" style="margin:0">În ' + esc(MONTHS_RO[c.month]) + ' ' + c.year + ' sunt <b>' + st.legalN + ' ' + (st.legalN === 1 ? 'zi liberă legală' : 'zile libere legale') + '</b>' +
+        (legalWeekendN > 0
+          ? ' (<b>' + st.legalWeekdayN + '</b> pică L–V și scad norma; <b>' + legalWeekendN + '</b> ' + (legalWeekendN === 1 ? 'pică în weekend' : 'pică în weekend') + ', deja inclusă în cele ' + st.weekendN + ' zile de weekend).'
+          : ' (toate pică L–V și scad norma).') + '</p>'
+      : '';
+
     return '<div class="cs-card">' +
       '<div class="cs-card-head"><h3>Profil activ</h3></div>' +
       '<div class="ce-row">' +
@@ -187,10 +205,11 @@
         '<div><span>ZILE_LUNA</span><b>' + st.dim + '</b></div>' +
         '<div><span>ZILE_LUCRATOARE</span><b>' + st.workN + '</b></div>' +
         '<div><span>ZILE_WEEKEND</span><b>' + st.weekendN + '</b></div>' +
-        '<div><span>ZILE_LEGALE_LV</span><b>' + st.legalWeekdayN + '</b></div>' +
+        '<div title="Total zile libere legale în lună (inclusiv cele din weekend)"><span>ZILE_LEGALE</span><b>' + (st.legalN || 0) + (legalWeekendN > 0 ? ' <small>(' + st.legalWeekdayN + ' L–V)</small>' : '') + '</b></div>' +
         '<div><span>ZILE_NELUCRATOARE</span><b>' + st.nonWorkN + '</b></div>' +
         '<div><span>NORMA_AUTO</span><b>' + st.normaAuto + ' h</b></div>' +
       '</div>' +
+      legalNote +
       (normaF
         ? '<label class="ce-f">Formula pentru Norma (se aplică automat tuturor lunilor)' +
             '<input class="ce-in expr-in mono" data-list="formulas" data-i="' + normaIdx + '" data-f="expr" data-kind="text" value="' + esc(normaF.expr) + '" />' +
@@ -315,17 +334,34 @@
       '</div>';
   }
 
+  var QUICK_CARDS = [
+    ['Norma lunară', 'Norma', 'ore', 'hero'],
+    ['Total planificate inițial (ThP)', 'ThP', 'ore', 'normal'],
+    ['Ore pontate efectiv', 'ORE_PONTATE', 'ore', 'normal'],
+    ['Sold luna curentă', 'S', 'ore+', 'hero'],
+    ['Report luna viitoare', 'Report', 'ore+', 'normal'],
+    ['Ore SDSL (informativ)', 'SDSL', 'ore', 'compact'],
+    ['Ore de noapte', 'ORE_NOAPTE', 'ore', 'compact']
+  ];
+  var TIER_OPTS = [['hero', 'Principal (mare)'], ['normal', 'Normal'], ['compact', 'Compact']];
+
   function renderTabAfisare(p, res) {
     return chipPaletteHtml(p, res) +
       '<div class="cs-card">' +
-        '<div class="cs-card-head"><h3>1 · Carduri afișate</h3><button type="button" class="mini-btn primary" data-act="add-card">+ Card nou</button></div>' +
+        '<div class="cs-card-head"><h3>1 · Cardurile din Bilanț (lângă calendar)</h3><button type="button" class="mini-btn primary" data-act="add-card">+ Card gol</button></div>' +
+        '<p class="hint">Adaugă, editează sau reordonează liber cardurile care apar în panoul <b>Bilanț</b> din dreapta calendarului. Poți alege mărimea (Principal / Normal / Compact).</p>' +
+        '<div class="ce-row" style="gap:5px"><span class="cs-pal-lbl">Adaugă rapid:</span>' +
+          QUICK_CARDS.map(function (q, qi) {
+            return '<button type="button" class="ce-chip" data-quick-card="' + qi + '" title="Adaugă cardul: ' + esc(q[0]) + ' = ' + esc(q[1]) + '">+ ' + esc(q[0]) + '</button>';
+          }).join('') +
+        '</div>' +
         ((p.cards || []).length
           ? (p.cards || []).map(function (k, i) {
-              return '<div class="ce-card">' +
+              return '<div class="ce-card" data-card-idx="' + i + '">' +
                 '<div class="ce-row"><label class="ce-f grow">Titlu ' + inp('cards', i, 'title', k.title) + '</label><label class="ce-f grow">Valoare (variabilă / formulă) ' + inp('cards', i, 'expr', k.expr, 'text', 'class="ce-in expr-in mono"').replace('class="ce-in"', '') + '</label></div>' +
                 '<div class="ce-row">' +
+                  '<label class="ce-f">Mărime ' + sel('cards', i, 'tier', TIER_OPTS, k.tier || 'normal') + '</label>' +
                   '<label class="ce-f">Format ' + sel('cards', i, 'format', FORMATS, k.format) + '</label>' +
-                  '<label class="ce-f">Loc ' + sel('cards', i, 'place', [['ledger', 'Bilanț'], ['summary', 'Lângă calendar']], k.place) + '</label>' +
                   '<label class="ce-f">Culoare ' + inp('cards', i, 'color', k.color || '#1D9E75', 'text', 'type="color"') + '</label>' +
                   (k.color ? '<button type="button" class="mini-btn ghost" data-act="clear-card-color" data-i="' + i + '" title="Culoare implicită">Reset</button>' : '') +
                 '</div>' +
@@ -334,18 +370,18 @@
                   chk('cards', i, 'desktop', k.desktop, 'Desktop') +
                   chk('cards', i, 'mobile', k.mobile, 'Telefon') +
                   '<span class="ce-val" data-prev="card:' + i + '"></span>' +
-                  '<button type="button" class="mini-btn" data-act="up-card" data-i="' + i + '">↑</button>' +
-                  '<button type="button" class="mini-btn" data-act="down-card" data-i="' + i + '">↓</button>' +
-                  '<button type="button" class="mini-btn danger" data-act="del-card" data-i="' + i + '">🗑</button>' +
+                  '<button type="button" class="mini-btn" data-act="up-card" data-i="' + i + '" title="Mută mai sus">↑</button>' +
+                  '<button type="button" class="mini-btn" data-act="down-card" data-i="' + i + '" title="Mută mai jos">↓</button>' +
+                  '<button type="button" class="mini-btn danger" data-act="del-card" data-i="' + i + '" title="Șterge">🗑</button>' +
                 '</div>' +
               '</div>';
             }).join('')
-          : '<p class="hint">Niciun card configurat încă. Apasă „+ Card nou” ca să afișezi rezultate în Bilanț sau lângă calendar.</p>') +
+          : '<p class="hint">Niciun card configurat încă. Folosește butoanele „Adaugă rapid” sau „+ Card gol”.</p>') +
       '</div>' +
 
       '<div class="cs-card">' +
         '<div class="cs-card-head"><h3>2 · Legături cu restul aplicației</h3></div>' +
-        '<p class="hint">Alegi ce variabilă sau formulă alimentează cardurile principale, reportul lunar, turele libere și estimarea de salariu.</p>' +
+        '<p class="hint">Alegi ce variabilă sau formulă alimentează reportul lunar, turele libere și estimarea de salariu.</p>' +
         BIND_LABELS.map(function (b) {
           return '<label class="ce-f cs-bind-row">' + b[1] +
             '<div class="ce-row"><input class="ce-in expr-in mono grow" data-bind="' + b[0] + '" value="' + esc((p.bindings || {})[b[0]] || '') + '" placeholder="(implicit)" /><span class="ce-val" data-prev="bind:' + b[0] + '"></span></div>' +
@@ -574,6 +610,17 @@
     if (cg) { chipGroup = cg.dataset.cgrp; renderStudio(); return; }
     var np = e.target.closest('[data-norm-preset]');
     if (np) { applyNormPreset(np.dataset.normPreset); return; }
+    var qc = e.target.closest('[data-quick-card]');
+    if (qc) {
+      var q = QUICK_CARDS[Number(qc.dataset.quickCard)];
+      if (q) {
+        var p = P(); p.cards = p.cards || [];
+        p.cards.push({ id: uid('c'), title: q[0], expr: q[1], format: q[2], tier: q[3], color: '', desktop: true, mobile: true, visible: true, place: 'ledger' });
+        persist(); renderStudio();
+        uiToast('Cardul „' + q[0] + '” a fost adăugat în Bilanț.', 'ok');
+      }
+      return;
+    }
     var ch = e.target.closest('[data-ins]');
     if (ch) {
       if (!lastExpr || !document.body.contains(lastExpr)) lastExpr = body.querySelector('.expr-in');

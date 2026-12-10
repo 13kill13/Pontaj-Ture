@@ -225,21 +225,39 @@
     var back = $('seq-back'); if (back) back.onclick = function () { var p = seq.value.trim().split(/\s+/); p.pop(); seq.value = p.join(' '); };
   }
 
-  /* ---------- Pe PC cifrele stau lângă calendar (în coloana din dreapta), pe telefon sub el ---------- */
+  /* ---------- Pe PC bilanțul stă lângă calendar (în coloana din dreapta), pe telefon sub el ---------- */
   var wide = window.matchMedia('(min-width:1000px)');
   function placeStats() {
-    var tools = $('wb-tools'), calw = document.querySelector('.wb-cal'), st = document.querySelector('.stats.stats-4'), note = $('cal-stats-note'), fw = $('free-widget'), cc = $('custom-cards');
-    if (!tools || !calw || !st) return;
+    var tools = $('wb-tools'), calw = document.querySelector('.wb-cal'), bp = $('bilant-panel'), fw = $('free-widget');
+    if (!tools || !calw || !bp) return;
     if (wide.matches) {
-      var first = tools.querySelector('.tools-title'); tools.insertBefore(st, first); if (note) tools.insertBefore(note, first);
-      if (cc) tools.insertBefore(cc, first);
-      if (fw) tools.appendChild(fw);                       // ture libere: în dreapta, sub blocul cu ture
+      var first = tools.querySelector('.tools-title');
+      tools.insertBefore(bp, first);
+      if (fw) tools.appendChild(fw);
     } else {
-      var anchor = $('hol-month-note'); if (anchor) { anchor.after(st); if (cc) st.after(cc); if (note) (cc || st).after(note); if (fw) (note || cc || st).after(fw); }
+      var anchor = $('hol-det') || $('holiday-filters-main');
+      if (anchor) { anchor.after(bp); if (fw) bp.after(fw); }
     }
   }
   (wide.addEventListener ? wide.addEventListener.bind(wide, 'change') : wide.addListener.bind(wide))(placeStats);
   placeStats();
+
+  /* ---------- Buton plutitor „Sus” (Up) ---------- */
+  (function scrollTopBtn() {
+    var btn = $('btn-scroll-top');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button'; btn.id = 'btn-scroll-top'; btn.className = 'scroll-top-btn';
+      btn.setAttribute('aria-label', 'Înapoi sus'); btn.title = 'Înapoi sus';
+      btn.innerHTML = '↑<span>Sus</span>';
+      document.body.appendChild(btn);
+    }
+    var ticking = false;
+    function upd() { ticking = false; btn.classList.toggle('show', window.pageYOffset > 260); }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    btn.onclick = function () { window.scrollTo({ top: 0, behavior: prefs.motion && !reduce ? 'smooth' : 'auto' }); };
+    upd();
+  })();
 
   /* ---------- Început: luna curentă (opțional) și calendarul în prim-plan ---------- */
   if (prefs.today) { var c0 = cal(), n0 = new Date(); c0.year = n0.getFullYear(); c0.month = n0.getMonth(); c0.view = 'month'; saveState(); }

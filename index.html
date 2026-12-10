@@ -85,15 +85,8 @@
         <p class="hint hol-month-note" id="hol-month-note"></p>
         <div class="hol-list" id="hol-list"></div>
       </details>
-      <div class="stats stats-4">
-    <div class="stat" id="stat-worked"><div class="stat-val" id="ore-lucrate">—</div><div class="stat-lbl">ore pontate luna asta</div></div>
-    <div class="stat" id="stat-norm"><div class="stat-val" id="norma">—</div><div class="stat-lbl">norma lunară de lucru (ore)</div></div>
-    <div class="stat" id="stat-extra"><div class="stat-val" id="ore-extra">—</div><div class="stat-lbl">ore extra / minus</div></div>
-    <div class="stat stat-sdsl" id="stat-sdsl"><div class="stat-val" id="sdsl-stat">—</div><div class="stat-lbl">ore SDSL luna asta</div></div>
-  </div>
-  <div class="stats custom-cards" id="custom-cards" style="display:none"></div>
-  <div class="free-widget" id="free-widget"></div>
-  <p class="hint" id="cal-stats-note">Doar modificările din calendar. Orele de recuperare intră în calcul mai jos, la „Câte ture libere ies”.</p>
+      <div id="bilant-panel" class="bilant-panel"></div>
+      <div class="free-widget" id="free-widget"></div>
 
     
       <div class="section" id="legend-section">
@@ -300,7 +293,6 @@
         <button class="menu-head" data-menu-id="calc" data-menu-body="menu-calc-body" aria-expanded="true"><span class="caret">▾</span> Câte ture libere ies pe luna curentă</button>
         <div class="menu-body" id="menu-calc-body">
           <div id="calc-summary" class="calc-summary"></div>
-          <div id="ledger-24-48" class="ledger-card"></div>
           <div id="calc-possibilities" class="possibilities"></div>
           <div id="calc-legend" class="calc-legend"></div>
         </div>
@@ -582,7 +574,7 @@
         <button class="set-tab active" data-tab="aspect">Aspect</button>
         <button class="set-tab" data-tab="general">Pontaj</button>
         <button class="set-tab" data-tab="tipuri">Tipuri de tură</button>
-        <button class="set-tab" data-tab="categorii">Categorii și culori</button>
+        <button class="set-tab" data-tab="categorii">Grupe de ture (culori)</button>
         <button class="set-tab" data-tab="calcul">Calcul</button>
         <button class="set-tab" data-tab="formule">🧮 Studio de calcul ↗</button>
         <button class="set-tab" data-tab="blocuri">Blocuri</button>
@@ -630,14 +622,14 @@
           <p class="hint">Modelele implicite nu se pot șterge, dar le poți duplica (⧉) și modifica liber.</p>
         </div>
 
-        <!-- Categorii și culori -->
+        <!-- Grupe de ture (culori) -->
         <div class="set-pane" data-pane="categorii" style="display:none">
-          <p class="hint">Categoriile grupează turele și le dau culoarea din calendar. Le poți adăuga, redenumi, recolora sau șterge.</p>
+          <p class="hint"><b>Doar organizare vizuală și culori:</b> aici grupezi butoanele din paleta de ture (de ex. <i>Ture</i>, <i>Concedii</i>, <i>Altele</i>) și le alegi culoarea implicită în calendar. <b>Nu schimbă formulele de calcul</b> — pentru formule și categorii de ore folosește <b>🧮 Studio de calcul</b>.</p>
           <div id="cat-list" class="cat-list"></div>
           <div class="row wrap-row" style="margin-top:10px">
-            <input type="text" id="cat-new-name" class="grow" placeholder="Denumire categorie nouă" maxlength="30" />
+            <input type="text" id="cat-new-name" class="grow" placeholder="Denumire grupă nouă (ex. Gărzi)" maxlength="30" />
             <select id="cat-new-color" class="color-select" title="Culoare"></select>
-            <button class="mini-btn" id="cat-add">+ Adaugă</button>
+            <button class="mini-btn" id="cat-add">+ Adaugă grupă</button>
           </div>
         </div>
 
@@ -664,14 +656,14 @@
             <div class="field"><span>Limită CM (zile)</span><input type="number" id="set-cm-days" class="ore-input" value="183" min="0" max="365" /></div>
           </div>
           <label class="chk"><input type="checkbox" id="set-co-all" /> Numără și weekendurile / sărbătorile marcate ca CO</label>
-          <p class="hint">Alegând domeniul se completează valori orientative (MAI / ANP: 32 zile CO, 38 zile cu peste 10 ani vechime + 5 zile COS; privat și bugetar: 21). Le poți ajusta oricând după contractul și vechimea ta. Pentru concediul medical, limita orientativă este 183 de zile/an pentru aceeași afecțiune (OUG 158/2005).</p>
+          <p class="hint">Alegând domeniul se completează valori orientative (MAI / ANP: 32 zile CO implicit, 38 zile cu peste 10 ani vechime + 5 zile COS; privat și bugetar: 21). Le poți ajusta oricând după contractul și vechimea ta. Pentru concediul medical, limita orientativă este 183 de zile/an pentru aceeași afecțiune (OUG 158/2005).</p>
           <label class="sub-label" style="margin-top:14px">Report ore suplimentare</label>
           <p class="hint">Orele rămase din luna trecută se preiau automat din luna anterioară, iar ce lași în „Ore suplimentare pentru luna viitoare” devine automat „rămase” în luna următoare. O poți edita oricând în căsuța de pe pagină; „↻ Auto” revine la calcul.</p>
         </div>
 
         <div class="set-pane" data-pane="blocuri" style="display:none">
           <h3>Blocuri informative</h3>
-          <p class="hint">Poți ascunde blocurile fără să dezactivezi calculele. Poți modifica titlul, poziția și vizibilitatea pe desktop și mobil.</p>
+          <p class="hint">Poți ascunde secțiunile paginii fără să dezactivezi calculele. Pentru a adăuga, edita sau reordona cardurile individuale din <b>Bilanț</b>, deschide <button type="button" class="lv-link" onclick="closeSettings();if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')">🧮 Studio de calcul → Carduri</button>.</p>
           <div id="dashboard-widget-settings" class="dashboard-widget-settings"></div>
         </div>
 
@@ -737,8 +729,10 @@
   <div id="overtime-detail-modal" class="modal-overlay" style="display:none">
     <div class="modal-card" style="max-width:820px; width:95%">
       <div class="modal-header"><h2 id="overtime-detail-title">Ture de Lucru — tipuri de ture și cum îți calculezi orele</h2><button class="modal-close" onclick="closeOvertimeDetail()">✕</button></div>
-      <p class="ot-detail-back"><button class="co-cm-btn" onclick="closeOvertimeDetail()">← Pontaj Ture</button></p>
-      <p class="ot-detail-back"><button class="co-cm-btn share-btn" onclick="backToAppFromOvertimeDetail()">Deschide calculatorul de ture →</button></p>
+      <div class="row wrap-row ot-detail-actions">
+        <button type="button" class="co-cm-btn" onclick="closeOvertimeDetail()">← Înapoi</button>
+        <button type="button" class="co-cm-btn share-btn" onclick="backToAppFromOvertimeDetail()">Deschide calculatorul de ture →</button>
+      </div>
       <div id="ot-detail-body" class="ot-detail-body"></div>
     </div>
   </div>

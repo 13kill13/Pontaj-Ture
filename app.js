@@ -524,10 +524,15 @@ function openOvertimeDetail() {
 }
 function closeOvertimeDetail() {
   const m = document.getElementById('overtime-detail-modal');
-  if (m) m.style.display = 'none';
+  if (m) {
+    m.classList.remove('open');
+    m.style.display = 'none';
+  }
 }
 function backToAppFromOvertimeDetail() {
   closeOvertimeDetail();
+  if (typeof window.goToSection === 'function') window.goToSection('sec-calendar');
+  else window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function loadState() {
@@ -831,15 +836,25 @@ function renderCategoryPanel() {
   const c = cal();
   const list = document.getElementById('cat-list');
   if (!list) return;
-  list.innerHTML = c.categories.map((cat, i) => `
-    <div class="cat-row">
-      <span class="cat-swatch" style="background:var(${clsVar(cat.cls)})"></span>
-      <input class="cat-name-input" data-i="${i}" value="${escapeHtml(cat.name)}" maxlength="30" title="Denumirea categoriei" />
-      <select class="color-select" data-i="${i}" title="Culoarea categoriei">
-        ${COLOR_OPTIONS.map(([v,n]) => `<option value="${v}" ${v === cat.cls ? 'selected' : ''}>${n}</option>`).join('')}
-      </select>
-      <button class="mini-btn danger" data-delcat="${i}" title="Șterge categoria">🗑</button>
-    </div>`).join('');
+  const allT = allTypesOf(c);
+  list.innerHTML = c.categories.map((cat, i) => {
+    const members = allT.filter(t => (t.category || 'Altele') === cat.name).map(t => t.code || t.id);
+    const memHtml = members.length
+      ? `<div class="cat-members">Ture în grupă: ${members.map(m => `<span class="cat-chip">${escapeHtml(m)}</span>`).join('')}</div>`
+      : '<div class="cat-members muted">Nicio tură atribuită încă acestei grupe.</div>';
+    return `
+    <div class="cat-row-wrap">
+      <div class="cat-row">
+        <span class="cat-swatch" style="background:var(${clsVar(cat.cls)})"></span>
+        <input class="cat-name-input" data-i="${i}" value="${escapeHtml(cat.name)}" maxlength="30" title="Denumirea grupei" />
+        <select class="color-select" data-i="${i}" title="Culoarea grupei">
+          ${COLOR_OPTIONS.map(([v,n]) => `<option value="${v}" ${v === cat.cls ? 'selected' : ''}>${n}</option>`).join('')}
+        </select>
+        <button class="mini-btn danger" data-delcat="${i}" title="Șterge grupa">🗑</button>
+      </div>
+      ${memHtml}
+    </div>`;
+  }).join('');
   list.querySelectorAll('.cat-name-input').forEach(inp => {
     inp.onchange = () => renameCategory(Number(inp.dataset.i), inp.value.trim());
   });
@@ -1705,25 +1720,91 @@ function refreshCarryChain(c, y, m) {
   }
 }
 function fmtCardValue(card) { return card.error ? '—' : CalcEngine.fmt(card.value, card.format); }
+function inferCardTier(card, hasExplicitHero) {
+  if (card.tier === 'hero' || card.tier === 'normal' || card.tier === 'compact') return card.tier;
+  const ex = String(card.expr || '').trim();
+  if (!hasExplicitHero && (ex === 'Norma' || ex === 'S' || ex === 'HP' || ex === 'ORE_PONTATE')) return 'hero';
+  if (/^(RP|RC|TL|H_|SDSL|ORE_NOAPTE)/.test(ex)) return 'compact';
+  return 'normal';
+}
 function renderConfiguredLedger(precomputed) {
-  const c = cal(), host = document.getElementById('ledger-24-48'); if (!host) return;
+  const c = cal(), host = document.getElementById('bilant-panel') || document.getElementById('ledger-24-48');
+  if (!host) return;
   try {
     const res = precomputed || runEngine(c, c.year, c.month), p = calcProfile(c);
     const errs = res.formulas.filter(f => f.error);
-    const ledgerCards = res.cards.filter(x => x.visible !== false && x.place !== 'summary');
-    host.innerHTML = `<div class="ledger-head"><b>Bilanț · ${escapeHtml(p.name || 'Profil')}</b><div class="row" style="gap:6px"><span class="tag">separat de SDSL</span><button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open()">🧮 Personalizează calculul</button></div></div>` +
-      (ledgerCards.length
-        ? `<div class="ledger-grid">${ledgerCards.map(x => `<div class="ledger-item${x.error ? ' bad' : ''}"${x.color ? ` style="border-color:${escapeHtml(x.color)}"` : ''}><span>${escapeHtml(x.title)}</span><b>${escapeHtml(fmtCardValue(x))}</b></div>`).join('')}</div>`
-        : '<p class="hint">Acest profil nu are încă carduri de bilanț. Apasă „🧮 Personalizează calculul” ca să adaugi variabile, formule și carduri.</p>') +
-      `<details class="ledger-gloss"><summary>Ce înseamnă abrevierile</summary><ul>${[['Norma', 'Norma lunară de lucru (ore de efectuat conform calendarului sau formulei tale).'], ['RP', 'Report anterior: ore aduse din luna trecută.']].map(a => `<li><b>${a[0]}</b> — ${a[1]}</li>`).join('')}${(p.constants || []).map(k => `<li><b>${escapeHtml(k.id)}</b> — ${escapeHtml(k.label || 'Constantă')} (= ${escapeHtml(k.value)})</li>`).join('')}${(p.categories || []).map(k => `<li><b>${escapeHtml(k.id)}</b> — ${escapeHtml(k.label)}${k.desc ? '. ' + escapeHtml(k.desc) : ''}</li>`).join('')}${res.formulas.map(f => `<li><b>${escapeHtml(f.id)}</b> — ${escapeHtml(f.label || '')}${f.desc ? '. ' + escapeHtml(f.desc) : ''} <i>(${escapeHtml(f.expr)})</i></li>`).join('')}</ul></details>` +
-      (res.formulas.length ? `<p class="hint">Formule active: ${res.formulas.map(f => `${escapeHtml(f.id)} = ${escapeHtml(f.expr)}`).join('; ')}.</p>` : '') +
+    const st = monthCalendarStats(c.year, c.month);
+    const manualNorm = manualNormaFor(c, c.year, c.month);
+    const allCards = res.cards.map((x, idx) => Object.assign({ _idx: idx }, x)).filter(x => x.visible !== false);
+    const hasExplicitHero = allCards.some(x => x.tier === 'hero');
+    const hero = [], normal = [], compact = [];
+    allCards.forEach(x => {
+      const t = inferCardTier(x, hasExplicitHero);
+      if (t === 'hero') hero.push(x);
+      else if (t === 'compact') compact.push(x);
+      else normal.push(x);
+    });
+
+    // Progres față de obligația / norma lunii
+    const reqH = Number(res.bind.required != null ? res.bind.required : res.vars.Norma) || 0;
+    const doneH = Number(res.bind.planned != null ? res.bind.planned : res.vars.ORE_PONTATE) || 0;
+    const pct = reqH > 0 ? Math.max(0, Math.min(100, Math.round((doneH / reqH) * 100))) : 0;
+    const overH = reqH > 0 ? round2(doneH - reqH) : 0;
+
+    const cardHtml = (x, kind) => {
+      const isSigned = x.format === 'ore+';
+      const valNum = Number(x.value) || 0;
+      const tone = x.error ? ' bad' : (isSigned ? (valNum > 0 ? ' pos' : (valNum < 0 ? ' neg' : '')) : '');
+      const zeroCls = (kind === 'compact' && !x.error && Math.abs(valNum) < 1e-9) ? ' is-zero' : '';
+      const visCls = (x.desktop === false ? ' dashboard-desktop-hidden' : '') + (x.mobile === false ? ' dashboard-mobile-hidden' : '');
+      const isNorma = String(x.expr || '').trim() === 'Norma';
+      const sub = isNorma
+        ? `<small class="bl-sub">${manualNorm > 0 ? 'suprascrisă manual' : `${st.workN} zile lucr.${st.legalN ? ` · ${st.legalN} legale` : ''}`}</small>`
+        : '';
+      const action = isNorma ? `if(window.CalcUI&&CalcUI.open)CalcUI.open('profil')` : `if(window.CalcUI&&CalcUI.open)CalcUI.open('cards',${x._idx})`;
+      const style = x.color ? ` style="--card-accent:${escapeHtml(x.color)}"` : '';
+      const titleTip = `${x.title} = ${x.expr} (apasă pentru a edita în Studio)`;
+      return `<button type="button" class="bl-card bl-${kind}${tone}${zeroCls}${visCls}"${style} title="${escapeHtml(titleTip)}" onclick="${action}">` +
+        `<span class="bl-lbl">${escapeHtml(x.title)}</span>` +
+        `<b class="bl-val">${escapeHtml(fmtCardValue(x))}</b>` +
+        sub +
+        `<span class="bl-edit-ico" aria-hidden="true">✎</span>` +
+      `</button>`;
+    };
+
+    const progressHtml = reqH > 0
+      ? `<div class="bl-prog-wrap" title="Progres față de obligația / norma lunii">` +
+          `<div class="bl-prog-top"><span>Progres lună</span><b>${fmtHours(doneH)} / ${fmtHours(reqH)} h (${pct}%${overH > 0 ? `, +${fmtHours(overH)} h` : ''})</b></div>` +
+          `<div class="bl-prog-bar"><i style="width:${pct}%"></i></div>` +
+        `</div>`
+      : '';
+
+    const emptyHtml = `<div class="bl-empty"><p class="hint" style="margin:0 0 8px">Profilul „${escapeHtml(p.name || 'Profil')}” nu are încă carduri configurate.</p>` +
+      `<button type="button" class="mini-btn primary" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')">+ Adaugă carduri în Bilanț</button></div>`;
+
+    const sectionsHtml = allCards.length
+      ? (hero.length ? `<div class="bl-hero-grid">${hero.map(x => cardHtml(x, 'hero')).join('')}</div>` : '') +
+        (normal.length ? `<div class="bl-norm-grid">${normal.map(x => cardHtml(x, 'normal')).join('')}</div>` : '') +
+        (compact.length ? `<div class="bl-sec-lbl">Detalii, concedii & sporuri</div><div class="bl-comp-grid">${compact.map(x => cardHtml(x, 'compact')).join('')}</div>` : '')
+      : emptyHtml;
+
+    host.innerHTML =
+      `<div class="bl-head">` +
+        `<div class="bl-title-wrap"><b class="bl-title">Bilanț · ${escapeHtml(p.name || 'Profil')}</b><span class="bl-month">${escapeHtml(MONTHS_RO[c.month])} ${c.year}</span></div>` +
+        `<div class="bl-actions">` +
+          `<button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')" title="Adaugă sau editează cardurile">+ Card</button>` +
+          `<button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('profil')" title="Configurează norma și formulele">⚙ Normă</button>` +
+        `</div>` +
+      `</div>` +
+      progressHtml +
+      sectionsHtml +
+      `<details class="ledger-gloss"><summary>Abrevieri și formule active</summary><ul>` +
+        [['Norma', 'Norma lunară de lucru (28/29/30/31 zile automat minus weekend și sărbători legale L–V, sau formula/valoarea ta).'], ['RP', 'Report anterior: ore aduse din luna trecută.'], ['SDSL', 'Ore lucrate în weekend și zile libere legale (informativ, separat de sold).']].map(a => `<li><b>${a[0]}</b> — ${a[1]}</li>`).join('') +
+        (p.constants || []).map(k => `<li><b>${escapeHtml(k.id)}</b> — ${escapeHtml(k.label || 'Constantă')} (= ${escapeHtml(k.value)})</li>`).join('') +
+        (p.categories || []).map(k => `<li><b>${escapeHtml(k.id)}</b> — ${escapeHtml(k.label)}${k.desc ? '. ' + escapeHtml(k.desc) : ''}</li>`).join('') +
+        res.formulas.map(f => `<li><b>${escapeHtml(f.id)}</b> — ${escapeHtml(f.label || '')}${f.desc ? '. ' + escapeHtml(f.desc) : ''} <i>(${escapeHtml(f.expr)})</i></li>`).join('') +
+      `</ul></details>` +
       (errs.length ? `<p class="error-text">${errs.map(f => escapeHtml(f.id + ': ' + f.error)).join(' · ')}</p>` : '');
-    const sum = document.getElementById('custom-cards');
-    if (sum) {
-      const mine = res.cards.filter(x => x.visible !== false && x.place === 'summary');
-      sum.innerHTML = mine.map(x => `<div class="stat custom-stat${x.desktop === false ? ' dashboard-desktop-hidden' : ''}${x.mobile === false ? ' dashboard-mobile-hidden' : ''}"${x.color ? ` style="border-color:${escapeHtml(x.color)}"` : ''}><div class="stat-val">${escapeHtml(fmtCardValue(x))}</div><div class="stat-lbl">${escapeHtml(x.title)}</div></div>`).join('');
-      sum.style.display = mine.length ? '' : 'none';
-    }
   } catch (e) { host.innerHTML = `<p class="error-text">Eroare în calcul: ${escapeHtml(e.message)}</p>`; }
 }
 function renderCalc() {
@@ -1748,11 +1829,15 @@ function renderCalc() {
   ui.lastPlan = null; ui.lastRows = null;
   const rec = carryRec(c, c.year, c.month);
 
-  document.getElementById('ore-lucrate').textContent = fmtHours(bind.worked != null ? bind.worked : m.total);
-  document.getElementById('norma').textContent = fmtHours(bind.required != null ? bind.required : norma);
+  const olEl = document.getElementById('ore-lucrate');
+  if (olEl) olEl.textContent = fmtHours(bind.worked != null ? bind.worked : m.total);
+  const nmEl = document.getElementById('norma');
+  if (nmEl) nmEl.textContent = fmtHours(bind.required != null ? bind.required : norma);
   const ex = document.getElementById('ore-extra');
-  ex.textContent = (monthOnlyDelta >= 0 ? '+' : '') + fmtHours(monthOnlyDelta);
-  ex.style.color = monthOnlyDelta >= 0 ? '#1D9E75' : '#e53e3e';
+  if (ex) {
+    ex.textContent = (monthOnlyDelta >= 0 ? '+' : '') + fmtHours(monthOnlyDelta);
+    ex.style.color = monthOnlyDelta >= 0 ? '#1D9E75' : '#e53e3e';
+  }
 
   const prevField = document.getElementById('extra-prev');
   if (prevField && document.activeElement !== prevField) prevField.value = prevCarry;
@@ -2000,16 +2085,12 @@ function addBlankPattern() {
 
 // ---------- Profil de calcul și blocuri informative configurabile ----------
 const DASHBOARD_WIDGETS = [
-  {id:'stat-worked', name:'Card: ore pontate', title:'ore pontate luna asta'},
-  {id:'stat-norm', name:'Card: norma lunară de lucru', title:'norma lunară de lucru (ore)'},
-  {id:'stat-extra', name:'Card: ore extra / minus', title:'ore extra / minus'},
-  {id:'stat-planned', name:'Card: ore planificate în serviciu', title:'ore planificate în serviciu'},
-  {id:'stat-sdsl', name:'Card: ore SDSL', title:'ore SDSL luna asta'},
-  {id:'free-widget', name:'Rezumat rapid calendar', title:'Rezumat rapid calendar'},
+  {id:'bilant-panel', name:'Panou Bilanț (carduri calcul)', title:'Bilanț'},
+  {id:'free-widget', name:'Ture libere & Concedii', title:'Ture libere & Concedii'},
   {id:'legend-section', name:'Legendă', title:'Legendă'},
   {id:'sec-calc', name:'Ore din luna anterioară / viitoare', title:'Ore din luna anterioară și pentru luna viitoare'},
   {id:'calc-section', name:'Calcul ture libere', title:'Câte ture libere ies pe luna curentă'},
-  {id:'sdsl-section', name:'Calcul SDSL', title:'Calcul SDSL · orele lucrate în zile libere legale'},
+  {id:'sdsl-section', name:'Calcul SDSL', title:'Calcul SDSL · orele lucrate în weekend și zile libere legale'},
   {id:'sec-salariu', name:'Salariu și estimări', title:'Salariu (estimare și plată pe tură)'}
 ];
 function applyDashboardPreferences() {
