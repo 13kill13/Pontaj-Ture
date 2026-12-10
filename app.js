@@ -1974,6 +1974,7 @@ function renderConfiguredLedger(precomputed) {
           `<button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')" title="Adaugă sau editează cardurile">+ Card</button>` +
           `<button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('profil')" title="Configurează norma și formulele">⚙ Normă</button>` +
           `<button type="button" class="mini-btn" onclick="if(window.Professions)Professions.openTimesheetPrint()" title="Fișă de pontaj lunar (PDF / Excel)">📋</button>` +
+          `<button type="button" class="mini-btn" onclick="if(window.CalendarExtras)CalendarExtras.openRequestsModal()" title="Generator Cereri CO / Recuperare / Centralizator Ore">📄</button>` +
         `</div>` +
       `</div>` +
       reorderHint +

@@ -37,6 +37,7 @@
       <a href="#sec-salariu" data-target="sec-salariu" data-view="salariu" data-open="salariu">Salariu</a>
       <a href="#sec-zile" data-target="sec-zile" data-view="zile" data-open="holidays">Zile libere</a>
       <a href="#sec-info" data-target="sec-info" data-view="legislatie" data-open="sectors,overtime,articole">Legislație</a>
+      <a href="#sec-operativ" id="nav-operativ" data-target="sec-operativ" data-view="operativ" style="display:none">🛡️ Operativ</a>
       <a href="#sec-export" data-target="sec-export" data-view="export">Export și instalare</a>
       <a href="#sec-despre" data-target="sec-despre" data-view="despre" data-open="despre">Despre</a>
     </div>
@@ -95,6 +96,7 @@
           <button class="mini-btn" id="btn-today" title="Revino la luna curentă (tasta T)">Azi</button>
         </div>
       </div>
+      <div id="next-shift-pill" class="next-shift-pill" style="display:none"></div>
       <div class="cal-header">
         <button id="prev-month" aria-label="Înapoi" title="Luna anterioară (←)">&#8592;</button>
         <span id="month-label"></span>
@@ -465,6 +467,7 @@
 <h3 class="grp-title">Exportă și instalează</h3>
     <div class="action-bar">
       <button class="action-btn" onclick="if(window.Professions)Professions.openTimesheetPrint();else doPrint()" title="Fișă de pontaj lunar (A4, PDF / Print)">📋 Fișă pontaj (PDF)</button>
+      <button class="action-btn" onclick="if(window.CalendarExtras)CalendarExtras.openRequestsModal()" title="Generează cerere CO/COS, recuperare sau centralizator ore din calendar">📄 Cereri (CO / R)</button>
       <button class="action-btn" onclick="if(window.Professions)Professions.exportCsv()" title="Descarcă tabelul lunar pentru Excel / Google Sheets (.csv)">📊 Export Excel (.csv)</button>
       <button class="action-btn" onclick="doPrint()" title="Printează calendarul">🖨️ Print calendar</button>
       <button class="action-btn share-btn" onclick="openShareModal()" title="Trimite unui coleg">📤 Trimite unui coleg</button>
@@ -510,6 +513,11 @@
     </div>
 
     </div>
+
+    <!-- Modul Operativ (vizibil doar după verificarea codului / aprobare Supabase) -->
+    <section class="section op-section op-locked" id="sec-operativ" data-view="operativ">
+      <div id="operativ-root"></div>
+    </section>
 
     <!-- Informatii -->
     <div class="info-block" id="sec-despre" data-view="despre">
@@ -756,6 +764,11 @@
           </div>
           <p class="hint" id="set-version">Versiune: —</p>
           <p class="hint">Aplicația funcționează și fără internet; datele rămân pe acest dispozitiv până le sincronizezi cu un cont.</p>
+          <label class="sub-label" style="margin-top:16px">🛡️ Modul Operativ (MAI / structuri) <span id="set-op-status" class="tag">Inactiv</span></label>
+          <div class="row wrap-row">
+            <button type="button" class="mini-btn" id="set-op-btn">🔐 Activează Accesul Operativ</button>
+          </div>
+          <p class="hint">Legislație contravențională offline, Wizard PV pe arme (3 exemplare A4), scanare CI/MRZ locală, proceduri și hub verificări. Rămâne ascuns pentru utilizatorii obișnuiți până la activare.</p>
         </div>
       </div>
     </div>
@@ -880,6 +893,10 @@
   <script src="modules/ux2.js"></script>
   <script src="modules/calc-ui.js"></script>
   <script src="modules/professions.js"></script>
+  <script src="modules/calendar-extras.js"></script>
+  <script src="modules/operative-scanners.js"></script>
+  <script src="modules/operative-data.js"></script>
+  <script src="modules/operative-pv.js"></script>
   <script src="modules/auth.js"></script>
   <script src="modules/i18n.js"></script>
 <script>

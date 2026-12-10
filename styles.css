@@ -2008,6 +2008,162 @@ html[data-motion="off"] body.view-tabs .wrap > [data-view].view-active { animati
   body.printing-sheet .ts-body { max-height:none !important; overflow:visible !important; }
 }
 
+/* ===== Calendar Extras: Următoarea tură, Zile libere comune, Generator Cereri ===== */
+.next-shift-pill { display:flex; align-items:center; gap:8px; margin:0 0 8px; padding:7px 11px; border-radius:11px; background:color-mix(in srgb, var(--accent) 11%, var(--bg-stat)); border:1px solid color-mix(in srgb, var(--accent) 34%, var(--border)); font-size:12.5px; color:var(--text-main); line-height:1.35; }
+.next-shift-pill b { color:var(--accent-dk); font-weight:800; }
+.next-shift-pill i { font-style:normal; color:var(--text-muted); font-weight:600; }
+.nsp-dot { width:8px; height:8px; border-radius:50%; background:var(--accent); flex:none; box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 26%, transparent); animation:nspPulse 2.2s ease-in-out infinite; }
+@keyframes nspPulse { 0%,100%{ transform:scale(1); opacity:1; } 50%{ transform:scale(1.25); opacity:.72; } }
+html[data-motion="off"] .nsp-dot { animation:none; }
+
+.day.common-free { box-shadow:inset 0 0 0 2px #1D9E75 !important; background:color-mix(in srgb, #1D9E75 13%, var(--bg-card)) !important; }
+[data-theme="dark"] .day.common-free { background:color-mix(in srgb, #2ecc97 16%, var(--bg-card)) !important; box-shadow:inset 0 0 0 2px #2ecc97 !important; }
+.cf-pill { position:absolute; left:3px; bottom:3px; z-index:2; display:inline-flex; align-items:center; padding:1px 4px; border-radius:5px; background:#1D9E75; color:#fff; font-size:8.5px; font-weight:800; line-height:1.2; pointer-events:none; box-shadow:0 1px 2px rgba(0,0,0,.22); }
+@media (max-width:600px) { .cf-pill { font-size:7.5px; padding:0 3px; } }
+
+.req-modal-card { max-width:720px; width:96%; }
+.req-fields { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-bottom:6px; }
+@media (max-width:620px) { .req-fields { grid-template-columns:1fr; } }
+.req-fields label { display:grid; gap:3px; font-size:11.5px; font-weight:700; color:var(--text-muted); }
+.req-fields input { min-height:36px; border:1px solid var(--border); border-radius:9px; background:var(--bg-input); color:var(--text-main); padding:0 10px; font-size:13px; }
+.req-preview { width:100%; border:1px solid var(--border); border-radius:12px; background:var(--bg-input); color:var(--text-main); padding:10px 12px; font:13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize:vertical; min-height:220px; }
+
+/* ===== Modul Operativ (MAI / Structuri — ascuns până la activare) ===== */
+.op-section.op-locked { display:none !important; }
+.op-section { max-width:1160px; margin:0 auto; }
+body.view-tabs .wrap > #sec-operativ.view-active { max-width:1160px; width:100%; margin:0 auto; }
+
+.op-branch-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px 14px; border-radius:16px; background:var(--bg-card); border:1px solid var(--border); box-shadow:var(--shadow-sm); margin-bottom:10px; }
+.op-branch-bar select { min-height:38px; border-radius:10px; border:1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); background:color-mix(in srgb, var(--accent) 10%, var(--bg-input)); color:var(--text-main); font-weight:800; font-size:13px; padding:0 10px; cursor:pointer; }
+.op-offline-pill { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; background:color-mix(in srgb, #1D9E75 14%, var(--bg-stat)); border:1px solid color-mix(in srgb, #1D9E75 40%, var(--border)); color:#147a5a; font-size:11.5px; font-weight:800; }
+[data-theme="dark"] .op-offline-pill { color:#5ee8b5; }
+.op-subtabs { margin-bottom:12px; border-radius:14px; }
+.op-pill-cnt { display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 5px; margin-left:4px; border-radius:999px; background:var(--accent); color:#fff; font-size:10.5px; font-weight:800; }
+.op-body { display:grid; gap:12px; }
+
+.op-search-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 12px; border-radius:14px; background:var(--bg-card); border:1px solid var(--border); }
+.op-search-bar input { flex:1 1 240px; min-height:38px; border:1px solid var(--border); border-radius:10px; background:var(--bg-input); color:var(--text-main); padding:0 12px; font-size:13.5px; }
+
+.op-off-list { display:grid; gap:10px; }
+.op-off-card { background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:12px 14px; display:grid; gap:8px; transition:border-color .15s; }
+.op-off-card:hover { border-color:color-mix(in srgb, var(--accent) 55%, var(--border)); }
+.op-off-card.crime { border-color:color-mix(in srgb, #d93838 60%, var(--border)); background:color-mix(in srgb, #d93838 5%, var(--bg-card)); }
+.op-off-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.op-law-tag { display:inline-block; padding:2px 8px; border-radius:7px; background:var(--accent-soft); color:var(--accent-dk); font-size:11px; font-weight:800; margin-bottom:4px; }
+.op-off-card.crime .op-law-tag { background:rgba(217,56,56,.14); color:#b72626; }
+[data-theme="dark"] .op-off-card.crime .op-law-tag { color:#ff8a80; }
+.op-off-top h4 { margin:0; font-size:14.5px; font-weight:800; color:var(--text-main); line-height:1.3; }
+.op-off-fine { font-size:12.5px; font-weight:800; color:var(--accent-dk); background:var(--bg-stat); border:1px solid var(--border); border-radius:9px; padding:5px 9px; white-space:nowrap; }
+.op-off-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.op-off-det { margin-top:4px; padding-top:8px; border-top:1px dashed var(--border); }
+.op-off-det summary { cursor:pointer; font-size:12.5px; font-weight:700; color:var(--accent-dk); user-select:none; }
+.op-det-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-top:8px; }
+@media (max-width:680px) { .op-det-grid { grid-template-columns:1fr; } }
+.op-det-grid > div { background:var(--bg-stat); border:1px solid var(--border); border-radius:10px; padding:7px 10px; font-size:12px; color:var(--text-main); line-height:1.4; }
+.op-det-grid > div b { display:block; font-size:11px; color:var(--text-muted); margin-bottom:2px; }
+.op-det-grid > div.full { grid-column:1 / -1; }
+.op-crime-note { padding:7px 10px; border-radius:9px; background:rgba(217,56,56,.12); border:1px solid rgba(217,56,56,.4); color:#b72626; font-size:12px; font-weight:700; }
+[data-theme="dark"] .op-crime-note { color:#ff9e96; }
+
+/* Wizard PV 5 pași */
+.op-wiz-steps { display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:8px 10px; border-radius:14px; background:var(--bg-card); border:1px solid var(--border); }
+.op-step-btn { border:1px solid var(--border); background:var(--bg-stat); color:var(--text-muted); border-radius:10px; padding:6px 11px; font-size:12px; font-weight:700; cursor:pointer; transition:all .15s; }
+.op-step-btn.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+.op-step-btn.done { border-color:color-mix(in srgb, var(--accent) 50%, var(--border)); color:var(--accent-dk); background:var(--accent-soft); }
+.op-wiz-card { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:16px; display:grid; gap:12px; }
+.op-wiz-card h3 { margin:0; font-size:16px; font-weight:800; color:var(--text-main); }
+
+.op-form-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+@media (max-width:680px) { .op-form-grid { grid-template-columns:1fr; } }
+.op-form-grid label { display:grid; gap:4px; font-size:11.5px; font-weight:700; color:var(--text-muted); }
+.op-form-grid label.chk { display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--text-main); cursor:pointer; }
+.op-form-grid label.full { grid-column:1 / -1; }
+.op-form-grid input:not([type="checkbox"]), .op-form-grid select, .op-form-grid textarea { min-height:38px; border:1px solid var(--border); border-radius:10px; background:var(--bg-input); color:var(--text-main); padding:7px 10px; font-size:13px; width:100%; }
+.op-form-grid input[type="checkbox"] { width:16px; height:16px; min-height:0; margin:0; accent-color:var(--accent); flex:none; }
+.op-form-grid textarea { min-height:70px; resize:vertical; font-family:inherit; }
+
+/* Scanare CI / Pașaport MRZ */
+.op-scan-box { background:color-mix(in srgb, var(--accent) 6%, var(--bg-stat)); border:1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); border-radius:14px; padding:12px 14px; display:grid; gap:8px; }
+.op-scan-box h4 { margin:0; font-size:13.5px; font-weight:800; color:var(--text-main); }
+.op-scan-box textarea { width:100%; border:1px solid var(--border); border-radius:10px; background:var(--bg-input); color:var(--text-main); padding:8px 10px; font:12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing:.03em; }
+.op-cam-box { display:grid; gap:8px; padding:10px; border-radius:12px; background:var(--bg-card); border:1px solid var(--border); }
+.op-cam-stage { position:relative; border-radius:10px; overflow:hidden; background:#0b1115; max-height:240px; display:flex; align-items:center; justify-content:center; }
+.op-cam-stage video { width:100%; max-height:240px; object-fit:cover; display:block; }
+.op-cam-guide { position:absolute; left:6%; right:6%; bottom:16%; height:26%; border:2px dashed #2ecc97; border-radius:8px; box-shadow:0 0 0 999px rgba(0,0,0,.38); pointer-events:none; }
+
+/* Slider amendă & concurs de contravenții */
+.op-pv-item { background:var(--bg-stat); border:1px solid var(--border); border-radius:14px; padding:12px 14px; display:grid; gap:10px; }
+.op-pv-item-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.op-pv-item-head b { font-size:13.5px; color:var(--text-main); }
+.op-slider-box { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:10px 12px; display:grid; gap:6px; }
+.op-slider-top { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.op-slider-val { font-size:18px; font-weight:900; color:var(--accent-dk); font-variant-numeric:tabular-nums; }
+.op-half-pill { display:inline-flex; align-items:center; padding:3px 9px; border-radius:999px; background:color-mix(in srgb, #1D9E75 14%, var(--bg-stat)); color:#147a5a; font-size:11.5px; font-weight:800; }
+[data-theme="dark"] .op-half-pill { color:#5ee8b5; }
+.op-range { width:100%; accent-color:var(--accent); height:8px; cursor:pointer; }
+.op-slider-foot { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; font-size:11.5px; color:var(--text-muted); }
+.op-tot-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 14px; border-radius:14px; background:color-mix(in srgb, var(--accent) 12%, var(--bg-stat)); border:1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); font-size:14px; color:var(--text-main); }
+.op-tot-bar b { font-size:16px; color:var(--accent-dk); }
+
+/* Înainte de semnare + Alerte anti-nulitate */
+.op-chk-stack { display:grid; gap:8px; }
+.op-cond-box { background:var(--bg-stat); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:12px; padding:10px 12px; display:grid; gap:8px; }
+.op-alert { padding:9px 12px; border-radius:11px; font-size:12.5px; line-height:1.45; border:1px solid var(--border); }
+.op-alert.ok { background:color-mix(in srgb, #1D9E75 12%, var(--bg-stat)); border-color:color-mix(in srgb, #1D9E75 45%, var(--border)); color:#136b4f; }
+.op-alert.warn { background:rgba(217,130,24,.12); border-color:rgba(217,130,24,.45); color:#8d5109; }
+.op-alert.err { background:rgba(217,56,56,.12); border-color:rgba(217,56,56,.45); color:#a82020; }
+[data-theme="dark"] .op-alert.ok { color:#72f0c3; }
+[data-theme="dark"] .op-alert.warn { color:#ffd280; }
+[data-theme="dark"] .op-alert.err { color:#ff9e96; }
+
+/* Instrucțiuni predare exemplare */
+.op-handover-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+@media (max-width:680px) { .op-handover-grid { grid-template-columns:1fr; } }
+.op-ho-box { background:var(--bg-stat); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:12.5px; color:var(--text-main); line-height:1.45; }
+.op-ho-box h4 { margin:0 0 6px; font-size:13px; font-weight:800; }
+.op-ho-box ul { margin:0; padding-left:18px; display:grid; gap:4px; }
+
+/* Previzualizare autentică 3 exemplare A4 (foaie albă cu cerneală neagră și în tema întunecată) */
+.pv-preview-wrap { display:grid; gap:16px; }
+.pv-page { background:#ffffff; color:#111111; border:1px solid #888; border-radius:8px; padding:18px 20px; font-family:"Times New Roman", Georgia, serif; font-size:12.5px; line-height:1.42; box-shadow:0 4px 16px rgba(0,0,0,.14); position:relative; overflow-x:auto; }
+.pv-watermark { font-family:system-ui, sans-serif; font-size:9.5px; text-align:center; color:#b42318; border:1px dashed #b42318; background:#fff5f5; padding:3px 8px; border-radius:4px; margin-bottom:10px; font-weight:700; }
+.pv-hdr { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; border-bottom:1.5px solid #111; padding-bottom:6px; margin-bottom:8px; font-size:11px; }
+.pv-title-row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:6px 0 8px; }
+.pv-title-row h4 { margin:0; font-size:14px; letter-spacing:.03em; color:#111; }
+.pv-ex-num { border:1.5px solid #111; padding:2px 8px; font-weight:800; font-size:11px; background:#f5f5f5; color:#111; white-space:nowrap; }
+.pv-cnp-boxes { display:inline-flex; gap:2px; vertical-align:middle; margin:0 4px; }
+.pv-cnp-boxes i { display:inline-flex; align-items:center; justify-content:center; width:15px; height:18px; border:1px solid #111; font-style:normal; font-family:ui-monospace, monospace; font-weight:700; font-size:11px; color:#111; }
+.pv-filled { font-weight:700; color:#0b2a5b; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:2px; }
+.pv-blank { display:inline-block; min-width:85px; border-bottom:1px dotted #444; color:transparent; }
+.pv-signs { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:12px; padding-top:8px; border-top:1px solid #444; text-align:center; font-size:11px; }
+.pv-cut { border-top:1.5px dashed #333; margin:12px 0 8px; text-align:center; font-size:10px; color:#444; padding-top:4px; }
+.pv-slip { border:1.5px solid #111; padding:10px 12px; margin-top:6px; background:#fafafa; color:#111; }
+.pv-red { color:#b42318; font-weight:700; }
+
+/* Proceduri & Hub Verificări */
+.op-proc-list { display:grid; gap:10px; }
+.op-proc-card { background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:12px 14px; display:grid; gap:8px; }
+.op-proc-card h4 { margin:0; font-size:14.5px; font-weight:800; color:var(--text-main); }
+.op-proc-steps { display:grid; gap:6px; }
+.op-proc-steps label { display:flex; align-items:flex-start; gap:8px; font-size:13px; color:var(--text-main); cursor:pointer; padding:4px 6px; border-radius:8px; }
+.op-proc-steps label:hover { background:var(--bg-stat); }
+
+.op-ver-tools { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
+@media (max-width:900px) { .op-ver-tools { grid-template-columns:1fr; } }
+.op-vtool { background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:12px; display:grid; gap:8px; align-content:start; }
+.op-vtool h4 { margin:0; font-size:13.5px; font-weight:800; color:var(--text-main); }
+.op-vtool input, .op-vtool textarea { width:100%; border:1px solid var(--border); border-radius:9px; background:var(--bg-input); color:var(--text-main); padding:7px 10px; font-size:12.5px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+.op-vtool-out { font-size:12px; line-height:1.45; color:var(--text-main); }
+.op-ver-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(235px, 1fr)); gap:10px; }
+.op-ver-card { display:flex; align-items:flex-start; gap:10px; text-decoration:none; background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:11px 12px; color:var(--text-main); transition:border-color .15s, transform .15s, background .15s; }
+.op-ver-card:hover { border-color:var(--accent); background:var(--accent-soft); transform:translateY(-1px); }
+.op-ver-ico { font-size:22px; line-height:1; flex:none; margin-top:2px; }
+.op-ver-cat { font-size:10.5px; font-weight:800; color:var(--accent-dk); text-transform:uppercase; letter-spacing:.03em; }
+.op-ver-card b { display:block; font-size:13px; color:var(--text-main); margin:2px 0; }
+.op-ver-card p { margin:0; font-size:11.5px; color:var(--text-muted); line-height:1.35; }
+.op-lock-box { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:24px 18px; text-align:center; display:grid; gap:10px; justify-items:center; }
+
+
 
 
 
