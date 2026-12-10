@@ -165,11 +165,16 @@
     setTimeout(function () { var t = document.querySelector('.set-tab[data-tab="calcul"]'); if (t) t.click(); }, 60);
     setTimeout(function () { var d = $('set-domain'); if (d) { d.scrollIntoView({ block: 'center', behavior: 'smooth' }); d.focus({ preventScroll: true }); d.classList.add('flash'); setTimeout(function () { d.classList.remove('flash'); }, 1800); } }, 260);
   });
-  // setări concedii
+  // setări concedii și domeniu
   (function bindLeave() {
     var dom = $('set-domain');
     if (dom) dom.onchange = function () {
-      var c = cal(), d = dom.value; c.domain = d;
+      var d = dom.value;
+      if (d && window.Professions && typeof Professions.apply === 'function' && Professions.byId(d)) {
+        Professions.apply(d);
+        return;
+      }
+      var c = cal(); c.domain = d;
       if (DEFAULTS[d]) { c.coDays = DEFAULTS[d][0]; c.cosDays = DEFAULTS[d][1]; }
       if (window.SectorInfo && d) SectorInfo.setDomain(d);
       saveState(); renderFreeWidget(); uiToast('Zilele anuale de concediu au fost completate orientativ pentru domeniul ales. Le poți ajusta.', 'ok');
@@ -289,6 +294,7 @@
   var undoStack = [], ub = $('btn-undo');
   function snap() { var c = cal(); return { id: c.id, a: JSON.stringify(c.assignments || {}), b: JSON.stringify(c.blankDays || {}), d: JSON.stringify(c.dayDetails || {}) }; }
   function push() { undoStack.push(snap()); if (undoStack.length > 25) undoStack.shift(); if (ub) ub.disabled = false; }
+  window.pushUndo = push;
   var _odc = window.onDayClick;
   window.onDayClick = function () { if (ui.paint) push(); return _odc.apply(this, arguments); };
   if (typeof window.generatePattern === 'function') { var _gp = window.generatePattern; window.generatePattern = function () { push(); return _gp.apply(this, arguments); }; }

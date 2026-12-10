@@ -919,6 +919,8 @@ function renderCalendar() {
   document.getElementById('view-year').classList.toggle('active', yearView);
   if (monthGrid) monthGrid.style.display = yearView ? 'none' : 'grid';
   if (yearGrid) yearGrid.style.display = yearView ? 'grid' : 'none';
+  const ys = document.getElementById('year-summary');
+  if (ys) ys.style.display = yearView ? 'grid' : 'none';
   const yh = document.getElementById('year-hint');
   if (yh) yh.style.display = yearView ? 'block' : 'none';
   if (yearView) { renderYearCalendar(); return; }
@@ -1081,6 +1083,35 @@ function renderYearCalendar() {
   });
   const hint = document.getElementById('year-hint');
   if (hint) hint.textContent = `Previzualizare actualizată pentru anul ${c.year}. Apasă o zi ca să o deschizi și să o editezi — modificările apar imediat aici.`;
+  const ys = document.getElementById('year-summary');
+  if (ys) {
+    let totW = 0, totN = 0, totS = 0, totSdsl = 0;
+    const mRows = [];
+    for (let m = 0; m < 12; m++) {
+      let eng = null; try { eng = runEngine(c, c.year, m); } catch (e) {}
+      const nH = effectiveNorma(c, c.year, m, eng);
+      const wH = eng && eng.vars ? (Number(eng.vars.ORE_PONTATE) || 0) : 0;
+      const sH = eng && eng.bind && eng.bind.delta != null ? Number(eng.bind.delta) : round2(wH - nH);
+      const sdH = eng && eng.vars ? (Number(eng.vars.SDSL) || 0) : 0;
+      totW += wH; totN += nH; totS += sH; totSdsl += sdH;
+      mRows.push({ m, nH, wH, sH, sdH });
+    }
+    const sCls = totS > 0 ? ' pos' : (totS < 0 ? ' neg' : '');
+    ys.innerHTML =
+      `<div class="ys-kpis">` +
+        `<div class="ys-box"><span>Normă ${c.year}</span><b>${fmtHours(round2(totN))} h</b></div>` +
+        `<div class="ys-box"><span>Pontate ${c.year}</span><b>${fmtHours(round2(totW))} h</b></div>` +
+        `<div class="ys-box${sCls}"><span>Sold cumulat</span><b>${totS > 0 ? '+' : ''}${fmtHours(round2(totS))} h</b></div>` +
+        `<div class="ys-box"><span>SDSL ${c.year}</span><b>${fmtHours(round2(totSdsl))} h</b></div>` +
+      `</div>` +
+      `<details class="ys-det"><summary>Tabel pe cele 12 luni (${c.year})</summary>` +
+        `<table class="ys-tbl"><thead><tr><th>Luna</th><th>Normă</th><th>Pontate</th><th>Sold</th><th>SDSL</th></tr></thead><tbody>` +
+        mRows.map(r => `<tr data-jump-m="${r.m}"><td><b>${MONTHS_RO[r.m]}</b></td><td>${fmtHours(r.nH)} h</td><td>${fmtHours(r.wH)} h</td><td class="${r.sH > 0 ? 'pos' : (r.sH < 0 ? 'neg' : '')}">${r.sH > 0 ? '+' : ''}${fmtHours(r.sH)} h</td><td>${fmtHours(r.sdH)} h</td></tr>`).join('') +
+        `</tbody></table></details>`;
+    ys.querySelectorAll('[data-jump-m]').forEach(tr => {
+      tr.onclick = () => { c.month = Number(tr.dataset.jumpM); c.view = 'month'; saveState(); renderAll(); };
+    });
+  }
 }
 
 function onDayClick(d) {
@@ -1727,6 +1758,41 @@ function inferCardTier(card, hasExplicitHero) {
   if (/^(RP|RC|TL|H_|SDSL|ORE_NOAPTE)/.test(ex)) return 'compact';
   return 'normal';
 }
+function moveBilantCard(idx, delta) {
+  const c = cal(), p = calcProfile(c);
+  const cards = p.cards || [];
+  const to = idx + delta;
+  if (idx < 0 || to < 0 || idx >= cards.length || to >= cards.length) return;
+  const tmp = cards[idx]; cards[idx] = cards[to]; cards[to] = tmp;
+  saveState(); renderConfiguredLedger(); if (window.CalcUI) CalcUI.render();
+}
+function reorderBilantCardTo(fromIdx, toIdx) {
+  const c = cal(), p = calcProfile(c);
+  const cards = p.cards || [];
+  if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= cards.length || toIdx >= cards.length) return;
+  const item = cards.splice(fromIdx, 1)[0];
+  cards.splice(toIdx, 0, item);
+  saveState(); renderConfiguredLedger(); if (window.CalcUI) CalcUI.render();
+}
+function cycleBilantCardTier(idx) {
+  const c = cal(), p = calcProfile(c);
+  const card = (p.cards || [])[idx]; if (!card) return;
+  const order = ['hero', 'normal', 'compact'];
+  const cur = inferCardTier(card, (p.cards || []).some(x => x.tier === 'hero'));
+  card.tier = order[(order.indexOf(cur) + 1) % order.length];
+  saveState(); renderConfiguredLedger(); if (window.CalcUI) CalcUI.render();
+}
+function hideBilantCard(idx) {
+  const c = cal(), p = calcProfile(c);
+  const card = (p.cards || [])[idx]; if (!card) return;
+  card.visible = false;
+  saveState(); renderConfiguredLedger(); if (window.CalcUI) CalcUI.render();
+  if (typeof uiToast === 'function') uiToast(`Cardul „${card.title}” a fost ascuns. Îl poți reactiva din „+ Card”.`);
+}
+function toggleBilantReorder() {
+  ui.bilantReorder = !ui.bilantReorder;
+  renderConfiguredLedger();
+}
 function renderConfiguredLedger(precomputed) {
   const c = cal(), host = document.getElementById('bilant-panel') || document.getElementById('ledger-24-48');
   if (!host) return;
@@ -1735,6 +1801,7 @@ function renderConfiguredLedger(precomputed) {
     const errs = res.formulas.filter(f => f.error);
     const st = monthCalendarStats(c.year, c.month);
     const manualNorm = manualNormaFor(c, c.year, c.month);
+    const reorderOn = !!ui.bilantReorder;
     const allCards = res.cards.map((x, idx) => Object.assign({ _idx: idx }, x)).filter(x => x.visible !== false);
     const hasExplicitHero = allCards.some(x => x.tier === 'hero');
     const hero = [], normal = [], compact = [];
@@ -1751,6 +1818,7 @@ function renderConfiguredLedger(precomputed) {
     const pct = reqH > 0 ? Math.max(0, Math.min(100, Math.round((doneH / reqH) * 100))) : 0;
     const overH = reqH > 0 ? round2(doneH - reqH) : 0;
 
+    const tierBadge = { hero: 'Mare', normal: 'Mediu', compact: 'Mic' };
     const cardHtml = (x, kind) => {
       const isSigned = x.format === 'ore+';
       const valNum = Number(x.value) || 0;
@@ -1761,8 +1829,19 @@ function renderConfiguredLedger(precomputed) {
       const sub = isNorma
         ? `<small class="bl-sub">${manualNorm > 0 ? 'suprascrisă manual' : `${st.workN} zile lucr.${st.legalN ? ` · ${st.legalN} legale` : ''}`}</small>`
         : '';
-      const action = isNorma ? `if(window.CalcUI&&CalcUI.open)CalcUI.open('profil')` : `if(window.CalcUI&&CalcUI.open)CalcUI.open('cards',${x._idx})`;
       const style = x.color ? ` style="--card-accent:${escapeHtml(x.color)}"` : '';
+      if (reorderOn) {
+        return `<div class="bl-card bl-${kind} bl-reordering${tone}${visCls}"${style} draggable="true" data-cidx="${x._idx}">` +
+          `<div class="bl-re-top"><span class="bl-drag" title="Trage pentru a muta">⋮⋮</span><span class="bl-lbl">${escapeHtml(x.title)}</span><b class="bl-val">${escapeHtml(fmtCardValue(x))}</b></div>` +
+          `<div class="bl-re-bar">` +
+            `<button type="button" class="bl-re-btn" data-mv="-1" data-cidx="${x._idx}" title="Mută mai sus / stânga">←</button>` +
+            `<button type="button" class="bl-re-btn" data-mv="1" data-cidx="${x._idx}" title="Mută mai jos / dreapta">→</button>` +
+            `<button type="button" class="bl-re-btn grow" data-tier="${x._idx}" title="Schimbă mărimea (Mare / Mediu / Mic)">${tierBadge[kind]}</button>` +
+            `<button type="button" class="bl-re-btn danger" data-hide="${x._idx}" title="Ascunde cardul">✕</button>` +
+          `</div>` +
+        `</div>`;
+      }
+      const action = isNorma ? `if(window.CalcUI&&CalcUI.open)CalcUI.open('profil')` : `if(window.CalcUI&&CalcUI.open)CalcUI.open('cards',${x._idx})`;
       const titleTip = `${x.title} = ${x.expr} (apasă pentru a edita în Studio)`;
       return `<button type="button" class="bl-card bl-${kind}${tone}${zeroCls}${visCls}"${style} title="${escapeHtml(titleTip)}" onclick="${action}">` +
         `<span class="bl-lbl">${escapeHtml(x.title)}</span>` +
@@ -1782,20 +1861,27 @@ function renderConfiguredLedger(precomputed) {
     const emptyHtml = `<div class="bl-empty"><p class="hint" style="margin:0 0 8px">Profilul „${escapeHtml(p.name || 'Profil')}” nu are încă carduri configurate.</p>` +
       `<button type="button" class="mini-btn primary" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')">+ Adaugă carduri în Bilanț</button></div>`;
 
+    const reorderHint = reorderOn
+      ? '<p class="hint" style="margin:0">Trage cardurile sau apasă <b>← / →</b> ca să schimbi ordinea, ori <b>Mare / Mediu / Mic</b> ca să le muți între secțiuni.</p>'
+      : '';
+
     const sectionsHtml = allCards.length
-      ? (hero.length ? `<div class="bl-hero-grid">${hero.map(x => cardHtml(x, 'hero')).join('')}</div>` : '') +
-        (normal.length ? `<div class="bl-norm-grid">${normal.map(x => cardHtml(x, 'normal')).join('')}</div>` : '') +
-        (compact.length ? `<div class="bl-sec-lbl">Detalii, concedii & sporuri</div><div class="bl-comp-grid">${compact.map(x => cardHtml(x, 'compact')).join('')}</div>` : '')
+      ? (hero.length ? `<div class="bl-hero-grid${reorderOn ? ' bl-re-grid' : ''}">${hero.map(x => cardHtml(x, 'hero')).join('')}</div>` : '') +
+        (normal.length ? `<div class="bl-norm-grid${reorderOn ? ' bl-re-grid' : ''}">${normal.map(x => cardHtml(x, 'normal')).join('')}</div>` : '') +
+        (compact.length ? `<div class="bl-sec-lbl">Detalii, concedii & sporuri</div><div class="bl-comp-grid${reorderOn ? ' bl-re-grid' : ''}">${compact.map(x => cardHtml(x, 'compact')).join('')}</div>` : '')
       : emptyHtml;
 
     host.innerHTML =
       `<div class="bl-head">` +
         `<div class="bl-title-wrap"><b class="bl-title">Bilanț · ${escapeHtml(p.name || 'Profil')}</b><span class="bl-month">${escapeHtml(MONTHS_RO[c.month])} ${c.year}</span></div>` +
         `<div class="bl-actions">` +
+          `<button type="button" class="mini-btn${reorderOn ? ' primary' : ''}" onclick="toggleBilantReorder()" title="Schimbă ordinea și mărimea cardurilor direct aici">${reorderOn ? '✓ Gata' : '⇅ Ordine'}</button>` +
           `<button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')" title="Adaugă sau editează cardurile">+ Card</button>` +
           `<button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('profil')" title="Configurează norma și formulele">⚙ Normă</button>` +
+          `<button type="button" class="mini-btn" onclick="if(window.Professions)Professions.openTimesheetPrint()" title="Fișă de pontaj lunar (PDF / Print)">📋</button>` +
         `</div>` +
       `</div>` +
+      reorderHint +
       progressHtml +
       sectionsHtml +
       `<details class="ledger-gloss"><summary>Abrevieri și formule active</summary><ul>` +
@@ -1805,6 +1891,20 @@ function renderConfiguredLedger(precomputed) {
         res.formulas.map(f => `<li><b>${escapeHtml(f.id)}</b> — ${escapeHtml(f.label || '')}${f.desc ? '. ' + escapeHtml(f.desc) : ''} <i>(${escapeHtml(f.expr)})</i></li>`).join('') +
       `</ul></details>` +
       (errs.length ? `<p class="error-text">${errs.map(f => escapeHtml(f.id + ': ' + f.error)).join(' · ')}</p>` : '');
+
+    if (reorderOn) {
+      host.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => moveBilantCard(Number(b.dataset.cidx), Number(b.dataset.mv)));
+      host.querySelectorAll('[data-tier]').forEach(b => b.onclick = () => cycleBilantCardTier(Number(b.dataset.tier)));
+      host.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => hideBilantCard(Number(b.dataset.hide)));
+      let dragIdx = null;
+      host.querySelectorAll('.bl-reordering').forEach(el => {
+        el.ondragstart = e => { dragIdx = Number(el.dataset.cidx); el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; };
+        el.ondragend = () => { el.classList.remove('dragging'); host.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over')); };
+        el.ondragover = e => { e.preventDefault(); el.classList.add('drag-over'); };
+        el.ondragleave = () => { el.classList.remove('drag-over'); };
+        el.ondrop = e => { e.preventDefault(); el.classList.remove('drag-over'); const toIdx = Number(el.dataset.cidx); if (dragIdx != null && dragIdx !== toIdx) reorderBilantCardTo(dragIdx, toIdx); };
+      });
+    }
   } catch (e) { host.innerHTML = `<p class="error-text">Eroare în calcul: ${escapeHtml(e.message)}</p>`; }
 }
 function renderCalc() {

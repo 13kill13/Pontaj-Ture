@@ -15,7 +15,10 @@
 <body>
   <div id="preloader" aria-hidden="true"><div class="pl-inner"><svg class="pl-logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#1D9E75"/><rect x="88" y="120" width="336" height="304" rx="32" fill="#fff"/><rect x="88" y="120" width="336" height="72" rx="32" fill="#178060"/><rect x="88" y="164" width="336" height="28" fill="#178060"/><circle cx="168" cy="92" r="22" fill="#FFD166"/><circle cx="344" cy="92" r="22" fill="#FFD166"/><rect x="128" y="232" width="104" height="104" rx="16" fill="#E6F1FB"/><rect x="280" y="232" width="104" height="104" rx="16" fill="#EEEDFE"/><rect x="128" y="356" width="256" height="40" rx="12" fill="#E3F6EE"/></svg><div class="pl-name"><span>P</span><span>o</span><span>n</span><span>t</span><span>a</span><span>j</span><span>&nbsp;</span><span>T</span><span>u</span><span>r</span><span>e</span></div><div class="pl-bar"><i></i></div></div></div>
   <header class="topbar" id="topbar">
-    <button class="brand" id="brand-home" title="Acasă — calendarul lunii curente" aria-label="Pontaj Ture — acasă"><img src="icon.svg" alt="" width="30" height="30" /><span>Pontaj Ture</span></button>
+    <div class="brand-group">
+      <button class="brand" id="brand-home" title="Acasă — calendarul lunii curente" aria-label="Pontaj Ture — acasă"><img src="icon.svg" alt="" width="30" height="30" /><span>Pontaj Ture</span></button>
+      <button type="button" id="prof-badge" class="prof-badge" style="display:none" title="Profil profesional activ"></button>
+    </div>
     <div class="header-actions">
       <button id="account-btn" class="account-btn" title="Cont și sincronizare">👤 <span class="lbl">Cont</span></button>
       <button id="calc-studio-btn" class="icon-btn" title="Studio de calcul (formule și normă lângă calendar)" aria-label="Studio de calcul" onclick="if(window.CalcUI&&CalcUI.toggle)CalcUI.toggle()">🧮</button>
@@ -43,18 +46,37 @@
 
     <section class="workbench" id="sec-calendar">
       <div class="wb-head">
-      <div class="row">
-        <select id="calendar-select" class="grow"></select>
-        <button class="mini-btn" id="cal-new" title="Creează calendar nou">+ Nou</button>
-        <button class="mini-btn" id="cal-rename" title="Redenumește calendarul">✎</button>
-        <button class="mini-btn danger" id="cal-delete" title="Șterge calendarul">🗑</button>
-      </div>
+        <div class="wb-head-row">
+          <div class="row wb-cal-pick">
+            <select id="calendar-select" class="grow" aria-label="Calendar activ"></select>
+            <button class="mini-btn" id="cal-new" title="Creează calendar nou">+ Nou</button>
+            <button class="mini-btn" id="cal-rename" title="Redenumește calendarul">✎</button>
+            <button class="mini-btn danger" id="cal-delete" title="Șterge calendarul">🗑</button>
           </div>
+          <div class="wb-prof-pick">
+            <select id="prof-select" aria-label="Alege meseria / profilul profesional" title="Schimbă automat normă, formule, ture, concedii și culoarea temei"></select>
+          </div>
+        </div>
+      </div>
       <div class="wb-tools" id="wb-tools">
         <div class="tools-title">Alege tura, apoi apasă zilele</div>
         <div id="shift-palette" class="palette"></div>
-        <button class="co-cm-btn apply-tura-btn" id="btn-apply">📅 Aplică pe zile</button>
-        <div class="tools-row"><button type="button" class="mini-btn" id="btn-undo" disabled>↶ Anulează</button><button type="button" class="mini-btn wb-newshift" id="wb-new-shift">+ Tură nouă</button></div>
+        <div class="tools-apply-row">
+          <button class="co-cm-btn apply-tura-btn" id="btn-apply">📅 Aplică pe zile</button>
+          <button type="button" class="mini-btn range-btn" id="btn-range-paint" title="Marchează rapid un interval de zile (ex. 5 zile CO)">📆 Interval</button>
+        </div>
+        <div id="range-paint-panel" class="range-paint-panel" style="display:none">
+          <div class="rp-row">
+            <label>De la ziua <input type="number" id="rp-from" min="1" max="31" value="1" /></label>
+            <label>până la <input type="number" id="rp-to" min="1" max="31" value="5" /></label>
+          </div>
+          <label class="chk" style="margin:0;font-size:12px"><input type="checkbox" id="rp-skip-nw" checked /> Sari weekend și sărbători legale</label>
+          <div class="rp-actions">
+            <button type="button" class="mini-btn primary" id="rp-apply">Aplică tura selectată</button>
+            <button type="button" class="mini-btn ghost" id="rp-clear">Golește intervalul</button>
+          </div>
+        </div>
+        <div class="tools-row"><button type="button" class="mini-btn" id="btn-undo" disabled title="Anulează (Ctrl+Z)">↶ Anulează</button><button type="button" class="mini-btn wb-newshift" id="wb-new-shift">+ Tură nouă</button></div>
         <p class="hint" id="paint-hint">Modul rămâne activ până apeși din nou butonul. Apasă o zi ca s-o adaugi, încă o dată ca s-o ștergi.</p>
       </div>
       <div class="wb-cal">
@@ -66,15 +88,16 @@
             <button class="view-btn active" id="view-month">Lună</button>
             <button class="view-btn" id="view-year">Tot anul</button>
           </div>
-          <button class="mini-btn" id="btn-today" title="Revino la luna curentă">Azi</button>
+          <button class="mini-btn" id="btn-today" title="Revino la luna curentă (tasta T)">Azi</button>
         </div>
       </div>
       <div class="cal-header">
-        <button id="prev-month" aria-label="Înapoi">&#8592;</button>
+        <button id="prev-month" aria-label="Înapoi" title="Luna anterioară (←)">&#8592;</button>
         <span id="month-label"></span>
-        <button id="next-month" aria-label="Înainte">&#8594;</button>
+        <button id="next-month" aria-label="Înainte" title="Luna următoare (→)">&#8594;</button>
       </div>
       <div class="cal-grid" id="cal"></div>
+      <div id="year-summary" class="year-summary" style="display:none"></div>
       <div class="year-grid" id="cal-year" style="display:none"></div>
       <p class="hint" id="year-hint" style="display:none">Apasă o zi într-o lună ca să o deschizi și să o editezi. Culorile arată tura principală a zilei.</p>
       <div class="hol-bar">
@@ -435,8 +458,8 @@
     <div class="section export-group" id="sec-export">
 <h3 class="grp-title">Exportă și instalează</h3>
     <div class="action-bar">
-      <button class="action-btn" onclick="doPrint()" title="Printează calendarul">🖨️ Print</button>
-      <button class="action-btn" onclick="exportPdf()" title="Exportă în PDF">📄 Export PDF</button>
+      <button class="action-btn" onclick="if(window.Professions)Professions.openTimesheetPrint();else doPrint()" title="Fișă de pontaj lunar (A4, PDF / Print)">📋 Fișă pontaj (PDF)</button>
+      <button class="action-btn" onclick="doPrint()" title="Printează calendarul">🖨️ Print calendar</button>
       <button class="action-btn share-btn" onclick="openShareModal()" title="Trimite unui coleg">📤 Trimite unui coleg</button>
     </div>
 
@@ -588,6 +611,8 @@
           <label class="sub-label">Temă</label>
           <div class="seg" id="pref-theme"><button data-v="auto">Automat</button><button data-v="light">Luminos</button><button data-v="dark">Întunecat</button></div>
           <p class="hint">„Automat” urmează setarea telefonului sau a computerului. O poți schimba rapid și din butonul 🌙 / ☀️ de sus.</p>
+          <label class="sub-label" style="margin-top:14px">Culoare accent (se adaptează la meserie sau o alegi tu)</label>
+          <div class="acc-grid" id="pref-accent"></div>
           <label class="sub-label" style="margin-top:14px">Mărimea textului</label>
           <div class="seg" id="pref-text"><button data-v="s">Mic</button><button data-v="m">Normal</button><button data-v="l">Mare</button></div>
           <label class="sub-label" style="margin-top:14px">Calendar</label>
@@ -843,6 +868,7 @@
   <script src="modules/ux.js"></script>
   <script src="modules/ux2.js"></script>
   <script src="modules/calc-ui.js"></script>
+  <script src="modules/professions.js"></script>
   <script src="modules/auth.js"></script>
   <script src="modules/i18n.js"></script>
 <script>

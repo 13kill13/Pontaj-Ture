@@ -181,10 +181,18 @@
           : ' (toate pică L–V și scad norma).') + '</p>'
       : '';
 
+    var profOpts = window.Professions
+      ? '<label class="ce-f grow">Meserie (configurează tot automat) <select id="ce-prof">' +
+          '<option value="">— alege o meserie —</option>' +
+          Professions.list.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === c.domain ? ' selected' : '') + '>' + x.icon + ' ' + esc(x.label) + '</option>'; }).join('') +
+        '</select></label>'
+      : '';
+
     return '<div class="cs-card">' +
       '<div class="cs-card-head"><h3>Profil activ</h3></div>' +
+      (profOpts ? '<div class="ce-row">' + profOpts + '</div>' : '') +
       '<div class="ce-row">' +
-        '<label class="ce-f grow">Alege profilul <select id="ce-profile">' + cc.profiles.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === cc.activeId ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="ce-f grow">Profil de calcul <select id="ce-profile">' + cc.profiles.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === cc.activeId ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>' +
         '<label class="ce-f grow">Denumire <input id="ce-pname" class="ce-in" maxlength="60" value="' + esc(p.name) + '" /></label>' +
       '</div>' +
       '<div class="ce-row">' +
@@ -656,6 +664,7 @@
   });
   body.addEventListener('change', function (e) {
     var t = e.target;
+    if (t.id === 'ce-prof') { if (t.value && window.Professions) Professions.apply(t.value); return; }
     if (t.id === 'ce-profile') { ensureCalc(C()).activeId = t.value; persist(); renderStudio(); return; }
     if (t.dataset.list && (t.type === 'checkbox' || t.tagName === 'SELECT')) {
       setField(t.dataset.list, Number(t.dataset.i), t.dataset.f, t.dataset.kind, t);

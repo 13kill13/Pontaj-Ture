@@ -54,13 +54,13 @@
       co: 'Concediu de odihnă conform Legii 293/2004 și ordinelor ANP.',
       legi: ['Legea 293/2004 – Statutul funcționarilor publici cu statut special din ANP', 'Legea-cadru 153/2017', 'OUG (feb. 2025) privind plata muncii suplimentare', 'Ordinele ANP și regulamentul unității'] },
     med: { label: 'Sănătate – medic', stat: 'cim', prog: 'pg',
-      norma: 'Normă de 7 ore/zi (35 h/săptămână) în medie; în spitale, activitate curentă de dimineață + gărzi (OMS 870/2004).',
-      max: 'Gărzile de 24 h sunt reglementate separat; după gardă urmează 24 de ore de repaus. Spitalele pot organiza gărzi de 12, 18 sau 24 de ore (ordin MS recent).',
+      norma: 'Normă de 7 ore/zi (35 h/săptămână) în medie, în 2 variante (OMS 870/2004 actualizat prin OMS 1.077/2026): 6h activitate curentă + gardă pentru completarea normei, sau 7h/zi.',
+      max: 'Gărzile de 24 h sunt reglementate separat; după gardă urmează repausul legal. Spitalele pot organiza gărzi de 12, 18 sau 24 de ore.',
       noapte: 'Gărzile se salarizează cu tarif orar; gărzile peste norma obligatorie se fac cu contract cu timp parțial.',
       supl: 'Orice activitate peste programul normal de 7 ore face parte din norma lunară; depășirea este temporară. Gărzile în afara normei se plătesc separat (Legea 153/2017, anexa II).',
       sarb: 'Garda în sărbători legale începe dimineața și durează 24 de ore; plata după anexa II la Legea 153/2017.',
       co: 'Concediu conform Codului Muncii și contractului; norma de gărzi se programează lunar.',
-      legi: ['Legea 95/2006 – reforma în domeniul sănătății', 'OMS 870/2004 – timpul de muncă în unitățile sanitare', 'Legea-cadru 153/2017, anexa II (sănătate)', CM] },
+      legi: ['Legea 95/2006 – reforma în domeniul sănătății', 'OMS 870/2004 actualizat prin OMS 1.077/2026 – timpul de muncă și gărzile', 'Legea-cadru 153/2017, anexa II (sănătate)', CM] },
     asis: { label: 'Sănătate – asistent medical / personal în ture', stat: 'cim', prog: 'p12',
       norma: 'Ture de 8 ore cu 16 libere sau de 12 ore cu 24 libere (OMS 870/2004, art. 13); norma 7–8 ore/zi după funcție.',
       max: 'Limita europeană de 48 h/săptămână, ca medie pe perioada de referință.',
@@ -140,7 +140,7 @@
       row('Muncă de noapte', d.noapte) + row('Ore suplimentare', d.supl) + row('Zile libere legale lucrate', d.sarb) + row('Concediu de odihnă', d.co) +
       '<div class="sec-row"><b>Legislație relevantă</b><ul>' + d.legi.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>' +
       '<div class="sec-actions"><button class="mini-btn primary" id="sec-apply">Folosește programul în Generator</button><button class="mini-btn" id="sec-salary">Deschide Salariul</button></div>' +
-      '<p class="hint">Informativ, actualizat noiembrie 2026; nu înlocuiește consultanța juridică. Verifică mereu contractul colectiv, regulamentul intern și ordinele unității.</p></div>';
+      '<p class="hint">Verificat decembrie 2026 (HG 146/2026, OUG 89/2025, OMS 1.077/2026). Sărbătorile legale și norma lunară se actualizează automat pentru orice an; modificările legislative noi nu au un API oficial și sunt actualizate periodic în aplicație — verifică mereu contractul colectiv și ordinele unității.</p></div>';
     $('sec-apply').onclick = function () {
       var sel = $('tura-type');
       if (sel) { sel.value = p.pattern; sel.dispatchEvent(new Event('change')); }

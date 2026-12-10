@@ -11,7 +11,7 @@ const ASSETS = [
   './guides-data.js', './guides-data.json', './guides.js',
   './modules/day-details.js', './modules/dialogs.js',
   './modules/calc-engine.js', './modules/calc-ui.js',
-  './modules/salary.js', './modules/sectors.js',
+  './modules/salary.js', './modules/sectors.js', './modules/professions.js',
   './modules/ux.js', './modules/ux2.js',
   './modules/auth.js', './modules/i18n.js',
   './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'
