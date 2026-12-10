@@ -115,6 +115,7 @@
     if (!found) viewId = 'calendar';
     activeView = viewId;
     document.body.dataset.activeView = viewId;
+    try { sessionStorage.setItem('pt-active-view', viewId); } catch (e) {}
     var isTabs = document.body.classList.contains('view-tabs');
     document.body.classList.toggle('view-with-cal', isTabs && !!CAL_VIEWS[viewId]);
     panels.forEach(function (el) {
@@ -128,6 +129,12 @@
         if (on) activeLink = a;
       });
       if (activeLink) {
+        if (!opts.skipHash && activeLink.dataset.target && !/^#(access_token|error|type=|coleg=)/i.test(location.hash || '')) {
+          try {
+            var nextHash = viewId === 'calendar' ? '' : ('#' + activeLink.dataset.target);
+            if (location.hash !== nextHash) history.replaceState(null, '', location.pathname + location.search + nextHash);
+          } catch (e) {}
+        }
         var openList = (activeLink.dataset.open || '').split(',').filter(Boolean).concat(opts.openIds || []);
         openList.forEach(function (m) { if (typeof menuOpen === 'function' && menuOpen(m) === false) applyMenuOpen(m, true); });
         var center = activeLink.offsetLeft - (track.clientWidth - activeLink.offsetWidth) / 2;
@@ -207,11 +214,18 @@
     window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
   }
 
-  // Inițializare preferințe & filă activă (inclusiv deep-link prin #hash)
-  if (location.hash) {
+  // Inițializare preferințe & filă activă (păstrează pagina curentă la refresh: #hash sau sessionStorage)
+  var restoredFromHash = false;
+  if (location.hash && !/^#(access_token|error|type=|coleg=)/i.test(location.hash)) {
     var targetEl = $(location.hash.slice(1));
     var hv = targetEl && targetEl.closest ? targetEl.closest('[data-view]') : null;
-    if (hv && hv.dataset.view) activeView = hv.dataset.view;
+    if (hv && hv.dataset.view) { activeView = hv.dataset.view; restoredFromHash = true; }
+  }
+  if (!restoredFromHash) {
+    try {
+      var savedView = sessionStorage.getItem('pt-active-view');
+      if (savedView) activeView = savedView;
+    } catch (e) {}
   }
   applyPrefs(); updateThemeBtn();
 

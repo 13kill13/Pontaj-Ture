@@ -69,6 +69,10 @@
     if (sec) sec.classList.remove('op-locked');
   }
 
+  var lastStatusSig = '';
+  var rtDebounce = null;
+  var adminLoading = false;
+
   async function refreshStatus(quiet) {
     var sb = getSb(), u = getUser();
     if (!sb || !u) {
@@ -77,6 +81,7 @@
       state.adminAlerts = 0;
       state.pendingCount = 0;
       state.unreadUser = 0;
+      lastStatusSig = '';
       stopRealtime();
       updateNavBadge();
       return;
@@ -86,14 +91,17 @@
       if (r.error) throw r.error;
       var d = r.data || {};
       var prevAlerts = state.adminAlerts;
+      var prevIsAdmin = state.isAdmin;
       state.isAdmin = !!d.is_admin;
       state.myAccess = d.access || null;
       state.adminAlerts = Number(d.admin_alerts) || 0;
       state.pendingCount = Number(d.pending_count) || 0;
       state.unreadUser = (d.access && Number(d.access.unread_user)) || 0;
 
+      var grantedNow = false;
       if ((state.isAdmin || (state.myAccess && state.myAccess.approved)) && window.OperativeModule) {
         if (!OperativeModule.isVerified()) {
+          grantedNow = true;
           OperativeModule.grantVerified({
             verified: true,
             method: state.isAdmin ? 'admin' : 'supabase',
@@ -115,8 +123,20 @@
 
       startRealtime(u.id);
       updateNavBadge();
-      if (document.body.dataset.activeView === 'operativ' && window.OperativeModule) {
+
+      var sig = JSON.stringify([state.isAdmin, state.adminAlerts, state.unreadUser, state.myAccess && state.myAccess.status, state.myAccess && state.myAccess.approved]);
+      var changed = sig !== lastStatusSig;
+      lastStatusSig = sig;
+
+      // Nu re-randăm tot #sec-operativ dacă suntem deja în #op-admin-root (evită sacadarea!)
+      var adminMounted = !!$('op-admin-root');
+      if (document.body.dataset.activeView === 'operativ' && window.OperativeModule && (grantedNow || (prevIsAdmin !== state.isAdmin) || (changed && !adminMounted))) {
         OperativeModule.render();
+      } else if (adminMounted && changed) {
+        var admTabBtn = document.querySelector('.op-subtabs [data-st="admin"]');
+        if (admTabBtn) {
+          admTabBtn.innerHTML = '👑 Admin' + (state.adminAlerts ? (' <b class="op-nav-alert">' + state.adminAlerts + '</b>') : '');
+        }
       }
     } catch (e) {
       updateNavBadge();
@@ -124,12 +144,24 @@
   }
 
   function stopRealtime() {
+    if (rtDebounce) { clearTimeout(rtDebounce); rtDebounce = null; }
     var sb = getSb();
     if (state.rtChannel && sb) {
       try { sb.removeChannel(state.rtChannel); } catch (e) {}
     }
     state.rtChannel = null;
     state.rtBoundUserId = null;
+  }
+
+  function scheduleRealtimeSync(withAdminList) {
+    if (rtDebounce) clearTimeout(rtDebounce);
+    rtDebounce = setTimeout(function () {
+      rtDebounce = null;
+      refreshStatus(false);
+      if (withAdminList && state.isAdmin && $('op-admin-root') && !adminLoading) {
+        loadAdminData(true);
+      }
+    }, 900);
   }
 
   function startRealtime(uid) {
@@ -140,20 +172,18 @@
     try {
       state.rtChannel = sb.channel('operative-live-' + uid)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'operative_access' }, function () {
-          refreshStatus(false);
-          if (state.isAdmin && document.body.dataset.activeView === 'operativ') loadAdminData();
+          scheduleRealtimeSync(true);
         })
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'operative_messages' }, function (payload) {
           var row = payload && payload.new;
           if (!row) return;
           if (state.isAdmin && row.sender_role === 'user') {
-            refreshStatus(false);
+            scheduleRealtimeSync(true);
             if (state.selectedReqUserId === row.request_user_id) loadMessages(row.request_user_id, true);
-            if (document.body.dataset.activeView === 'operativ') loadAdminData();
           } else if (!state.isAdmin && row.request_user_id === uid && row.sender_role === 'admin') {
             if (typeof uiToast === 'function') uiToast('💬 Mesaj nou de la Administrator în Modulul Operativ!', 'ok');
             notifyDesktop('Pontaj Ture — Răspuns Administrator', row.body);
-            refreshStatus(true);
+            scheduleRealtimeSync(false);
             loadMessages(uid, false);
           }
         })
@@ -178,10 +208,23 @@
         state.myMessages = r.data || [];
         renderUserChatBox();
       }
-      sb.rpc('mark_operative_read', { p_request_user_id: requestUserId }).then(function () {
-        if (!isAdminView) state.unreadUser = 0;
-        updateNavBadge();
-      });
+      // Apelăm mark_operative_read DOAR când chiar există mesaje necitite (previne bucla Realtime!)
+      var needMark = false;
+      if (isAdminView) {
+        var reqObj = state.adminRequests.find(function (x) { return x.user_id === requestUserId; });
+        if (reqObj && Number(reqObj.unread_admin) > 0) {
+          reqObj.unread_admin = 0;
+          needMark = true;
+        }
+      } else if (state.unreadUser > 0) {
+        state.unreadUser = 0;
+        needMark = true;
+      }
+      if (needMark) {
+        sb.rpc('mark_operative_read', { p_request_user_id: requestUserId }).then(function () {
+          updateNavBadge();
+        });
+      }
     } catch (e) {}
   }
 
@@ -385,9 +428,11 @@
   }
 
   /* ---------- 2. Panou Administrator (Cereri + Chat Privat + Manager Coduri) ---------- */
-  async function loadAdminData() {
+  var lastAdminSig = '';
+  async function loadAdminData(silent) {
     var sb = getSb();
-    if (!sb || !state.isAdmin) return;
+    if (!sb || !state.isAdmin || adminLoading) return;
+    adminLoading = true;
     try {
       var r1 = await sb.rpc('admin_list_operative_requests');
       if (!r1.error && r1.data && r1.data.ok) {
@@ -402,11 +447,18 @@
         state.adminCodes = r2.data.codes || [];
       }
       var host = $('op-admin-root');
-      if (host) paintAdminRoot(host);
-      if (state.selectedReqUserId && state.adminSubView === 'requests') {
-        loadMessages(state.selectedReqUserId, true);
+      var sig = JSON.stringify([state.adminRequests, state.adminCodes, state.adminSubView, state.selectedReqUserId]);
+      var alreadyPainted = host && host.querySelector('#op-adm-sub');
+      if (host && (!silent || !alreadyPainted || sig !== lastAdminSig)) {
+        lastAdminSig = sig;
+        paintAdminRoot(host);
+        if (state.selectedReqUserId && state.adminSubView === 'requests') {
+          loadMessages(state.selectedReqUserId, true);
+        }
       }
-    } catch (e) {}
+    } catch (e) {} finally {
+      adminLoading = false;
+    }
   }
 
   function renderAdminTabHtml() {
