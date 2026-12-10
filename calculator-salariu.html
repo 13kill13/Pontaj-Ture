@@ -26,8 +26,10 @@
     .input-group label { font-size:13px; color:var(--text-muted); display:block; margin-bottom:5px; }
     .input-group input, .input-group select {
       width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px;
-      font-size:15px; background:var(--bg-input); box-sizing:border-box;
+      font-size:15px; background:var(--bg-input); color:var(--text-main); box-sizing:border-box;
     }
+    .input-group select option { background:var(--bg-card); color:var(--text-main); }
+    [data-theme="dark"] { color-scheme:dark; }
     .calc-btn {
       width:100%; padding:12px; background:#1D9E75; color:white; border:none;
       border-radius:10px; font-size:16px; font-weight:600; cursor:pointer; margin-top:0.5rem;

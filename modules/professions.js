@@ -10,22 +10,28 @@
   /* --------------------------------------------------------------- Meserii */
   var LIST = [
     {
-      id: 'pol', icon: '🛡️', short: 'MAI – Poliție / Jand.', label: 'MAI – Poliție / Jandarmerie',
-      template: 'mai-24-48', sector: 'pol', pattern: '12/24-12/48', dayH: 14, nightH: 13, co: 32, cos: 5,
+      id: 'pol-8h', icon: '🚔', short: 'MAI – Poliție (3×8h)', label: 'MAI – Poliție (3 schimburi × 8h)',
+      template: 'mai-3x8', sector: 'pol', pattern: '8/3-rotativ', dayH: 8, nightH: 8, co: 32, cos: 5,
       accent: '#1d5fa7', accentDk: '#15477e',
-      desc: 'Ture 12/24–12/48 · Z 14h / N 13h · 32 zile CO + 5 COS · recuperare (R), libere (X), plafon 180h.'
+      desc: 'Cel mai frecvent program la Poliția Română: 3 schimburi × 8h (06–14 / 14–22 / 22–06) · 32 zile CO + 5 COS.'
     },
     {
-      id: 'isu', icon: '🚒', short: 'MAI – Pompieri / ISU', label: 'MAI – Pompieri / ISU',
-      template: 'mai-isu', sector: 'isu', pattern: '24/48', dayH: 14, nightH: 13, co: 32, cos: 5,
+      id: 'pol', icon: '🛡️', short: 'MAI – Poliție / Jand. (12h)', label: 'MAI – Poliție / Jandarmerie (12/24–12/48)',
+      template: 'mai-24-48', sector: 'pol', pattern: '12/24-12/48', dayH: 12, nightH: 12, syncZN: true, co: 32, cos: 5,
+      accent: '#1d5fa7', accentDk: '#15477e',
+      desc: 'Ture 12/24–12/48 · implicit 12h zi / 12h noapte (editabile dacă unitatea pontează 14h/13h) · 32 CO + 5 COS.'
+    },
+    {
+      id: 'isu', icon: '🚒', short: 'MAI – Pompieri / ISU', label: 'MAI – Pompieri / ISU (24/48)',
+      template: 'mai-isu', sector: 'isu', pattern: '24/48', dayH: 12, nightH: 12, syncZN: true, co: 32, cos: 5,
       accent: '#c8432b', accentDk: '#9e321e',
-      desc: 'Ture 24/48 · Z 14h / N 13h · 32 zile CO + 5 COS · recuperare (R), libere (X).'
+      desc: 'Ture 24/48 · implicit 12h/12h (editabile după ordinul inspectoratului, ex. 14h/13h sau 24h) · 32 CO + 5 COS.'
     },
     {
-      id: 'anp', icon: '⚖️', short: 'ANP – Penitenciare', label: 'ANP – Penitenciare',
-      template: 'mai-24-48', sector: 'anp', pattern: '12/24-12/48', dayH: 14, nightH: 13, co: 32, cos: 5,
+      id: 'anp', icon: '⚖️', short: 'ANP – Penitenciare', label: 'ANP – Penitenciare (12/24–12/48)',
+      template: 'mai-24-48', sector: 'anp', pattern: '12/24-12/48', dayH: 12, nightH: 12, syncZN: true, co: 32, cos: 5,
       accent: '#2b547e', accentDk: '#1e3d5c',
-      desc: 'Ture 12/24–12/48 · Z 14h / N 13h · 32 zile CO + 5 COS · regim statut special.'
+      desc: 'Ture 12/24–12/48 · implicit 12h zi / 12h noapte (editabile) · 32 zile CO + 5 COS.'
     },
     {
       id: 'med', icon: '🩺', short: 'Medic (7h + gărzi)', label: 'Sănătate – Medic (7h/zi + gărzi)',
@@ -38,10 +44,20 @@
       ]
     },
     {
-      id: 'asis', icon: '🏥', short: 'Asistent medical (12h)', label: 'Sănătate – Asistent medical (12h)',
+      id: 'asis', icon: '🏥', short: 'Asistent medical (12/24)', label: 'Sănătate – Asistent medical (ture 12/24)',
       template: 'asistent-12h', sector: 'asis', pattern: '12h-zi-noapte-2L', dayH: 12, nightH: 12, co: 21, cos: 0,
       accent: '#0e8d7c', accentDk: '#0a6c5f',
-      desc: 'Ture 12/24–12/48 (Z12 / N12 · 12h reale) · normă 8h/zi · evidență noapte & SDSL.'
+      desc: 'Ture 12/24–12/48 (12h reale · OMS 870/2004 art. 13) · normă 8h/zi · evidență noapte & SDSL.'
+    },
+    {
+      id: 'asis-8h', icon: '👩‍⚕️', short: 'Asistent medical (8h / gărzi)', label: 'Sănătate – Asistent medical (8h / 3 schimburi + gărzi)',
+      template: 'asistent-8h', sector: 'asis', pattern: '8/3-rotativ', dayH: 8, nightH: 8, co: 21, cos: 0,
+      accent: '#0f7e8c', accentDk: '#0a5e69',
+      desc: 'Program 8h/zi (3 schimburi 8/16: S1/S2/S3) + ture opționale de gardă/continuitate (G12 / G24) · normă 8h/zi.',
+      extraTypes: [
+        { id: 'G12', name: 'Gardă / Continuitate 12h', code: 'G12', hours: 12, group: 'shift', role: 'work', calc: 'workdays', category: 'Ture', cls: 'cont', builtin: false, breakMin: 0, clock: { start: '07:00', end: '19:00' } },
+        { id: 'G24', name: 'Gardă 24h', code: 'G24', hours: 24, group: 'shift', role: 'work', calc: 'workdays', category: 'Ture', cls: 'noapte', builtin: false, breakMin: 0, clock: { start: '08:00', end: '08:00' } }
+      ]
     },
     {
       id: 'ind', icon: '🏭', short: 'Industrie / 3 schimburi', label: 'Industrie / Port (3 schimburi × 8h)',
@@ -109,6 +125,16 @@
     var b = Math.max(0, Math.round((n & 255) * factor));
     return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   }
+  function lightenHex(hex, ratio) {
+    var h = String(hex || '').replace('#', '').trim();
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return '#5ee0b4';
+    var n = parseInt(h, 16);
+    var r = Math.min(255, Math.round(((n >> 16) & 255) + (255 - ((n >> 16) & 255)) * ratio));
+    var g = Math.min(255, Math.round(((n >> 8) & 255) + (255 - ((n >> 8) & 255)) * ratio));
+    var b = Math.min(255, Math.round((n & 255) + (255 - (n & 255)) * ratio));
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
 
   /* ---------- Aplicare temă accent + pictogramă meserie ---------- */
   function applyVisuals(c) {
@@ -126,9 +152,11 @@
       if (found && found.hex) { hex = found.hex; dk = found.dk; }
     }
     var root = document.documentElement;
+    var isDark = root.getAttribute('data-theme') === 'dark';
     root.style.setProperty('--accent', hex);
-    root.style.setProperty('--accent-dk', dk);
-    root.style.setProperty('--accent-soft', hexToRgba(hex, 0.12));
+    // Pe tema întunecată, --accent-dk trebuie să fie deschis și perfect lizibil pe fundal închis
+    root.style.setProperty('--accent-dk', isDark ? lightenHex(hex, 0.45) : dk);
+    root.style.setProperty('--accent-soft', hexToRgba(hex, isDark ? 0.22 : 0.12));
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', hex);
 
@@ -168,8 +196,25 @@
     c.nightHours = prof.nightH;
     c.coDays = prof.co;
     c.cosDays = prof.cos;
+    try { localStorage.setItem('pt-onboarded-v1', '1'); } catch (e) {}
 
-    // Asigurăm turele specifice meseriei (ex. M7, G24 pentru medici)
+    // Sincronizăm Z / N / R la 12h/12h implicit pentru meseriile MAI/ANP în ture de 12h
+    if (prof.syncZN && Array.isArray(c.types)) {
+      c.types.forEach(function (t) {
+        if (t.id === 'Z' || t.id === 'TZ_TureZ') {
+          t.hours = prof.dayH;
+          if (t.clock && prof.dayH === 12) { t.clock.start = '07:00'; t.clock.end = '19:00'; }
+        } else if (t.id === 'N' || t.id === 'TZ_Noapte') {
+          t.hours = prof.nightH;
+          if (t.clock && prof.nightH === 12) { t.clock.start = '19:00'; t.clock.end = '07:00'; }
+        } else if (t.id === 'R' || t.id === 'TZ_Recuperare') {
+          t.hours = prof.nightH;
+          t.balanceHours = prof.nightH;
+        }
+      });
+    }
+
+    // Asigurăm turele specifice meseriei (ex. M7, G12, G24 pentru sănătate)
     if (Array.isArray(prof.extraTypes)) {
       prof.extraTypes.forEach(function (et) {
         if (!c.types.some(function (t) { return t.id === et.id || t.code === et.code; })) {
@@ -177,7 +222,7 @@
         }
       });
     }
-    // Dacă profilul de calcul e încă pe un șablon, creăm sau activăm profilul dedicat meseriei
+    // Creăm sau activăm profilul de calcul dedicat meseriei
     if (typeof ensureCalc === 'function' && window.CalcEngine) {
       var cc = ensureCalc(c);
       var targetId = 'prof-' + prof.id;
@@ -206,6 +251,98 @@
     return true;
   }
 
+  /* ---------- Onboarding rapid la prima deschidere ---------- */
+  function openOnboarding() {
+    var modal = $('onboarding-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'onboarding-modal';
+      modal.className = 'modal-overlay';
+      modal.innerHTML =
+        '<div class="modal-card ob-modal-card">' +
+          '<div class="modal-header"><h2>👋 Bine ai venit la Pontaj Ture!</h2><button type="button" class="modal-close" id="ob-close" aria-label="Închide">✕</button></div>' +
+          '<p class="ob-lead">Alege domeniul tău în 5 secunde — setăm automat <b>norma lunară</b>, <b>tiparele de ture</b>, <b>formulele din Bilanț</b>, <b>zilele de concediu</b> și <b>culoarea temei</b>. Poți modifica absolut orice ulterior.</p>' +
+          '<div class="ob-grid" id="ob-grid">' +
+            LIST.map(function (p) {
+              return '<button type="button" class="ob-card" data-prof="' + p.id + '">' +
+                '<div class="ob-card-head"><span class="ob-card-ico">' + p.icon + '</span><span>' + esc(p.label) + '</span></div>' +
+                '<div class="ob-card-desc">' + esc(p.desc) + '</div>' +
+              '</button>';
+            }).join('') +
+          '</div>' +
+          '<div class="ob-foot">' +
+            '<span class="hint" style="margin:0">Poți schimba meseria oricând din selectorul de deasupra calendarului.</span>' +
+            '<button type="button" class="mini-btn" id="ob-skip">Sar peste (configurez singur)</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(modal);
+      var closeOb = function () {
+        try { localStorage.setItem('pt-onboarded-v1', '1'); } catch (e) {}
+        modal.style.display = 'none';
+      };
+      modal.onclick = function (e) { if (e.target === modal) closeOb(); };
+      $('ob-close').onclick = closeOb;
+      $('ob-skip').onclick = closeOb;
+      $('ob-grid').addEventListener('click', function (e) {
+        var card = e.target.closest('button[data-prof]');
+        if (!card) return;
+        applyProfession(card.dataset.prof);
+        closeOb();
+      });
+    }
+    modal.style.display = 'flex';
+  }
+
+  /* ---------- Export Excel / CSV (UTF-8 BOM + separator `;`) ---------- */
+  function csvCell(v) {
+    var s = String(v == null ? '' : v).replace(/\r?\n/g, ' ');
+    if (/[;"\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function exportCsv() {
+    var c = cal(), y = c.year, m = c.month, dim = daysInMonth(y, m);
+    var prof = byId(c.domain), p = calcProfile(c);
+    var res = null; try { res = runEngine(c, y, m); } catch (e) {}
+    var dn = ['Dum', 'Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm'];
+    var lines = [];
+    lines.push(['Pontaj Ture — Fișă lunară', MONTHS_RO[m] + ' ' + y].map(csvCell).join(';'));
+    lines.push(['Calendar', c.name, 'Profil', (prof ? prof.label : (p.name || 'Standard'))].map(csvCell).join(';'));
+    lines.push('');
+    lines.push(['Data', 'Ziua', 'Tură / Concediu', 'Ore pontate', 'Tip zi', 'Observații / Sărbători legale'].map(csvCell).join(';'));
+    var totalWorked = 0;
+    for (var d = 1; d <= dim; d++) {
+      var dt = new Date(y, m, d), k = key(y, m, d);
+      var ids = c.assignments[k] || [];
+      var types = ids.map(function (id) { return typeById(c, id); }).filter(Boolean);
+      var codes = types.map(function (t) { return (t.code || t.id) + (t.name && t.name !== t.code ? ' (' + t.name + ')' : ''); }).join(' + ');
+      var h = effectiveDayHours(c, y, m, d);
+      totalWorked += h;
+      var det = (c.dayDetails || {})[k];
+      var hols = holidaysFor(y, m, d).filter(function (x) { return x.cat === 'legal'; }).map(function (x) { return x.name; }).join(', ');
+      var isWe = dt.getDay() === 0 || dt.getDay() === 6;
+      var dayType = hols ? 'Sărbătoare legală' : (isWe ? 'Weekend' : 'Lucrătoare');
+      var note = [hols ? 'ZL: ' + hols : '', det && det.note ? det.note : ''].filter(Boolean).join(' · ');
+      var dateStr = String(d).padStart(2, '0') + '.' + String(m + 1).padStart(2, '0') + '.' + y;
+      lines.push([dateStr, dn[dt.getDay()], codes || '', h > 0 ? String(h).replace('.', ',') : '0', dayType, note].map(csvCell).join(';'));
+    }
+    lines.push(['TOTAL', '', 'Ore pontate efectiv', String(Math.round(totalWorked * 100) / 100).replace('.', ','), '', ''].map(csvCell).join(';'));
+    var cards = (res && res.cards || []).filter(function (x) { return x.visible !== false; });
+    if (cards.length) {
+      lines.push('');
+      lines.push(['Indicator Bilanț', 'Valoare'].map(csvCell).join(';'));
+      cards.forEach(function (x) {
+        lines.push([x.title, x.error ? '—' : CalcEngine.fmt(x.value, x.format)].map(csvCell).join(';'));
+      });
+    }
+    var csv = '\uFEFF' + lines.join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = 'pontaj-' + y + '-' + String(m + 1).padStart(2, '0') + '.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    if (typeof uiToast === 'function') uiToast('📊 Fișierul Excel (.csv) a fost descărcat.', 'ok');
+  }
+
   /* ---------- Populare controale meserie & accent ---------- */
   function initUI() {
     var sel = $('prof-select');
@@ -220,6 +357,7 @@
     var badge = $('prof-badge');
     if (badge) {
       badge.onclick = function () {
+        if (window.goToSection) window.goToSection('sec-calendar');
         var s = $('prof-select');
         if (s) { s.focus(); s.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       };
@@ -308,7 +446,7 @@
       }
     });
 
-    // Sincronizare vizuală la fiecare renderAll (schimbare calendar, import, sincronizare cloud)
+    // Sincronizare vizuală la fiecare renderAll și la schimbarea temei (luminos/întunecat)
     if (typeof window.renderAll === 'function') {
       var _ra = window.renderAll;
       window.renderAll = function () {
@@ -317,10 +455,27 @@
         return r;
       };
     }
+    if (typeof window.applyTheme === 'function') {
+      var _at = window.applyTheme;
+      window.applyTheme = function () {
+        var r = _at.apply(this, arguments);
+        applyVisuals();
+        return r;
+      };
+    }
     applyVisuals();
+
+    // Onboarding rapid o singură dată pentru utilizatorii noi (calendar gol, fără meserie aleasă)
+    try {
+      var c0 = typeof cal === 'function' ? cal() : null;
+      var hasShifts = c0 && c0.assignments && Object.keys(c0.assignments).length > 0;
+      if (c0 && !c0.domain && !hasShifts && !localStorage.getItem('pt-onboarded-v1')) {
+        setTimeout(openOnboarding, 350);
+      }
+    } catch (e) {}
   }
 
-  /* ---------- Fișă de pontaj lunar printabilă / PDF (modal previzualizare + Print / Descărcare) ---------- */
+  /* ---------- Fișă de pontaj lunar printabilă / PDF (modal previzualizare + Print / Descărcare / Excel CSV) ---------- */
   function openTimesheetPrint() {
     var c = cal(), y = c.year, m = c.month, dim = daysInMonth(y, m);
     var prof = byId(c.domain), p = calcProfile(c);
@@ -371,6 +526,7 @@
           '<div class="modal-header"><h2>📋 Fișă de pontaj lunar</h2><button type="button" class="modal-close" id="ts-close" aria-label="Închide">✕</button></div>' +
           '<div class="row wrap-row" style="margin-bottom:10px;gap:8px">' +
             '<button type="button" class="mini-btn primary" id="ts-print-btn">🖨️ Printează / Salvează PDF</button>' +
+            '<button type="button" class="mini-btn" id="ts-csv-btn">📊 Export Excel (.csv)</button>' +
             '<button type="button" class="mini-btn" id="ts-dl-btn">⬇ Descarcă fișa (.html)</button>' +
           '</div>' +
           '<div id="ts-body" class="ts-body"></div>' +
@@ -386,6 +542,8 @@
       document.body.classList.add('printing-sheet');
       setTimeout(function () { window.print(); setTimeout(function () { document.body.classList.remove('printing-sheet'); }, 400); }, 50);
     };
+    var csvBtn = $('ts-csv-btn');
+    if (csvBtn) csvBtn.onclick = exportCsv;
     $('ts-dl-btn').onclick = function () {
       var fullHtml = '<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>Fișă pontaj — ' + esc(MONTHS_RO[m]) + ' ' + y + '</title>' +
         '<style>*{box-sizing:border-box}body{font-family:system-ui,sans-serif;color:#111;margin:0;padding:18px;font-size:11.5px}h3{margin:0 0 4px;font-size:18px}' +
@@ -408,7 +566,9 @@
     byId: byId,
     apply: applyProfession,
     applyVisuals: applyVisuals,
-    openTimesheetPrint: openTimesheetPrint
+    openOnboarding: openOnboarding,
+    openTimesheetPrint: openTimesheetPrint,
+    exportCsv: exportCsv
   };
 
   if (document.readyState !== 'loading') initUI();

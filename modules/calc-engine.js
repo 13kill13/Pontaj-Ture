@@ -228,8 +228,9 @@
   }
   function templates() {
     return {
-      'mai-24-48': maiTemplate('🛡️ MAI – Poliție / Jandarmerie / ANP', 'Bilanț 12/24–12/48 și 24/48 cu normă 8h/zi, recuperare (R), ture libere (X), CO/COS/CS și report între luni.'),
-      'mai-isu': maiTemplate('🚒 MAI – Pompieri / ISU (24/48)', 'Bilanț pentru ture 24/48 (ISU) cu normă 8h/zi, recuperare (R), ture libere (X), concedii și report.'),
+      'mai-3x8': maiTemplate('🚔 MAI – Poliție (3 schimburi × 8h)', 'Program în 3 schimburi de 8h (06–14 / 14–22 / 22–06), normă 8h/zi, recuperare (R), libere (X), CO/COS/CS și report între luni.'),
+      'mai-24-48': maiTemplate('🛡️ MAI – Poliție / Jandarmerie / ANP (12/24–12/48)', 'Bilanț 12/24–12/48 (implicit 12h zi / 12h noapte, editabile), normă 8h/zi, recuperare (R), ture libere (X), CO/COS/CS și report.'),
+      'mai-isu': maiTemplate('🚒 MAI – Pompieri / ISU (24/48)', 'Bilanț pentru ture 24/48 (implicit 12h/12h, editabile după ordinul unității), normă 8h/zi, recuperare (R), libere (X), concedii și report.'),
       'medic-7h': stdShiftProfile(
         '🩺 Sănătate – Medic (7h/zi + gărzi)',
         'Normă 7h/zi lucrătoare (OMS 870/2004 & OMS 1.077/2026) + evidență separată pentru gărzi (G24 / G12).',
@@ -250,8 +251,8 @@
         ]
       ),
       'asistent-12h': stdShiftProfile(
-        '🏥 Sănătate – Asistent medical (12h)',
-        'Ture 12/24–12/48 sau 8/16, normă 8h/zi lucrătoare, ore de noapte (22–06) și SDSL.',
+        '🏥 Sănătate – Asistent medical (ture 12/24)',
+        'Ture 12/24–12/48 (OMS 870/2004 art. 13), normă 8h/zi lucrătoare, ore de noapte (22–06) și SDSL.',
         8, [], [],
         [
           card('a1', 'Norma lunară', 'Norma', { tier: 'hero' }),
@@ -263,6 +264,25 @@
           card('a7', 'Ore SDSL (weekend/ZL)', 'SDSL', { tier: 'compact' }),
           card('a8', 'Concediu CO', 'H_CO', { tier: 'compact' }),
           card('a9', 'Medical CM', 'H_CM', { tier: 'compact' })
+        ]
+      ),
+      'asistent-8h': stdShiftProfile(
+        '👩‍⚕️ Sănătate – Asistent medical (8h / 3 schimburi + gărzi)',
+        'Program 8h/zi (3 schimburi 8/16: S1/S2/S3) + opțional gărzi/continuitate (G12/G24), normă 8h/zi, noapte și SDSL.',
+        8,
+        [cat('Ore_Garzi', 'Ore gărzi / continuitate (G12/G24)', { desc: 'Ture marcate cu codul G12 sau G24.', codes: ['G12', 'G24'] })],
+        [],
+        [
+          card('a81', 'Norma lunară (8h/zi)', 'Norma', { tier: 'hero' }),
+          card('a82', 'Sold (S)', 'S', { format: 'ore+', tier: 'hero' }),
+          card('a83', 'Ore pontate', 'ORE_PONTATE', { tier: 'hero' }),
+          card('a84', 'Ore lucrate efectiv', 'HP', { tier: 'normal' }),
+          card('a85', 'Ore gărzi (G12/G24)', 'Ore_Garzi', { tier: 'normal' }),
+          card('a86', 'Report luna viitoare', 'Report', { format: 'ore+', tier: 'normal' }),
+          card('a87', 'Ore de noapte (22–06)', 'ORE_NOAPTE', { tier: 'compact' }),
+          card('a88', 'Ore SDSL (weekend/ZL)', 'SDSL', { tier: 'compact' }),
+          card('a89', 'Concediu CO', 'H_CO', { tier: 'compact' }),
+          card('a810', 'Medical CM', 'H_CM', { tier: 'compact' })
         ]
       ),
       'industrie-3x8': stdShiftProfile(

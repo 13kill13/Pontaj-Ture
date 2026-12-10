@@ -405,13 +405,13 @@ const MECHANICS = Object.assign({
 // ---------- Type catalogue ----------
 function builtinTypes() {
   return [
-    { id:'Z',    name:'Zi',            code:'Z',    hours:14, group:'shift', role:'work', builtin:true, cls:'zi',     category:TURE_CATEGORY,
-      clock:{start:'07:00',end:'21:00',split:false}, breakMin:0 },
-    { id:'N',    name:'Noapte',        code:'N',    hours:13, group:'shift', role:'work', builtin:true, cls:'noapte', category:TURE_CATEGORY,
-      clock:{start:'20:00',end:'09:00',split:false}, breakMin:0 },
+    { id:'Z',    name:'Zi',            code:'Z',    hours:12, group:'shift', role:'work', builtin:true, cls:'zi',     category:TURE_CATEGORY,
+      clock:{start:'07:00',end:'19:00',split:false}, breakMin:0 },
+    { id:'N',    name:'Noapte',        code:'N',    hours:12, group:'shift', role:'work', builtin:true, cls:'noapte', category:TURE_CATEGORY,
+      clock:{start:'19:00',end:'07:00',split:false}, breakMin:0 },
     { id:'L',    name:'Liber',         code:'L',    hours:0,  group:'shift', role:'rest', builtin:true, cls:'liber',  category:TURE_CATEGORY, blank:true },
     { id:'X',    name:'Tură liberă',   code:'X',    hours:0,  group:'shift', role:'free', builtin:true, cls:'liber', category:TURE_CATEGORY, blank:false, balanceMode:'cancel' },
-    { id:'R',    name:'Recuperare',    code:'R',    hours:13, group:'shift', role:'recup', balanceHours:13, builtin:true, cls:'rec',    category:TURE_CATEGORY },
+    { id:'R',    name:'Recuperare',    code:'R',    hours:12, group:'shift', role:'recup', balanceHours:12, builtin:true, cls:'rec',    category:TURE_CATEGORY },
     { id:'P',    name:'Pregătire',     code:'P',    hours:8,  group:'shift', role:'work', builtin:true, cls:'preg',   category:TURE_CATEGORY },
     { id:'Cont', name:'Continuitate',  code:'Cont.',hours:12, group:'shift', role:'work', builtin:true, cls:'cont',   category:TURE_CATEGORY },
     { id:'Psih', name:'Psihologic',    code:'Psih', hours:8,  group:'shift', role:'work', builtin:true, cls:'psih',   category:TURE_CATEGORY },
@@ -431,12 +431,12 @@ function builtinTypes() {
       clock:{start:'19:00',end:'07:00',split:false}, breakMin:0 },
     { id:'Sarb', name:'Sărbătoare',   code:'Săr',  hours:0,  group:'shift', builtin:true, cls:'ort',    category:'Sărbători' },
     // „TureZ” — altă categorie pentru TureZ(Zi), N(Noapte), L(Liber), R(Recuperare), P(Pregatire), Cont.(Continuitate), Psih(Psihologic).
-    { id:'TZ_TureZ', name:'TureZ',       code:'TureZ', hours:14, group:'shift', role:'work', builtin:true, cls:'zi',     category:TUREZ_CATEGORY,
-      clock:{start:'07:00',end:'21:00',split:false}, breakMin:0 },
-    { id:'TZ_Noapte', name:'Noapte',     code:'N',     hours:13, group:'shift', role:'work', builtin:true, cls:'noapte', category:TUREZ_CATEGORY,
-      clock:{start:'20:00',end:'09:00',split:false}, breakMin:0 },
+    { id:'TZ_TureZ', name:'TureZ',       code:'TureZ', hours:12, group:'shift', role:'work', builtin:true, cls:'zi',     category:TUREZ_CATEGORY,
+      clock:{start:'07:00',end:'19:00',split:false}, breakMin:0 },
+    { id:'TZ_Noapte', name:'Noapte',     code:'N',     hours:12, group:'shift', role:'work', builtin:true, cls:'noapte', category:TUREZ_CATEGORY,
+      clock:{start:'19:00',end:'07:00',split:false}, breakMin:0 },
     { id:'TZ_Liber',  name:'Liber',      code:'L',     hours:0,  group:'shift', role:'rest', builtin:true, cls:'liber',  category:TUREZ_CATEGORY, blank:true },
-    { id:'TZ_Recuperare', name:'Recuperare', code:'R', hours:13, group:'shift', role:'recup', balanceHours:13, builtin:true, cls:'rec',     category:TUREZ_CATEGORY },
+    { id:'TZ_Recuperare', name:'Recuperare', code:'R', hours:12, group:'shift', role:'recup', balanceHours:12, builtin:true, cls:'rec',     category:TUREZ_CATEGORY },
     { id:'TZ_Pregatire',  name:'Pregatire',  code:'P', hours:8,  group:'shift', builtin:true, cls:'preg',   category:TUREZ_CATEGORY },
     { id:'TZ_Cont',   name:'Continuitate', code:'Cont.', hours:12, group:'shift', role:'work', builtin:true, cls:'cont',  category:TUREZ_CATEGORY },
     { id:'TZ_Psih',   name:'Psihologic',   code:'Psih',  hours:8,  group:'shift', role:'work', builtin:true, cls:'psih',   category:TUREZ_CATEGORY },
@@ -673,7 +673,7 @@ function makeCalendar(name) {
     id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
     name: name || 'Calendar nou',
     year: now.getFullYear(), month: now.getMonth(),
-    pattern: '12/24-12/48', customHours: 14,
+    pattern: '12/24-12/48', customHours: 12,
     patternTypes: [], keepExisting: true,
     currency: 'lei',
     genScope: 'month', genStart: 1,
@@ -689,11 +689,12 @@ function makeCalendar(name) {
     assignments: {},
     dayDetails: {},
     blankDays: {},
+    compareWithId: '',
     view: 'month',
     filters: { legal:true, religios:true, vacanta:true, punte:true },
     holidaysUpdated: HOLIDAYS_DATA.updated || '',
     carry: {}, // 'YYYY-MM' -> { v: ore pentru luna următoare, manual: bool }
-    dayHours: 14, nightHours: 13,
+    dayHours: 12, nightHours: 12,
     sdslInclude: false,
     payPerShift: null, doubleMultiplier: 2,
     notify: { enabled:false, lead:120, days:3, types:[], sound:true, todaySummary:true },
@@ -779,11 +780,31 @@ function toggleTheme() {
 }
 
 // ---------- Rendering: calendars ----------
+function compareCalendar(c) {
+  c = c || cal();
+  if (!c || !c.compareWithId || c.compareWithId === c.id) return null;
+  return state.calendars.find(x => x.id === c.compareWithId) || null;
+}
+function renderCompareSelect() {
+  const sel = document.getElementById('compare-select');
+  if (!sel) return;
+  const c = cal();
+  const others = state.calendars.filter(x => x.id !== c.id);
+  const activeCmp = compareCalendar(c);
+  if (c.compareWithId && !activeCmp) c.compareWithId = '';
+  const firstLbl = activeCmp ? '✕ Oprește comparația' : '👥 Compară calendar…';
+  sel.innerHTML =
+    `<option value="">${firstLbl}</option>` +
+    others.map(o => `<option value="${o.id}" ${o.id === c.compareWithId ? 'selected' : ''}>👥 ${escapeHtml(o.name)}</option>`).join('') +
+    `<option value="__new__">+ Calendar coleg / partener…</option>`;
+  sel.classList.toggle('active-cmp', !!activeCmp);
+}
 function renderCalendarSelect() {
   const sel = document.getElementById('calendar-select');
   sel.innerHTML = state.calendars.map(c =>
     `<option value="${c.id}" ${c.id === state.activeId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`
   ).join('');
+  renderCompareSelect();
 }
 
 // ---------- Rendering: palettes ----------
@@ -923,6 +944,26 @@ function renderCalendar() {
   if (ys) ys.style.display = yearView ? 'grid' : 'none';
   const yh = document.getElementById('year-hint');
   if (yh) yh.style.display = yearView ? 'block' : 'none';
+  const cmpCal = compareCalendar(c);
+  const cmpBanner = document.getElementById('compare-banner');
+  if (cmpBanner) {
+    if (cmpCal && !yearView) {
+      cmpBanner.style.display = 'flex';
+      cmpBanner.innerHTML =
+        `<span>👥 Suprapus peste calendar: <b>${escapeHtml(cmpCal.name)}</b></span>` +
+        `<span class="cmp-banner-actions">` +
+          `<button type="button" class="mini-btn" id="cmp-switch-btn">Deschide „${escapeHtml(cmpCal.name)}”</button>` +
+          `<button type="button" class="mini-btn" id="cmp-clear-btn">✕ Oprește</button>` +
+        `</span>`;
+      const sw = document.getElementById('cmp-switch-btn');
+      if (sw) sw.onclick = () => { state.activeId = cmpCal.id; saveState(); renderAll(); };
+      const cl = document.getElementById('cmp-clear-btn');
+      if (cl) cl.onclick = () => { c.compareWithId = ''; saveState(); renderCompareSelect(); renderCalendar(); };
+    } else {
+      cmpBanner.style.display = 'none';
+      cmpBanner.innerHTML = '';
+    }
+  }
   if (yearView) { renderYearCalendar(); return; }
 
   const y = c.year, m = c.month;
@@ -1007,8 +1048,19 @@ function renderCalendar() {
         ).join('')}</div>`
       : '';
 
+    let cmpHtml = '';
+    if (cmpCal) {
+      const cmpIds = cmpCal.assignments[k] || [];
+      const cmpTypes = cmpIds.map(id => typeById(cmpCal, id)).filter(t => t && !t.blank);
+      if (cmpTypes.length) {
+        const cmpCode = cmpTypes.map(t => t.code || t.id).join('+');
+        const cmpTip = `${cmpCal.name}: ${cmpTypes.map(t => t.name).join(' + ')}`;
+        cmpHtml = `<span class="cmp-badge" title="${escapeHtml(cmpTip)}">👥 ${escapeHtml(cmpCode)}</span>`;
+      }
+    }
+
     const editBtn = explicitBlank ? '' : `<span class="day-edit-btn" data-editday="${d}" title="Editează ziua ${d}">✎</span>`;
-    html += `<div class="${cls}" data-d="${d}"${styleAttr}>${editBtn}<span class="dnum">${d}</span>${hoursBadge}<div class="badges">${badges}</div>${holHtml}</div>`;
+    html += `<div class="${cls}" data-d="${d}"${styleAttr}>${editBtn}<span class="dnum">${d}</span>${hoursBadge}<div class="badges">${badges}</div>${holHtml}${cmpHtml}</div>`;
   }
   monthGrid.innerHTML = html;
   monthGrid.querySelectorAll('.day:not(.empty)').forEach(el => {
@@ -1558,10 +1610,10 @@ function renderSDSL() {
     ? det.days.map(row).join('')
     : '<div class="sdsl-row muted">Nu există ore pontate în această lună.</div>';
 
-  // Toate combinațiile de ture libere din orele SDSL (zi 14h / noapte 13h).
-  const dayH = Number(c.dayHours) || 14, nightH = Number(c.nightHours) || 13;
+  // Toate combinațiile de ture libere din orele SDSL (implicit zi 12h / noapte 12h, editabile).
+  const dayH = Number(c.dayHours) || 12, nightH = Number(c.nightHours) || 12;
   const combos = [];
-  const minShift = Math.min(dayH, nightH) || 13;
+  const minShift = Math.min(dayH, nightH) || 12;
   if (det.total >= minShift) {
     for (let z = 0; z <= Math.floor(det.total / dayH); z++) {
       for (let n = 0; n <= Math.floor((det.total - z * dayH) / nightH); n++) {
@@ -1721,8 +1773,8 @@ function buildEngineCtx(c, y, m) {
     SDSL_WEEKEND: round2(sd.weekend || 0),
     SDSL_LEGAL: round2(sd.legal || 0),
     ORE_NOAPTE: (typeof nightHoursInMonth === 'function') ? nightHoursInMonth(c, y, m) : 0,
-    DAY_H: Number(c.dayHours) || 14,
-    NIGHT_H: Number(c.nightHours) || 13,
+    DAY_H: Number(c.dayHours) || 12,
+    NIGHT_H: Number(c.nightHours) || 12,
     AN: y,
     LUNA: m + 1
   };
@@ -1758,28 +1810,62 @@ function inferCardTier(card, hasExplicitHero) {
   if (/^(RP|RC|TL|H_|SDSL|ORE_NOAPTE)/.test(ex)) return 'compact';
   return 'normal';
 }
+function ensureCardTiers(cards) {
+  const hasExplicitHero = cards.some(x => x.tier === 'hero');
+  cards.forEach(x => { x.tier = inferCardTier(x, hasExplicitHero); });
+}
 function moveBilantCard(idx, delta) {
   const c = cal(), p = calcProfile(c);
   const cards = p.cards || [];
-  const to = idx + delta;
-  if (idx < 0 || to < 0 || idx >= cards.length || to >= cards.length) return;
-  const tmp = cards[idx]; cards[idx] = cards[to]; cards[to] = tmp;
+  if (idx < 0 || idx >= cards.length || !delta) return;
+  ensureCardTiers(cards);
+  const tierOrder = ['hero', 'normal', 'compact'];
+  const curTier = cards[idx].tier;
+  const sameTier = [];
+  cards.forEach((x, i) => { if (x.visible !== false && x.tier === curTier) sameTier.push(i); });
+  const pos = sameTier.indexOf(idx);
+  if (pos < 0) return;
+  const nextPos = pos + (delta < 0 ? -1 : 1);
+  if (nextPos >= 0 && nextPos < sameTier.length) {
+    const targetIdx = sameTier[nextPos];
+    const tmp = cards[idx]; cards[idx] = cards[targetIdx]; cards[targetIdx] = tmp;
+  } else {
+    // La marginea secțiunii, trece lin în secțiunea vecină (Mare ↔ Mediu ↔ Mic)
+    const nextTierIdx = tierOrder.indexOf(curTier) + (delta < 0 ? -1 : 1);
+    if (nextTierIdx < 0 || nextTierIdx >= tierOrder.length) return;
+    const nextTier = tierOrder[nextTierIdx];
+    const item = cards.splice(idx, 1)[0];
+    item.tier = nextTier;
+    const destIdxs = [];
+    cards.forEach((x, i) => { if (x.visible !== false && x.tier === nextTier) destIdxs.push(i); });
+    if (delta < 0) {
+      const insertAt = destIdxs.length ? destIdxs[destIdxs.length - 1] + 1 : cards.length;
+      cards.splice(insertAt, 0, item);
+    } else {
+      const insertAt = destIdxs.length ? destIdxs[0] : 0;
+      cards.splice(insertAt, 0, item);
+    }
+  }
   saveState(); renderConfiguredLedger(); if (window.CalcUI) CalcUI.render();
 }
 function reorderBilantCardTo(fromIdx, toIdx) {
   const c = cal(), p = calcProfile(c);
   const cards = p.cards || [];
   if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= cards.length || toIdx >= cards.length) return;
+  ensureCardTiers(cards);
+  const targetTier = cards[toIdx].tier;
   const item = cards.splice(fromIdx, 1)[0];
+  item.tier = targetTier;
   cards.splice(toIdx, 0, item);
   saveState(); renderConfiguredLedger(); if (window.CalcUI) CalcUI.render();
 }
 function cycleBilantCardTier(idx) {
   const c = cal(), p = calcProfile(c);
-  const card = (p.cards || [])[idx]; if (!card) return;
+  const cards = p.cards || [];
+  const card = cards[idx]; if (!card) return;
+  ensureCardTiers(cards);
   const order = ['hero', 'normal', 'compact'];
-  const cur = inferCardTier(card, (p.cards || []).some(x => x.tier === 'hero'));
-  card.tier = order[(order.indexOf(cur) + 1) % order.length];
+  card.tier = order[(order.indexOf(card.tier) + 1) % order.length];
   saveState(); renderConfiguredLedger(); if (window.CalcUI) CalcUI.render();
 }
 function hideBilantCard(idx) {
@@ -1811,6 +1897,9 @@ function renderConfiguredLedger(precomputed) {
       else if (t === 'compact') compact.push(x);
       else normal.push(x);
     });
+    const visualOrder = hero.concat(normal, compact);
+    const firstVisIdx = visualOrder.length ? visualOrder[0]._idx : -1;
+    const lastVisIdx = visualOrder.length ? visualOrder[visualOrder.length - 1]._idx : -1;
 
     // Progres față de obligația / norma lunii
     const reqH = Number(res.bind.required != null ? res.bind.required : res.vars.Norma) || 0;
@@ -1831,11 +1920,13 @@ function renderConfiguredLedger(precomputed) {
         : '';
       const style = x.color ? ` style="--card-accent:${escapeHtml(x.color)}"` : '';
       if (reorderOn) {
+        const upDis = x._idx === firstVisIdx ? ' disabled' : '';
+        const dnDis = x._idx === lastVisIdx ? ' disabled' : '';
         return `<div class="bl-card bl-${kind} bl-reordering${tone}${visCls}"${style} draggable="true" data-cidx="${x._idx}">` +
           `<div class="bl-re-top"><span class="bl-drag" title="Trage pentru a muta">⋮⋮</span><span class="bl-lbl">${escapeHtml(x.title)}</span><b class="bl-val">${escapeHtml(fmtCardValue(x))}</b></div>` +
           `<div class="bl-re-bar">` +
-            `<button type="button" class="bl-re-btn" data-mv="-1" data-cidx="${x._idx}" title="Mută mai sus / stânga">←</button>` +
-            `<button type="button" class="bl-re-btn" data-mv="1" data-cidx="${x._idx}" title="Mută mai jos / dreapta">→</button>` +
+            `<button type="button" class="bl-re-btn" data-mv="-1" data-cidx="${x._idx}"${upDis} title="Mută mai sus">↑</button>` +
+            `<button type="button" class="bl-re-btn" data-mv="1" data-cidx="${x._idx}"${dnDis} title="Mută mai jos">↓</button>` +
             `<button type="button" class="bl-re-btn grow" data-tier="${x._idx}" title="Schimbă mărimea (Mare / Mediu / Mic)">${tierBadge[kind]}</button>` +
             `<button type="button" class="bl-re-btn danger" data-hide="${x._idx}" title="Ascunde cardul">✕</button>` +
           `</div>` +
@@ -1862,7 +1953,7 @@ function renderConfiguredLedger(precomputed) {
       `<button type="button" class="mini-btn primary" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')">+ Adaugă carduri în Bilanț</button></div>`;
 
     const reorderHint = reorderOn
-      ? '<p class="hint" style="margin:0">Trage cardurile sau apasă <b>← / →</b> ca să schimbi ordinea, ori <b>Mare / Mediu / Mic</b> ca să le muți între secțiuni.</p>'
+      ? '<p class="hint" style="margin:0">Trage orice card oriunde (inclusiv între secțiuni) sau apasă <b>↑ / ↓</b> ca să îl muți cu un pas.</p>'
       : '';
 
     const sectionsHtml = allCards.length
@@ -1878,7 +1969,7 @@ function renderConfiguredLedger(precomputed) {
           `<button type="button" class="mini-btn${reorderOn ? ' primary' : ''}" onclick="toggleBilantReorder()" title="Schimbă ordinea și mărimea cardurilor direct aici">${reorderOn ? '✓ Gata' : '⇅ Ordine'}</button>` +
           `<button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')" title="Adaugă sau editează cardurile">+ Card</button>` +
           `<button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('profil')" title="Configurează norma și formulele">⚙ Normă</button>` +
-          `<button type="button" class="mini-btn" onclick="if(window.Professions)Professions.openTimesheetPrint()" title="Fișă de pontaj lunar (PDF / Print)">📋</button>` +
+          `<button type="button" class="mini-btn" onclick="if(window.Professions)Professions.openTimesheetPrint()" title="Fișă de pontaj lunar (PDF / Excel)">📋</button>` +
         `</div>` +
       `</div>` +
       reorderHint +
@@ -1898,11 +1989,37 @@ function renderConfiguredLedger(precomputed) {
       host.querySelectorAll('[data-hide]').forEach(b => b.onclick = () => hideBilantCard(Number(b.dataset.hide)));
       let dragIdx = null;
       host.querySelectorAll('.bl-reordering').forEach(el => {
-        el.ondragstart = e => { dragIdx = Number(el.dataset.cidx); el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; };
-        el.ondragend = () => { el.classList.remove('dragging'); host.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over')); };
-        el.ondragover = e => { e.preventDefault(); el.classList.add('drag-over'); };
-        el.ondragleave = () => { el.classList.remove('drag-over'); };
-        el.ondrop = e => { e.preventDefault(); el.classList.remove('drag-over'); const toIdx = Number(el.dataset.cidx); if (dragIdx != null && dragIdx !== toIdx) reorderBilantCardTo(dragIdx, toIdx); };
+        el.ondragstart = e => {
+          if (e.target && e.target.closest('button')) { e.preventDefault(); return; }
+          dragIdx = Number(el.dataset.cidx);
+          el.classList.add('dragging');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', String(dragIdx));
+          }
+        };
+        el.ondragend = () => {
+          dragIdx = null;
+          el.classList.remove('dragging');
+          host.querySelectorAll('.drag-over').forEach(x => x.classList.remove('drag-over'));
+        };
+        el.ondragenter = e => { e.preventDefault(); el.classList.add('drag-over'); };
+        el.ondragover = e => {
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          el.classList.add('drag-over');
+        };
+        el.ondragleave = e => {
+          if (!el.contains(e.relatedTarget)) el.classList.remove('drag-over');
+        };
+        el.ondrop = e => {
+          e.preventDefault();
+          el.classList.remove('drag-over');
+          const raw = dragIdx != null ? dragIdx : parseInt((e.dataTransfer && e.dataTransfer.getData('text/plain')) || '', 10);
+          const toIdx = Number(el.dataset.cidx);
+          dragIdx = null;
+          if (Number.isInteger(raw) && raw !== toIdx) reorderBilantCardTo(raw, toIdx);
+        };
       });
     }
   } catch (e) { host.innerHTML = `<p class="error-text">Eroare în calcul: ${escapeHtml(e.message)}</p>`; }
@@ -1915,8 +2032,8 @@ function renderCalc() {
   const bind = engineRes ? engineRes.bind : {};
   const m = computeMonth();
   const norma = effectiveNorma(c, c.year, c.month, engineRes);
-  const dayH = Number(c.dayHours) || 14;
-  const nightH = Number(c.nightHours) || 13;
+  const dayH = Number(c.dayHours) || 12;
+  const nightH = Number(c.nightHours) || 12;
   const sdslHours = 0; // SDSL rămâne exclusiv informativ și nu se adună din nou la sold.
   const prevCarry = carryIn(c, c.year, c.month);
   // Profilul configurabil este sursa de adevăr pentru bilanț. SDSL rămâne separat;
@@ -3562,6 +3679,29 @@ function bindEvents() {
     state.activeId = e.target.value; ui.selectedPoss = null; ui.selectedFree = null; closeShiftForm();
     saveState(); renderAll();
   };
+  const cmpSel = document.getElementById('compare-select');
+  if (cmpSel) cmpSel.onchange = async e => {
+    const val = e.target.value;
+    const c = cal();
+    if (val === '__new__') {
+      const name = await uiPrompt('Numele calendarului de comparat (ex. Coleg / Partener)', 'Partener', 'Creează');
+      if (!name || !name.trim()) { renderCompareSelect(); return; }
+      const nc = makeCalendar(name.trim());
+      state.calendars.push(nc);
+      c.compareWithId = nc.id;
+      nc.compareWithId = c.id;
+      state.activeId = nc.id;
+      saveState(); renderAll();
+      if (typeof uiToast === 'function') uiToast(`Calendarul „${nc.name}” a fost creat și conectat pentru comparație. Adaugă turele lui sau revino la „${c.name}”.`, 'ok');
+      return;
+    }
+    c.compareWithId = val || '';
+    saveState(); renderCompareSelect(); renderCalendar();
+    if (val && typeof uiToast === 'function') {
+      const other = compareCalendar(c);
+      if (other) uiToast(`👥 Suprapui acum turele din „${other.name}” pe calendar.`, 'ok');
+    }
+  };
   document.getElementById('cal-new').onclick = async () => {
     const name = await uiPrompt('Numele noului calendar', 'Calendar nou', 'Creează');
     if (!name) return;
@@ -3691,10 +3831,10 @@ function bindEvents() {
   const autoBox = document.getElementById('auto-extra');
   if (autoBox) autoBox.style.display = 'none';
   document.getElementById('day-hours').oninput = e => {
-    cal().dayHours = Number(e.target.value) || 14; saveState(); renderSDSL(); renderCalc(); renderSalary();
+    cal().dayHours = Number(e.target.value) || 12; saveState(); renderSDSL(); renderCalc(); renderSalary();
   };
   document.getElementById('night-hours').oninput = e => {
-    cal().nightHours = Number(e.target.value) || 13; saveState(); renderSDSL(); renderCalc();
+    cal().nightHours = Number(e.target.value) || 12; saveState(); renderSDSL(); renderCalc();
   };
   const sdslInclude = document.getElementById('sdsl-include');
   if (sdslInclude) sdslInclude.onchange = e => {
@@ -4042,8 +4182,8 @@ function fillSelects() {
   fillSelects();
   document.getElementById('tura-type').value = cal().pattern;
   document.getElementById('custom-panel').style.display = cal().pattern === 'custom' ? 'block' : 'none';
-  const czi = document.getElementById('custom-zi-hours'); if (czi) czi.value = (cal().types.find(t => t.id === 'Z') || {}).hours || 14;
-  const cno = document.getElementById('custom-noapte-hours'); if (cno) cno.value = (cal().types.find(t => t.id === 'N') || {}).hours || 13;
+  const czi = document.getElementById('custom-zi-hours'); if (czi) czi.value = (cal().types.find(t => t.id === 'Z') || {}).hours || 12;
+  const cno = document.getElementById('custom-noapte-hours'); if (cno) cno.value = (cal().types.find(t => t.id === 'N') || {}).hours || 12;
   bindEvents();
   bindLiveSync();
   initMenus();

@@ -67,16 +67,21 @@
     .cta { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
     .cta a, .cta button { flex:1; min-width:170px; text-align:center; text-decoration:none; border-radius:14px;
       padding:14px 16px; font-size:15px; font-weight:650; cursor:pointer; border:0; }
-    .cta .primary { background:var(--green); color:#fff; } .cta .secondary { background:#fff; color:var(--ink); border:1px solid var(--line); }
+    .cta .primary { background:var(--green); color:#fff; } .cta .secondary { background:var(--card); color:var(--ink); border:1px solid var(--line); }
     footer { text-align:center; color:#8e8e93; font-size:12px; margin-top:30px; }
     footer a { color:var(--green); text-decoration:none; font-weight:600; }
     @media (max-width:560px) { .hero { flex-direction:column; align-items:flex-start; } .phone { align-self:center; }
       h1 { font-size:29px; } .grid2 { grid-template-columns:1fr; } }
   
-    [data-theme="dark"] { --ink:#f2f2f7; --muted:#a1a1aa; --line:#2c2c30; --bg:#0d1512; --card:#16201c; }
+    [data-theme="dark"] { color-scheme:dark; --ink:#f2f2f7; --muted:#a1a1aa; --line:#2c2c30; --bg:#0d1512; --card:#16201c; }
     [data-theme="dark"] .badge { background:#16372c; color:#7be0b8; }
     [data-theme="dark"] .step, [data-theme="dark"] .card, [data-theme="dark"] .note { background:var(--card); border-color:var(--line); }
-    [data-theme="dark"] .note { background:#2b2614; color:#f4e6b3; }
+    [data-theme="dark"] .note { background:#2b2614; border-color:#5a4d22; color:#f4e6b3; }
+    [data-theme="dark"] .note b { color:#ffd97d; }
+    [data-theme="dark"] .note p { color:#ece1ba; }
+    [data-theme="dark"] .step .share { background:#16372c; color:#7be0b8; }
+    [data-theme="dark"] #test-result { color:#7be0b8; }
+    [data-theme="dark"] .cta .secondary { background:#1f2d27; color:#f2f2f7; border-color:#364b42; }
   
     .tabs { display:flex; gap:8px; overflow-x:auto; padding:4px 2px 10px; scrollbar-width:thin; position:sticky; top:0; background:var(--bg); z-index:5; }
     .tabs button { flex:none; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:10px 16px; font-size:14px; font-weight:650; cursor:pointer; transition:transform .15s, background .15s; }
