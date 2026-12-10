@@ -37,7 +37,7 @@
       <a href="#sec-salariu" data-target="sec-salariu" data-view="salariu" data-open="salariu">Salariu</a>
       <a href="#sec-zile" data-target="sec-zile" data-view="zile" data-open="holidays">Zile libere</a>
       <a href="#sec-info" data-target="sec-info" data-view="legislatie" data-open="sectors,overtime,articole">Legislație</a>
-      <a href="#sec-operativ" id="nav-operativ" data-target="sec-operativ" data-view="operativ" style="display:none">🛡️ Operativ</a>
+      <a href="#sec-operativ" id="nav-operativ" data-target="sec-operativ" data-view="operativ">🛡️ Operativ <span class="op-nav-lock" aria-hidden="true">🔒</span></a>
       <a href="#sec-export" data-target="sec-export" data-view="export">Export și instalare</a>
       <a href="#sec-despre" data-target="sec-despre" data-view="despre" data-open="despre">Despre</a>
     </div>
@@ -514,8 +514,8 @@
 
     </div>
 
-    <!-- Modul Operativ (vizibil doar după verificarea codului / aprobare Supabase) -->
-    <section class="section op-section op-locked" id="sec-operativ" data-view="operativ">
+    <!-- Modul Operativ (prezentare cu lacăt pentru neverificați; complet pentru personal verificat + Admin) -->
+    <section class="section op-section" id="sec-operativ" data-view="operativ">
       <div id="operativ-root"></div>
     </section>
 
@@ -897,6 +897,7 @@
   <script src="modules/operative-scanners.js"></script>
   <script src="modules/operative-data.js"></script>
   <script src="modules/operative-pv.js"></script>
+  <script src="modules/operative-admin.js"></script>
   <script src="modules/auth.js"></script>
   <script src="modules/i18n.js"></script>
 <script>

@@ -2163,6 +2163,65 @@ body.view-tabs .wrap > #sec-operativ.view-active { max-width:1160px; width:100%;
 .op-ver-card p { margin:0; font-size:11.5px; color:var(--text-muted); line-height:1.35; }
 .op-lock-box { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:24px 18px; text-align:center; display:grid; gap:10px; justify-items:center; }
 
+/* Badges pe bara de navigare pentru Operativ (lacăt + alertă roșie admin/mesaje) */
+.op-nav-lock { font-size:11px; opacity:.82; margin-left:2px; }
+.op-nav-alert { display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 5px; margin-left:4px; border-radius:999px; background:#d93838; color:#fff; font-size:10.5px; font-weight:900; line-height:1; box-shadow:0 1px 4px rgba(217,56,56,.45); }
+
+/* Ecran prezentare cu lacăt pentru personal neverificat */
+.op-showcase { display:grid; gap:14px; }
+.op-hero-lock { background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--bg-card)), var(--bg-card)); border:1px solid color-mix(in srgb, var(--accent) 40%, var(--border)); border-radius:18px; padding:18px 20px; display:grid; gap:6px; }
+.op-hero-badge { display:inline-flex; align-items:center; width:fit-content; padding:4px 10px; border-radius:999px; background:color-mix(in srgb, var(--accent) 18%, var(--bg-stat)); color:var(--accent-dk); font-size:11.5px; font-weight:800; }
+.op-hero-lock h2 { margin:2px 0 0; font-size:20px; font-weight:900; color:var(--text-main); line-height:1.25; }
+.op-hero-lock p { margin:0; font-size:13.5px; color:var(--text-muted); line-height:1.5; max-width:78ch; }
+
+.op-teaser-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:10px; }
+.op-teaser-card { background:var(--bg-card); border:1px dashed color-mix(in srgb, var(--accent) 38%, var(--border)); border-radius:14px; padding:12px 14px; display:grid; gap:6px; opacity:.95; }
+.op-teaser-head { display:flex; align-items:center; gap:8px; }
+.op-teaser-ico { font-size:20px; line-height:1; flex:none; }
+.op-teaser-head b { font-size:13.5px; color:var(--text-main); flex:1; line-height:1.3; }
+.op-lock-pill { font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:999px; background:var(--bg-stat); border:1px solid var(--border); color:var(--text-muted); white-space:nowrap; }
+.op-teaser-card p { margin:0; font-size:12px; color:var(--text-muted); line-height:1.45; }
+
+.op-unlock-grid { display:grid; grid-template-columns:minmax(280px, .85fr) minmax(340px, 1.15fr); gap:12px; align-items:start; }
+@media (max-width:860px) { .op-unlock-grid { grid-template-columns:1fr; } }
+
+/* Chat privat 1-la-1 */
+.op-chat-wrap { border:1px solid var(--border); border-radius:14px; background:var(--bg-stat); overflow:hidden; display:grid; }
+.op-chat-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:8px 12px; border-bottom:1px solid var(--border); background:var(--bg-card); font-size:12.5px; color:var(--text-main); }
+.op-chat-log { max-height:290px; overflow-y:auto; padding:10px 12px; display:grid; gap:8px; align-content:start; }
+.op-msg { max-width:86%; padding:8px 11px; border-radius:12px; font-size:12.5px; line-height:1.45; word-break:break-word; }
+.op-msg.mine { justify-self:end; background:var(--accent); color:#fff; border-bottom-right-radius:4px; }
+.op-msg.theirs { justify-self:start; background:var(--bg-card); color:var(--text-main); border:1px solid var(--border); border-bottom-left-radius:4px; }
+.op-msg-meta { font-size:10px; opacity:.82; margin-bottom:3px; font-weight:700; }
+.op-chat-send { display:flex; gap:6px; padding:8px 10px; border-top:1px solid var(--border); background:var(--bg-card); }
+.op-chat-send input { flex:1; min-height:36px; border:1px solid var(--border); border-radius:9px; background:var(--bg-input); color:var(--text-main); padding:0 10px; font-size:13px; }
+
+/* Panou Administrator (Split Inbox + Coduri) */
+.op-adm-split { display:grid; grid-template-columns:minmax(260px, .75fr) minmax(340px, 1.25fr); gap:12px; align-items:start; }
+@media (max-width:860px) { .op-adm-split { grid-template-columns:1fr; } }
+.op-req-list { display:grid; gap:6px; max-height:520px; overflow-y:auto; padding-right:2px; }
+.op-req-item { text-align:left; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:10px 12px; cursor:pointer; display:grid; gap:4px; transition:border-color .15s, background .15s; color:var(--text-main); }
+.op-req-item:hover { border-color:var(--accent); }
+.op-req-item.on { border-color:var(--accent); background:var(--accent-soft); }
+.op-req-top { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:13px; }
+.op-req-top b { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.op-req-sub { font-size:11.5px; color:var(--text-muted); }
+.op-req-prev { font-size:11.5px; color:var(--text-main); opacity:.86; font-style:italic; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.op-st-pill { display:inline-flex; align-items:center; padding:2px 7px; border-radius:999px; font-size:10.5px; font-weight:800; white-space:nowrap; }
+.op-st-pill.pending { background:rgba(217,130,24,.16); color:#9a5808; }
+.op-st-pill.approved { background:color-mix(in srgb, #1D9E75 18%, transparent); color:#147a5a; }
+.op-st-pill.rejected { background:rgba(217,56,56,.16); color:#b42318; }
+[data-theme="dark"] .op-st-pill.pending { color:#ffd280; }
+[data-theme="dark"] .op-st-pill.approved { color:#5ee8b5; }
+[data-theme="dark"] .op-st-pill.rejected { color:#ff9e96; }
+
+.op-adm-detail { background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:14px; display:grid; gap:10px; }
+.op-adm-det-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.op-adm-det-head h3 { margin:0; font-size:16px; font-weight:800; color:var(--text-main); }
+.op-adm-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.op-adm-actions input { min-height:36px; border:1px solid var(--border); border-radius:9px; background:var(--bg-input); color:var(--text-main); padding:0 10px; font-size:12.5px; }
+
+
 
 
 

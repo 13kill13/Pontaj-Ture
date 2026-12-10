@@ -230,6 +230,7 @@
     } else if (cloud) { await loadDataFromSupabase(user.id, true); }
     else { await pushToSupabase(false, true); }
     if (window.OperativeModule && OperativeModule.syncSupabaseApproval) OperativeModule.syncSupabaseApproval(true);
+    if (window.OperativeAdmin && OperativeAdmin.refreshStatus) OperativeAdmin.refreshStatus(false);
     view = 'account'; render(); uiToast(okText, 'ok'); close();
   }
 

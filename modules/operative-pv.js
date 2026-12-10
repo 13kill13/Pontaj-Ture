@@ -252,25 +252,26 @@
     var link = $('nav-operativ');
     var sec = $('sec-operativ');
     var verified = isVerified();
-    if (link) link.style.display = verified ? '' : 'none';
-    if (sec) sec.classList.toggle('op-locked', !verified);
-    var statusBadge = $('set-op-status');
-    if (statusBadge) statusBadge.textContent = verified ? '✓ Activ (cache offline)' : 'Inactiv';
-    var btnOpen = $('set-op-btn');
-    if (btnOpen) btnOpen.textContent = verified ? '🛡️ Deschide Modulul Operativ' : '🔐 Activează Accesul Operativ';
-    if (!verified && document.body.dataset.activeView === 'operativ' && window.setAppView) {
-      window.setAppView('calendar');
+    if (link) {
+      link.style.display = '';
+      if (window.OperativeAdmin && OperativeAdmin.updateNavBadge) OperativeAdmin.updateNavBadge();
+      else link.innerHTML = verified ? '🛡️ Operativ' : '🛡️ Operativ <span class="op-nav-lock" aria-hidden="true">🔒</span>';
     }
+    if (sec) sec.classList.remove('op-locked');
+    var statusBadge = $('set-op-status');
+    if (statusBadge) statusBadge.textContent = verified ? '✓ Activ (cache offline)' : 'Restricționat (neverificat)';
+    var btnOpen = $('set-op-btn');
+    if (btnOpen) btnOpen.textContent = verified ? '🛡️ Deschide Modulul Operativ' : '🔐 Vezi prezentarea / Solicită acces';
   }
 
-  /* ---------- Modal Activare Acces Operativ (Cod Supabase / Aprobare manuală) ---------- */
+  /* ---------- Modal / Navigare Acces Operativ (Cod Supabase / Formular + Chat) ---------- */
   function openAccessModal() {
-    if (isVerified()) {
-      if (window.goToSection) window.goToSection('sec-operativ');
-      else if (window.setAppView) window.setAppView('operativ');
-      renderOperative();
-      return;
-    }
+    if (window.setAppView) window.setAppView('operativ');
+    else if (window.goToSection) window.goToSection('sec-operativ');
+    renderOperative();
+    return;
+  }
+  function _legacyOpenAccessModal() {
     var modal = $('op-access-modal');
     if (!modal) {
       modal = document.createElement('div');
@@ -576,18 +577,24 @@
     var host = $('operativ-root');
     if (!host) return;
     if (!isVerified()) {
-      host.innerHTML =
-        '<div class="op-lock-box">' +
-          '<h3>🛡️ Modul Operativ restricționat</h3>' +
-          '<p class="hint">Această secțiune este destinată personalului verificat (MAI / ANP / structuri). După activare cu cod sau aprobare manuală, funcționează 100% offline.</p>' +
-          '<button type="button" class="mini-btn primary" id="op-unlock-btn">🔐 Activează Modul Operativ</button>' +
-        '</div>';
-      $('op-unlock-btn').onclick = openAccessModal;
+      if (window.OperativeAdmin && OperativeAdmin.renderLockedShowcase) {
+        OperativeAdmin.renderLockedShowcase(host);
+      } else {
+        host.innerHTML =
+          '<div class="op-lock-box">' +
+            '<h3>🛡️ Modul Operativ restricționat</h3>' +
+            '<p class="hint">Această secțiune este destinată personalului verificat (MAI / ANP / structuri).</p>' +
+          '</div>';
+      }
       return;
     }
 
     var pvCount = opState.pv.items.length;
     var acc = loadAccess() || {};
+    var isAdm = !!(window.OperativeAdmin && OperativeAdmin.isAdmin && OperativeAdmin.isAdmin());
+    var admAlerts = (isAdm && OperativeAdmin.adminAlerts) ? OperativeAdmin.adminAlerts() : 0;
+    if (!isAdm && opState.subtab === 'admin') opState.subtab = 'leg';
+
     var branchHtml = '<div class="op-branch-bar">' +
       '<label for="op-branch-sel">Armă / Structură:</label>' +
       '<select id="op-branch-sel">' +
@@ -602,6 +609,7 @@
       '<button type="button" class="cs-tab' + (opState.subtab === 'proc' ? ' on' : '') + '" data-st="proc">📋 Proceduri</button>' +
       '<button type="button" class="cs-tab' + (opState.subtab === 'verify' ? ' on' : '') + '" data-st="verify">🌐 Verificări (Web + Offline)</button>' +
       '<button type="button" class="cs-tab' + (opState.subtab === 'access' ? ' on' : '') + '" data-st="access">🔐 Acces</button>' +
+      (isAdm ? ('<button type="button" class="cs-tab' + (opState.subtab === 'admin' ? ' on' : '') + '" data-st="admin">👑 Admin' + (admAlerts ? (' <b class="op-nav-alert">' + admAlerts + '</b>') : '') + '</button>') : '') +
     '</div>';
 
     var bodyHtml = '';
@@ -609,10 +617,14 @@
     else if (opState.subtab === 'pv') bodyHtml = renderPvTab();
     else if (opState.subtab === 'proc') bodyHtml = renderProcTab();
     else if (opState.subtab === 'verify') bodyHtml = renderVerifyTab();
+    else if (opState.subtab === 'admin' && isAdm) bodyHtml = OperativeAdmin.renderAdminTabHtml();
     else bodyHtml = renderAccessTab(acc);
 
     host.innerHTML = branchHtml + subtabsHtml + '<div class="op-body">' + bodyHtml + '</div>';
     bindOperativeEvents(host);
+    if (opState.subtab === 'admin' && isAdm && OperativeAdmin.loadAdminData) {
+      OperativeAdmin.loadAdminData();
+    }
   }
 
   function normRo(s) {
@@ -1258,12 +1270,16 @@
     var setBtn = $('set-op-btn');
     if (setBtn) setBtn.onclick = function () { if (typeof closeSettings === 'function') closeSettings(); openAccessModal(); };
     // Sincronizare discretă dacă utilizatorul are cont aprobat în Supabase
-    setTimeout(function () { syncSupabaseApproval(true); }, 1200);
-    if (isVerified()) renderOperative();
+    setTimeout(function () {
+      syncSupabaseApproval(true);
+      if (window.OperativeAdmin && OperativeAdmin.refreshStatus) OperativeAdmin.refreshStatus(true);
+    }, 1200);
+    renderOperative();
   }
 
   window.OperativeModule = {
     isVerified: isVerified,
+    grantVerified: saveAccess,
     openAccessModal: openAccessModal,
     syncSupabaseApproval: syncSupabaseApproval,
     render: renderOperative,
