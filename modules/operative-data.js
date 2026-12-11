@@ -840,7 +840,12 @@
     { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '📚', name: 'ReJust — Jurisprudență Oficială CSM', url: 'https://www.rejust.ro/', desc: 'Hotărâri judecătorești anonimizate (practică judiciară pe plângeri PV, penal, silvic).' },
     { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '🏢', name: 'Verificare Firmă / CUI (ANAF)', url: 'https://www.anaf.ro/RegistruTVA/', desc: 'Verificare CUI, denumire, sediu social și stare activă/inactivă persoană juridică.' },
     { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '📑', name: 'ONRC / Portal Recom (Registrul Comerțului)', url: 'https://portal.onrc.ro/', desc: 'Verificare firmă, nr. Registrul Comerțului (J), administratori și puncte de lucru.' },
-    { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '💳', name: 'Ghișeul.ro — Plată Amenzi Online', url: 'https://www.ghiseul.ro/', desc: 'Platforma națională oficială pentru achitarea amenzilor (inclusiv ½ din minim în 15 zile).' }
+    { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '💳', name: 'Ghișeul.ro — Plată Amenzi Online', url: 'https://www.ghiseul.ro/', desc: 'Platforma națională oficială pentru achitarea amenzilor; verifică termenul și suma aplicabilă în actul normativ.' },
+    // Resurse UE și registre publice
+    { cat: '🇪🇺 Resurse UE & Registre Publice', icon: '🏢', name: 'BRIS — Căutare societăți în UE (e-Justice)', url: 'https://e-justice.europa.eu/topics/registers-business-insolvency-land/business-registers-search-company-eu/general-information-find-company_en', desc: 'Portal european pentru căutarea societăților din registrele naționale interconectate; disponibilitatea detaliilor diferă între state.' },
+    { cat: '🇪🇺 Resurse UE & Registre Publice', icon: '🧾', name: 'VIES — Validare cod TVA intracomunitar', url: 'https://ec.europa.eu/taxation_customs/vies/', desc: 'Comisia Europeană — verifică validitatea unui cod TVA pentru operațiuni intracomunitare; nu este un registru complet de identificare a firmei.' },
+    { cat: '🇪🇺 Resurse UE & Registre Publice', icon: '🍎', name: 'RASFF Window — Alerte alimentare și furaje', url: 'https://webgate.ec.europa.eu/rasff-window/screen/search', desc: 'Bază publică de sinteze privind notificări de alertă, informare și respingere la frontieră; detaliile operaționale sunt restricționate.' },
+    { cat: '🇪🇺 Resurse UE & Registre Publice', icon: '🛡️', name: 'Safety Gate — Alerte produse nealimentare', url: 'https://ec.europa.eu/safety-gate-alerts/screen/webReport', desc: 'Sistemul UE de alertă rapidă pentru produse nealimentare periculoase și măsuri luate de autorități.' }
   ];
 
   return {
