@@ -59,7 +59,7 @@
         'Art. 17 (Nulitate ABSOLUTĂ — instanța anulează chiar din oficiu): 1) nume/prenume agent; 2) nume/prenume contravenient (sau denumire/sediu PJ); 3) CNP pentru persoanele cărora li s-a atribuit un asemenea cod; 4) fapta săvârșită; 5) data comiterii faptei; 6) semnătura agentului constatator.',
         'Descrierea concretă a faptei (art. 16): NU copia doar textul legii! Descrie concret: CE a făcut persoana, UNDE (stradă, km, reper), CÂND (data + ora), CUM și ce probă/mijloc ai folosit (constatare directă / radar / bodycam / martori).',
         'Concursul de contravenții (art. 10): NU trece aceeași faptă de două ori! Pentru fapte DISTINCTE comise simultan, se stabilește sancțiunea pentru fiecare faptă în parte, apoi se aplică totalul amenzilor cumulate.',
-        'Regimul minorilor (art. 11): sub 14 ani = NU răspunde contravențional (nu întocmești PV!). Între 14–18 ani = minimul și maximul amenzii se reduc automat la JUMĂTATE; ½ din minim în 15 zile devine ¼ din minimul de adult!',
+        'Regimul minorilor (art. 11): sub 14 ani = NU răspunde contravențional (nu întocmești PV!). Între 14–18 ani = minimul și maximul amenzii se reduc automat la JUMĂTATE; în situația generală, ½ din minimul astfel redus în 15 zile devine ¼ din minimul de adult. Verifică dacă legea specială prevede excepții de la plata redusă.',
         'Martor asistent (art. 19): când contravenientul nu este de față, refuză sau nu poate semna, se aplică regulile alineatelor (1)–(3), inclusiv consemnarea motivelor când nu există martor. Excepția audio-video de la alin. (4) privește numai refuzul/imposibilitatea de semnare înregistrată de organul constatator; nu înlătură cerințele pentru simpla absență a persoanei.',
         'Comunicarea (art. 25–27): nu confunda termenul de prescripție a aplicării sancțiunii (art. 13) cu termenul comunicării. În forma modificată prin OUG 7/2026, art. 25 alin. (1^1) prevede că PV-ul se consideră comunicat pe loc dacă persoana prezentă refuză primirea, iar refuzul este înregistrat audio-video; alin. (1^2) reglementează comunicarea în cel mult două luni de la încheiere când persoana lipsește sau refuzul nu este înregistrat audio-video. Verifică și art. 25 alin. (2), art. 26 și art. 27 pentru situația concretă.'
       ],
@@ -68,7 +68,7 @@
         rows: [
           ['Nulitate absolută (art. 17)', 'Lipsă nume agent / contravenient / CNP când a fost atribuit / faptă / dată / semnătură agent', 'Anulare directă (fără dovada vătămării)'],
           ['Nulitate relativă (art. 16)', 'Lipsă loc, obiecțiuni, ocupație etc.; nu include CNP-ul obligatoriu potrivit art. 17', 'Anulare doar dacă petentul dovedește vătămare'],
-          ['Plată ½ din minim (art. 28)', '½ din minimul prevăzut de lege (indiferent de amenda aplicată!)', '15 zile de la înmânare / comunicare'],
+          ['Plată redusă (art. 28)', 'Regula generală: ½ din minimul prevăzut de lege; verifică excepțiile din art. 28 alin. (1^1) și legea specială', '15 zile de la înmânare / comunicare'],
           ['Plângere (art. 31)', 'Suspendă executarea (inclusiv a suspendării permisului!)', '15 zile de la înmânare / comunicare'],
           ['Comunicare PV (art. 25–27)', 'Comunicare pe loc în condițiile art. 25 alin. (1^1); altfel, procedura art. 25–27', 'Max. 2 luni de la încheiere în cazurile art. 25 alin. (1^2)']
         ]
@@ -562,9 +562,9 @@
     { id: 'q3', cat: 'pv', q: 'Un minor de 15 ani comite o contravenție cu amendă legală 1.000–2.000 lei. Cât este minimul legal și cât poate plăti în 15 zile?',
       options: ['Nu răspunde contravențional sub 16 ani', 'Minim 500 lei (limitele la ½), iar ½ din minim în 15 zile = 250 lei', 'Minim 1.000 lei, plătit de părinți'], correct: 1,
       explain: 'Conform OG 2/2001 art. 11 alin. (2), între 14 și 18 ani limitele se reduc la jumătate (500–1.000 lei), deci ½ din minim în 15 zile este 250 lei.' },
-    { id: 'q4', cat: 'pv', q: 'În ce termen maxim trebuie comunicat un PV neînmânat pe loc pentru a nu se prescrie executarea sancțiunii?',
-      options: ['15 zile', '2 luni de la data aplicării sancțiunii (art. 14 / 25 OG 2/2001)', '6 luni'], correct: 1,
-      explain: 'Aplicarea sancțiunii se prescrie în 6 luni de la faptă (art. 13), dar executarea se prescrie dacă PV-ul nu a fost comunicat în cel mult 2 luni de la aplicare (art. 14 alin. 1).' },
+    { id: 'q4', cat: 'pv', q: 'Când contravenientul nu este prezent sau refuză primirea fără înregistrare audio-video, în ce termen se comunică PV-ul potrivit art. 25 alin. (1^2)?',
+      options: ['15 zile de la faptă', 'Cel mult 2 luni de la data încheierii PV-ului', '6 luni de la data aplicării sancțiunii'], correct: 1,
+      explain: 'Art. 25 alin. (1^2), introdus prin OUG 7/2026, stabilește termenul de cel mult 2 luni de la încheiere pentru aceste situații. Refuzul de primire înregistrat audio-video, când persoana este prezentă, se consideră comunicare pe loc conform alin. (1^1).' },
     { id: 'q5', cat: 'pv', q: 'Poți sancționa de două ori exact aceeași faptă contravențională în cadrul aceluiași PV?',
       options: ['Da, pentru a dubla amenda', 'Nu — pe același PV (concurs, art. 10) se pot reține doar fapte DISTINCTE', 'Da, dacă contravenientul e recidivist'], correct: 1,
       explain: 'Principiul „non bis in idem” și art. 10 OG 2/2001 permit cumulul sancțiunilor doar pentru contravenții distincte săvârșite de aceeași persoană.' },
