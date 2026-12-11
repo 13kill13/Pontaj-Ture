@@ -152,4 +152,22 @@ Laws.RETRAINING_QUIZ.forEach(q => {
   assert.ok(q.q && Array.isArray(q.options) && q.options.length >= 3 && typeof q.correct === 'number' && q.explain, 'Quiz item valid: ' + q.id);
 });
 
-console.log('✓ operative-regression.test.js: toate cele 11 suite au trecut (CNP, MRZ, OCR, VIN, 7 Modele PV + Silvic, Căutare stem exploziv/lemnos, Ghiduri & Quiz).');
+// 12. Enciclopedie OperativeGuides (12 Capitole, 12 Checklist-uri complexe, 20 Quiz) + Verificări SUMAL 2.0
+const Guides = require('../modules/operative-guides.js');
+assert.ok(Array.isArray(Guides.CHAPTERS) && Guides.CHAPTERS.length >= 12, 'At least 12 guide chapters');
+Guides.CHAPTERS.forEach(ch => {
+  assert.ok(ch.id && ch.title && ch.legalRef && Array.isArray(ch.rules) && ch.rules.length >= 4, 'Guide chapter valid: ' + ch.id);
+});
+assert.ok(Array.isArray(Guides.CHECKLISTS) && Guides.CHECKLISTS.length >= 12, 'At least 12 complex checklists');
+Guides.CHECKLISTS.forEach(ck => {
+  assert.ok(ck.id && ck.title && Array.isArray(ck.steps) && ck.steps.length >= 4, 'Checklist valid: ' + ck.id);
+});
+assert.ok(Array.isArray(Guides.QUIZ) && Guides.QUIZ.length >= 20, 'At least 20 quiz questions');
+Guides.QUIZ.forEach(q => {
+  assert.ok(q.id && q.cat && q.q && Array.isArray(q.options) && q.options.length >= 3 && typeof q.correct === 'number' && q.explain, 'OperativeGuides quiz valid: ' + q.id);
+});
+assert.ok(Data.VERIFIERS.length >= 25, 'At least 25 official verification portals');
+assert.ok(Data.VERIFIERS.some(v => v.url.includes('inspectorulpadurii.ro')), 'SUMAL 2.0 / Inspectorul Pădurii must be in VERIFIERS');
+assert.ok(Data.VERIFIERS.some(v => /sumal/i.test(v.name)), 'SUMAL portal must be in VERIFIERS');
+
+console.log('✓ operative-regression.test.js: toate cele 12 suite au trecut (CNP, MRZ, OCR, VIN, 7 Modele PV + Silvic, Stem exploziv/lemnos, 12 Ghiduri, 12 Checklist-uri, 20 Quiz, 26 Verificări + SUMAL 2.0).');

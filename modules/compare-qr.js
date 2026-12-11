@@ -1,5 +1,8 @@
-/* Pontaj Ture — Compară Calendare cu Cod QR (100% offline), Scanner Cameră (jsQR / BarcodeDetector),
-   Slide-to-Reveal (cortină interactivă împărțită în două) și Salvare rapidă calendar coleg. */
+/* Pontaj Ture — Compară Calendare cu:
+   1) Cod QR 100% offline + Scanare Cameră (jsQR / BarcodeDetector) + Poză QR
+   2) Alternativă fără cameră: Generare Cod Text scurt (PTQ1:...) & Introducere Cod Text
+   3) Slide-to-Reveal pixel-perfect (cortină glisantă Stânga = Al tău · Dreapta = Coleg)
+   4) Salvare definitivă a calendarului colegului din banner */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -48,10 +51,10 @@
     return new TextDecoder().decode(bytes);
   }
 
-  /* ---------- 1. Payload compact pentru Cod QR (scanează instant pe orice telefon!) ---------- */
+  /* ---------- 1. Payload compact pentru Cod QR & Cod Text (PTQ1:...) ---------- */
   function buildCompactQrPayload(c, monthsRadius) {
     c = c || cal();
-    var r = monthsRadius == null ? 1 : monthsRadius; // implicit luna curentă ± 1 lună (3 luni compacte)
+    var r = monthsRadius == null ? 1 : monthsRadius;
     var allowedMonths = {};
     for (var off = -r; off <= r; off++) {
       var dt = new Date(c.year, c.month + off, 1);
@@ -76,7 +79,7 @@
       dOut[mk] = monthsMap[mk].join(',');
     });
     var customTypes = (c.types || []).filter(function (t) { return !t.builtin && usedTypeIds[t.id]; }).map(function (t) {
-      return [t.id, t.code || t.id, t.name || t.id, t.cls || 'zi', Number(t.hours) || 0, t.color || ''];
+      return [t.id, t.code || t.id, t.name || t.id, t.cls || 'zi', Number(t.hours) || 0, t.bg || t.color || ''];
     });
     var obj = {
       ptQr: 1,
@@ -87,6 +90,11 @@
     };
     if (customTypes.length) obj.t = customTypes;
     return obj;
+  }
+
+  function buildTextShareCode(c, radius) {
+    var payload = buildCompactQrPayload(c || cal(), radius == null ? 1 : radius);
+    return 'PTQ1:' + b64UrlEncode(JSON.stringify(payload));
   }
 
   function expandCompactQrPayload(obj) {
@@ -107,14 +115,14 @@
       obj.t.forEach(function (row) {
         if (!Array.isArray(row) || !row[0]) return;
         if (!types.some(function (x) { return x.id === row[0]; })) {
-          types.push({ id: row[0], code: row[1] || row[0], name: row[2] || row[0], cls: row[3] || 'zi', hours: Number(row[4]) || 0, color: row[5] || '', group: 'shift', role: 'work', category: 'Ture' });
+          types.push({ id: row[0], code: row[1] || row[0], name: row[2] || row[0], cls: row[3] || 'zi', hours: Number(row[4]) || 0, bg: row[5] || '', group: 'shift', role: 'work', category: 'Ture' });
         }
       });
     }
     return {
       id: '__qr_temp_' + Date.now(),
       _tempQr: true,
-      name: obj.n || 'Coleg (QR)',
+      name: obj.n || 'Coleg',
       year: obj.y != null ? obj.y : cal().year,
       month: obj.m != null ? obj.m : cal().month,
       types: types,
@@ -127,12 +135,12 @@
 
   function decodeQrRawText(rawText) {
     var txt = String(rawText || '').trim();
-    if (!txt) throw new Error('Cod QR gol.');
+    if (!txt) throw new Error('Introdu un cod de calendar valid (PTQ1:... sau link #coleg=...).');
     var m = /#coleg=([A-Za-z0-9\-_]+)/.exec(txt);
     var jsonStr = txt;
     if (m) jsonStr = b64UrlDecode(m[1]);
-    else if (txt.indexOf('PTQ1:') === 0) jsonStr = b64UrlDecode(txt.slice(5));
-    else if (!txt.startsWith('{') && /^[A-Za-z0-9\-_=]+$/.test(txt)) jsonStr = b64UrlDecode(txt);
+    else if (txt.indexOf('PTQ1:') === 0) jsonStr = b64UrlDecode(txt.slice(5).replace(/\s+/g, ''));
+    else if (!txt.startsWith('{') && /^[A-Za-z0-9\-_=\s]+$/.test(txt)) jsonStr = b64UrlDecode(txt.replace(/\s+/g, ''));
     var obj = JSON.parse(jsonStr);
     if (obj && obj.ptQr) return expandCompactQrPayload(obj);
     if (obj && obj.ptShareCalendar && obj.calendar) {
@@ -141,9 +149,9 @@
       return c0;
     }
     if (obj && obj.assignments && typeof obj.assignments === 'object') {
-      return Object.assign({ id: '__qr_temp_' + Date.now(), _tempQr: true, name: obj.name || 'Coleg (QR)', types: typeof builtinTypes === 'function' ? builtinTypes() : [], blankDays: {}, dayDetails: {} }, obj);
+      return Object.assign({ id: '__qr_temp_' + Date.now(), _tempQr: true, name: obj.name || 'Coleg', types: typeof builtinTypes === 'function' ? builtinTypes() : [], blankDays: {}, dayDetails: {} }, obj);
     }
-    throw new Error('Codul QR nu conține un calendar Pontaj Ture valid.');
+    throw new Error('Codul introdus nu conține un calendar Pontaj Ture valid.');
   }
 
   function applyScannedCalendar(srcCal, openSlide) {
@@ -163,7 +171,7 @@
     if (m) m.style.display = 'none';
     stopQrCamera();
     if (typeof uiToast === 'function') {
-      uiToast('📱 Calendarul „' + srcCal.name + '” a fost suprapus cu Slide-to-Reveal! Mișcă bara verticală sau apasă „💾 Salvează calendarul”.', 'ok');
+      uiToast('🪟 Calendarul „' + srcCal.name + '” a fost suprapus cu Slide-to-Reveal! Trage bara verticală sau apasă „💾 Salvează calendarul”.', 'ok');
     }
   }
 
@@ -194,15 +202,15 @@
     if (typeof uiToast === 'function') uiToast('💾 Calendarul „' + dest.name + '” a fost salvat permanent!', 'ok');
   }
 
-  /* ---------- 2. Randare QR Canvas + Scanner Cameră în modalul Compară Calendare ---------- */
+  /* ---------- 2. Randare QR Canvas + Scanner Cameră + Alternativă Cod Text (fără cameră) ---------- */
   async function drawMyQr(canvasEl, radius) {
     if (!canvasEl) return '';
     await ensureQrGen();
     var c = cal();
     var payload = buildCompactQrPayload(c, radius == null ? 1 : radius);
     var encoded = b64UrlEncode(JSON.stringify(payload));
-    var qrText = 'PTQ1:' + encoded;
-    // Dacă încape confortabil cu URL complet (pentru camera nativă a telefonului), punem link direct #coleg=
+    var textCode = 'PTQ1:' + encoded;
+    var qrText = textCode;
     var fullUrl = (location.origin && location.origin !== 'null' ? (location.origin + location.pathname) : 'https://pontajture.pages.dev/') + '#coleg=' + encoded;
     if (fullUrl.length <= 1200) qrText = fullUrl;
 
@@ -210,7 +218,7 @@
     qr.addData(qrText);
     qr.make();
     var cnt = qr.getModuleCount();
-    var size = 220;
+    var size = 216;
     var pad = 12;
     var cell = (size - pad * 2) / cnt;
     canvasEl.width = size;
@@ -229,7 +237,7 @@
     var cntDays = Object.keys(payload.d || {}).reduce(function (acc, mk) {
       return acc + String(payload.d[mk] || '').split(',').filter(Boolean).length;
     }, 0);
-    return { qrText: qrText, daysCount: cntDays, monthsCount: Object.keys(payload.d || {}).length };
+    return { qrText: qrText, textCode: textCode, daysCount: cntDays, monthsCount: Object.keys(payload.d || {}).length };
   }
 
   function stopQrCamera() {
@@ -246,7 +254,7 @@
     var box = $('cmp-qr-cam-box'), vid = $('cmp-qr-video'), st = $('cmp-qr-cam-status');
     if (!box || !vid) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      if (typeof uiToast === 'function') uiToast('Camera nu este disponibilă aici — folosește „🖼️ Poză cu QR”!', 'err');
+      if (typeof uiToast === 'function') uiToast('Camera nu este disponibilă — folosește opțiunea „🔤 Cod text (fără cameră)” sau „🖼️ Poză cu QR”!', 'err');
       return;
     }
     stopQrCamera();
@@ -306,7 +314,7 @@
       qrScanRaf = requestAnimationFrame(loop);
     } catch (err) {
       stopQrCamera();
-      if (typeof uiToast === 'function') uiToast('Nu am putut porni camera — încearcă „🖼️ Poză cu QR”.', 'err');
+      if (typeof uiToast === 'function') uiToast('Nu am putut porni camera — folosește opțiunea „🔤 Cod text (fără cameră)”!', 'err');
     }
   }
 
@@ -344,17 +352,17 @@
       panel.id = 'cmp-qr-panel';
       panel.className = 'cmp-io-box cmp-qr-box';
       panel.innerHTML =
-        '<h3>📱 Comparare instant cu Cod QR & Slide-to-Reveal (100% offline)</h3>' +
-        '<p class="hint" style="margin:0">Colegul scanează codul QR de pe ecranul tău (sau tu îl scanezi pe al lui) — calendarul apare imediat suprapus cu <b>bară mobilă Slide-to-Reveal</b> și opțiune de salvare!</p>' +
+        '<h3>📱 Comparare instant: Cod QR (cameră) sau Cod Text (fără cameră)</h3>' +
+        '<p class="hint" style="margin:0">Scanează codul QR al colegului <b>sau</b> trimiteți-vă <b>codul text scurt (<code>PTQ1:...</code>)</b> pe WhatsApp/SMS — calendarul apare imediat cu <b>Slide-to-Reveal</b> și opțiune de salvare!</p>' +
         '<div class="cmp-qr-grid">' +
           '<div class="cmp-qr-left">' +
-            '<canvas id="cmp-qr-canvas" width="220" height="220" aria-label="Cod QR calendar"></canvas>' +
+            '<canvas id="cmp-qr-canvas" width="216" height="216" aria-label="Cod QR calendar"></canvas>' +
             '<div id="cmp-qr-meta" class="hint" style="margin:4px 0 0;text-align:center;font-size:11.5px"></div>' +
           '</div>' +
           '<div class="cmp-qr-right">' +
-            '<label style="display:grid;gap:4px;font-size:12px;font-weight:700">Interval inclus în QR' +
+            '<label style="display:grid;gap:4px;font-size:12px;font-weight:700">Interval inclus în QR / Cod' +
               '<select id="cmp-qr-radius" style="min-height:36px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-main);padding:0 10px">' +
-                '<option value="0">Doar luna curentă (cel mai rapid QR)</option>' +
+                '<option value="0">Doar luna curentă (cel mai scurt cod)</option>' +
                 '<option value="1" selected>Luna curentă ± 1 lună (3 luni · recomandat)</option>' +
                 '<option value="2">Luna curentă ± 2 luni (5 luni)</option>' +
               '</select>' +
@@ -368,6 +376,23 @@
           '<div class="op-cam-stage"><video id="cmp-qr-video" playsinline muted></video><div class="cmp-qr-reticle"></div></div>' +
           '<div id="cmp-qr-cam-status" class="op-cam-status"></div>' +
           '<button type="button" class="mini-btn" id="cmp-qr-cam-stop">✕ Închide camera</button>' +
+        '</div>' +
+        '<div class="cmp-code-alt">' +
+          '<div class="cmp-code-col">' +
+            '<b>🔑 Fără cameră · Codul TĂU de calendar</b>' +
+            '<div class="row" style="gap:6px">' +
+              '<input type="text" id="cmp-code-out" readonly aria-label="Codul calendarului tău" class="grow" />' +
+              '<button type="button" class="mini-btn primary" id="cmp-code-copy">📋 Copiază cod</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cmp-code-col">' +
+            '<b>📥 Introdu codul colegului (PTQ1:... sau link)</b>' +
+            '<div class="row wrap-row" style="gap:6px">' +
+              '<input type="text" id="cmp-code-in" placeholder="Lipește aici codul PTQ1:... primit de la coleg" class="grow" />' +
+              '<input type="text" id="cmp-code-name" placeholder="Nume coleg (opțional)" maxlength="28" style="max-width:155px" />' +
+              '<button type="button" class="mini-btn primary" id="cmp-code-apply">⚡ Compară (Slide-to-Reveal)</button>' +
+            '</div>' +
+          '</div>' +
         '</div>';
       var firstBox = card.querySelector('.cmp-io-box');
       if (firstBox) card.insertBefore(panel, firstBox);
@@ -391,6 +416,33 @@
         document.body.appendChild(a); a.click(); a.remove();
         if (typeof uiToast === 'function') uiToast('📱 Imaginea QR a fost salvată!', 'ok');
       };
+      $('cmp-code-copy').onclick = function () {
+        var inp = $('cmp-code-out');
+        if (!inp || !inp.value) return;
+        inp.select();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(inp.value).then(function () {
+            if (typeof uiToast === 'function') uiToast('🔑 Codul calendarului a fost copiat! Trimite-l colegului pe WhatsApp/SMS.', 'ok');
+          }, function () {
+            if (typeof uiToast === 'function') uiToast('🔑 Cod selectat — copiază-l și trimite-l colegului.', 'ok');
+          });
+        } else if (typeof uiToast === 'function') {
+          uiToast('🔑 Cod selectat — copiază-l și trimite-l colegului.', 'ok');
+        }
+      };
+      $('cmp-code-apply').onclick = function () {
+        try {
+          var raw = ($('cmp-code-in') && $('cmp-code-in').value || '').trim();
+          var parsed = decodeQrRawText(raw);
+          var customName = ($('cmp-code-name') && $('cmp-code-name').value || '').trim();
+          if (customName) parsed.name = customName;
+          if ($('cmp-code-in')) $('cmp-code-in').value = '';
+          if ($('cmp-code-name')) $('cmp-code-name').value = '';
+          applyScannedCalendar(parsed, true);
+        } catch (err) {
+          if (typeof uiToast === 'function') uiToast('⚠ ' + (err && err.message ? err.message : 'Cod invalid.'), 'err');
+        }
+      };
       var closeBtn = $('cmp-io-close');
       if (closeBtn) {
         var origClose = closeBtn.onclick;
@@ -405,16 +457,21 @@
     var cv = $('cmp-qr-canvas');
     var radEl = $('cmp-qr-radius');
     var meta = $('cmp-qr-meta');
-    if (!cv) return;
+    var codeOut = $('cmp-code-out');
     var r = radEl ? Number(radEl.value) : 1;
+    try {
+      if (codeOut) codeOut.value = buildTextShareCode(cal(), r);
+    } catch (e) {}
+    if (!cv) return;
     drawMyQr(cv, r).then(function (info) {
       if (meta) meta.textContent = 'Calendar „' + cal().name + '” · ' + info.daysCount + ' zile incluse';
+      if (codeOut && info.textCode) codeOut.value = info.textCode;
     }).catch(function () {
-      if (meta) meta.textContent = '⚠ Nu am putut genera QR (prea multe zile — alege „Doar luna curentă”).';
+      if (meta) meta.textContent = '⚠ Prea multe zile pentru QR — alege „Doar luna curentă” sau folosește codul text de jos.';
     });
   }
 
-  /* ---------- 3. Slide-to-Reveal (Cortină mobilă peste calendar + buton Salvează calendarul) ---------- */
+  /* ---------- 3. Slide-to-Reveal PIXEL-PERFECT (identic cu #cal .cal-grid!) ---------- */
   function buildColleagueGridHtml(activeCal, cmpCal) {
     var y = activeCal.year, m = activeCal.month;
     var firstDay = new Date(y, m, 1).getDay();
@@ -424,31 +481,83 @@
     var html = names.map(function (n, i) { return '<div class="cal-day-name' + (i >= 5 ? ' weekend' : '') + '">' + n + '</div>'; }).join('');
     for (var i = 0; i < offset; i++) html += '<div class="day empty"></div>';
     var todayStr = new Date().toDateString();
+    var badgeFont = Number(activeCal.badgeFont) || 10;
+
     for (var d = 1; d <= days; d++) {
       var dateObj = new Date(y, m, d);
       var k = key(y, m, d);
       var ids = (cmpCal.assignments && cmpCal.assignments[k]) || [];
       var types = ids.map(function (id) { return typeById(cmpCal, id) || typeById(activeCal, id); }).filter(Boolean);
-      var vis = types.filter(function (t) { return !(t.id === 'L' || (t.code === 'L' && Number(t.hours) === 0)); });
-      var primary = vis[0] || null;
-      var cls = 'day cmp-slide-day';
-      var dow = dateObj.getDay();
-      if (dow === 0 || dow === 6) cls += ' weekend';
+      var primary = types[0] || null;
+      var hols = typeof visibleHolidays === 'function' ? visibleHolidays(activeCal, y, m, d) : [];
+      var hasLegal = hols.some(function (h) { return h.cat === 'legal'; });
+
+      var cls = 'day' + (primary && primary.cls ? (' ' + primary.cls) : '');
+      if (types.length) cls += ' has-shift';
+      if (dateObj.getDay() === 0 || dateObj.getDay() === 6) cls += ' weekend';
       if (dateObj.toDateString() === todayStr) cls += ' today';
-      var style = '';
-      if (primary) {
-        if (primary.cls) cls += ' ' + primary.cls;
-        if (primary.color && !primary.cls) style = ' style="background:' + esc(primary.color) + ';color:#fff"';
+      if (hasLegal) cls += ' legal-holiday';
+      if (types.length > 1) cls += ' overlap split-overlap';
+
+      var styleAttr = '';
+      if (types.length > 1 && typeof typeColor === 'function') {
+        var n = types.length;
+        var stops = types.map(function (t, idx) {
+          return typeColor(t) + ' ' + ((idx * 100) / n).toFixed(2) + '%, ' + typeColor(t) + ' ' + (((idx + 1) * 100) / n).toFixed(2) + '%';
+        }).join(', ');
+        styleAttr = ' style="background:linear-gradient(135deg, ' + stops + ');color:#1a1a1a;border-color:var(--accent)"';
+      } else if (primary && (primary.bg || primary.color) && !primary.cls) {
+        var bgc = primary.bg || primary.color;
+        styleAttr = ' style="background:' + esc(bgc) + ';color:' + esc(primary.fg || '#000') + ';border-color:' + esc(bgc) + '"';
       }
-      var codeTxt = vis.map(function (t) { return esc(t.code || t.id); }).join(' ');
-      var subTxt = primary ? esc(primary.name || '') : '';
-      html += '<div class="' + cls + '"' + style + '>' +
-        '<span class="dnum">' + d + '</span>' +
-        (codeTxt ? '<span class="dcode">' + codeTxt + '</span>' : '') +
-        (subTxt ? '<span class="dsub">' + subTxt.slice(0, 10) + '</span>' : '') +
+
+      var badges = types.map(function (t) {
+        return '<span class="shift-badge" style="font-size:' + badgeFont + 'px">' + esc(t.code || t.id) + '</span>';
+      }).join('');
+
+      var dayH = 0;
+      try { if (typeof effectiveDayHours === 'function') dayH = effectiveDayHours(cmpCal, y, m, d); } catch (e) {}
+      var hoursBadge = dayH > 0 ? ('<span class="hours-badge">' + (typeof fmtHours === 'function' ? fmtHours(dayH) : dayH) + 'h</span>') : '';
+
+      var holHtml = hols.length
+        ? '<div class="hols">' + hols.map(function (h) {
+            return '<span class="hol-name hol-' + h.cat + '"><span class="hol-tag">' + (typeof holTag === 'function' ? holTag(h.cat) : '') + '</span>' + esc(h.name) + '</span>';
+          }).join('') + '</div>'
+        : '';
+
+      html += '<div class="' + cls + '" data-d="' + d + '"' + styleAttr + '>' +
+        '<span class="dnum">' + d + '</span>' + hoursBadge + '<div class="badges">' + badges + '</div>' + holHtml +
       '</div>';
     }
     return html;
+  }
+
+  function syncOverlayRowHeights(grid, overlayGrid) {
+    if (!grid || !overlayGrid) return;
+    var aKids = grid.children;
+    var bKids = overlayGrid.children;
+    var n = Math.min(aKids.length, bKids.length);
+    for (var i = 0; i < n; i++) {
+      aKids[i].style.minHeight = '';
+      bKids[i].style.minHeight = '';
+    }
+    // Aliniem înălțimea pe fiecare rând de 7 celule ca ambele straturi să fie IDENTICE la pixel!
+    for (var r = 0; r < n; r += 7) {
+      var maxH = 0;
+      for (var j = r; j < Math.min(r + 7, n); j++) {
+        var ha = aKids[j].getBoundingClientRect().height;
+        var hb = bKids[j].getBoundingClientRect().height;
+        if (ha > maxH) maxH = ha;
+        if (hb > maxH) maxH = hb;
+      }
+      if (maxH > 0) {
+        var px = Math.ceil(maxH) + 'px';
+        for (var j2 = r; j2 < Math.min(r + 7, n); j2++) {
+          aKids[j2].style.minHeight = px;
+          bKids[j2].style.minHeight = px;
+        }
+      }
+    }
   }
 
   function applySplitVisual(host, pct) {
@@ -475,7 +584,6 @@
 
     var actWrap = banner.querySelector('.cmp-banner-actions');
     if (actWrap) {
-      // Buton „🪟 Slide to Reveal”
       if (!$('cmp-slide-toggle-btn')) {
         var sbtn = document.createElement('button');
         sbtn.type = 'button';
@@ -489,7 +597,6 @@
         };
         actWrap.insertBefore(sbtn, actWrap.firstChild);
       }
-      // Buton „💾 Salvează calendarul” (pentru calendarele scanate QR temporar!)
       if (cmp._tempQr && !$('cmp-save-colleague-btn')) {
         var svb = document.createElement('button');
         svb.type = 'button';
@@ -507,7 +614,7 @@
       return;
     }
 
-    // Wrap #cal într-un host relativ și suprapune cortina Slide-to-Reveal
+    // Wrap #cal într-un host relativ
     var host = grid.parentElement;
     if (!host || !host.classList.contains('cal-slide-host')) {
       host = document.createElement('div');
@@ -518,24 +625,31 @@
     host.classList.add('active');
     host.style.setProperty('--cmp-split', splitPct + '%');
 
+    // Header deasupra grilei (NU peste zile!) cu etichetele Stânga = Tu / Dreapta = Coleg
+    var hdr = $('cmp-slide-hdr');
+    if (!hdr) {
+      hdr = document.createElement('div');
+      hdr.id = 'cmp-slide-hdr';
+      hdr.className = 'cmp-slide-hdr';
+      host.parentNode.insertBefore(hdr, host);
+    }
+    hdr.innerHTML =
+      '<span class="csl-pill left">◀ 👤 Stânga: ' + esc(c.name) + '</span>' +
+      '<span class="csl-mid-hint">Trage bara ◂⋮▸</span>' +
+      '<span class="csl-pill right">Dreapta: 👥 ' + esc(cmp.name) + ' ▶</span>';
+
+    // Stratul colegului (identic .cal-grid!)
     var overlay = host.querySelector('.cal-slide-overlay');
     if (!overlay) {
       overlay = document.createElement('div');
       overlay.className = 'cal-slide-overlay';
       host.appendChild(overlay);
     }
-    overlay.innerHTML = '<div class="calendar cmp-slide-grid">' + buildColleagueGridHtml(c, cmp) + '</div>';
+    overlay.innerHTML = '<div class="cal-grid cmp-slide-grid">' + buildColleagueGridHtml(c, cmp) + '</div>';
+    var ovGrid = overlay.querySelector('.cmp-slide-grid');
+    requestAnimationFrame(function () { syncOverlayRowHeights(grid, ovGrid); });
 
-    var labels = host.querySelector('.cal-slide-labels');
-    if (!labels) {
-      labels = document.createElement('div');
-      labels.className = 'cal-slide-labels';
-      host.appendChild(labels);
-    }
-    labels.innerHTML =
-      '<span class="csl-pill left">👤 ' + esc(c.name) + '</span>' +
-      '<span class="csl-pill right">👥 ' + esc(cmp.name) + '</span>';
-
+    // Mânerul vertical interactiv (touch + mouse + tastatură)
     var handle = host.querySelector('.cal-slide-handle');
     if (!handle) {
       handle = document.createElement('div');
@@ -555,7 +669,7 @@
       };
       handle.addEventListener('pointerdown', function (e) {
         dragging = true;
-        handle.setPointerCapture && handle.setPointerCapture(e.pointerId);
+        if (handle.setPointerCapture) { try { handle.setPointerCapture(e.pointerId); } catch (x) {} }
         moveFromClientX(e.clientX);
         e.preventDefault();
       });
@@ -569,17 +683,17 @@
       });
     }
 
-    // Bară rapidă sub calendar pentru glisare ușoară pe orice ecran
+    // Bară rapidă sub calendar
     var bar = $('cmp-slide-bar');
     if (!bar) {
       bar = document.createElement('div');
       bar.id = 'cmp-slide-bar';
       bar.className = 'cmp-slide-bar';
       bar.innerHTML =
-        '<button type="button" class="mini-btn" data-snap="94">👤 Al meu</button>' +
+        '<button type="button" class="mini-btn" data-snap="96">👤 Al meu</button>' +
         '<input type="range" id="cmp-slide-range" min="4" max="96" value="' + Math.round(splitPct) + '" aria-label="Slide to Reveal poziție" />' +
         '<button type="button" class="mini-btn" data-snap="50">50 / 50</button>' +
-        '<button type="button" class="mini-btn" data-snap="6">👥 Coleg</button>';
+        '<button type="button" class="mini-btn" data-snap="4">👥 Coleg</button>';
       host.after(bar);
       $('cmp-slide-range').oninput = function (e) { applySplitVisual(host, Number(e.target.value)); };
       bar.querySelectorAll('[data-snap]').forEach(function (b) {
@@ -592,15 +706,17 @@
 
   function cleanupSlideOverlay() {
     var grid = $('cal');
-    if (grid && grid.parentElement && grid.parentElement.classList.contains('cal-slide-host')) {
-      var host = grid.parentElement;
-      host.classList.remove('active');
-      var ov = host.querySelector('.cal-slide-overlay'); if (ov) ov.remove();
-      var hd = host.querySelector('.cal-slide-handle'); if (hd) hd.remove();
-      var lb = host.querySelector('.cal-slide-labels'); if (lb) lb.remove();
+    if (grid) {
+      Array.prototype.forEach.call(grid.children, function (el) { el.style.minHeight = ''; });
+      if (grid.parentElement && grid.parentElement.classList.contains('cal-slide-host')) {
+        var host = grid.parentElement;
+        host.classList.remove('active');
+        var ov = host.querySelector('.cal-slide-overlay'); if (ov) ov.remove();
+        var hd = host.querySelector('.cal-slide-handle'); if (hd) hd.remove();
+      }
     }
-    var bar = $('cmp-slide-bar');
-    if (bar) bar.remove();
+    var hdr = $('cmp-slide-hdr'); if (hdr) hdr.remove();
+    var bar = $('cmp-slide-bar'); if (bar) bar.remove();
   }
 
   /* ---------- Hook pe renderCalendar și Professions.openCompareIO ---------- */
@@ -622,11 +738,17 @@
         return r;
       };
     }
+    window.addEventListener('resize', function () {
+      if (!slideModeActive) return;
+      var g = $('cal'), ov = document.querySelector('.cmp-slide-grid');
+      if (g && ov) syncOverlayRowHeights(g, ov);
+    });
     try { enhanceCompareUi(); } catch (e) {}
   }
 
   window.CompareQR = {
     buildCompactQrPayload: buildCompactQrPayload,
+    buildTextShareCode: buildTextShareCode,
     expandCompactQrPayload: expandCompactQrPayload,
     decodeQrRawText: decodeQrRawText,
     applyScannedCalendar: applyScannedCalendar,

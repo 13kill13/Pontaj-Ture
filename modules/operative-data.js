@@ -804,21 +804,43 @@
     }
   ];
 
-  /* ---------- Hub Verificări Oficiale (ca „Web Verificări”) ---------- */
+  /* ---------- Hub Verificări Oficiale (SUMAL 2.0, Auto/RAR/AIDA, Frontieră/PRADO, Persoane, Firme/Justiție) ---------- */
   var VERIFIERS = [
-    { cat: 'Auto & Trafic', icon: '🚗', name: 'Verificare ITP (RAR)', url: 'https://prog.rarom.ro/rarpol/rarpol.asp', desc: 'Registrul Auto Român — valabilitate ITP după serie CIV / VIN.' },
-    { cat: 'Auto & Trafic', icon: '🛡️', name: 'Verificare RCA (AIDA / BAAR)', url: 'https://www.aida.info.ro/polite-rca', desc: 'Poliță RCA valabilă în România (după nr. înmatriculare sau VIN).' },
-    { cat: 'Auto & Trafic', icon: '🛣️', name: 'Verificare Rovinietă (CNAIR TollRo)', url: 'https://portal.etoll.ro/verificare-rovinieta', desc: 'Portalul oficial CNAIR TollRo (nr. înmatriculare + VIN + serie talon).' },
-    { cat: 'Auto & Trafic', icon: '🚨', name: 'Autovehicule Furate (IGPR)', url: 'https://politiaromana.ro/ro/auto-furate', desc: 'Baza publică a Poliției Române — verificare autoturisme/vehicule semnalate furate.' },
-    { cat: 'Documente & Specimene', icon: '🪪', name: 'Specimene Documente UE (PRADO)', url: 'https://www.consilium.europa.eu/prado/ro/search-by-document-country.html', desc: 'Registrul oficial al Consiliului UE — specimene CI, pașapoarte, permise de ședere.' },
-    { cat: 'Documente & Specimene', icon: '🇷🇴', name: 'Specimene Documente România (PRADO)', url: 'https://www.consilium.europa.eu/prado/ro/prado-documents/rou/index.html', desc: 'Toate modelele oficiale de pașapoarte, CI și CEI emise de România.' },
-    { cat: 'Documente & Specimene', icon: '🌍', name: 'EdisonTD (Specimene Internaționale)', url: 'https://www.edisontd.nl/', desc: 'Bază internațională de specimene documente de călătorie (folosită internațional în control frontieră).' },
-    { cat: 'Documente & Specimene', icon: '✅', name: 'PRADO — Verificare numere documente', url: 'https://www.consilium.europa.eu/prado/ro/check-document-numbers/check-document-numbers.pdf', desc: 'Lista oficială a portalurilor naționale UE pentru verificare documente furate/pierdute (EUVID/naționale).' },
-    { cat: 'Persoane & Alerte', icon: '🔍', name: 'Persoane Urmărite (IGPR)', url: 'https://politiaromana.ro/ro/persoane-urmarite', desc: 'Registrul public de persoane urmărite al Poliției Române.' },
-    { cat: 'Persoane & Alerte', icon: '⚠️', name: 'Persoane Dispărute (IGPR)', url: 'https://politiaromana.ro/ro/persoane-disparute', desc: 'Semnalări persoane dispărute / copii dispăruți.' },
-    { cat: 'Persoane & Alerte', icon: '🎯', name: 'Most Wanted (Poliția Română)', url: 'https://politiaromana.ro/ro/most-wanted', desc: 'Lista Most Wanted a Poliției Române.' },
-    { cat: 'Legislație & Firme', icon: '⚖️', name: 'Portal Legislativ Oficial (just.ro)', url: 'https://legislatie.just.ro/', desc: 'Textul consolidat oficial al legilor României (Ministerul Justiției).' },
-    { cat: 'Legislație & Firme', icon: '🏢', name: 'Verificare Firmă / CUI (ANAF)', url: 'https://www.anaf.ro/RegistruTVA/', desc: 'Verificare date identificare persoană juridică (CUI, sediu, stare).' }
+    // 1. Silvic & Mediu (SUMAL 2.0!)
+    { cat: '🌲 Silvic & Mediu (SUMAL 2.0)', icon: '🌲', name: 'Inspectorul Pădurii — SUMAL 2.0', url: 'https://inspectorulpadurii.ro/', desc: 'Verificare LIVE avize de transport lemn după nr. înmatriculare, cod unic aviz, APV, 3 fotografii și traseu GPS.' },
+    { cat: '🌲 Silvic & Mediu (SUMAL 2.0)', icon: '🪵', name: 'Portal Oficial SUMAL 2.0 (MMAP)', url: 'https://mmediu.ro/domenii/paduri/sumal/', desc: 'Ministerul Mediului — informații, ghiduri și module SUMAL Control / Agent / Marcare.' },
+    { cat: '🌲 Silvic & Mediu (SUMAL 2.0)', icon: '♻️', name: 'Garda Națională de Mediu', url: 'https://gnm.ro/', desc: 'Regimul deșeurilor (OUG 92/2021), transporturi deșeuri și sesizări de mediu.' },
+
+    // 2. Auto, Rutier & Transport
+    { cat: '🚗 Auto, Rutier & Transport', icon: '🔧', name: 'Verificare ITP (RAR — gratuit)', url: 'https://prog.rarom.ro/rarpol/rarpol.asp', desc: 'Registrul Auto Român — valabilitate ITP după serie CIV sau VIN.' },
+    { cat: '🚗 Auto, Rutier & Transport', icon: '📋', name: 'RAR Auto-Pass & Istoric Vehicul', url: 'https://www.rarom.ro/', desc: 'Istoric oficial kilometraj ITP, reparații critice și rechemări producător (Legea 142/2023).' },
+    { cat: '🚗 Auto, Rutier & Transport', icon: '🛡️', name: 'Verificare RCA (AIDA / BAAR)', url: 'https://www.aida.info.ro/polite-rca', desc: 'Verificare poliță RCA valabilă în România după nr. înmatriculare sau VIN.' },
+    { cat: '🚗 Auto, Rutier & Transport', icon: '🛣️', name: 'Verificare Rovinietă (CNAIR TollRo)', url: 'https://portal.etoll.ro/verificare-rovinieta', desc: 'Portalul oficial CNAIR TollRo — valabilitate rovinietă / taxă pod.' },
+    { cat: '🚗 Auto, Rutier & Transport', icon: '🚨', name: 'Autovehicule Furate (IGPR)', url: 'https://politiaromana.ro/ro/auto-furate', desc: 'Baza publică a Poliției Române — verificare autoturisme/vehicule semnalate furate.' },
+    { cat: '🚗 Auto, Rutier & Transport', icon: '🪪', name: 'DGPCI / DRPCIV (Permise & Înmatriculări)', url: 'https://dgpci.mai.gov.ro/', desc: 'Verificare stare emitere permis, certificat de înmatriculare și disponibilitate numere.' },
+    { cat: '🚗 Auto, Rutier & Transport', icon: '🚛', name: 'ARR (Licențe Transport & Operatori)', url: 'https://www.arr.ro/', desc: 'Autoritatea Rutieră Română — verificare licențe transport marfă/persoane, taxi, atestate.' },
+
+    // 3. Frontieră, Documente & Specimene
+    { cat: '🛂 Frontieră, Documente & Specimene', icon: '🚦', name: 'Trafic Online PTF (Poliția de Frontieră)', url: 'https://www.politiadefrontiera.ro/ro/traficonline/', desc: 'Timpi de așteptare LIVE în punctele de trecere a frontierei (autoturisme & camioane).' },
+    { cat: '🛂 Frontieră, Documente & Specimene', icon: '🪪', name: 'Specimene Documente UE (PRADO)', url: 'https://www.consilium.europa.eu/prado/ro/search-by-document-country.html', desc: 'Registrul oficial al Consiliului UE — specimene CI, pașapoarte, permise de ședere.' },
+    { cat: '🛂 Frontieră, Documente & Specimene', icon: '🇷🇴', name: 'Specimene Documente România (PRADO)', url: 'https://www.consilium.europa.eu/prado/ro/prado-documents/rou/index.html', desc: 'Toate modelele oficiale de pașapoarte, CI și CEI emise de România.' },
+    { cat: '🛂 Frontieră, Documente & Specimene', icon: '🌍', name: 'EdisonTD (Specimene Globale)', url: 'https://www.edisontd.nl/', desc: 'Bază internațională de specimene documente de călătorie (elemente UV/OVI/MRZ).' },
+    { cat: '🛂 Frontieră, Documente & Specimene', icon: '✅', name: 'PRADO — Verificare numere documente UE', url: 'https://www.consilium.europa.eu/prado/ro/check-document-numbers/check-document-numbers.pdf', desc: 'Portalurile naționale UE pentru verificare documente furate/pierdute/invalidate (EUVID).' },
+
+    // 4. Persoane & Alerte Polițienești
+    { cat: '🔍 Persoane & Alerte Polițienești', icon: '🔍', name: 'Persoane Urmărite (IGPR)', url: 'https://politiaromana.ro/ro/persoane-urmarite', desc: 'Registrul public de persoane urmărite național al Poliției Române.' },
+    { cat: '🔍 Persoane & Alerte Polițienești', icon: '⚠️', name: 'Persoane Dispărute (IGPR)', url: 'https://politiaromana.ro/ro/persoane-disparute', desc: 'Semnalări persoane dispărute / minori dispăruți.' },
+    { cat: '🔍 Persoane & Alerte Polițienești', icon: '🎯', name: 'Most Wanted (Poliția Română)', url: 'https://politiaromana.ro/ro/most-wanted', desc: 'Lista Most Wanted a Poliției Române.' },
+    { cat: '🔍 Persoane & Alerte Polițienești', icon: '🌐', name: 'INTERPOL Red Notices', url: 'https://www.interpol.int/How-we-work/Notices/Red-Notices/View-Red-Notices', desc: 'Căutare publică mandate internaționale Interpol.' },
+    { cat: '🔍 Persoane & Alerte Polițienești', icon: '🇪🇺', name: 'EUROPOL Europe’s Most Wanted', url: 'https://eumostwanted.eu/', desc: 'Lista oficială Europol cu persoane căutate la nivel european.' },
+
+    // 5. Firme, Justiție & Plată Amenzi
+    { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '⚖️', name: 'Portal Legislativ Oficial (legislatie.just.ro)', url: 'https://legislatie.just.ro/', desc: 'Textul consolidat oficial al legilor României (Ministerul Justiției).' },
+    { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '🏛️', name: 'Portalul Instanțelor (portal.just.ro)', url: 'https://portal.just.ro/', desc: 'Verificare dosare, termene, plângeri contravenționale și instanțe competente.' },
+    { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '📚', name: 'ReJust — Jurisprudență Oficială CSM', url: 'https://www.rejust.ro/', desc: 'Hotărâri judecătorești anonimizate (practică judiciară pe plângeri PV, penal, silvic).' },
+    { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '🏢', name: 'Verificare Firmă / CUI (ANAF)', url: 'https://www.anaf.ro/RegistruTVA/', desc: 'Verificare CUI, denumire, sediu social și stare activă/inactivă persoană juridică.' },
+    { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '📑', name: 'ONRC / Portal Recom (Registrul Comerțului)', url: 'https://portal.onrc.ro/', desc: 'Verificare firmă, nr. Registrul Comerțului (J), administratori și puncte de lucru.' },
+    { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '💳', name: 'Ghișeul.ro — Plată Amenzi Online', url: 'https://www.ghiseul.ro/', desc: 'Platforma națională oficială pentru achitarea amenzilor (inclusiv ½ din minim în 15 zile).' }
   ];
 
   return {
