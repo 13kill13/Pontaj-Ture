@@ -56,21 +56,21 @@
       legalRef: 'O.G. nr. 2/2001 (art. 10, 11, 13, 16, 17, 19, 25–28, 31)',
       summary: 'Ghid complet de redactare fără greșeli de fond sau formă: diferența dintre nulitatea absolută (art. 17) și relativă (art. 16), concursul de contravenții, minori și comunicarea poștală/afișare.',
       rules: [
-        'Art. 17 (Nulitate ABSOLUTĂ — instanța anulează chiar din oficiu): 1) nume/prenume agent; 2) nume/prenume contravenient (sau denumire/sediu PJ); 3) fapta săvârșită; 4) data comiterii faptei; 5) semnătura agentului constatator.',
+        'Art. 17 (Nulitate ABSOLUTĂ — instanța anulează chiar din oficiu): 1) nume/prenume agent; 2) nume/prenume contravenient (sau denumire/sediu PJ); 3) CNP pentru persoanele cărora li s-a atribuit un asemenea cod; 4) fapta săvârșită; 5) data comiterii faptei; 6) semnătura agentului constatator.',
         'Descrierea concretă a faptei (art. 16): NU copia doar textul legii! Descrie concret: CE a făcut persoana, UNDE (stradă, km, reper), CÂND (data + ora), CUM și ce probă/mijloc ai folosit (constatare directă / radar / bodycam / martori).',
         'Concursul de contravenții (art. 10): NU trece aceeași faptă de două ori! Pentru fapte DISTINCTE comise simultan, se stabilește sancțiunea pentru fiecare faptă în parte, apoi se aplică totalul amenzilor cumulate.',
         'Regimul minorilor (art. 11): sub 14 ani = NU răspunde contravențional (nu întocmești PV!). Între 14–18 ani = minimul și maximul amenzii se reduc automat la JUMĂTATE; ½ din minim în 15 zile devine ¼ din minimul de adult!',
-        'Martor asistent (art. 19): când contravenientul nu este de față, refuză sau nu poate semna, împrejurarea se confirmă de un martor, care nu poate fi un alt agent constatator. Excepție: dacă refuzul/imposibilitatea de semnare este înregistrată audio-video de organul constatator, nu mai este necesară confirmarea martorului (art. 19 alin. 4, introdus prin OUG 84/2024). În lipsa martorului și a înregistrării audio-video, se precizează motivele concrete (alin. 3).',
+        'Martor asistent (art. 19): când contravenientul nu este de față, refuză sau nu poate semna, se aplică regulile alineatelor (1)–(3), inclusiv consemnarea motivelor când nu există martor. Excepția audio-video de la alin. (4) privește numai refuzul/imposibilitatea de semnare înregistrată de organul constatator; nu înlătură cerințele pentru simpla absență a persoanei.',
         'Comunicarea (art. 25–27): nu confunda termenul de prescripție a aplicării sancțiunii (art. 13) cu termenul comunicării. În forma modificată prin OUG 7/2026, art. 25 alin. (1^1) prevede că PV-ul se consideră comunicat pe loc dacă persoana prezentă refuză primirea, iar refuzul este înregistrat audio-video; alin. (1^2) reglementează comunicarea în cel mult două luni de la încheiere când persoana lipsește sau refuzul nu este înregistrat audio-video. Verifică și art. 25 alin. (2), art. 26 și art. 27 pentru situația concretă.'
       ],
       table: {
         headers: ['Aspect OG 2/2001', 'Regulă legală', 'Termen / Efect'],
         rows: [
-          ['Nulitate absolută (art. 17)', 'Lipsă nume agent / contravenient / faptă / dată / semnătură agent', 'Anulare directă (fără dovada vătămării)'],
-          ['Nulitate relativă (art. 16)', 'Lipsă CNP, loc, obiecțiuni, ocupație etc.', 'Anulare doar dacă petentul dovedește vătămare'],
+          ['Nulitate absolută (art. 17)', 'Lipsă nume agent / contravenient / CNP când a fost atribuit / faptă / dată / semnătură agent', 'Anulare directă (fără dovada vătămării)'],
+          ['Nulitate relativă (art. 16)', 'Lipsă loc, obiecțiuni, ocupație etc.; nu include CNP-ul obligatoriu potrivit art. 17', 'Anulare doar dacă petentul dovedește vătămare'],
           ['Plată ½ din minim (art. 28)', '½ din minimul prevăzut de lege (indiferent de amenda aplicată!)', '15 zile de la înmânare / comunicare'],
           ['Plângere (art. 31)', 'Suspendă executarea (inclusiv a suspendării permisului!)', '15 zile de la înmânare / comunicare'],
-          ['Comunicare PV (art. 25–27)', 'Poștă cu AR → dacă nu ridică, PV afișare la ușă', 'Max. 2 luni de la aplicare']
+          ['Comunicare PV (art. 25–27)', 'Comunicare pe loc în condițiile art. 25 alin. (1^1); altfel, procedura art. 25–27', 'Max. 2 luni de la încheiere în cazurile art. 25 alin. (1^2)']
         ]
       },
       script: 'Formulă lipsă martor (art. 19 alin. 3): „Nu a fost de față niciun martor asistent întrucât ora înaintată (02:15) și traficul pietonal inexistent pe segmentul DN 7 extravilan / refuzul persoanelor aflate în zonă de a se legitima au făcut imposibilă identificarea unui martor.”',
@@ -83,10 +83,10 @@
     {
       id: 'ch-rutier-praguri', cat: 'rutier', icon: '🚔', branch: ['all', 'rutiera', 'op'],
       title: '3. Codul Rutier în Teren — Clase I–V, Viteză, Alcool, DrugTest & Dovadă Înlocuitoare',
-      legalRef: 'OUG 195/2002 (art. 88, 98–112) · HG 1391/2006 (Anexa 1A) · Cod Penal art. 334–338',
+      legalRef: 'OUG 195/2002 (art. 88, 98–112) · HG 1391/2006 (reguli de aplicare) · Ordin MAI 125/2018 (modelele PV din anexele 1–2) · Cod Penal art. 334–338',
       summary: 'Toate pragurile critice din trafic într-un singur loc: clasele de amendă (valoare punct 2026), tabelul de viteză, delimitarea alcool contravenție vs infracțiune și regimul dovezii înlocuitoare.',
       rules: [
-        'Valoarea punctului-amendă (art. 98 OUG 195/2002): 5% din salariul minim brut pe economie (~216,25 lei în 2026; verifică HG în vigoare). Clasele PF: Cl. I (2–3 pct), Cl. II (4–5 pct), Cl. III (6–8 pct), Cl. IV (9–20 pct); PJ: Cl. V (21–100 pct).',
+        'Valoarea punctului-amendă (art. 98 OUG 195/2002): se calculează potrivit procentului și plafonului legal aplicabile la data faptei; nu fixa o sumă pentru tot anul fără verificarea salariului minim și a actelor temporare în vigoare. Clasele de sancțiuni și punctele se verifică în forma actualizată a OUG 195/2002.',
         'Praguri Alcool (aer expirat): 0,01–0,40 mg/l = CONTRAVENȚIE (Cl. IV, 9–20 pct. + suspendare 90 zile + dovadă FĂRĂ drept de circulație). Peste 0,40 mg/l = recoltare obligatorie 2 probe sânge (infracțiune art. 336 CP dacă >0,80 g/l sânge).',
         'Dreptul la probe biologice (art. 88 alin. 3): chiar și la 0,01–0,40 mg/l, șoferul are dreptul să ceară recoltare de sânge! Dacă solicită, îl conduci la unitatea medicală și NU finalizezi PV-ul până la buletinul IML.',
         'Refuzul recoltării (art. 337 CP): refuzul testării cu etilotestul → conducere la spital pentru mostre biologice; refuzul/sustragerea de la mostre biologice este INFRACȚIUNE (1–5 ani închisoare) + dovadă FĂRĂ drept de circulație!',
@@ -123,7 +123,7 @@
       rules: [
         'Prioritatea 0 — Siguranță & Prim Ajutor: oprește traficul/semnalizează cu girofar și triunghiuri, verifică victimele, apelează 112 (SMURD/ISU) dacă există persoane rănite sau scurgeri de combustibil.',
         'Tamponare (DOAR pagube materiale): dacă sunt max. 2 vehicule și conducătorii se înțeleg → Constatare Amiabilă (fără poliție!). Dacă nu se înțeleg, sunt ≥3 vehicule sau au lovit bunuri/stâlpi → obligație prezentare la Poliție în 24 ore (altfel suspendare permis 30 zile!).',
-        'Accident cu victime (CHIAR și o zgârietură/durere declarată!): ESTE DOSAR PENAL (art. 196 CP vătămare corporală din culpă)! Interzisă mutarea vehiculelor sau ștergerea urmelor — conservă locul faptei până la echipa CFL!',
+        'Accident cu persoane rănite: securizează locul, acordă/solicită ajutor medical și documentează obiectiv leziunile declarate. Nu califica automat orice durere sau zgârietură drept infracțiune; verifică elementele art. 196 CP, condițiile de urmărire și actele medico-legale, împreună cu organul competent. Conservă urmele potrivit procedurii aplicabile.',
         'Testare obligatorie: testează TOȚI conducătorii implicați (alcool + drugtest); în caz de victime, prelevarea probelor biologice la spital este obligatorie dacă apar indicii sau conform procedurii.',
         'Părăsirea locului accidentului cu victime (art. 338 CP): este INFRACȚIUNE gravă (închisoare 2–7 ani) — excepție strictă doar dacă transportă victima la spital și revine imediat la locul faptei.',
         'Autorizația de reparație: se eliberează pentru avariile constatate (valabilă 30 zile); atenție la vehiculele cu avarii la sistemele de siguranță (direcție, frâne, șasiu) → reținere talon!'
@@ -221,8 +221,8 @@
       summary: 'Cum încadrezi corect petardele, bateriile de artificii, armele neletale/letale și armele albe: tabel clar F1–F4 / P1 / T1 și linia roșie dintre contravenție și infracțiune.',
       rules: [
         'Citește eticheta CE a articolului pirotehnic! Categoria tipărită pe ambalaj (F1, F2, F3, F4, P1, T1, T2) decide imediat dacă fapta este permisă, contravenție sau INFRACȚIUNE.',
-        'Categoria F1 (risc foarte scăzut — steluțe, pocnitori mici): permisă publicului ≥16 ani, dar folosirea lor între 24:00–06:00 sau la distanțe interzise față de locuințe/instalații/păduri este CONTRAVENȚIE (art. 38 L. 126/1995, 3.000–6.000 lei).',
-        'Categoriile F2, F3, F4, P1 (emițătoare de sunet!), T1, T2: orice operațiune FĂRĂ DREPT (deținere, vânzare, transport, folosire de către persoane neautorizate ca pirotehnicieni) este INFRACȚIUNE (art. 37 L. 126/1995)!',
+        'Categoria F1: persoanele care au împlinit 16 ani pot deține și utiliza numai articole din categoria F1 (art. 7 alin. (3) lit. a), în condițiile de securitate ale producătorului. Nu transfera automat asupra F1 restricțiile de distanță și timp din art. 34 alin. (2): alin. (5) prevede regimul distinct pentru F1. Verifică textul consolidat la data faptei.',
+        'Categoriile F2, F3, F4, T1, T2, P1 și P2: operațiunile fără drept sunt infracțiuni conform art. 37 alin. (2), cu verificarea excepțiilor legale de la art. 7 alin. (3). P1 destinat vehiculelor poate fi pus la dispoziția persoanelor fizice numai integrat în vehicul/piesă detașabilă; P1 din mijloace tehnice de apărare împotriva incendiilor are excepția introdusă prin OUG 90/2025.',
         'Siguranță la materii explozive: NU înghesui articolele pirotehnice lângă surse de căldură/scântei în portbagajul autospecialei; la materii explozive industriale/detonatori/muniție rămasă neexplodată → evacuezi zona și chemi pirotehniștii (SIAS / ISU)!',
         'Arme letale & neletale supuse autorizării (L. 295/2004): lipsa dulapului metalic / întârziere viză = contravenție (SAESP); deținere/port fără drept sau nedepunere la armurier după expirare = INFRACȚIUNE (art. 342 CP)!',
         'Arme albe / spray iritant (art. 372 CP): portul fără drept la adunări publice, stadioane, cluburi, transport în comun sau folosirea lor în orice loc public = INFRACȚIUNE (3 luni–2 ani închisoare)!'
@@ -230,8 +230,8 @@
       table: {
         headers: ['Categorie / Obiect', 'Regim public larg', 'Încadrare legală la abatere'],
         rows: [
-          ['Pirotehnice F1 (steluțe, mini)', 'Permis ≥16 ani (cu restricții loc/oră)', 'Contravenție art. 38 L. 126/1995 (3.000–6.000 lei)'],
-          ['Pirotehnice F2, F3, F4, P1, T1/T2', 'INTERZIS publicului larg (doar pirotehnicieni!)', '⛔ INFRACȚIUNE art. 37 L. 126/1995'],
+          ['Pirotehnice F1', 'Deținere/utilizare de persoane ≥16 ani, în condițiile producătorului', 'Nu aplica automat restricțiile art. 34 alin. (2); verifică art. 34 alin. (5)'],
+          ['Pirotehnice F2/F3/F4/T1/T2/P1/P2', 'Operațiuni numai în condițiile autorizate; verifică excepțiile P1 din art. 7 alin. (3)', '⛔ Art. 37 alin. (2), dacă operațiunea este fără drept'],
           ['Cuțit / box / spray iritant în loc public', 'Interzis la adunări/localuri/transport', '⛔ INFRACȚIUNE art. 372 Cod Penal'],
           ['Armă letală/neletală fără permis', 'Strict interzis', '⛔ INFRACȚIUNE art. 342 Cod Penal (SAESP)']
         ]
