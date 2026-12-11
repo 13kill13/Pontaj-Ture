@@ -1199,20 +1199,25 @@
     saveUiSess();
 
     var guideHidden = window.OperativeActivity && OperativeActivity.isGuideHidden && OperativeActivity.isGuideHidden();
-    var branchHtml = '<div class="op-branch-bar">' +
-      '<div class="row wrap-row" style="gap:8px;align-items:center">' +
-        '<label for="op-branch-sel"><b>Armă / Structură:</b></label>' +
-        '<select id="op-branch-sel">' +
-          D().BRANCHES.map(function (b) { return '<option value="' + b.id + '"' + (b.id === opState.branch ? ' selected' : '') + '>' + b.icon + ' ' + esc(b.name) + '</option>'; }).join('') +
-        '</select>' +
-      '</div>' +
-      '<div class="row wrap-row" style="gap:6px;align-items:center">' +
-        (guideHidden ? '<button type="button" class="mini-btn" id="op-qg-show" title="Afișează ghidul rapid de utilizare">📖 Ajutor</button>' : '') +
-        '<span class="op-offline-pill" title="Bază legislativă, Ghiduri, Tipizate și Wizard PV 100% offline">✓ Offline · ' + allOffenses().length + ' articole · ' + (G().CHAPTERS.length || 12) + ' ghiduri · ' + esc(D().UPDATED_AT) + '</span>' +
-      '</div>' +
+    var showBranchFilter = opState.subtab === 'leg' || (opState.subtab === 'proc' && opState.procMode === 'checklist');
+    var branchHtml = showBranchFilter ? '<div class="op-branch-bar op-branch-context">' +
+      '<label for="op-branch-sel"><b>' + (opState.subtab === 'leg' ? 'Filtrează legislația după structură' : 'Filtrează checklist-urile după structură') + '</b>' +
+      '<select id="op-branch-sel">' +
+        D().BRANCHES.map(function (b) { return '<option value="' + b.id + '"' + (b.id === opState.branch ? ' selected' : '') + '>' + b.icon + ' ' + esc(b.name) + '</option>'; }).join('') +
+      '</select></label>' +
+      '<span class="op-offline-pill" title="Conținut disponibil offline">✓ Offline · ' + allOffenses().length + ' articole · ' + (G().CHAPTERS.length || 12) + ' ghiduri</span>' +
+    '</div>' : '';
+
+    var currentSubtabName = ({ leg: 'Legislație', pv: 'Proces-Verbal', proc: 'Ghid & proceduri', verify: 'Verificări', access: 'Acces', admin: 'Administrare' })[opState.subtab] || 'Modul Operativ';
+    var currentDetailName = opState.subtab === 'proc' ? ({ guides: 'Ghiduri', checklist: 'Checklist-uri', quiz: 'Reinstruire' })[opState.procMode] : (opState.subtab === 'pv' ? ({ wizard: 'Generator PV', tipizate: 'Tipizate & modele', activity: 'Activitate' })[opState.pvView] : '');
+    var contextHtml = '<div class="op-context" aria-label="Poziția curentă în Modulul Operativ">' +
+      '<div class="op-breadcrumb"><span>Operativ</span><span class="op-crumb-sep">›</span><strong>' + esc(currentSubtabName) + '</strong>' +
+      (currentDetailName ? '<span class="op-crumb-sep">›</span><span aria-current="page">' + esc(currentDetailName) + '</span>' : '') + '</div>' +
+      '<div class="op-context-meta"><span class="op-offline-pill">✓ Conținut offline</span>' +
+      (guideHidden ? '<button type="button" class="mini-btn" id="op-qg-show">📖 Ajutor</button>' : '') + '</div>' +
     '</div>';
 
-    var guideHtml = (window.OperativeActivity && OperativeActivity.renderQuickGuideBanner) ? OperativeActivity.renderQuickGuideBanner() : '';
+    var guideHtml = (opState.subtab === 'leg' && window.OperativeActivity && OperativeActivity.renderQuickGuideBanner) ? OperativeActivity.renderQuickGuideBanner() : '';
 
     var subtabsHtml = '<div class="cs-tabs op-subtabs">' +
       '<button type="button" class="cs-tab' + (opState.subtab === 'leg' ? ' on' : '') + '" data-st="leg">⚖️ Legislație</button>' +
@@ -1231,7 +1236,7 @@
     else if (opState.subtab === 'admin' && isAdm) bodyHtml = OperativeAdmin.renderAdminTabHtml();
     else bodyHtml = renderAccessTab(acc);
 
-    host.innerHTML = branchHtml + guideHtml + subtabsHtml + '<div class="op-body">' + bodyHtml + '</div>';
+    host.innerHTML = contextHtml + branchHtml + guideHtml + subtabsHtml + '<div class="op-body">' + bodyHtml + '</div>';
     bindOperativeEvents(host);
     if (opState.subtab === 'admin' && isAdm && OperativeAdmin.loadAdminData) {
       OperativeAdmin.loadAdminData();
@@ -1837,16 +1842,14 @@
         }
         return true;
       });
-      var catBar = '<div class="op-cat-chips">' +
+      var catBar = '<div class="op-guide-filters"><label for="op-guide-cat">Categorie</label><select id="op-guide-cat">' +
         (gd.GUIDE_CATS || []).map(function (c) {
           var cnt = c.id === 'all' ? branchChapters.length : branchChapters.filter(function (x) { return x.cat === c.id; }).length;
-          return '<button type="button" class="op-cat-chip' + (opState.guideCat === c.id ? ' on' : '') + '" data-gcat="' + esc(c.id) + '">' +
-            c.icon + ' ' + esc(c.name) + ' <small>' + cnt + '</small></button>';
-        }).join('') +
-      '</div>';
+          return '<option value="' + esc(c.id) + '"' + (opState.guideCat === c.id ? ' selected' : '') + '>' + c.icon + ' ' + esc(c.name) + ' (' + cnt + ')</option>';
+        }).join('') + '</select></div>';
 
       var cardsHtml = filtered.length ? filtered.map(function (ch, idx) {
-        var isOpen = opState.openGuideId ? (opState.openGuideId === ch.id) : (idx < 2 || !!gq);
+        var isOpen = opState.openGuideId === ch.id;
         var tblHtml = ch.table ? (
           '<div class="op-g-tbl-wrap"><table class="op-g-table">' +
             '<thead><tr>' + ch.table.headers.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead>' +
@@ -2080,7 +2083,7 @@
 
     // Sub-nav intern Proces-Verbal (Wizard / Tipizate / Activitate) + Cross-links
     host.querySelectorAll('[data-pv-view]').forEach(function (b) {
-      b.onclick = function () { stopCamera(); opState.pvView = b.dataset.pvView; saveUiSess(); renderOperative(); };
+      b.onclick = function () { stopCamera(); opState.pvView = b.dataset.pvView; saveUiSess(); pushOperativeHistory(); renderOperative(); };
     });
     var gLeg = $('pv-goto-leg');
     if (gLeg) gLeg.onclick = function () { opState.subtab = 'leg'; saveUiSess(); renderOperative(); };
@@ -2089,7 +2092,7 @@
 
     // Ghid & Proceduri: sub-bar + căutare + categorii + cross-links + checklist + quiz
     host.querySelectorAll('[data-proc-mode]').forEach(function (b) {
-      b.onclick = function () { opState.procMode = b.dataset.procMode; saveUiSess(); renderOperative(); };
+      b.onclick = function () { opState.procMode = b.dataset.procMode; opState.openGuideId = null; saveUiSess(); pushOperativeHistory(); renderOperative(); };
     });
     var gsrch = $('op-g-search');
     if (gsrch) gsrch.oninput = function () {
@@ -2099,11 +2102,10 @@
       var g2 = $('op-g-search');
       if (g2) { g2.focus(); try { g2.setSelectionRange(pos, pos); } catch (e) {} }
     };
-    host.querySelectorAll('[data-gcat]').forEach(function (b) {
-      b.onclick = function () { opState.guideCat = b.dataset.gcat; opState.openGuideId = null; renderOperative(); };
-    });
+    var guideCatSelect = $('op-guide-cat');
+    if (guideCatSelect) guideCatSelect.onchange = function () { opState.guideCat = guideCatSelect.value; opState.openGuideId = null; pushOperativeHistory(); renderOperative(); };
     var gbranch = $('op-guide-branch');
-    if (gbranch) gbranch.onchange = function () { opState.guideBranch = gbranch.value; opState.guideCat = 'all'; opState.guideQuery = ''; opState.openGuideId = null; saveUiSess(); renderOperative(); };
+    if (gbranch) gbranch.onchange = function () { opState.guideBranch = gbranch.value; opState.guideCat = 'all'; opState.guideQuery = ''; opState.openGuideId = null; saveUiSess(); pushOperativeHistory(); renderOperative(); };
     var grst = $('op-g-reset');
     if (grst) grst.onclick = function () { opState.guideCat = 'all'; opState.guideQuery = ''; opState.guideBranch = ''; renderOperative(); };
     host.querySelectorAll('[data-gact-ch]').forEach(function (b) {
@@ -2542,6 +2544,26 @@
     renderOperative();
   }
 
+  function pushOperativeHistory() {
+    if (typeof window.pushAppHistory === 'function') window.pushAppHistory({ ptView: 'operativ', opSubtab: opState.subtab, opState: getHistoryState() });
+  }
+  function getHistoryState() {
+    return { opSubtab: opState.subtab, opPvView: opState.pvView, opProcMode: opState.procMode, opGuideBranch: opState.guideBranch, opGuideCat: opState.guideCat, opGuideId: opState.openGuideId, opBranch: opState.branch, opVerCat: opState.verCat };
+  }
+  function restoreHistoryState(st) {
+    if (!st) return;
+    var source = st.opState || st;
+    var n = normalizeSubtab(source.opSubtab || st.opSubtab || 'leg', source.opPvView || 'wizard');
+    opState.subtab = n.subtab; opState.pvView = n.pvView;
+    if (source.opProcMode) opState.procMode = source.opProcMode;
+    if (source.opGuideBranch !== undefined) opState.guideBranch = source.opGuideBranch;
+    if (source.opGuideCat) opState.guideCat = source.opGuideCat;
+    if (source.opGuideId !== undefined) opState.openGuideId = source.opGuideId;
+    if (source.opBranch) opState.branch = source.opBranch;
+    if (source.opVerCat) opState.verCat = source.opVerCat;
+    saveUiSess(); renderOperative();
+  }
+
   function setSubtab(st, fromPop) {
     if (!st) return;
     stopCamera();
@@ -2550,7 +2572,7 @@
     opState.pvView = n.pvView;
     saveUiSess();
     if (!fromPop && typeof window.pushAppHistory === 'function') {
-      window.pushAppHistory({ ptView: 'operativ', opSubtab: n.subtab });
+      window.pushAppHistory({ ptView: 'operativ', opSubtab: n.subtab, opState: getHistoryState() });
     }
     renderOperative();
   }
@@ -2574,6 +2596,8 @@
     openGuideChapter: openGuideChapter,
     setSubtab: setSubtab,
     getSubtab: function () { return opState.subtab; },
+    getHistoryState: getHistoryState,
+    restoreHistoryState: restoreHistoryState,
     resetToFirstTab: resetToFirstTab
   };
 
