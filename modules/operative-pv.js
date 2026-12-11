@@ -709,7 +709,7 @@
         '<p><b>Plată amendă:</b> Contravenientul poate achita în <b>15 zile</b> jumătate din minimul prevăzut de lege (<b>' + fld((tot.totalHalf15 > 0 && p.commitHalf15) ? (tot.totalHalf15 + ' lei') : '', '.......... lei', blank, '', false) + '</b>) prin ghișeul.ro / Trezorerie cont ' + fld(p.treasuryAccount, '........................', blank, 'Cont Trezorerie', mk) + '.</p>' +
         '<p><b>Alte mențiuni / Obiecțiuni contravenient:</b> ' + fld(p.objections, '......................................................................', blank, 'Obiecțiuni / „Nu are obiecțiuni”', mk) + '</p>' +
         '<p>Contravenientul ' + (blank ? 'nu este de față / refuză / nu poate să semneze' : (p.absentOrRefuses ? ('<b>' + esc(p.absentReason) + '</b>') : '<s>nu este de față / refuză / nu poate să semneze</s>')) +
-          (p.hasAudioVideoProof
+          (p.hasAudioVideoProof && p.absentReason !== 'nu este de față'
             ? ', refuzul/imposibilitatea de semnare este înregistrată audio-video conform OG 2/2001 art. 19 alin. (4)'
             : ', fapt atestat de martorul ' + fld((p.absentOrRefuses && p.hasWitness) ? p.witName : '', '........................', blank, (p.absentOrRefuses && p.hasWitness) ? 'Martor asistent' : '', mk) +
               ', dom. ' + fld((p.absentOrRefuses && p.hasWitness) ? (p.witCity + ' ' + p.witStr) : '', '........................', blank, '', false) +
@@ -947,7 +947,7 @@
     if (p.minorStatus === 'under14') errs.push('⛔ STOP: Contravenientul are SUB 14 ANI — nu răspunde contravențional (OG 2/2001 art. 11 alin. 2)!');
     if (!p.items.length) errs.push('Nu ai adăugat nicio faptă contravențională în Pasul 3.');
     if (!p.actDate.trim()) errs.push('Lipsește data săvârșirii faptei (art. 17 — nulitate absolută!).');
-    if (p.absentOrRefuses && !p.hasWitness && !p.hasAudioVideoProof && !p.noWitnessReason.trim()) {
+    if (p.absentOrRefuses && !p.hasWitness && !(p.hasAudioVideoProof && p.absentReason !== 'nu este de față') && !p.noWitnessReason.trim()) {
       errs.push('Contravenientul refuză / lipsește și nu ai martor: trebuie completat obligatoriu motivul lipsei martorului (art. 19)!');
     }
     return errs;
@@ -1707,7 +1707,7 @@
                   '</select></label>' +
                   '<label class="chk" style="align-self:end"><input type="checkbox" data-pv-chk="hasWitness"' + (p.hasWitness ? ' checked' : '') + ' /> Există martor asistent (altul decât agentul)</label>' +
                 '</div>' +
-                '<label class="chk" style="margin-top:8px"><input type="checkbox" data-pv-chk="hasAudioVideoProof"' + (p.hasAudioVideoProof ? ' checked' : '') + ' /> Refuzul / imposibilitatea de a semna este înregistrată audio-video (OG 2/2001 art. 19 alin. 4)</label>' +
+                (p.absentReason !== 'nu este de față' ? '<label class="chk" style="margin-top:8px"><input type="checkbox" data-pv-chk="hasAudioVideoProof"' + (p.hasAudioVideoProof ? ' checked' : '') + ' /> Refuzul / imposibilitatea de a semna este înregistrată audio-video (OG 2/2001 art. 19 alin. 4)</label>' : '<div class="op-alert warn">Pentru persoana care nu este de față, excepția audio-video de la art. 19 alin. (4) nu înlocuiește confirmarea prevăzută de alin. (1)–(3).</div>') +
                 (p.hasWitness
                   ? '<div class="op-form-grid" style="margin-top:6px">' +
                       '<label class="full">Nume și prenume martor <input type="text" data-pv="witName" value="' + esc(p.witName) + '" /></label>' +
