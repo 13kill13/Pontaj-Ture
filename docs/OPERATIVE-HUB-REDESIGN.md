@@ -83,73 +83,6 @@ Validările trebuie să diferențieze nulitatea expres prevăzută de lege, ceri
 - Datele personale din PV rămân locale și nu intră în sincronizarea cloud decât dacă există o funcție separată, explicită și aprobată.
 
 
-## 8. UX — reguli de interacțiune și navigare (11.12.2026)
-
-### Principii inspirate de JAC
-- Intrare simplă, fără panouri concurente și fără filtre redundante.
-- Bibliotecă legislativă organizată pe domenii → acte → articole/fișe, cu căutare persistentă și rezultate clare.
-- Ghiduri vizuale tematice, spețe și documente asociate fiecărui capitol.
-- Catalogul de formulare separat de ghiduri și de generatorul de PV.
-- Offline-first, favorite și acces rapid, fără a încărca ecranul inițial cu toate funcțiile simultan.
-
-### Reguli UI
-- Breadcrumb permanent: `Operativ → Ghid & proceduri → Ghiduri` (sau ruta reală), plus evidențiere vizibilă a tabului și subtabului activ.
-- Selectorul general de armă/structură nu apare peste tot. Legislația și checklist-urile au propriul filtru contextual; Ghidurile au un singur selector propriu. Generatorul PV cere selectarea explicită a structurii/modelului.
-- În Ghiduri, categoriile se aleg dintr-un dropdown compact; toate capitolele sunt închise implicit. Se deschide un singur ghid la un moment dat.
-- Ajutorul rapid nu ocupă permanent ecranul; apare numai în contextul potrivit și poate fi deschis la cerere.
-- Câmpurile dependente apar doar după alegerea contextului care le justifică.
-- Căutarea nu resetează accidental categoria, structura sau poziția utilizatorului.
-- Interfața trebuie să fie aerisită pe telefon și desktop, cu spațiere consecventă, ierarhie tipografică și fără chips-uri/controale duplicate când un dropdown este suficient.
-
-### Istoric și butonul Back
-- Fiecare navigare internă relevantă salvează submodulul, modulul secundar, filtrul, ghidul deschis și poziția de scroll.
-- `popstate` reface starea anterioară fără a trimite utilizatorul la începutul secțiunii.
-- Trecerea între secțiunile principale salvează și ea poziția curentă înainte de schimbare.
-- La revenire, starea de lucru (inclusiv filtrul selectat și ghidul deschis) trebuie să fie identică cu cea dinaintea navigării.
-
-## 9. Starea actuală a modelelor PV — 11.12.2026
-
-**Niciun model din generator nu este marcat ca formular oficial curent verificat.** Acesta este un blocaj intenționat, nu o lipsă de funcționalitate ascunsă:
-- IGPF: există un PDF în arhiva proiectului, dar emitentul, versiunea și concordanța cu formularul aflat în vigoare nu au fost confirmate.
-- Rutier: Ordinul MAI nr. 125/2018 indică Anexa 1 și Anexa 2; macheta din aplicație nu este facsimilul acestor anexe.
-- Silvic: modelul legal este identificat în Legea nr. 171/2010, art. 42 alin. (1)-(2), Anexa nr. 1; forma consolidată din Portalul Legislativ este valabilă din 12.01.2025. Art. 42 alin. (1) prevede 3 exemplare. Anexa nr. 2 este înștiințarea de plată, iar Anexa nr. 3 este formularul separat de reținere/confiscare/dare în custodie (4 exemplare). Sursa: https://legislatie.just.ro/Public/DetaliiDocument/293248. Totuși, facsimilul tipizat folosit efectiv nu a fost încă comparat vizual, deci generatorul rămâne blocat.
-- OP, IGJR, IGSU și General: structurile curente sunt machete orientative, nu formulare oficiale verificate.
-
-Consecințe în aplicație:
-- Nu se mai selectează automat IGPF pentru un PV nou.
-- Utilizatorul trebuie să selecteze explicit structura/modelul înainte de completarea rubricilor.
-- În etapa finală, aplicația nu afișează macheta ca document PV și nu permite tipărirea/exportul până la verificarea facsimilului oficial curent.
-- Un model poate fi deblocat numai dacă are sursa oficială exactă, URL/fișier, emitent, act/anexă, versiune/data verificării și comparație de fidelitate completată. Flagul tehnic singur nu este suficient pentru review.
-
-## 10. Extinderea ghidurilor și verificarea conținutului (11.12.2026)
-
-Biblioteca ajunge la **15 capitole tematice**. Au fost adăugate trei ghiduri noi:
-- droguri și produse psihoactive — diferențierea Legii 143/2000 de Legea 194/2011, probe și încadrare;
-- drone/UAS — categorii de operațiuni, zone geografice, identificare și documentare;
-- câini periculoși/agresivi și protecția animalelor — OUG 55/2002 și Legea 205/2004.
-
-Fiecare capitol are metadate `reviewStatus`, `lastVerifiedAt` și `sourceUrls`. În interfață, capitolele sunt marcate ca „schiță nevalidată”, „în verificare legislativă” sau „verificat parțial”. Niciunul nu este declarat integral verificat în această etapă.
-
-### Corecții punctuale deja efectuate
-- OG 2/2001: CNP-ul persoanelor cărora li s-a atribuit este mențiune a cărei lipsă atrage nulitatea prevăzută de art. 17; nu mai este trecut la nulitate relativă.
-- OG 2/2001 art. 19: excepția audio-video de la alin. (4) privește refuzul/imposibilitatea de semnare, nu simpla absență.
-- OG 2/2001 art. 25: pentru absență sau refuz de primire fără înregistrare audio-video, termenul special din alin. (1^2) este de cel mult două luni de la încheierea PV; refuzul de primire înregistrat audio-video, cu persoana prezentă, se consideră comunicare pe loc conform alin. (1^1).
-- OG 2/2001 art. 28: regula generală a jumătății din minim nu se mai descrie ca universală; este menționată excepția introdusă pentru anumite contravenții din domeniul construcțiilor/urbanismului și necesitatea verificării legii speciale.
-- Rutier: eliminată referința la „Anexa 1A HG 1391/2006” ca model de PV; este indicat Ordinul MAI nr. 125/2018 și anexele 1–2. Sumele fixe pentru punctul-amendă nu mai sunt hardcodate în ghid.
-- Accidente: nu se mai afirmă că orice durere sau zgârietură declarată este automat infracțiune; se verifică elementele art. 196 CP și condițiile legale.
-- Pirotehnice: actualizate regulile după Legea 92/2025 și OUG 90/2025, inclusiv regimul F1 și excepțiile limitate P1. Transportul/transferul trebuie verificat și în raport cu HP nr. 50/2026.
-- Silvic: modelul legal din Legea nr. 171/2010, art. 42 și Anexa 1 este identificat; sunt separate Anexa 2 (înștiințare de plată) și Anexa 3 (reținere/confiscare/custodie). Numărul de 3 exemplare pentru PV și 4 pentru formularul distinct din Anexa 3 este preluat din lege, nu presupus. Facsimilul folosit efectiv nu a fost încă comparat, deci tipărirea rămâne blocată.
-
-Aceste corecții sunt parțiale. Restul capitolelor rămân marcate „în verificare legislativă” până la auditul complet al tuturor trimiterilor și regulilor.
-
-## 10. Criterii UX suplimentare de acceptare
-
-- În Ghid & proceduri există un singur selector de armă/structură.
-- Breadcrumb-ul arată exact poziția curentă, iar elementul selectat este evident.
-- Back revine la submodulul și poziția de scroll anterioare.
-- Ecranul inițial nu deschide automat ghiduri multiple și nu afișează ajutorul complet pe toate submodulele.
-- Niciun formular PV neverificat nu poate fi tipărit sau confundat cu un formular oficial.
-
 ## 4. Constatări juridice inițiale (nu reprezintă audit complet)
 
 ### OG nr. 2/2001
@@ -217,3 +150,70 @@ Nicio migrare nu se aplică proiectului Supabase de producție fără aprobarea 
 - Previzualizarea A4 încape pe telefon, are zoom, iar PDF-ul tipărit rămâne la dimensiunea corectă.
 - Cererile de export calendar nu oferă acces la datele neaprobate sau la întregul cont.
 - Build-ul și toate testele trec; nicio schimbare nu este publicată automat pe aplicația gratuită fără review.
+## 8. UX — reguli de interacțiune și navigare (11.12.2026)
+
+### Principii inspirate de JAC
+- Intrare simplă, fără panouri concurente și fără filtre redundante.
+- Bibliotecă legislativă organizată pe domenii → acte → articole/fișe, cu căutare persistentă și rezultate clare.
+- Ghiduri vizuale tematice, spețe și documente asociate fiecărui capitol.
+- Catalogul de formulare separat de ghiduri și de generatorul de PV.
+- Offline-first, favorite și acces rapid, fără a încărca ecranul inițial cu toate funcțiile simultan.
+
+### Reguli UI
+- Breadcrumb permanent: `Operativ → Ghid & proceduri → Ghiduri` (sau ruta reală), plus evidențiere vizibilă a tabului și subtabului activ.
+- Selectorul general de armă/structură nu apare peste tot. Legislația și checklist-urile au propriul filtru contextual; Ghidurile au un singur selector propriu. Generatorul PV cere selectarea explicită a structurii/modelului.
+- În Ghiduri, categoriile se aleg dintr-un dropdown compact; toate capitolele sunt închise implicit. Se deschide un singur ghid la un moment dat.
+- Ajutorul rapid nu ocupă permanent ecranul; apare numai în contextul potrivit și poate fi deschis la cerere.
+- Câmpurile dependente apar doar după alegerea contextului care le justifică.
+- Căutarea nu resetează accidental categoria, structura sau poziția utilizatorului.
+- Interfața trebuie să fie aerisită pe telefon și desktop, cu spațiere consecventă, ierarhie tipografică și fără chips-uri/controale duplicate când un dropdown este suficient.
+
+### Istoric și butonul Back
+- Fiecare navigare internă relevantă salvează submodulul, modulul secundar, filtrul, ghidul deschis și poziția de scroll.
+- `popstate` reface starea anterioară fără a trimite utilizatorul la începutul secțiunii.
+- Trecerea între secțiunile principale salvează și ea poziția curentă înainte de schimbare.
+- La revenire, starea de lucru (inclusiv filtrul selectat și ghidul deschis) trebuie să fie identică cu cea dinaintea navigării.
+
+## 9. Starea actuală a modelelor PV — 11.12.2026
+
+**Niciun model din generator nu este marcat ca formular oficial curent verificat.** Acesta este un blocaj intenționat, nu o lipsă de funcționalitate ascunsă:
+- IGPF: există un PDF în arhiva proiectului, dar emitentul, versiunea și concordanța cu formularul aflat în vigoare nu au fost confirmate.
+- Rutier: Ordinul MAI nr. 125/2018 indică Anexa 1 și Anexa 2; macheta din aplicație nu este facsimilul acestor anexe.
+- Silvic: modelul legal este identificat în Legea nr. 171/2010, art. 42 alin. (1)-(2), Anexa nr. 1; forma consolidată din Portalul Legislativ este valabilă din 12.01.2025. Art. 42 alin. (1) prevede 3 exemplare. Anexa nr. 2 este înștiințarea de plată, iar Anexa nr. 3 este formularul separat de reținere/confiscare/dare în custodie (4 exemplare). Sursa: https://legislatie.just.ro/Public/DetaliiDocument/293248. Totuși, facsimilul tipizat folosit efectiv nu a fost încă comparat vizual, deci generatorul rămâne blocat.
+- OP, IGJR, IGSU și General: structurile curente sunt machete orientative, nu formulare oficiale verificate.
+
+Consecințe în aplicație:
+- Nu se mai selectează automat IGPF pentru un PV nou.
+- Utilizatorul trebuie să selecteze explicit structura/modelul înainte de completarea rubricilor.
+- În etapa finală, aplicația nu afișează macheta ca document PV și nu permite tipărirea/exportul până la verificarea facsimilului oficial curent.
+- Un model poate fi deblocat numai dacă are sursa oficială exactă, URL/fișier, emitent, act/anexă, versiune/data verificării și comparație de fidelitate completată. Flagul tehnic singur nu este suficient pentru review.
+
+## 10. Extinderea ghidurilor și verificarea conținutului (11.12.2026)
+
+Biblioteca ajunge la **15 capitole tematice**. Au fost adăugate trei ghiduri noi:
+- droguri și produse psihoactive — diferențierea Legii 143/2000 de Legea 194/2011, probe și încadrare;
+- drone/UAS — categorii de operațiuni, zone geografice, identificare și documentare;
+- câini periculoși/agresivi și protecția animalelor — OUG 55/2002 și Legea 205/2004.
+
+Fiecare capitol are metadate `reviewStatus`, `lastVerifiedAt` și `sourceUrls`. În interfață, capitolele sunt marcate ca „schiță nevalidată”, „în verificare legislativă” sau „verificat parțial”. Niciunul nu este declarat integral verificat în această etapă.
+
+### Corecții punctuale deja efectuate
+- OG 2/2001: CNP-ul persoanelor cărora li s-a atribuit este mențiune a cărei lipsă atrage nulitatea prevăzută de art. 17; nu mai este trecut la nulitate relativă.
+- OG 2/2001 art. 19: excepția audio-video de la alin. (4) privește refuzul/imposibilitatea de semnare, nu simpla absență.
+- OG 2/2001 art. 25: pentru absență sau refuz de primire fără înregistrare audio-video, termenul special din alin. (1^2) este de cel mult două luni de la încheierea PV; refuzul de primire înregistrat audio-video, cu persoana prezentă, se consideră comunicare pe loc conform alin. (1^1).
+- OG 2/2001 art. 28: regula generală a jumătății din minim nu se mai descrie ca universală; este menționată excepția introdusă pentru anumite contravenții din domeniul construcțiilor/urbanismului și necesitatea verificării legii speciale.
+- Rutier: eliminată referința la „Anexa 1A HG 1391/2006” ca model de PV; este indicat Ordinul MAI nr. 125/2018 și anexele 1–2. Sumele fixe pentru punctul-amendă nu mai sunt hardcodate în ghid.
+- Accidente: nu se mai afirmă că orice durere sau zgârietură declarată este automat infracțiune; se verifică elementele art. 196 CP și condițiile legale.
+- Pirotehnice: actualizate regulile după Legea 92/2025 și OUG 90/2025, inclusiv regimul F1 și excepțiile limitate P1. Transportul/transferul trebuie verificat și în raport cu HP nr. 50/2026.
+- Silvic: modelul legal din Legea nr. 171/2010, art. 42 și Anexa 1 este identificat; sunt separate Anexa 2 (înștiințare de plată) și Anexa 3 (reținere/confiscare/custodie). Numărul de 3 exemplare pentru PV și 4 pentru formularul distinct din Anexa 3 este preluat din lege, nu presupus. Facsimilul folosit efectiv nu a fost încă comparat, deci tipărirea rămâne blocată.
+
+Aceste corecții sunt parțiale. Restul capitolelor rămân marcate „în verificare legislativă” până la auditul complet al tuturor trimiterilor și regulilor.
+
+## 11. Criterii UX suplimentare de acceptare
+
+- În Ghid & proceduri există un singur selector de armă/structură.
+- Breadcrumb-ul arată exact poziția curentă, iar elementul selectat este evident.
+- Back revine la submodulul și poziția de scroll anterioare.
+- Ecranul inițial nu deschide automat ghiduri multiple și nu afișează ajutorul complet pe toate submodulele.
+- Niciun formular PV neverificat nu poate fi tipărit sau confundat cu un formular oficial.
+
