@@ -108,6 +108,12 @@ assert.ok(Data.PV_MODELS && Data.PV_MODELS.igpf && Data.PV_MODELS.rutiera && Dat
 assert.strictEqual(Data.PV_MODELS.silvic.hasSilvicBlock, true, 'Silvic PV model must have hasSilvicBlock');
 assert.strictEqual(Data.PV_MODELS.rutiera.hasRadarBlock, true, 'Rutiera PV model must have hasRadarBlock');
 assert.ok(Data.PV_MODELS.rutiera.name.includes('125/2018'), 'Rutiera model must point to Ordinul MAI 125/2018');
+Object.keys(Data.PV_MODELS).forEach(function (id) {
+  const model = Data.PV_MODELS[id];
+  assert.strictEqual(model.formVerifiedCurrent, false, 'Do not mark an unverified PV form as official/current: ' + id);
+  assert.ok(model.formStatus && model.formStatus.length > 30, 'Every PV form must explain its verification status: ' + id);
+});
+assert.ok(!Data.PV_MODELS.igpf.name.includes('PDF oficial'), 'IGPF archived PDF must not be presented as current official form without verification');
 assert.strictEqual(Data.PV_MODELS.op.hasOpBlock, true, 'OP PV model must have hasOpBlock');
 assert.strictEqual(Data.PV_MODELS.igjr.hasIgjrBlock, true, 'IGJR PV model must have hasIgjrBlock');
 assert.strictEqual(Data.PV_MODELS.igsu.hasIsuBlock, true, 'IGSU PV model must have hasIsuBlock');
@@ -124,6 +130,11 @@ assert.ok(pvUiSource.includes('data-ver-cat'), 'Verifier hub must expose categor
 assert.ok(pvUiSource.includes('data-pv-zoom'), 'PV preview must expose zoom controls');
 assert.ok(pvUiSource.includes('hasAudioVideoProof'), 'PV validation must support the audio-video exception in OG 2/2001 art. 19(4)');
 assert.ok(!pvUiSource.includes('Anexa 1A HG 1391/2006'), 'Do not label the current road PV with the superseded form reference');
+assert.ok(pvUiSource.includes('formularul oficial curent nu a fost verificat'), 'Printing must be blocked until a current official facsimile is verified');
+assert.ok(pvUiSource.includes('Nu generăm și nu tipărim o machetă în locul formularului oficial'), 'Unverified forms must not be shown as generated PV documents');
+assert.ok(pvUiSource.includes('op-guide-cat') && pvUiSource.includes('op-context'), 'Guides must use one branch selector, compact category dropdown and current-location breadcrumb');
+const uxSource = require('fs').readFileSync(require('path').join(__dirname, '../modules/ux.js'), 'utf8');
+assert.ok(uxSource.includes('scrollY') && uxSource.includes('restoreHistoryState'), 'Back navigation must restore the prior scroll position and inner Operativ state');
 Data.VERIFIERS.forEach(function (v) {
   assert.ok(v.url.startsWith('https://'), 'Verifier URL must be https: ' + v.name);
 });
