@@ -217,3 +217,29 @@ Aceste corecții sunt parțiale. Restul capitolelor rămân marcate „în verif
 - Ecranul inițial nu deschide automat ghiduri multiple și nu afișează ajutorul complet pe toate submodulele.
 - Niciun formular PV neverificat nu poate fi tipărit sau confundat cu un formular oficial.
 
+## 12. Comparare vizuală PV — „Glisează pentru dezvăluire” (11.12.2026)
+
+Se adaugă în specificație interacțiunea de tip **Slide to reveal**, observată în JAC, adaptată pentru Pontaj Ture. Scopul este compararea vizuală, în aceeași previzualizare, a formularului necompletat cu cel completat.
+
+### Comportament
+- Un singur control glisant orizontal, cu etichete clare „Necompletat” și „Completat”; utilizatorul trage mânerul pentru a dezvălui progresiv stratul completat peste formularul gol (sau invers, în funcție de poziția mânerului).
+- Ambele straturi folosesc același facsimil oficial verificat, aceeași dimensiune A4, aceeași scară, paginare și poziționare. Nu se compară două machete aproximative.
+- Controlul este disponibil numai după ce formularul și versiunea sa curentă au fost verificate și facsimilul 1:1 este integrat. Cât timp modelele PV sunt neverificate, funcția rămâne indisponibilă; nu se generează un document fictiv pentru a demonstra efectul.
+- Pentru formulare cu mai multe pagini/exemplare, glisorul sincronizează aceeași poziție de dezvăluire pe toate paginile și exemplarele. Nu schimbă ordinea, numărul sau conținutul acestora.
+- Pe telefon, controlul trebuie să aibă zonă tactilă generoasă, să nu declanșeze scroll orizontal al paginii și să păstreze proporțiile A4. Pe desktop funcționează cu mouse și tastatură.
+- Controlul are alternativă accesibilă: input range cu etichetă, valoare anunțată și taste săgeți; etichetele de stare rămân vizibile. Respectă preferința reduced-motion.
+- Dacă JavaScript sau gestul tactil nu funcționează, rămân disponibile două vizualizări statice separate: „Necompletat” și „Completat”.
+
+### Separarea strictă a acțiunilor
+- Glisarea este exclusiv o funcție de previzualizare/comparare. Nu semnează, nu certifică, nu validează juridic, nu salvează, nu transmite, nu tipărește și nu modifică datele PV.
+- Salvarea ciornei, validarea tehnică, exportul și tipărirea rămân acțiuni separate, explicite și cu propriile confirmări/condiții.
+- Datele personale din stratul completat nu sunt trimise în cloud pentru funcția de comparare; se utilizează datele deja prezente în fluxul local de lucru.
+- Glisorul nu modifică PDF-ul rezultat și nu afectează pozițiile tipărite; exportul folosește exclusiv documentul oficial verificat și fluxul de export separat.
+
+### Criterii de acceptare
+1. Mânerul glisorului poate fi mutat continuu între 0% și 100%, fără salturi și fără re-randarea întregului wizard la fiecare mișcare.
+2. Straturile rămân perfect suprapuse la zoom, redimensionare, orientare portret/peisaj și navigarea între pagini.
+3. Poziția glisorului nu este confundată cu starea PV-ului și nu este persistată ca modificare a documentului.
+4. Testează cu formular verificat multi-pagină, cu câmpuri goale și completate, precum și cu valori lungi; nu ascunde accidental rubrici sau semnături.
+5. În starea actuală, în care niciun model nu are facsimilul oficial curent verificat, funcția nu se afișează ca disponibilă.
+
