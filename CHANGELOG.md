@@ -84,3 +84,11 @@ Acest proiect este separat de Pontaj Ture Business (alt repository, alt proiect 
 - Stabilite condițiile de activare, accesibilitatea tactilă/desktop, sincronizarea pe pagini și exemplare și separarea strictă de semnare, validare, salvare, export și tipărire.
 - Funcția rămâne indisponibilă până la verificarea facsimilului oficial curent; nu modifică starea PV-urilor sau datele personale.
 
+### Ghid procedural PV și precompletare contextuală
+- Păstrate markerele roșii pentru rubricile necompletate, independente de modul alb/completat.
+- Pasul 4 include ghid procedural contextual: prezență/semnare/comunicare, plata amenzii și dovada plății, plângerea, reținerea documentelor și confiscarea.
+- Adăugată alegerea canalului de plată; pentru plata electronică prevăzută de lege sunt ascunse câmpurile de depunere a copiei chitanței, conform OG 2/2001 art. 28 alin. (3).
+- Unitatea agentului precompletează destinatarul copiei chitanței, cu suprascriere manuală; schimbarea unității actualizează doar sugestia nealterată.
+- Pentru rutier se poate alege baza teritorială a plângerii conform OUG 195/2002 art. 118 alin. (1); instanța exactă se confirmă, nu se ghicește.
+- Eliminată memorarea instanței și a IBAN-ului în profilul agentului; eliminate IBAN-ul fictiv și data-limită implicită calculată de la data curentă.
+- Creat `docs/PV-PROCEDURAL-GUIDANCE.md` cu schema de reguli condiționale, sursele și lucrurile rămase pentru audit.
