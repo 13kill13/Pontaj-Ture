@@ -54,3 +54,13 @@
    - Pentru mai multe pagini/exemplare, poziția glisorului este sincronizată; se oferă control tactil, mouse, tastatură și alternativă statică.
    - Datele personale rămân în fluxul local existent; funcția nu introduce sincronizare cloud.
 
+12. **Generator PV — markere, ghid procedural și precompletare contextuală:**
+   - Păstrează permanent funcția „scris cu roșu unde e necompletat”; nu o elimina și nu o confunda cu „Slide to reveal”. Markerele sunt independente de modul completat/necompletat și nu marchează câmpuri opționale ca obligatorii.
+   - Ghidul procedural trebuie să explice condițional ce completează agentul, ce rămâne la agent/unitate, ce se înmânează, cui, în ce situație, ce anexă/dovadă se păstrează și ce pași urmează.
+   - Ghidarea se adaptează la structură, faptă/act special, PF/PJ, domiciliu/sediu, locul faptei, prezență/refuz/semnare, martor/audio-video, sancțiune, canal de plată, reținere și confiscare.
+   - Precompletările au sursă identificabilă și rămân editabile. Schimbarea unei surse actualizează doar câmpurile care nu au fost modificate manual; nu suprascrie în tăcere alegerile utilizatorului.
+   - Unitatea pentru transmiterea copiei chitanței poate fi sugerată din unitatea agentului, cu suprascriere manuală. Plata electronică prin sistemele prevăzute de lege trebuie să reflecte excepția OG 2/2001 art. 28 alin. (3), fără a cere copia chitanței.
+   - Nu deduce instanța exactă doar din județ/localitate; pentru rutier oferă opțiunile teritoriale din OUG 195/2002 art. 118 alin. (1), iar numele instanței se confirmă după verificarea competenței.
+   - Nu inventa IBAN, cont, buget beneficiar sau dată-limită. Termenele se raportează la înmânare/comunicare, nu la data creării ciornei. Instanța, IBAN-ul și datele contravenientului nu se memorează ca profil de agent.
+   - Listele de exemplare/predare/arhivare se generează din reguli condiționale cu temei și sursă, nu din presupuneri universale despre trei exemplare, culori sau taloane. Nu se afișează ca instrucțiuni oficiale până la verificarea facsimilului și procedurii.
+   - Specificația detaliată: `docs/PV-PROCEDURAL-GUIDANCE.md`.
