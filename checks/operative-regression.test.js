@@ -9,6 +9,7 @@ const assert = require('assert');
 const Scanners = require('../modules/operative-scanners.js');
 const Data = require('../modules/operative-data.js');
 const Guides = require('../modules/operative-guides.js');
+const Laws = require('../modules/operative-laws.js');
 
 function calcCnp(first12) {
   const w = [2, 7, 9, 1, 4, 6, 3, 5, 8, 2, 7, 9];
@@ -134,6 +135,9 @@ Data.OFFENSES.forEach(function (o) {
 assert.ok(Array.isArray(Data.PROCEDURES) && Data.PROCEDURES.length >= 6, 'Procedures present');
 assert.ok(Array.isArray(Data.VERIFIERS) && Data.VERIFIERS.length >= 10, 'Verifiers present');
 assert.ok(Guides.CHAPTERS.length >= 15, 'Operative guide library must have at least 15 chapters');
+['l143', 'l194', 'l205'].forEach(function (id) {
+  assert.ok(Laws.ACTS.some(function (act) { return act.id === id && /^https:\/\//.test(act.url); }), 'New guide act must have an official source URL: ' + id);
+});
 Guides.CHAPTERS.forEach(function (chapter) {
   assert.ok(['in-review', 'partial', 'draft', 'verified'].includes(chapter.reviewStatus), 'Every guide chapter must declare its review status: ' + chapter.id);
 });
