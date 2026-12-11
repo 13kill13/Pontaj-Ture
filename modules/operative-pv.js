@@ -1455,13 +1455,14 @@
   function renderPvTab() {
     var p = opState.pv;
     var mdl = D().PV_MODELS[p.model] || D().PV_MODELS.igpf;
+    var formVerifiedCurrent = !!(mdl && mdl.formVerifiedCurrent === true && mdl.formSourceUrl && mdl.formVerifiedAt);
     var tot = computePvTotals();
     var steps = [
       [1, '1. Model & Agent'],
       [2, '2. Contravenient / CI'],
       [3, '3. Fapte & Sumă (' + p.items.length + ')'],
       [4, '4. Înainte de semnare'],
-      [5, '5. Generează 3 Exemplare']
+      [5, '5. Previzualizare document']
     ];
     var nav = '<div class="op-wiz-steps">' +
       steps.map(function (st) {
@@ -1782,13 +1783,14 @@
     } else {
       var nullErrs5 = validatePvNullities();
       body = '<div class="op-wiz-card">' +
-        '<h3>Pas 5 · Proces-Verbal generat (Exemplar 1, 2 și 3 + Înștiințare + Dovadă)</h3>' +
+        '<h3>Pas 5 · Previzualizare document</h3>' +
+        (!formVerifiedCurrent ? '<div class="op-alert danger"><b>⛔ Formular oficial neverificat — tipărirea este blocată.</b><p>Structura afișată este o machetă de lucru, nu o reproducere 1:1 a formularului oficial în vigoare. ' + esc(mdl.formStatus || 'Nu există o sursă oficială curentă verificată.') + ' Nu o folosi ca proces-verbal oficial și nu o semna. Tipărirea se activează numai după atașarea sursei oficiale curente, verificarea fiecărui câmp și confirmarea fidelității facsimilului.</p></div>' : '') +
         (!opState.pvBlankMode && nullErrs5.length
           ? '<div class="op-alert warn"><b>Atenție înainte de printare (OG 2/2001 art. 17/19):</b> ' + esc(nullErrs5.join(' · ')) + '</div>'
           : '') +
         '<div class="op-p5-toolbar">' +
-          '<button type="button" class="mini-btn primary" id="pv-print-clean" title="Tipărește curat pe 3 pagini A4, fără etichete roșii sau benzi de ghidaj">🖨️ Printează CURAT (fără markere)</button>' +
-          '<button type="button" class="mini-btn" id="pv-print-marked" title="Tipărește CU marcajele roșii de completare și instrucțiunile de predare pe fiecare exemplar">🖍️ Printează CU markere</button>' +
+          '<button type="button" class="mini-btn primary" id="pv-print-clean"' + (!formVerifiedCurrent ? ' disabled title="Blocat: formularul oficial curent nu a fost verificat"' : ' title="Tipărește facsimilul oficial verificat"') + '>🖨️ Printează CURAT</button>' +
+          '<button type="button" class="mini-btn" id="pv-print-marked"' + (!formVerifiedCurrent ? ' disabled title="Blocat: formularul oficial curent nu a fost verificat"' : ' title="Tipărește facsimilul oficial cu marcaje de lucru"') + '>🖍️ Printează cu markere</button>' +
           '<button type="button" class="mini-btn' + (opState.showMarkers && !opState.pvBlankMode ? ' primary' : '') + '" id="pv-toggle-markers" title="Afișează sau ascunde pe PV ce lipsește (cu roșu) și ce exemplar predai/păstrezi">' + (opState.showMarkers ? '🖍️ Markere roșii: ON' : '🖍️ Markere roșii: OFF') + '</button>' +
           '<button type="button" class="mini-btn' + (opState.pvBlankMode ? ' primary' : '') + '" id="pv-toggle-blank">' + (opState.pvBlankMode ? '✓ Mod completat' : '⬜ Mod alb (necompletat)') + '</button>' +
           '<button type="button" class="mini-btn" id="pv-save-draft" title="Salvează ciorna local în Proces-Verbal → PV în lucru">💾 Salvează „PV în lucru”</button>' +
@@ -2386,6 +2388,11 @@
     if (tbBlank) tbBlank.onclick = function () { opState.pvBlankMode = !opState.pvBlankMode; renderOperative(); };
 
     function openPvPrintWindow(withMarkers) {
+      var mdl = D().PV_MODELS[opState.pv.model];
+      if (!mdl || mdl.formVerifiedCurrent !== true || !mdl.formSourceUrl || !mdl.formVerifiedAt) {
+        uiToast('⛔ Tipărirea este blocată: formularul oficial curent nu a fost verificat și reprodus fidel.', 'err');
+        return false;
+      }
       var html = buildAllExemplarsHtml(opState.pvBlankMode, withMarkers);
       var w = window.open('', '_blank', 'width=900,height=960');
       if (!w) { uiToast('Permite ferestrele pop-up pentru printare PDF.'); return; }
