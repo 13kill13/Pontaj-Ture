@@ -122,7 +122,7 @@
     if (!tpl) return;
     opState.pv = makeFreshPv();
     var p = opState.pv;
-    p.model = tpl.pvModel || 'igpf';
+    p.model = tpl.pvModel || '';
     var mdl = D().PV_MODELS[p.model];
     if (mdl) p.series = mdl.defaultSeries || p.series;
     if (!isBlank && tpl.samplePv) {
@@ -173,11 +173,11 @@
 
   function makeFreshPv() {
     var ag = loadAgent();
-    var mdlId = ag.model || 'igpf';
-    var mdl = (D().PV_MODELS && D().PV_MODELS[mdlId]) || { defaultSeries: 'K' };
+    var mdlId = '';
+    var mdl = { defaultSeries: '' };
     return {
       model: mdlId,
-      series: ag.series || mdl.defaultSeries || 'K',
+      series: ag.series || mdl.defaultSeries || '',
       number: '',
       date: todayRo(),
       time: nowTimeRo(),
@@ -1455,7 +1455,7 @@
   /* ---------- Sub-fila 2: Wizard PV (5 pași + Slider + Scanare CI/MRZ + 3 Exemplare) ---------- */
   function renderPvTab() {
     var p = opState.pv;
-    var mdl = D().PV_MODELS[p.model] || D().PV_MODELS.igpf;
+    var mdl = D().PV_MODELS[p.model] || {};
     var formVerifiedCurrent = !!(mdl && mdl.formVerifiedCurrent === true && mdl.formSourceUrl && mdl.formVerifiedAt);
     var tot = computePvTotals();
     var steps = [
@@ -1467,7 +1467,7 @@
     ];
     var nav = '<div class="op-wiz-steps">' +
       steps.map(function (st) {
-        return '<button type="button" class="op-step-btn' + (opState.pvStep === st[0] ? ' on' : '') + '" data-pv-step="' + st[0] + '">' + esc(st[1]) + '</button>';
+        return '<button type="button" class="op-step-btn' + (opState.pvStep === st[0] ? ' on' : '') + '" data-pv-step="' + st[0] + '"' + (!p.model && st[0] > 1 ? ' disabled' : '') + '>' + esc(st[1]) + '</button>';
       }).join('') +
       '<button type="button" class="mini-btn primary" id="pv-new-btn" title="Începe un Proces-Verbal nou (cu opțiunea de a salva sau șterge PV-ul curent)">➕ PV nou</button>' +
       '<button type="button" class="mini-btn" id="pv-quick-blank"' + (!formVerifiedCurrent ? ' disabled title="Indisponibil: formularul oficial curent nu a fost verificat"' : ' title="Deschide formularul oficial gol"') + '>⬜ Formular alb</button>' +
@@ -1475,7 +1475,9 @@
     '</div>';
 
     var body = '';
-    if (opState.pvStep === 1) {
+    if (!p.model) {
+      body = '<div class="op-wiz-card"><h3>Pas 1 · Alege structura și formularul</h3><p class="hint">Nu selectăm automat o armă sau o structură. Alege explicit contextul pentru care întocmești documentul.</p><label class="full">Armă / structură și tipul de document<select data-pv="model"><option value="">— Selectează —</option>' + Object.keys(D().PV_MODELS).map(function (k) { return '<option value="' + esc(k) + '">' + esc(D().PV_MODELS[k].name) + '</option>'; }).join('') + '</select></label><p class="hint">Alegerea stabilește câmpurile specifice. Formularul oficial poate fi tipărit numai după verificarea facsimilului actual.</p></div>';
+    } else if (opState.pvStep === 1) {
       body = '<div class="op-wiz-card">' +
         '<h3>Pas 1 · Model Proces-Verbal pe armă / tip faptă, Agent constatator & Loc</h3>' +
         '<div class="op-form-grid">' +
@@ -1813,7 +1815,7 @@
 
     var footerNav = '<div class="row wrap-row" style="justify-content:space-between;margin-top:10px">' +
       '<button type="button" class="mini-btn" id="pv-prev-step"' + (opState.pvStep <= 1 ? ' disabled' : '') + '>← Pasul anterior</button>' +
-      '<button type="button" class="mini-btn primary" id="pv-next-step"' + (opState.pvStep >= 5 ? ' style="display:none"' : '') + '>Pasul următor →</button>' +
+      '<button type="button" class="mini-btn primary" id="pv-next-step"' + (opState.pvStep >= 5 ? ' style="display:none"' : (!p.model ? ' disabled' : '')) + '>Pasul următor →</button>' +
     '</div>';
 
     return nav + body + footerNav;
@@ -2284,7 +2286,7 @@
     var pnew = $('pv-new-btn');
     if (pnew) pnew.onclick = function () { startNewPvFlow(); };
     host.querySelectorAll('[data-pv-step]').forEach(function (b) {
-      b.onclick = function () { stopCamera(); opState.pvStep = Number(b.dataset.pvStep); opState.pvBlankMode = false; renderOperative(); };
+      b.onclick = function () { stopCamera(); if (!opState.pv.model && Number(b.dataset.pvStep) > 1) { uiToast('Alege mai întâi structura și formularul.', 'err'); return; } opState.pvStep = Number(b.dataset.pvStep); opState.pvBlankMode = false; renderOperative(); };
     });
     var qb = $('pv-quick-blank');
     if (qb) qb.onclick = function () { stopCamera(); opState.pvBlankMode = true; opState.pvStep = 5; renderOperative(); };
@@ -2293,7 +2295,7 @@
     var ps = $('pv-prev-step');
     if (ps) ps.onclick = function () { stopCamera(); if (opState.pvStep > 1) { opState.pvStep--; renderOperative(); } };
     var ns = $('pv-next-step');
-    if (ns) ns.onclick = function () { stopCamera(); if (opState.pvStep < 5) { opState.pvStep++; renderOperative(); } };
+    if (ns) ns.onclick = function () { stopCamera(); if (!opState.pv.model) { uiToast('Alege mai întâi structura și formularul.', 'err'); return; } if (opState.pvStep < 5) { opState.pvStep++; renderOperative(); } };
 
     // Câmpuri PV
     host.querySelectorAll('[data-pv]').forEach(function (el) {
