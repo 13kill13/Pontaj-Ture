@@ -11,6 +11,10 @@ Acest proiect este separat de Pontaj Ture Business (alt repository, alt proiect 
 - Corecții punctuale OG 2/2001 pentru martorul asistent și comunicarea PV după OUG 84/2024 și OUG 7/2026.
 - Eliminarea referinței depășite la Anexa 1A din HG 1391/2006 pentru modelul rutier; referință la Ordinul MAI 125/2018.
 - Formularele neverificate nu mai sunt prezentate ca reproduceri oficiale.
+- Interfața Operativ a fost reorganizată contextual: breadcrumb cu poziția curentă, filtru de structură afișat doar unde este relevant, un singur selector în Ghiduri și categorii în dropdown.
+- Ghidurile sunt închise implicit, se deschide un singur capitol, iar ajutorul rapid nu mai aglomerează toate submodulele.
+- Navigarea Back reface submodulul, modulul secundar, filtrul/ghidul și poziția de scroll.
+- Generatorul PV nu mai selectează automat IGPF; structura trebuie aleasă explicit. Pentru toate cele 7 machete, tipărirea și etapa de document final sunt blocate până la verificarea facsimilului oficial curent.
 
 ## 2.1 — Studio de calcul, Normă configurabilă și audit complet (09.12.2026)
 
