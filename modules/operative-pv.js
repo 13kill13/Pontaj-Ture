@@ -104,7 +104,7 @@
     quizAnswers: {},
     verQuery: '',
     verCat: _u0.verCat || 'all',
-    pvZoom: Math.max(0.35, Math.min(1, ((window.innerWidth || 900) - 32) / 794)),
+    pvZoom: Number(_u0.pvZoom) || Math.max(0.35, Math.min(1, ((window.innerWidth || 900) - 32) / 794)),
     branch: _u0.branch || 'all',        // implicit toate armele ca să nu pară lacune în legislație
     query: '',
     favOnly: false,
@@ -709,11 +709,11 @@
         '<p><b>Plată amendă:</b> Contravenientul poate achita în <b>15 zile</b> jumătate din minimul prevăzut de lege (<b>' + fld((tot.totalHalf15 > 0 && p.commitHalf15) ? (tot.totalHalf15 + ' lei') : '', '.......... lei', blank, '', false) + '</b>) prin ghișeul.ro / Trezorerie cont ' + fld(p.treasuryAccount, '........................', blank, 'Cont Trezorerie', mk) + '.</p>' +
         '<p><b>Alte mențiuni / Obiecțiuni contravenient:</b> ' + fld(p.objections, '......................................................................', blank, 'Obiecțiuni / „Nu are obiecțiuni”', mk) + '</p>' +
         '<p>Contravenientul ' + (blank ? 'nu este de față / refuză / nu poate să semneze' : (p.absentOrRefuses ? ('<b>' + esc(p.absentReason) + '</b>') : '<s>nu este de față / refuză / nu poate să semneze</s>')) +
-          ', fapt atestat de martorul ' + fld((p.absentOrRefuses && p.hasWitness) ? p.witName : '', '........................', blank, (p.absentOrRefuses && p.hasWitness) ? 'Martor asistent' : '', mk) +
+          (p.hasAudioVideoProof ? ', refuzul/imposibilitatea de semnare este înregistrată audio-video conform OG 2/2001 art. 19 alin. (4)' : ', fapt atestat de martorul ' + fld((p.absentOrRefuses && p.hasWitness) ? p.witName : '', '........................', blank, (p.absentOrRefuses && p.hasWitness) ? 'Martor asistent' : '', mk)) +
           ', dom. ' + fld((p.absentOrRefuses && p.hasWitness) ? (p.witCity + ' ' + p.witStr) : '', '........................', blank, '', false) +
           ', CI ' + fld((p.absentOrRefuses && p.hasWitness) ? p.witIdSeries : '', '..........', blank, '', false) +
           ', CNP ' + cnpBoxesHtml((p.absentOrRefuses && p.hasWitness) ? p.witCnp : '', blank, false, false) + '. ' +
-          'Motiv lipsă martor (art. 19): ' + fld((p.absentOrRefuses && !p.hasWitness) ? p.noWitnessReason : '', '..........................................', blank, (p.absentOrRefuses && !p.hasWitness) ? 'Motiv obiectiv lipsă martor!' : '', mk) + '.</p>' +
+          (p.hasAudioVideoProof ? '' : 'Motiv lipsă martor (art. 19 alin. 3): ' + fld((p.absentOrRefuses && !p.hasWitness) ? p.noWitnessReason : '', '..........................................', blank, (p.absentOrRefuses && !p.hasWitness) ? 'Motiv obiectiv lipsă martor!' : '', mk) + '.') + '</p>' +
         '<p>Împotriva prezentului proces-verbal se poate face plângere în termen de 15 zile la <b>' + fld(p.court, '................................', blank, 'Judecătoria competentă', mk) + '</b>.</p>' +
         '<div class="pv-signs">' +
           '<div><b>Agent constatator (Poliția Rutieră)</b>' + (mk ? '<small class="pv-sign-note">(semnătură obligatorie art. 17)</small>' : '') + '<br><br>_____________________</div>' +
