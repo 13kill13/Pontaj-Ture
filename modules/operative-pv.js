@@ -1783,7 +1783,7 @@
     } else if (!formVerifiedCurrent) {
       body = '<div class="op-wiz-card"><h3>Pas 5 · Formular oficial</h3>' +
         '<div class="op-alert danger"><b>⛔ Nu generăm și nu tipărim o machetă în locul formularului oficial.</b><p>' + esc(mdl.formStatus || 'Sursa oficială curentă și reproducerea 1:1 nu sunt verificate.') + '</p><p>Până la verificarea facsimilului oficial, această etapă rămâne indisponibilă. Poți păstra datele introduse ca proiect de lucru, dar aplicația nu va crea un document care ar putea fi confundat cu un PV valabil.</p></div>' +
-        '<div class="row wrap-row"><button type="button" class="mini-btn primary" id="pv-prev-step">← Revino la datele PV</button></div></div>';
+        '</div>';
     } else {
       var nullErrs5 = validatePvNullities();
       body = '<div class="op-wiz-card">' +
