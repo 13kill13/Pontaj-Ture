@@ -17,18 +17,20 @@
     { id: 'all',     icon: '⚖️', name: 'Toate armele' },
     { id: 'igpf',    icon: '🛂', name: 'Poliția de Frontieră (IGPF)' },
     { id: 'rutiera', icon: '🚔', name: 'Poliția Rutieră (IGPR)' },
-    { id: 'op',      icon: '🛡️', name: 'Ordine Publică (IGPR)' },
-    { id: 'igjr',    icon: '⚔️', name: 'Jandarmeria Română (IGJR)' },
-    { id: 'igsu',    icon: '🚒', name: 'ISU / Pompieri (IGSU)' },
+    { id: 'op',      icon: '🛡️', name: '🛡️ Ordine Publică — machetă orientativă (neoficială)' },
+    { id: 'igjr',    icon: '⚔️', name: '⚔️ Jandarmerie — machetă orientativă (neoficială)' },
+    { id: 'igsu',    icon: '🚒', name: '🚒 ISU — machetă orientativă (neoficială)' },
     { id: 'anp',     icon: '🔒', name: 'ANP / Penitenciare' },
-    { id: 'general', icon: '🏛️', name: 'General / Poliția Locală (OG 2/2001)' }
+    { id: 'general', icon: '🏛️', name: '🏛️ General — machetă orientativă (neoficială)' }
   ];
 
   /* ---------- Modele oficiale de Proces-Verbal pe arme & fapte speciale ---------- */
   var PV_MODELS = {
     igpf: {
       id: 'igpf',
-      name: '🛂 Poliția de Frontieră (IGPF) — model PDF oficial (3 exemplare)',
+      formVerifiedCurrent: false,
+      formStatus: 'Sursă PDF existentă în arhiva proiectului; emitentul, versiunea și concordanța cu formularul aflat în vigoare nu sunt confirmate.',
+      name: '🛂 Poliția de Frontieră (IGPF) — sursă PDF arhivată, neverificată',
       distinctNote: 'Include rubricile specifice IGPF: părinți, reședință/punct de lucru, cetățenie/naționalitate, traducător, confiscare, despăgubiri civile, Înștiințare + Dovadă poștală.',
       headerTop: 'ROMÂNIA\nMINISTERUL AFACERILOR INTERNE\nINSPECTORATUL GENERAL AL POLIȚIEI DE FRONTIERĂ',
       title: 'PROCES-VERBAL',
@@ -59,7 +61,9 @@
     },
     rutiera: {
       id: 'rutiera',
-      name: '🚔 Poliția Rutieră — Ordin MAI 125/2018 (Anexa 1 / Anexa 2)',
+      formVerifiedCurrent: false,
+      formStatus: 'Ordinul MAI nr. 125/2018 indică anexele oficiale 1 și 2; previzualizarea aplicației nu reproduce încă facsimilul anexei.',
+      name: '🚔 Poliția Rutieră — referință Ordin MAI 125/2018 (facsimil neintegrat)',
       distinctNote: 'Referința legală pentru formular este Ordinul MAI nr. 125/2018: Anexa 1 pentru constatare directă sau cu mijloace tehnice și Anexa 2 pentru constatare exclusiv prin mijloace tehnice. Previzualizarea aplicației nu este încă un facsimil oficial.',
       headerTop: 'ROMÂNIA\nMINISTERUL AFACERILOR INTERNE\nINSPECTORATUL GENERAL AL POLIȚIEI ROMÂNE · DIRECȚIA RUTIERĂ',
       title: 'PROCES-VERBAL DE CONSTATARE A CONTRAVENȚIEI (RUTIERĂ)',
@@ -89,7 +93,9 @@
     },
     silvic: {
       id: 'silvic',
-      name: '🌲 Contravenții Silvice / Materiale Lemnoase (Legea 171/2010 — SUMAL 2.0)',
+      formVerifiedCurrent: false,
+      formStatus: 'Nu a fost identificat și verificat facsimilul formularului oficial aplicabil tuturor situațiilor silvice.',
+      name: '🌲 Silvic — machetă orientativă (neoficială)',
       distinctNote: 'Formular distinct pentru fapte silvice (L. 171/2010): cod aviz SUMAL 2.0, specie lemn, sortiment, volum (m³), prejudiciu estimat, confiscare fizică/valorică, reținere vehicul și custode / Ocol Silvic!',
       headerTop: 'ROMÂNIA\nMINISTERUL AFACERILOR INTERNE / GARDA FORESTIERĂ\nPROCES-VERBAL DE CONSTATARE A CONTRAVENȚIILOR SILVICE (LEGEA 171/2010)',
       title: 'PROCES-VERBAL DE CONSTATARE ȘI SANCȚIONARE A CONTRAVENȚIILOR SILVICE',
@@ -119,6 +125,8 @@
     },
     op: {
       id: 'op',
+      formVerifiedCurrent: false,
+      formStatus: 'Nu a fost identificat și verificat un formular oficial curent, unic, aplicabil acestei structuri și situații.',
       name: '🛡️ Ordine Publică (IGPR — Legea 61/1991 / Sesizare 112 & Bodycam)',
       distinctNote: 'Include rubrici specifice Ordine Publică: număr apel / fișă 112, înregistrare BodyCam, persoană vătămată/apelant și măsuri de conducere la sediu.',
       headerTop: 'ROMÂNIA\nMINISTERUL AFACERILOR INTERNE\nINSPECTORATUL GENERAL AL POLIȚIEI ROMÂNE · ORDINE PUBLICĂ',
@@ -148,6 +156,8 @@
     },
     igjr: {
       id: 'igjr',
+      formVerifiedCurrent: false,
+      formStatus: 'Nu a fost identificat și verificat facsimilul formularului oficial curent pentru tipul de faptă și competența agentului.',
       name: '⚔️ Jandarmeria Română (IGJR — Ordine Publică / Competiții Sportive L. 4/2008)',
       distinctNote: 'Include rubrici Jandarmerie: detașament/misiune, manifestare/competiție sportivă și sancțiune complementară interdicție acces stadioane (Legea 4/2008).',
       headerTop: 'ROMÂNIA\nMINISTERUL AFACERILOR INTERNE\nINSPECTORATUL GENERAL AL JANDARMERIEI ROMÂNE',
@@ -176,6 +186,8 @@
     },
     igsu: {
       id: 'igsu',
+      formVerifiedCurrent: false,
+      formStatus: 'Există formulare utilizate în practică, dar nu a fost verificată versiunea oficială curentă și anexa aplicabilă.',
       name: '🚒 ISU / Pompieri (IGSU — Control P.S.I. Legea 307/2006 & HG 537/2007)',
       distinctNote: 'Include rubrici Control P.S.I.: obiectiv controlat, destinație/categorie construcție, deficiențe P.S.I. constatate, termen de remediere și măsura opririi funcționării.',
       headerTop: 'ROMÂNIA\nMINISTERUL AFACERILOR INTERNE\nINSPECTORATUL GENERAL PENTRU SITUAȚII DE URGENȚĂ · INSPECȚIA DE PREVENIRE',
@@ -204,6 +216,8 @@
     },
     general: {
       id: 'general',
+      formVerifiedCurrent: false,
+      formStatus: 'Nu există un formular general universal; modelul diferă în funcție de autoritatea competentă și actul special.',
       name: '🏛️ Model General OG 2/2001 (Poliția Locală / ANP / alte autorități)',
       distinctNote: 'Model cadru OG 2/2001 aplicabil oricărei autorități constatatoare (Poliția Locală, ANP, Garda de Mediu, primării).',
       headerTop: 'ROMÂNIA\nAUTORITATEA / INSTITUȚIA CONSTATATOARE',
