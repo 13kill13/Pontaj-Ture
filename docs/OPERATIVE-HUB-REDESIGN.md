@@ -121,6 +121,27 @@ Consecințe în aplicație:
 - În etapa finală, aplicația nu afișează macheta ca document PV și nu permite tipărirea/exportul până la verificarea facsimilului oficial curent.
 - Un model poate fi deblocat numai dacă are sursa oficială exactă, URL/fișier, emitent, act/anexă, versiune/data verificării și comparație de fidelitate completată. Flagul tehnic singur nu este suficient pentru review.
 
+## 10. Extinderea ghidurilor și verificarea conținutului (11.12.2026)
+
+Biblioteca ajunge la **15 capitole tematice**. Au fost adăugate trei ghiduri noi:
+- droguri și produse psihoactive — diferențierea Legii 143/2000 de Legea 194/2011, probe și încadrare;
+- drone/UAS — categorii de operațiuni, zone geografice, identificare și documentare;
+- câini periculoși/agresivi și protecția animalelor — OUG 55/2002 și Legea 205/2004.
+
+Fiecare capitol are metadate `reviewStatus`, `lastVerifiedAt` și `sourceUrls`. În interfață, capitolele sunt marcate ca „schiță nevalidată”, „în verificare legislativă” sau „verificat parțial”. Niciunul nu este declarat integral verificat în această etapă.
+
+### Corecții punctuale deja efectuate
+- OG 2/2001: CNP-ul persoanelor cărora li s-a atribuit este mențiune a cărei lipsă atrage nulitatea prevăzută de art. 17; nu mai este trecut la nulitate relativă.
+- OG 2/2001 art. 19: excepția audio-video de la alin. (4) privește refuzul/imposibilitatea de semnare, nu simpla absență.
+- OG 2/2001 art. 25: pentru absență sau refuz de primire fără înregistrare audio-video, termenul special din alin. (1^2) este de cel mult două luni de la încheierea PV; refuzul de primire înregistrat audio-video, cu persoana prezentă, se consideră comunicare pe loc conform alin. (1^1).
+- OG 2/2001 art. 28: regula generală a jumătății din minim nu se mai descrie ca universală; este menționată excepția introdusă pentru anumite contravenții din domeniul construcțiilor/urbanismului și necesitatea verificării legii speciale.
+- Rutier: eliminată referința la „Anexa 1A HG 1391/2006” ca model de PV; este indicat Ordinul MAI nr. 125/2018 și anexele 1–2. Sumele fixe pentru punctul-amendă nu mai sunt hardcodate în ghid.
+- Accidente: nu se mai afirmă că orice durere sau zgârietură declarată este automat infracțiune; se verifică elementele art. 196 CP și condițiile legale.
+- Pirotehnice: actualizate regulile după Legea 92/2025 și OUG 90/2025, inclusiv regimul F1 și excepțiile limitate P1. Transportul/transferul trebuie verificat și în raport cu HP nr. 50/2026.
+- Silvic: modelul legal din Legea nr. 171/2010, art. 42 și Anexa 1 este identificat; sunt separate Anexa 2 (înștiințare de plată) și Anexa 3 (reținere/confiscare/custodie). Numărul de 3 exemplare pentru PV și 4 pentru formularul distinct din Anexa 3 este preluat din lege, nu presupus. Facsimilul folosit efectiv nu a fost încă comparat, deci tipărirea rămâne blocată.
+
+Aceste corecții sunt parțiale. Restul capitolelor rămân marcate „în verificare legislativă” până la auditul complet al tuturor trimiterilor și regulilor.
+
 ## 10. Criterii UX suplimentare de acceptare
 
 - În Ghid & proceduri există un singur selector de armă/structură.
