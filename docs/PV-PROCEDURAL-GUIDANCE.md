@@ -128,3 +128,50 @@ Listele se afișează numai după verificarea modelului și a regulilor de circu
 - Ordinul MAI nr. 125/2018 — Monitorul Oficial nr. 1000/2018; Anexele nr. 1 și 2 pentru modelele rutiere.
 
 Orice activare a unui formular rămâne condiționată de confruntarea acestor surse cu forma consolidată în vigoare la data verificării și cu facsimilul efectiv utilizat.
+
+
+## 8. Câmpuri opționale, neaplicabile și rubrici barate
+
+Generatorul trebuie să distingă trei stări, fără a le amesteca:
+
+1. **Obligatoriu** — rezultă din legea aplicabilă și/sau din formularul oficial curent pentru speța selectată. Poate primi marker roșu „DE COMPLETAT” și poate bloca validarea tehnică atunci când lipsa împiedică documentul.
+2. **Opțional / recomandat** — nu este condiție universală de validitate. Poate apărea ca sugestie contextuală („Poate fi completat dacă este disponibil/relevant”), cu explicația utilității și a temeiului, dar fără marker roșu de obligatoriu și fără blocarea fluxului.
+3. **Neaplicabil** — rubrica nu privește persoana sau situația concretă. Se marchează distinct și, dacă facsimilul permite, se trasează o linie peste spațiul aferent ori se înscrie convenția prevăzută de formular. Nu se lasă doar un câmp gol care pare omis.
+
+### Reguli pentru marcarea neaplicabilului
+- PF: rubricile rezervate exclusiv persoanei juridice (denumire, CUI/CIF, nr. registrul comerțului, reprezentant legal) sunt neaplicabile și pot fi barate.
+- PJ: rubricile rezervate exclusiv persoanei fizice (CNP, date act identitate personal, ocupație, loc de muncă și domiciliu personal) sunt neaplicabile, în măsura în care formularul nu cere expres datele reprezentantului. Datele reprezentantului se completează în rubrica dedicată, nu se substituie automat cu datele entității.
+- Martor, traducător, reținere, confiscare, despăgubiri, mijloace tehnice și alte rubrici condiționale: se barează numai după ce utilizatorul confirmă că situația nu există și după verificarea formularului aplicabil.
+- Nu bara automat câmpuri doar pentru că sunt goale. Lipsa datelor nu dovedește neaplicabilitatea.
+- Nu altera facsimilul unui formular oficial verificat. Dacă formularul impune „N/A”, „nu este cazul”, linie simplă sau altă convenție, reproduce exact acea convenție.
+
+### Sugestii pentru câmpuri opționale
+- Câmpurile opționale pot avea un indiciu discret „Opțional — poate fi completat dacă este relevant”, cu explicația de ce ar ajuta (identificare suplimentară, probă, contact, descriere etc.).
+- Sugestiile sunt contextuale și nu se prezintă ca cerințe legale dacă nu există un temei explicit.
+- Markerele roșii rămân rezervate exclusiv câmpurilor obligatorii în speța și formularul selectat.
+
+## 9. Ghid procedural distribuit pe întregul flux
+
+Ghidurile nu trebuie să existe doar în Pasul 4. Ele apar contextual, la momentul în care utilizatorul poate lua decizia sau trebuie să execute acțiunea:
+
+| Punct din flux | Conținut minim al ghidului |
+|---|---|
+| Alegerea structurii și speței | Domeniul de competență, când se aplică procedura, condiții preliminare și limite |
+| Alegerea faptei/temeiului | Elemente ce trebuie constatate, probe necesare, norma de descriere vs norma de sancționare, competență și posibile derogări |
+| Datele persoanei | PF/PJ, reprezentant, domiciliu/sediu, identificare, rubrici neaplicabile și sursa fiecărei precompletări |
+| Descrierea faptei și probe | Ce trebuie observat/consemnat, ce probe se păstrează, lanț de custodie unde este cazul, ce nu poate fi dedus |
+| Sancțiuni și măsuri | Condiții pentru amendă/avertisment, măsuri complementare, reținere/confiscare, formulare/anexe separate |
+| Înainte de semnare | Controlul rubricilor obligatorii, obiecțiuni, martor/audio-video, semnare și comunicare |
+| Predare/comunicare | Cine primește fiecare document, când, prin ce mijloc, dovada predării și termenele care încep să curgă |
+| După întocmire | Transmitere, evidență, arhivare, urmărirea termenelor și pașii ulteriori |
+
+Fiecare ghid de speță trebuie să aibă pași numerotați și să distingă: **ce faci acum**, **ce verifici**, **ce documentezi**, **ce predai/păstrezi**, **cine răspunde**, **când** și **ce urmează**. Ghidul se poate afișa ca rezumat scurt lângă câmpul relevant și ca procedură completă expandabilă. Repetarea unei reguli în mai multe puncte este permisă numai când ajută utilizatorul în acel context; sursa și versiunea rămân unice, astfel încât actualizările să nu creeze contradicții.
+
+## 10. Termene — data de întocmire versus înmânare/comunicare
+
+- Data întocmirii PV și data înmânării/comunicării sunt câmpuri și evenimente distincte.
+- Pentru regula generală din OG 2/2001 art. 28 alin. (1), cele 15 zile pentru plata a jumătate din minimul amenzii se raportează la înmânarea sau comunicarea PV, nu la începerea completării și nu automat la data întocmirii.
+- Aplicația poate calcula o dată orientativă numai după ce utilizatorul selectează modalitatea (înmânat pe loc / comunicat ulterior), introduce sau confirmă data evenimentului și aplicația verifică faptul că nu se aplică o derogare.
+- Dacă evenimentul nu este încă produs ori data nu este cunoscută, afișează „Termenul începe de la înmânare/comunicare; data-limită nu poate fi stabilită încă”.
+- Dacă există derogare sau incertitudine privind legea specială, nu calcula automat; afișează avertisment și cere verificare.
+- Data depunerii/transmiterii copiei chitanței este o obligație distinctă și nu trebuie confundată cu termenul de plată redusă.
