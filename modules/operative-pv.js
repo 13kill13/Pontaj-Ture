@@ -1867,7 +1867,7 @@
 
       var cardsHtml = filtered.length ? filtered.map(function (ch, idx) {
         var isOpen = opState.openGuideId === ch.id;
-        var reviewLabel = ch.reviewStatus === 'partial' ? 'Verificat parțial — auditul continuă' : (ch.reviewStatus === 'draft' ? 'Schiță documentară — nevalidată' : 'În verificare legislativă');
+        var reviewLabel = ch.reviewStatus === 'verified' ? 'Verificat integral' : (ch.reviewStatus === 'partial' ? 'Verificat parțial — auditul continuă' : (ch.reviewStatus === 'draft' ? 'Schiță documentară — nevalidată' : 'În verificare legislativă'));
         var reviewHtml = '<div class="op-guide-status"><span>' + esc(reviewLabel) + '</span>' + (ch.lastVerifiedAt ? '<small>Ultima verificare parțială: ' + esc(ch.lastVerifiedAt) + '</small>' : '') + '</div>';
         var tblHtml = ch.table ? (
           '<div class="op-g-tbl-wrap"><table class="op-g-table">' +
