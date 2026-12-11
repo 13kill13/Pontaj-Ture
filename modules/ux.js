@@ -106,10 +106,13 @@
 
   var CAL_VIEWS = { program: 1, ture: 1, sdsl: 1, salariu: 1, zile: 1 };
 
-  function captureHistoryPosition() {
+  function captureHistoryPosition(viewOverride, includeOperativeState) {
     try {
       var old = history.state && typeof history.state === 'object' ? history.state : {};
-      history.replaceState(Object.assign({}, old, { ptView: old.ptView || activeView, scrollY: window.pageYOffset || 0 }), '', location.pathname + location.search + location.hash);
+      var view = old.ptView || viewOverride || activeView;
+      var patch = { ptView: view, scrollY: window.pageYOffset || 0 };
+      if (includeOperativeState !== false && view === 'operativ' && window.OperativeModule && OperativeModule.getHistoryState) patch.opState = OperativeModule.getHistoryState();
+      history.replaceState(Object.assign({}, old, patch), '', location.pathname + location.search + location.hash);
     } catch (e) {}
   }
 
@@ -143,7 +146,7 @@
             var nextUrl = location.pathname + location.search + nextHash;
             var hState = { ptView: viewId, opSubtab: opts.opSubtab || (viewId === 'operativ' && window.OperativeModule && OperativeModule.getSubtab ? OperativeModule.getSubtab() : null) };
             if (!opts.fromPop && !opts.init && prevView !== viewId) {
-              captureHistoryPosition();
+              captureHistoryPosition(prevView, true);
               hState.scrollY = 0;
               if (viewId === 'operativ' && window.OperativeModule && OperativeModule.getHistoryState) hState.opState = OperativeModule.getHistoryState();
               history.pushState(hState, '', nextUrl);
@@ -164,7 +167,7 @@
   window.getAppView = function () { return activeView; };
   window.pushAppHistory = function (extra) {
     try {
-      captureHistoryPosition();
+      captureHistoryPosition(activeView, false);
       var st = Object.assign({ ptView: activeView, scrollY: window.pageYOffset || 0 }, extra || {});
       if (activeView === 'operativ' && window.OperativeModule && OperativeModule.getHistoryState && !st.opState) st.opState = OperativeModule.getHistoryState();
       history.pushState(st, '', location.pathname + location.search + location.hash);
