@@ -3,6 +3,15 @@
 Format: cea mai nouă versiune sus. Site: https://pontajture.pages.dev/ · Supabase: `hhrrurdxryblpsifksuk` · Repository: `13kill13/Pontaj-Ture`.
 Acest proiect este separat de Pontaj Ture Business (alt repository, alt proiect Supabase, alt proiect Cloudflare).
 
+## În lucru — Extindere Modul Operativ și UX (11.12.2026)
+
+- Separarea ghidurilor pe o singură armă/structură selectată.
+- Filtrare pe categorii și descrieri pentru Hub-ul Verificări.
+- Previzualizare A4 cu încadrare inițială pe telefon și controale de zoom.
+- Corecții punctuale OG 2/2001 pentru martorul asistent și comunicarea PV după OUG 84/2024 și OUG 7/2026.
+- Eliminarea referinței depășite la Anexa 1A din HG 1391/2006 pentru modelul rutier; referință la Ordinul MAI 125/2018.
+- Formularele neverificate nu mai sunt prezentate ca reproduceri oficiale.
+
 ## 2.1 — Studio de calcul, Normă configurabilă și audit complet (09.12.2026)
 
 ### Funcționalități
