@@ -46,7 +46,7 @@
       hasConfiscationBlock: true,
       hasDamagesBlock: true,
       hasDovadaInlocuitoare: false,
-      exemplars: 3,
+      exemplars: null,
       handoverAgent: [
         'Exemplarul nr. 1 semnat de agent, contravenient (sau martor asistent) — rămâne la dosarul unității / se înaintează spre evidență și executare.',
         'DOVADA de primire (detașabilă de jos, de pe Exemplarul nr. 2), semnată de contravenient că a primit PV-ul și Înștiințarea de plată (sau se comunică prin poștă cu confirmare de primire / afișare în max. 2 luni — OG 2/2001 art. 25–27).',
@@ -79,7 +79,7 @@
       hasConfiscationBlock: false,
       hasDamagesBlock: false,
       hasDovadaInlocuitoare: true,
-      exemplars: 3,
+      exemplars: null,
       handoverAgent: [
         'Exemplarul nr. 1 (original) — rămâne la agent / serviciul rutier pentru implementare în evidență.',
         'DOVADA de înmânare semnată (sau comunicare în max. 2 luni prin poștă/afișare).',
@@ -111,7 +111,7 @@
       hasConfiscationBlock: true,
       hasDamagesBlock: true,
       hasDovadaInlocuitoare: false,
-      exemplars: 3,
+      exemplars: null,
       handoverAgent: [
         'Exemplarul nr. 1 semnat + anexa de inventariere / cubaj material lemnos (SUMAL 2.0) — rămâne la agent / unitate.',
         'DOVADA de primire semnată de contravenient / conducător auto (sau comunicare poștală/afișare).',
@@ -143,7 +143,7 @@
       hasConfiscationBlock: true,
       hasDamagesBlock: true,
       hasDovadaInlocuitoare: false,
-      exemplars: 3,
+      exemplars: null,
       handoverAgent: [
         'Exemplarul nr. 1 semnat — rămâne la unitatea de poliție.',
         'Talonul DOVADĂ semnat de primire (sau confirmare comunicare poștală / afișare).',
@@ -174,7 +174,7 @@
       hasConfiscationBlock: true,
       hasDamagesBlock: true,
       hasDovadaInlocuitoare: false,
-      exemplars: 3,
+      exemplars: null,
       handoverAgent: [
         'Exemplarul nr. 1 semnat — rămâne la unitatea de jandarmi.',
         'Talonul DOVADĂ semnat de contravenient (sau comunicare în max. 2 luni).',
@@ -204,7 +204,7 @@
       hasConfiscationBlock: false,
       hasDamagesBlock: false,
       hasDovadaInlocuitoare: false,
-      exemplars: 3,
+      exemplars: null,
       handoverAgent: [
         'Exemplarul nr. 1 semnat — rămâne la Inspecția de Prevenire / ISU.',
         'DOVADA de primire semnată de reprezentantul legal / contravenient.',
@@ -234,7 +234,7 @@
       hasConfiscationBlock: true,
       hasDamagesBlock: true,
       hasDovadaInlocuitoare: false,
-      exemplars: 3,
+      exemplars: null,
       handoverAgent: [
         'Exemplarul nr. 1 (original) + DOVADA de înmânare semnată — rămân la agent/instituție.',
         'Exemplarul nr. 3 — la cotor.'
