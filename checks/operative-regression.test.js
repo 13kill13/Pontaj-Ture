@@ -8,6 +8,7 @@
 const assert = require('assert');
 const Scanners = require('../modules/operative-scanners.js');
 const Data = require('../modules/operative-data.js');
+const Guides = require('../modules/operative-guides.js');
 
 function calcCnp(first12) {
   const w = [2, 7, 9, 1, 4, 6, 3, 5, 8, 2, 7, 9];
