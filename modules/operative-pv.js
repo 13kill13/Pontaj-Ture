@@ -147,7 +147,7 @@
     opState.pvStep = 5;
     saveUiSess();
     renderOperative();
-    uiToast(isBlank ? ('⬜ Model alb încărcat: ' + tpl.title) : ('✍️ Exemplu fictiv încărcat în Wizard PV: ' + tpl.title), 'ok');
+    uiToast(isBlank ? ('⬜ Ciornă de completare încărcată: ' + tpl.title) : ('✍️ Exemplu fictiv încărcat în Wizard PV: ' + tpl.title), 'ok');
   }
 
   function resumePvDraft(draft) {
@@ -1258,7 +1258,7 @@
       '<div class="op-inner-seg">' +
         '<div class="seg">' +
           '<button type="button" class="' + (v === 'wizard' ? 'on' : '') + '" data-pv-view="wizard">✍️ Wizard PV' + (pvCount ? (' (' + pvCount + ')') : '') + '</button>' +
-          '<button type="button" class="' + (v === 'tipizate' ? 'on' : '') + '" data-pv-view="tipizate">📑 Tipizate & Modele</button>' +
+          '<button type="button" class="' + (v === 'tipizate' ? 'on' : '') + '" data-pv-view="tipizate">📑 Exemple & ciorne</button>' +
           '<button type="button" class="' + (v === 'activity' ? 'on' : '') + '" data-pv-view="activity">📊 PV în lucru & Activitate' + (draftsCount ? (' (' + draftsCount + ')') : '') + '</button>' +
         '</div>' +
         '<div class="row wrap-row" style="gap:6px">' +
@@ -1489,7 +1489,7 @@
       body = '<div class="op-wiz-card">' +
         '<h3>Pas 1 · Model Proces-Verbal pe armă / tip faptă, Agent constatator & Loc</h3>' +
         '<div class="op-form-grid">' +
-          '<label class="full">Model PV (după armă sau tip de faptă — fiecare are format A4 și rubrici proprii!)' +
+          '<label class="full">Structură de lucru pentru completare (nu confirmă formularul oficial)' +
             '<select data-pv="model">' +
               Object.keys(D().PV_MODELS).map(function (k) {
                 var m = D().PV_MODELS[k];
@@ -1497,7 +1497,7 @@
               }).join('') +
             '</select>' +
           '</label>' +
-          (mdl.distinctNote ? ('<div class="op-alert warn full" style="grid-column:1/-1;margin:0">📌 <b>Specificul modelului:</b> ' + esc(mdl.distinctNote) + '</div>') : '') +
+          (mdl.distinctNote ? ('<div class="op-alert warn full" style="grid-column:1/-1;margin:0">📌 <b>Specificul machetei de lucru:</b> ' + esc(mdl.distinctNote) + '</div>') : '') +
           '<div class="op-alert warn full" style="grid-column:1/-1;margin:0"><b>Statutul formularului:</b> ' + esc(mdl.formStatus || 'Formular oficial curent neverificat.') + '</div>' +
           '<label>Seria PV <input type="text" data-pv="series" value="' + esc(p.series) + '" placeholder="ex. K / PR / CS / OP" /></label>' +
           '<label>Număr PV <input type="text" data-pv="number" value="' + esc(p.number) + '" placeholder="ex. 0325451" /></label>' +
