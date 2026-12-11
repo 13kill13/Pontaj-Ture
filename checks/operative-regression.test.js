@@ -112,6 +112,7 @@ Object.keys(Data.PV_MODELS).forEach(function (id) {
   const model = Data.PV_MODELS[id];
   assert.strictEqual(model.formVerifiedCurrent, false, 'Do not mark an unverified PV form as official/current: ' + id);
   assert.ok(model.formStatus && model.formStatus.length > 30, 'Every PV form must explain its verification status: ' + id);
+  assert.strictEqual(model.exemplars, null, 'Do not assume a copy count before reading the official form: ' + id);
 });
 assert.ok(!Data.PV_MODELS.igpf.name.includes('PDF oficial'), 'IGPF archived PDF must not be presented as current official form without verification');
 assert.strictEqual(Data.PV_MODELS.op.hasOpBlock, true, 'OP PV model must have hasOpBlock');
@@ -133,6 +134,12 @@ assert.ok(!pvUiSource.includes('Anexa 1A HG 1391/2006'), 'Do not label the curre
 assert.ok(pvUiSource.includes('formularul oficial curent nu a fost verificat'), 'Printing must be blocked until a current official facsimile is verified');
 assert.ok(pvUiSource.includes('Nu generăm și nu tipărim o machetă în locul formularului oficial'), 'Unverified forms must not be shown as generated PV documents');
 assert.ok(pvUiSource.includes('op-guide-cat') && pvUiSource.includes('op-context'), 'Guides must use one branch selector, compact category dropdown and current-location breadcrumb');
+assert.ok(pvUiSource.includes("var mdlId = '';"), 'A new PV must not default to IGPF or another structure');
+assert.ok(pvUiSource.includes('Number(mdl.exemplars) > 0'), 'PV printing must require the verified number of official copies');
+assert.ok(pvUiSource.includes('var isOpen = opState.openGuideId === ch.id;'), 'Guide chapters must be collapsed by default');
+const activityUiSource = require('fs').readFileSync(require('path').join(__dirname, '../modules/operative-activity.js'), 'utf8');
+assert.ok(!/3 EXEMPLARE|3 exemplare|model fidel PDF oficial/i.test(activityUiSource), 'PV catalog must not claim unverified copy counts or official fidelity');
+assert.ok(activityUiSource.includes('<details class="op-qg-box"'), 'Quick help must be collapsed by default');
 const uxSource = require('fs').readFileSync(require('path').join(__dirname, '../modules/ux.js'), 'utf8');
 assert.ok(uxSource.includes('scrollY') && uxSource.includes('restoreHistoryState'), 'Back navigation must restore the prior scroll position and inner Operativ state');
 Data.VERIFIERS.forEach(function (v) {
