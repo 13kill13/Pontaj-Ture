@@ -64,3 +64,12 @@
    - Nu inventa IBAN, cont, buget beneficiar sau dată-limită. Termenele se raportează la înmânare/comunicare, nu la data creării ciornei. Instanța, IBAN-ul și datele contravenientului nu se memorează ca profil de agent.
    - Listele de exemplare/predare/arhivare se generează din reguli condiționale cu temei și sursă, nu din presupuneri universale despre trei exemplare, culori sau taloane. Nu se afișează ca instrucțiuni oficiale până la verificarea facsimilului și procedurii.
    - Specificația detaliată: `docs/PV-PROCEDURAL-GUIDANCE.md`.
+
+
+13. **Câmpuri aplicabile, opționale și neaplicabile în PV:**
+   - Separă vizibil câmpurile obligatorii legal/de formular, câmpurile opționale utile și câmpurile neaplicabile speței. Un câmp opțional poate fi sugerat prin „poate fi completat dacă există/relevant”, dar nu primește marker roșu de obligatoriu și nu blochează fluxul.
+   - Dacă o rubrică nu se aplică situației concrete (de exemplu date PJ într-un PV pentru PF sau date PF într-un PV pentru PJ), nu o lăsa ca spațiu aparent uitat: marcheaz-o „—”/linie trasă în document, numai dacă facsimilul și regulile formularului permit. Nu modifica structura unui formular oficial verificat; dacă formularul impune o convenție proprie, respect-o întocmai.
+   - Nu trage linie peste o rubrică doar fiindcă utilizatorul nu a completat-o. „Necompletat” și „neaplicabil” sunt stări diferite; a doua cere o decizie contextuală explicită și justificată.
+   - Ghidarea procedurală trebuie să fie disponibilă în toate punctele relevante ale fluxului (alegerea speței/faptei, completarea persoanei și a măsurilor, înainte de semnare, predare/comunicare și arhivare), nu doar într-un singur ecran final. Fiecare ghid este contextual, etapizat și indică acțiunea, responsabilul, momentul, destinatarul, documentul/dovada, temeiul și ce urmează.
+   - Termenul de 15 zile pentru plata redusă se calculează numai după stabilirea datei înmânării sau comunicării și verificarea regimului aplicabil. Data întocmirii PV nu este automat data de început. Excepțiile din OG 2/2001 și legile speciale trebuie evaluate înainte de afișarea unei date-limită.
+   - Distinge termenul pentru plata redusă de orice termen pentru transmiterea copiei chitanței. Nu reutiliza câmpul „data depunerii chitanței” ca dată-limită pentru plata redusă.
