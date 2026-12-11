@@ -2120,13 +2120,17 @@
       });
     });
     var gsrch = $('op-g-search');
-    if (gsrch) gsrch.oninput = function () {
-      opState.guideQuery = gsrch.value;
-      var pos = gsrch.selectionStart;
-      renderOperative();
-      var g2 = $('op-g-search');
-      if (g2) { g2.focus(); try { g2.setSelectionRange(pos, pos); } catch (e) {} }
-    };
+    if (gsrch) {
+      gsrch.oninput = function () {
+        opState.guideQuery = gsrch.value;
+        saveUiSess();
+        var pos = gsrch.selectionStart;
+        renderOperative();
+        var g2 = $('op-g-search');
+        if (g2) { g2.focus(); try { g2.setSelectionRange(pos, pos); } catch (e) {} }
+      };
+      gsrch.onchange = function () { opState.guideQuery = gsrch.value; saveUiSess(); pushOperativeHistory(); };
+    }
     var guideCatSelect = $('op-guide-cat');
     if (guideCatSelect) guideCatSelect.onchange = function () { opState.guideCat = guideCatSelect.value; opState.openGuideId = null; pushOperativeHistory(); renderOperative(); };
     var gbranch = $('op-guide-branch');
