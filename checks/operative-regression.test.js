@@ -107,6 +107,7 @@ assert.ok(Array.isArray(Data.BRANCHES) && Data.BRANCHES.length >= 6, 'At least 6
 assert.ok(Data.PV_MODELS && Data.PV_MODELS.igpf && Data.PV_MODELS.rutiera && Data.PV_MODELS.silvic && Data.PV_MODELS.op && Data.PV_MODELS.igjr && Data.PV_MODELS.igsu && Data.PV_MODELS.general, 'All 7 PV models including silvic present');
 assert.strictEqual(Data.PV_MODELS.silvic.hasSilvicBlock, true, 'Silvic PV model must have hasSilvicBlock');
 assert.strictEqual(Data.PV_MODELS.rutiera.hasRadarBlock, true, 'Rutiera PV model must have hasRadarBlock');
+assert.ok(Data.PV_MODELS.rutiera.name.includes('125/2018'), 'Rutiera model must point to Ordinul MAI 125/2018');
 assert.strictEqual(Data.PV_MODELS.op.hasOpBlock, true, 'OP PV model must have hasOpBlock');
 assert.strictEqual(Data.PV_MODELS.igjr.hasIgjrBlock, true, 'IGJR PV model must have hasIgjrBlock');
 assert.strictEqual(Data.PV_MODELS.igsu.hasIsuBlock, true, 'IGSU PV model must have hasIsuBlock');
@@ -117,6 +118,12 @@ Data.OFFENSES.forEach(function (o) {
 });
 assert.ok(Array.isArray(Data.PROCEDURES) && Data.PROCEDURES.length >= 6, 'Procedures present');
 assert.ok(Array.isArray(Data.VERIFIERS) && Data.VERIFIERS.length >= 10, 'Verifiers present');
+const pvUiSource = require('fs').readFileSync(require('path').join(__dirname, '../modules/operative-pv.js'), 'utf8');
+assert.ok(pvUiSource.includes('guideBranch'), 'Guides must have a dedicated single-branch filter');
+assert.ok(pvUiSource.includes('data-ver-cat'), 'Verifier hub must expose category filters');
+assert.ok(pvUiSource.includes('data-pv-zoom'), 'PV preview must expose zoom controls');
+assert.ok(pvUiSource.includes('hasAudioVideoProof'), 'PV validation must support the audio-video exception in OG 2/2001 art. 19(4)');
+assert.ok(!pvUiSource.includes('Anexa 1A HG 1391/2006'), 'Do not label the current road PV with the superseded form reference');
 Data.VERIFIERS.forEach(function (v) {
   assert.ok(v.url.startsWith('https://'), 'Verifier URL must be https: ' + v.name);
 });
