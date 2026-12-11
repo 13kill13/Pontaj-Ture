@@ -1,0 +1,151 @@
+# Extinderea Modulului Operativ — Pontaj Ture (gratuit)
+
+Data inițială a auditului: 11.12.2026  
+Ramură de lucru: `feature/operative-hub-jac-inspired`  
+Principiu: inspirație de organizare din JAC, fără copierea identității vizuale sau presupunerea că datele/formularele JAC sunt automat corecte pentru Pontaj Ture.
+
+## 1. Obiectiv și limite
+
+Modulul Operativ trebuie să fie o bibliotecă documentară și un set de instrumente de lucru pentru utilizatorii autorizați. Nu înlocuiește procedurile interne, sistemele operative cu acces restricționat, consultanța juridică sau formularele tipizate cu regim special.
+
+Se separă clar:
+- text normativ oficial;
+- explicație/ghid editorial;
+- checklist orientativ;
+- exemplu fictiv;
+- formular oficial reprodus fidel;
+- formular de lucru generat de aplicație;
+- resursă publică externă versus sistem cu acces restricționat.
+
+Nicio funcție nu trebuie să afirme că o încadrare sau un PV este „garantat valid” ori „gata de semnat” numai pentru că trece validările tehnice.
+
+## 2. Structură și UX
+
+### Bibliotecă legislativă
+- Căutare globală după act, articol, alineat, literă, expresie și cuvinte-cheie, fără diferențiere diacritice.
+- Fișă de act cu emitent, număr, dată, publicare, stare, versiune consolidată, modificări, dispoziții tranzitorii și link la sursa oficială.
+- Fișă de articol cu textul în vigoare, versiuni anterioare, istoric de modificări și legături spre faptele/ghidurile relevante.
+- Separarea normei de descriere a faptei de norma de sancționare, competență și măsuri complementare.
+- Semnalizare vizibilă când un articol sau cuantum nu a fost verificat recent.
+
+### Ghiduri pe armă/structură
+- Un singur filtru de armă/structură activ în lista de ghiduri.
+- Ghidurile comune sunt afișate în fiecare structură căreia i se aplică; nu se afișează ca o listă amestecată de arme.
+- Metadate recomandate: `id`, `branches[]`, `topics[]`, `legalRefs[]`, `lastVerifiedAt`, `sourceUrls[]`, `status`, `audience`.
+- Categoriile, căutarea și filtrele nu trebuie să ascundă ghidurile comune.
+- Fiecare ghid are: scop, când se aplică, limite, pași, documente asociate, temeiuri, greșeli frecvente, surse și data verificării.
+- Checklist-urile și quiz-urile trebuie filtrate după aceleași metadate, nu după text liber aproximativ.
+
+### Verificări și resurse publice
+- Categorii cu descriere „Despre”, număr de resurse și căutare după nume, subiect, instituție și adresă web.
+- Favorite și acces rapid; etichete pentru surse publice, informații sumare sau acces restricționat.
+- Nu se sugerează că un portal public oferă acces la bazele operative interne.
+- Fiecare resursă include scopul, datele care pot fi verificate, limitele, instituția responsabilă și ultima verificare a linkului.
+
+Categorii de extins: rutier/vehicule/transport; frontieră și documente; persoane căutate/dispărute (surse publice); silvic/mediu; firme/registre/justiție; protecția consumatorilor și siguranța produselor; sănătate publică/alerte alimentare; registre și instrumente UE.
+
+## 3. Generatorul PV
+
+### Regula de bază
+Selectarea structurii, tipului de document, temeiului și situației determină câmpurile afișate. Câmpurile dependente apar numai când sunt relevante. Generatorul nu amestecă rubrici de la arme diferite.
+
+### Evidența modelelor
+Fiecare model trebuie să aibă:
+- instituția emitentă și structura pentru care se aplică;
+- actul de aprobare, numărul, data și Monitorul Oficial;
+- anexa/formularul exact și situația de utilizare;
+- sursa oficială (PDF/scan/link) și hash-ul fișierului de referință, dacă este disponibil;
+- data ultimei verificări și versiunea;
+- statut: oficial verificat, oficial dar versiune neconfirmată, model de lucru, exemplu fictiv sau retras;
+- comparație vizuală și de câmpuri față de formularul oficial.
+
+Nu se numește „oficial” un formular reconstruit doar pe baza unui șablon intern. Dacă nu există facsimilul actual, aplicația trebuie să afișeze avertismentul și să permită numai un document de lucru.
+
+### Validare juridică
+Pentru fiecare abatere:
+- faptă și descriere factuală;
+- norma care stabilește contravenția;
+- norma de sancționare și limite;
+- alineat/literă/punct exact;
+- competența agentului și eventualele condiții de constatare;
+- sancțiune principală și complementară;
+- prescripție și reguli temporale;
+- cerințe de formă și comunicare;
+- temeiurile măsurilor conexe (confiscare, despăgubiri, reținere etc.).
+
+Validările trebuie să diferențieze nulitatea expres prevăzută de lege, cerințele obligatorii fără nulitate expresă, recomandările și avertismentele contextuale. Nu trebuie etichetate automat toate lipsurile drept „nulitate absolută”.
+
+### A4 și export
+- Raport A4 (210 × 297 mm), pagini proporționale, zoom pentru mobil și desktop.
+- Încadrare inițială pe lățimea ecranului mobil, plus zoom +/- și reset.
+- Zoom-ul este doar pentru previzualizare și nu modifică PDF/print.
+- Paginare, antet/subsol, numerotare exemplare, câmpuri și semnături conforme cu formularul-sursă.
+- Datele personale din PV rămân locale și nu intră în sincronizarea cloud decât dacă există o funcție separată, explicită și aprobată.
+
+## 4. Constatări juridice inițiale (nu reprezintă audit complet)
+
+### OG nr. 2/2001
+Surse de verificare: Portalul Legislativ (https://legislatie.just.ro/Public/DetaliiDocument/29779), Monitorul Oficial și textul consolidat de lucru.
+
+- Art. 17: după modificarea prin Legea nr. 203/2018, CNP este mențiune a cărei lipsă atrage nulitatea pentru persoanele cărora li s-a atribuit un asemenea cod; nu trebuie tratată ca obligatorie în mod identic pentru persoanele fără CNP atribuit.
+- Art. 19 alin. (4): OUG nr. 84/2024 a introdus excepția de la martor pentru refuzul/imposibilitatea de semnare înregistrată audio-video de organul constatator.
+- Art. 25 alin. (1^1) și (1^2): OUG nr. 84/2024 și OUG nr. 7/2026 au introdus reguli noi privind comunicarea pe loc în cazul refuzului înregistrat audio-video și comunicarea în lipsa acestei condiții. Nu se rezumă toate cazurile la formula veche „poștă/afișare în 2 luni”.
+- Art. 28: termenul general de 15 zile și jumătate din minim are excepții introduse pentru anumite domenii prin OUG nr. 7/2026; generatorul trebuie să verifice legea specială înainte de a insera automat formula standard.
+- Art. 16: pentru contravenienții străini, apatrizi sau cetățeni români cu domiciliul în străinătate sunt necesare datele documentului de trecere a frontierei, data eliberării și statul emitent. Pentru minori se cer datele părinților/reprezentanților legali; pentru persoane juridice sunt necesare datele entității și reprezentantului.
+
+### Rutier
+- Referința de model pentru PV rutier este Ordinul MAI nr. 125/2018, publicat în M.Of. nr. 1000/27.11.2018.
+- Anexa 1: constatare directă sau cu mijloace tehnice.
+- Anexa 2: constatare exclusiv cu mijloace tehnice.
+- Referința la „Anexa 1A HG 1391/2006” nu trebuie folosită ca model curent al PV rutier.
+- Previzualizarea Pontaj Ture nu este facsimilul oficial până când nu este verificată și reprodusă în raport cu anexele publicate.
+
+### Procesul auditului legislativ
+Nu se declară corectată întreaga bază doar pentru că au fost actualizate câteva explicații. Auditul trebuie să parcurgă fiecare faptă și să compare separat norma de incriminare/descriere, sancțiunea, litera, cuantumul, competența și măsurile cu forma consolidată și cu modificările în vigoare la data faptei.
+
+## 5. Compară calendare — export inter-utilizatori
+
+Fluxul solicitat este un export punctual, aprobat de proprietarul calendarului, nu acces permanent la contul acestuia.
+
+1. Solicitantul caută după e-mail sau nume de utilizator și trimite o cerere.
+2. Aplicația nu dezvăluie dacă un e-mail există în sistem prin răspunsuri diferite; folosește un mesaj neutru.
+3. Proprietarul primește cererea în propria aplicație, vede cine solicită și scopul.
+4. Proprietarul vede lista propriilor calendare și selectează explicit unul sau mai multe.
+5. Proprietarul aprobă sau refuză. Cererea expiră automat după o perioadă limitată și poate fi revocată.
+6. Solicitantul primește numai calendarul/calendarele selectate, nu întregul `config_json`, nu setările, notele private sau alte date ale contului.
+7. Exportul este read-only, one-shot, înregistrat minimal și revocabil înainte de consumare.
+
+### Cerințe de securitate/backend
+Schema curentă folosește `user_data` cu RLS strict pe `auth.uid() = user_id`. Nu se poate implementa în siguranță doar în frontend și nu trebuie relaxată politica existentă.
+
+Soluția necesită:
+- tabel separat de cereri, cu requester/owner, status, timestamps, expirare și calendar IDs aprobate;
+- profil public minimal cu username unic dacă se dorește căutare după nume; e-mailurile nu se expun într-un director public;
+- funcție server-side pentru căutare după e-mail fără enumerarea conturilor;
+- RLS pentru solicitant și proprietar, cu politici distincte;
+- funcție de export care verifică utilizatorul autentificat, statusul aprobat, expirarea și lista exactă de calendar IDs și returnează numai datele acelor calendare;
+- fără acces direct al solicitantului la rândul proprietarului din `user_data`;
+- audit minimal, ratelimit, expirare, revocare și protecție la replay;
+- testare cu două conturi reale, inclusiv încercări IDOR și acces neautorizat.
+
+Nicio migrare nu se aplică proiectului Supabase de producție fără aprobarea explicită și fără verificarea mediului de test.
+
+## 6. Etape de livrare
+
+1. UX și filtre pe arme/categorii; preview A4 și teste.
+2. Audit complet al fiecărui model PV și al câmpurilor sale; reproducere facsimil doar după obținerea sursei oficiale curente.
+3. Audit legislativ pe act, apoi pe fiecare faptă; surse, istoricul modificărilor și teste pentru fiecare încadrare.
+4. Extinderea resurselor publice și a ghidurilor, cu metadate și linkuri verificate.
+5. Calendar export: proiectare schema/RLS, migrare în proiect de test, testare cu două conturi, apoi aprobare pentru producție.
+6. Build complet `dist`, teste automate, verificare manuală desktop/mobil și PWA; numai după acestea PR poate fi gata de review.
+
+## 7. Criterii de acceptare
+
+- Niciun ghid nu amestecă armele în aceeași listă; ghidurile comune apar în fiecare structură aplicabilă.
+- Căutarea găsește ghiduri, acte și verificări fără diacritice.
+- Niciun PV neverificat nu este prezentat drept formular oficial.
+- Formularul rutier este raportat la Ordinul MAI nr. 125/2018 și anexa corectă.
+- OG 2/2001 include actualizările din OUG 84/2024 și OUG 7/2026.
+- Previzualizarea A4 încape pe telefon, are zoom, iar PDF-ul tipărit rămâne la dimensiunea corectă.
+- Cererile de export calendar nu oferă acces la datele neaprobate sau la întregul cont.
+- Build-ul și toate testele trec; nicio schimbare nu este publicată automat pe aplicația gratuită fără review.
