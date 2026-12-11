@@ -31,6 +31,13 @@
 
 8. **Previzualizare documente:** Previzualizările PV respectă proporțiile A4, se încadrează inițial pe telefon și oferă zoom manual. Zoom-ul nu modifică documentul tipărit/exportat.
 
+9. **Navigare și orientare în Modulul Operativ:**
+   - Afișează permanent poziția curentă prin breadcrumb (Operativ → submodul → subsecțiune) și marchează vizibil elementul activ; folosește `aria-current` unde este potrivit.
+   - Nu afișa selectoare globale duplicate. Filtrul de armă/structură apare numai în secțiunea unde are sens; în Ghiduri există un singur selector de structură, iar categoriile se aleg compact din dropdown.
+   - Folosește dezvăluire progresivă: ecran inițial simplu, secțiuni retractabile închise implicit, câmpuri condiționale numai când sunt relevante, căutare în listele lungi și fără bannere repetate.
+   - Butonul Back al browserului/telefonului trebuie să revină la subpagina, filtrul, ghidul deschis și poziția de scroll anterioare, nu doar la începutul secțiunii.
+   - JAC este reper de claritate, structurare și densitate vizuală; nu copia identitatea grafică, textele sau activele sale.
+
 9. **Build obligatoriu și complet în `dist` la FIECARE modificare:**
    - Nicio modificare nu este considerată finalizată până când folderul `dist` nu este complet regenerat.
    - La fiecare sarcină, rulează obligatoriu scripturile de build astfel încât în `dist` să fie actualizate la ultima versiune:
