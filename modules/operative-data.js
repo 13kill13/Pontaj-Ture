@@ -59,8 +59,8 @@
     },
     rutiera: {
       id: 'rutiera',
-      name: '🚔 Poliția Rutieră (OUG 195/2002) — Vehicul, Radar/Etilotest, Puncte & Dovadă',
-      distinctNote: 'Include bloc Vehicul & Permis, rubrici mijloc tehnic omologat (Radar / Etilotest, serie, verificare metrologică, valoare măsurată), puncte penalizare și Dovadă înlocuitoare.',
+      name: '🚔 Poliția Rutieră — Ordin MAI 125/2018 (Anexa 1 / Anexa 2)',
+      distinctNote: 'Referința legală pentru formular este Ordinul MAI nr. 125/2018: Anexa 1 pentru constatare directă sau cu mijloace tehnice și Anexa 2 pentru constatare exclusiv prin mijloace tehnice. Previzualizarea aplicației nu este încă un facsimil oficial.',
       headerTop: 'ROMÂNIA\nMINISTERUL AFACERILOR INTERNE\nINSPECTORATUL GENERAL AL POLIȚIEI ROMÂNE · DIRECȚIA RUTIERĂ',
       title: 'PROCES-VERBAL DE CONSTATARE A CONTRAVENȚIEI (RUTIERĂ)',
       defaultSeries: 'PR',
