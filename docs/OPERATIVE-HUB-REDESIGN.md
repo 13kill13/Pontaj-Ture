@@ -190,7 +190,7 @@ Consecințe în aplicație:
 
 ## 10. Extinderea ghidurilor și verificarea conținutului (11.12.2026)
 
-Biblioteca ajunge la **15 capitole tematice**. Au fost adăugate trei ghiduri noi:
+Biblioteca ajunge la **15 capitole tematice**, același prag minim de capitole tematice folosit ca reper de comparație cu JAC. Acesta este doar primul prag: obiectivul de produs este o bibliotecă mai largă, cu domenii tematice suplimentare, fișe juridice, ghiduri vizuale, spețe, checklist-uri și documente asociate fiecărui capitol. Nu vom umfla artificial numărul de fișe; fiecare element nou trebuie să aibă sursă verificabilă, domeniu de aplicare și dată de verificare. Au fost adăugate trei ghiduri noi:
 - droguri și produse psihoactive — diferențierea Legii 143/2000 de Legea 194/2011, probe și încadrare;
 - drone/UAS — categorii de operațiuni, zone geografice, identificare și documentare;
 - câini periculoși/agresivi și protecția animalelor — OUG 55/2002 și Legea 205/2004.
