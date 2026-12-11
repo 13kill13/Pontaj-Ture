@@ -1498,7 +1498,7 @@
             '</select>' +
           '</label>' +
           (mdl.distinctNote ? ('<div class="op-alert warn full" style="grid-column:1/-1;margin:0">📌 <b>Specificul machetei de lucru:</b> ' + esc(mdl.distinctNote) + '</div>') : '') +
-          '<div class="op-alert warn full" style="grid-column:1/-1;margin:0"><b>Statutul formularului:</b> ' + esc(mdl.formStatus || 'Formular oficial curent neverificat.') + '</div>' +
+          '<div class="op-alert warn full" style="grid-column:1/-1;margin:0"><b>Statutul formularului:</b> ' + esc(mdl.formStatus || 'Formular oficial curent neverificat.') + (mdl.formSourceUrl ? '<p style="margin:6px 0 0"><a href="' + esc(mdl.formSourceUrl) + '" target="_blank" rel="noopener">' + esc(mdl.formSourceLabel || 'Deschide sursa oficială') + ' ↗</a></p>' : '') + '</div>' +
           '<label>Seria PV <input type="text" data-pv="series" value="' + esc(p.series) + '" placeholder="ex. K / PR / CS / OP" /></label>' +
           '<label>Număr PV <input type="text" data-pv="number" value="' + esc(p.number) + '" placeholder="ex. 0325451" /></label>' +
           '<label>Data încheierii <input type="text" data-pv="date" value="' + esc(p.date) + '" /></label>' +
