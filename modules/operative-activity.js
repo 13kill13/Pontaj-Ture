@@ -210,21 +210,23 @@
       if (t.kind === 'pv') {
         var sp = t.samplePv || {};
         var isBlank = uiState.tplMode === 'blank';
+        var pvModelMeta = (window.OperativeData && window.OperativeData.PV_MODELS && window.OperativeData.PV_MODELS[t.pvModel]) || {};
+        var pvFormVerified = !!(pvModelMeta.formVerifiedCurrent === true && pvModelMeta.formSourceUrl && pvModelMeta.formVerifiedAt);
         return '<article class="op-tpl-card">' +
           '<div class="op-tpl-head">' +
             '<span class="op-tpl-ico">' + t.icon + '</span>' +
             '<div>' +
-              '<span class="op-law-tag">' + (isBlank ? '⬜ MODEL NECOMPLETAT (ALB) · 3 EXEMPLARE' : '✍️ EXEMPLU FICTIV COMPLETAT · 3 EXEMPLARE') + '</span>' +
+              '<span class="op-law-tag">' + (pvFormVerified ? (isBlank ? '⬜ FORMULAR OFICIAL VERIFICAT' : '✍️ EXEMPLU FICTIV') : (isBlank ? '⬜ CIORNĂ DE DATE · FORMULAR OFICIAL NEVERIFICAT' : '✍️ EXEMPLU FICTIV · MODEL NEVERIFICAT')) + '</span>' +
               '<h4>' + esc(t.title) + '</h4>' +
               '<p class="hint" style="margin:3px 0 0">' + esc(t.subtitle) + '</p>' +
             '</div>' +
           '</div>' +
           (!isBlank
             ? '<div class="op-tpl-preview"><b>Exemplu inclus:</b> Seria ' + esc(sp.series) + ' nr. ' + esc(sp.number) + ' · ' + esc(sp.agentUnit) + ' · ' + esc(sp.fullName) + ' · Loc: ' + esc(sp.actPlace) + '</div>'
-            : '<div class="op-tpl-preview">Formular gol cu toate cele 3 exemplare A4, casete CNP, Înștiințare de plată / Dovadă, gata de tipărire sau completare pas cu pas.</div>') +
+            : '<div class="op-tpl-preview">Ciornă pentru introducerea datelor. Nu este formular oficial și nu poate fi tipărit ca PV până la verificarea facsimilului curent.</div>') +
           '<div class="row wrap-row" style="gap:6px">' +
             '<button type="button" class="mini-btn primary" data-load-pv-tpl="' + esc(t.id) + '" data-blank="' + (isBlank ? '1' : '0') + '">' +
-              (isBlank ? '⬜ Deschide model alb (3 exemplare A4)' : '✍️ Încarcă exemplul completat în Wizard PV') +
+              (isBlank ? '⬜ Deschide ciornă în Wizard' : '✍️ Încarcă exemplul fictiv în Wizard PV') +
             '</button>' +
             (!isBlank ? '<button type="button" class="mini-btn" data-load-pv-tpl="' + esc(t.id) + '" data-blank="1">⬜ Vezi varianta albă</button>' : '<button type="button" class="mini-btn" data-load-pv-tpl="' + esc(t.id) + '" data-blank="0">✍️ Vezi exemplul completat</button>') +
           '</div>' +
