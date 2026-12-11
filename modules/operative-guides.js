@@ -51,7 +51,7 @@
       ]
     },
     {
-      id: 'ch-pv-og2-complet', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'pv', icon: '📝', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr', 'igsu', 'general'],
+      id: 'ch-pv-og2-complet', reviewStatus: 'partial', lastVerifiedAt: '2026-12-11', sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocument/29779'], cat: 'pv', icon: '📝', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr', 'igsu', 'general'],
       title: '2. Procesul-Verbal Blindat în Instanță — OG 2/2001 Complet (Nulități, Martor, Minori, Comunicare)',
       legalRef: 'O.G. nr. 2/2001 (art. 10, 11, 13, 16, 17, 19, 25–28, 31)',
       summary: 'Ghid complet de redactare fără greșeli de fond sau formă: diferența dintre nulitatea absolută (art. 17) și relativă (art. 16), concursul de contravenții, minori și comunicarea poștală/afișare.',
@@ -81,7 +81,7 @@
       ]
     },
     {
-      id: 'ch-rutier-praguri', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'rutier', icon: '🚔', branch: ['all', 'rutiera', 'op'],
+      id: 'ch-rutier-praguri', reviewStatus: 'partial', lastVerifiedAt: '2026-12-11', sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocument/41076'], cat: 'rutier', icon: '🚔', branch: ['all', 'rutiera', 'op'],
       title: '3. Codul Rutier în Teren — Clase I–V, Viteză, Alcool, DrugTest & Dovadă Înlocuitoare',
       legalRef: 'OUG 195/2002 (art. 88, 98–112) · HG 1391/2006 (reguli de aplicare) · Ordin MAI 125/2018 (modelele PV din anexele 1–2) · Cod Penal art. 334–338',
       summary: 'Toate pragurile critice din trafic într-un singur loc: clasele de amendă (valoare punct 2026), tabelul de viteză, delimitarea alcool contravenție vs infracțiune și regimul dovezii înlocuitoare.',
@@ -116,7 +116,7 @@
       ]
     },
     {
-      id: 'ch-accidente-rutiere', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'rutier', icon: '🚑', branch: ['all', 'rutiera', 'op', 'igsu'],
+      id: 'ch-accidente-rutiere', reviewStatus: 'partial', lastVerifiedAt: '2026-12-11', sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocument/109855'], cat: 'rutier', icon: '🚑', branch: ['all', 'rutiera', 'op', 'igsu'],
       title: '4. Accidente Rutiere — Tamponare (24h) vs Accident cu Victime & Părăsirea Locului (art. 338 CP)',
       legalRef: 'OUG 195/2002 (art. 75–80) · Cod Penal art. 196 & art. 338',
       summary: 'Diferențierea imediată între tamponare cu pagube materiale și accident cu vătămare corporală, securizarea locului faptei, testarea obligatorie și eliberarea autorizației de reparație.',
@@ -215,7 +215,7 @@
       ]
     },
     {
-      id: 'ch-arme-explozivi', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'special', icon: '🧨', branch: ['all', 'op', 'igjr', 'igpf', 'igsu'],
+      id: 'ch-arme-explozivi', reviewStatus: 'partial', lastVerifiedAt: '2026-12-11', sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocument/7164', 'https://politiaromana.ro/ro/stiri/modificari-legislative-privind-regimul-materiilor-explozive'], cat: 'special', icon: '🧨', branch: ['all', 'op', 'igjr', 'igpf', 'igsu'],
       title: '8. Materii Explozive, Pirotehnice (L. 126/1995) & Regimul Armelor (L. 295/2004)',
       legalRef: 'Legea 126/1995 (art. 34, 37, 38) · Legea 295/2004 (art. 129–130) · Cod Penal art. 342 & 372',
       summary: 'Cum încadrezi corect petardele, bateriile de artificii, armele neletale/letale și armele albe: tabel clar F1–F4 / P1 / T1 și linia roșie dintre contravenție și infracțiune.',
