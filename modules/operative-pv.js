@@ -1717,7 +1717,7 @@
                       '<label>CI serie / nr <input type="text" data-pv="witIdSeries" value="' + esc(p.witIdSeries) + '" placeholder="ex. TM 123456" /></label>' +
                       '<label>CNP martor <input type="text" data-pv="witCnp" value="' + esc(p.witCnp) + '" maxlength="13" /></label>' +
                     '</div>'
-                  : (p.hasAudioVideoProof ? '<div class="op-alert ok">✓ Înregistrarea audio-video documentează refuzul / imposibilitatea de semnare; martorul nu este necesar în condițiile art. 19 alin. (4).</div>' : '<label style="display:grid;gap:4px;margin-top:6px;font-size:12px;font-weight:700">Motivul obiectiv pentru care nu a fost de față niciun martor (art. 19 alin. 3)' +
+                  : (p.hasAudioVideoProof && p.absentReason !== 'nu este de față' ? '<div class="op-alert ok">✓ Înregistrarea audio-video documentează refuzul / imposibilitatea de semnare; martorul nu este necesar în condițiile art. 19 alin. (4).</div>' : '<label style="display:grid;gap:4px;margin-top:6px;font-size:12px;font-weight:700">Motivul obiectiv pentru care nu a fost de față niciun martor (art. 19 alin. 3)' +
                       '<input type="text" data-pv="noWitnessReason" value="' + esc(p.noWitnessReason) + '" placeholder="ex. ora înaintată și lipsa altor persoane în zonă / persoanele prezente au refuzat calitatea de martor" />' +
                     '</label>')) +
               '</div>'
