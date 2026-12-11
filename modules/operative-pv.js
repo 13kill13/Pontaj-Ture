@@ -1987,7 +1987,7 @@
     var filteredV = allV.filter(function (v) { if (opState.verCat !== 'all' && v.cat !== opState.verCat) return false; return !vq || matchLawText([v.name, v.desc, v.cat, v.url].join(' '), vq); });
     var cats = {};
     filteredV.forEach(function (v) { (cats[v.cat] = cats[v.cat] || []).push(v); });
-    var categoryInfo = { '🌲 Silvic & Mediu (SUMAL 2.0)': 'Resurse publice pentru trasabilitatea materialului lemnos și protecția mediului.', '🚗 Auto, Rutier & Transport': 'Portaluri pentru identificarea vehiculelor și verificarea documentelor și operatorilor.', '🛂 Frontieră, Documente & Specimene': 'Surse publice pentru specimene de documente și informații de frontieră.', '🔍 Persoane & Alerte Polițienești': 'Surse publice; nu înlocuiesc bazele operative cu acces restricționat.', '⚖️ Firme, Justiție & Plată Amenzi': 'Portaluri legislative, judiciare și administrative publice.' };
+    var categoryInfo = { '🌲 Silvic & Mediu (SUMAL 2.0)': 'Resurse publice pentru trasabilitatea materialului lemnos și protecția mediului.', '🚗 Auto, Rutier & Transport': 'Portaluri pentru identificarea vehiculelor și verificarea documentelor și operatorilor.', '🛂 Frontieră, Documente & Specimene': 'Surse publice pentru specimene de documente și informații de frontieră.', '🔍 Persoane & Alerte Polițienești': 'Surse publice; nu înlocuiesc bazele operative cu acces restricționat.', '⚖️ Firme, Justiție & Plată Amenzi': 'Portaluri legislative, judiciare și administrative publice.', '🇪🇺 Resurse UE & Registre Publice': 'Instrumente europene publice pentru registre de societăți, TVA, alerte alimentare și produse periculoase.' };
     var categories = Array.from(new Set(allV.map(function (v) { return v.cat; })));
     var categoryBar = '<div class="op-cat-chips"><button type="button" class="op-cat-chip' + (opState.verCat === 'all' ? ' on' : '') + '" data-ver-cat="all">Toate categoriile <small>' + allV.length + '</small></button>' + categories.map(function (c) { return '<button type="button" class="op-cat-chip' + (opState.verCat === c ? ' on' : '') + '" data-ver-cat="' + esc(c) + '">' + esc(c) + ' <small>' + allV.filter(function (v) { return v.cat === c; }).length + '</small></button>'; }).join('') + '</div>';
     var portalsHtml = Object.keys(cats).length ? Object.keys(cats).map(function (cat) {
@@ -2033,7 +2033,7 @@
     '</div>' +
     '<div class="op-verify-online">' +
       '<div class="row wrap-row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">' +
-        '<h3 style="margin:0">🌐 Portaluri Oficiale de Verificare (' + allV.length + ' surse oficiale — SUMAL 2.0, RAR, AIDA, Poliție, PRADO, Justiție)</h3>' +
+        '<h3 style="margin:0">🌐 Resurse de verificare (' + allV.length + ' portaluri și registre publice — SUMAL 2.0, RAR, AIDA, PRADO, ANAF, UE)</h3>' +
       '</div>' +
       '<div class="op-search-bar" style="margin-bottom:10px">' +
         '<input type="search" id="v-portal-search" value="' + esc(vq) + '" placeholder="🔎 Caută după denumire, categorie sau subiect…" />' +
