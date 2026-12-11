@@ -189,7 +189,9 @@
       county: ag.county || '',
       agentName: ag.agentName || '',
       agentUnit: ag.agentUnit || '',
-      court: '', // instanța se stabilește după locul faptei și, unde legea permite, domiciliul/sediul; nu se memorează ca dată a agentului
+      court: '', // instanța se completează după verificarea competenței teritoriale
+      courtBasis: 'fapta', // rutier: fapta | domiciliu; regimul general: locul faptei
+      paymentChannel: 'not_set', // not_set | non_electronic | electronic
       rememberAgent: ag.rememberAgent !== false,
 
       // Contravenient (NEVER saved to localStorage or cloud!)
@@ -1480,6 +1482,7 @@
       html += '<div class="pv-guide-item"><b>Contravenient prezent și semnează</b><p>Copia PV și înștiințarea de plată, atunci când se aplică sancțiunea și sunt incidente, se înmânează persoanei, cu mențiunea și semnătura de primire — OG 2/2001 art. 26 alin. (1).</p></div>';
     }
     if (hasFine) {
+      html += '<div class="pv-guide-item"><b>Canalul de plată</b><label class="pv-guide-select">Selectează modalitatea avută în vedere <select data-pv="paymentChannel"><option value="not_set"' + (p.paymentChannel === 'not_set' ? ' selected' : '') + '>Nu este stabilită încă</option><option value="non_electronic"' + (p.paymentChannel === 'non_electronic' ? ' selected' : '') + '>Numerar / ghișeu / altă plată cu chitanță</option><option value="electronic"' + (p.paymentChannel === 'electronic' ? ' selected' : '') + '>Sistem electronic de plată prevăzut de lege</option></select></label>' + (p.paymentChannel === 'electronic' ? '<p><b>Plată electronică selectată:</b> dovada emisă de sistem trebuie să indice data și ora; nu se cere predarea copiei către agent/organ, în condițiile OG 2/2001 art. 28 alin. (3). Câmpurile pentru depunerea copiei chitanței sunt ascunse.</p>' : (p.paymentChannel === 'non_electronic' ? '<p><b>Plată cu chitanță selectată:</b> copia chitanței se predă agentului constatator sau se transmite poștal/electronic organului din care face parte, potrivit OG 2/2001 art. 28 alin. (2). Destinația sugerată este unitatea agentului, dar poate fi modificată.</p>' : '<p>Dacă plata se face printr-un canal care generează chitanță, copia se predă agentului constatator sau se transmite organului din care face parte. Pentru plata electronică prin sistemele prevăzute de lege, dovada cu data și ora înlătură obligația predării copiei (art. 28 alin. (2)–(3)).</p>')) + '</div>';
       html += '<div class="pv-guide-item"><b>Plata amenzii și dovada plății</b><p>Termenul de 15 zile pentru plata redusă se raportează la data înmânării/comunicării, nu la data la care ai început completarea PV. Verifică dacă legea specială permite plata a jumătate din minim sau prevede o derogare (OG 2/2001 art. 28 alin. (1) și (1¹)).</p>' +
         '<p>Canalele de plată și bugetul beneficiar se stabilesc potrivit OG 2/2001 art. 28 alin. (2) și normelor speciale. Nu introduce un IBAN dedus din județ/localitate: folosește numai contul oficial verificat pentru bugetul corect.</p>' +
         '<p>La plata prin alte mijloace, copia chitanței se predă agentului constatator sau se transmite poștal/electronic organului din care face parte. Pentru plata prin sistemele electronice prevăzute de lege, dovada cu data și ora plății înlătură obligația predării copiei — art. 28 alin. (2)–(3). Unitatea sugerată în câmpul de mai sus pornește de la unitatea agentului și poate fi modificată.</p></div>';
@@ -1492,9 +1495,9 @@
       }
     }
     if (traffic) {
-      html += '<div class="pv-guide-item"><b>Plângere contravențională — regim rutier</b><p>Termenul este de 15 zile de la comunicare. Potrivit OUG 195/2002 art. 118 alin. (1), plângerea se poate depune la judecătoria de la locul constatării faptei sau la judecătoria de la domiciliul/sediul contravenientului. Alege baza competentă și verifică denumirea exactă a instanței; nu o deducem doar din județ.</p><p>Dacă plângerea este înregistrată, verifică obligația de transmitere a dovezii către unitatea de poliție din care face parte agentul constatator, potrivit art. 118 alin. (3).</p></div>';
+      html += '<div class="pv-guide-item"><b>Plângere contravențională — regim rutier</b><label class="pv-guide-select">Baza teritorială aleasă <select data-pv="courtBasis"><option value="fapta"' + (p.courtBasis === 'fapta' ? ' selected' : '') + '>Judecătoria de la locul constatării faptei</option><option value="domiciliu"' + (p.courtBasis === 'domiciliu' ? ' selected' : '') + '>Judecătoria de la domiciliul / sediul contravenientului</option></select></label><p>Termenul este de 15 zile de la comunicare. Potrivit OUG 195/2002 art. 118 alin. (1), sunt prevăzute ambele opțiuni. ' + (p.courtBasis === 'domiciliu' ? ('Datele de domiciliu/sediu introduse: ' + esc([p.domCity, p.domCounty].filter(Boolean).join(', ') || 'necompletate') + '.') : ('Locul faptei introdus: ' + esc(p.actPlace || 'necompletat') + '.')) + ' Verifică denumirea exactă a judecătoriei în nomenclatorul oficial; nu o deducem doar din județ.</p><label class="pv-guide-select">Denumirea exactă a judecătoriei (editabilă) <input type="text" data-pv="court" value="' + esc(p.court) + '" placeholder="Completează după verificarea competenței" /></label><p>Dacă plângerea este înregistrată, dovada înregistrării se transmite unității de poliție din care face parte agentul constatator, potrivit art. 118 alin. (3).</p></div>';
     } else {
-      html += '<div class="pv-guide-item"><b>Plângere contravențională — regim general</b><p>Termenul general este de 15 zile de la înmânare/comunicare; competența teritorială se verifică potrivit OG 2/2001 art. 31–32 și oricărei norme speciale aplicabile faptei. Completează denumirea instanței numai după verificarea locului săvârșirii faptei și a competenței.</p></div>';
+      html += '<div class="pv-guide-item"><b>Plângere contravențională — regim general</b><p>Termenul general este de 15 zile de la înmânare/comunicare; competența teritorială se verifică potrivit OG 2/2001 art. 31–32 și oricărei norme speciale aplicabile faptei. Locul faptei introdus: ' + esc(p.actPlace || 'necompletat') + '. Completează denumirea instanței numai după verificarea competenței.</p><label class="pv-guide-select">Denumirea exactă a judecătoriei (editabilă) <input type="text" data-pv="court" value="' + esc(p.court) + '" placeholder="Completează după verificarea competenței" /></label></div>';
     }
     if (p.hasComplementary && (p.retPermis || p.retTalon || p.retPlacute || p.dovadaSeries || p.dovadaNumber)) {
       html += '<div class="pv-guide-item"><b>Măsuri tehnico-administrative / documente reținute</b><p>Verifică separat documentele efectiv reținute, temeiul, dovada înlocuitoare și mențiunea privind dreptul de circulație. Durata și regimul nu se completează prin presupunere; se verifică pentru fapta și măsura concretă.</p></div>';
@@ -1553,7 +1556,6 @@
           '<label>Județul / Sectorul <input type="text" data-pv="county" value="' + esc(p.county) + '" placeholder="ex. Sector 1 / Timiș / Arad" /></label>' +
           '<label class="full">Agent constatator (grad, nume, prenume) <input type="text" data-pv="agentName" value="' + esc(p.agentName) + '" placeholder="ex. Ag. șef pr. Popescu Ion" /></label>' +
           '<label>Unitatea / Structura <input type="text" data-pv="agentUnit" value="' + esc(p.agentUnit) + '" placeholder="ex. Brigada Rutieră / S.P.F. Nădlac" /></label>' +
-          '<label>Instanța pentru plângere (completează după stabilirea competenței) <input type="text" data-pv="court" value="' + esc(p.court) + '" placeholder="Nu ghici instanța; vezi ghidul procedural din Pasul 4" /></label>' +
         '</div>' +
         '<label class="chk" style="margin-top:8px"><input type="checkbox" data-pv-chk="rememberAgent"' + (p.rememberAgent ? ' checked' : '') + ' /> Reține datele agentului/unității pe acest dispozitiv (nu și datele contravenienților)</label>' +
       '</div>';
@@ -1800,8 +1802,8 @@
           '<label class="chk"><input type="checkbox" data-pv-chk="commitHalf15"' + (p.commitHalf15 ? ' checked' : '') + ' /> Include plata ½ din minim în 15 zile (cont trezorerie & termen)</label>' +
           '<div class="op-cond-box op-form-grid">' +
             '<label class="full">Cont de plată / IBAN oficial (nu se completează prin presupunere) <input type="text" data-pv="treasuryAccount" value="' + esc(p.treasuryAccount) + '" placeholder="Completează numai după verificarea contului oficial" /></label>' +
-            '<label>Organul agentului constatator — copie chitanță, dacă este necesară <input type="text" data-pv="receiptSubmitUnit" value="' + esc(p.receiptSubmitUnit) + '" /></label>' +
-            '<label>Data-limită (se stabilește de la înmânare/comunicare) <input type="text" data-pv="receiptSubmitDate" value="' + esc(p.receiptSubmitDate) + '" placeholder="Nu se calculează de la data întocmirii PV" /></label>' +
+            (p.paymentChannel !== 'electronic' ? '<label>Organul agentului constatator — copie chitanță, dacă este necesară <input type="text" data-pv="receiptSubmitUnit" value="' + esc(p.receiptSubmitUnit) + '" /></label>' : '') +
+            (p.paymentChannel !== 'electronic' ? '<label>Data-limită (se stabilește de la înmânare/comunicare) <input type="text" data-pv="receiptSubmitDate" value="' + esc(p.receiptSubmitDate) + '" placeholder="Nu se calculează de la data întocmirii PV" /></label>' : '') +
           '</div>' +
 
           '<label class="chk"><input type="checkbox" data-pv-chk="paidOnSpot"' + (p.paidOnSpot ? ' checked' : '') + ' /> Contravenientul achită pe loc (chitanță)</label>' +
@@ -2375,7 +2377,7 @@
         } else if (k === 'cnp') {
           var r = applyCnpToPv(el.value);
           if (el.value.replace(/\D/g, '').length === 13 && r.valid) renderOperative();
-        } else if (k === 'absentReason') {
+        } else if (k === 'absentReason' || k === 'courtBasis' || k === 'paymentChannel') {
           renderOperative();
         }
         if (opState.pv.rememberAgent && /^(model|series|locality|county|agentName|agentUnit)$/.test(k)) {
