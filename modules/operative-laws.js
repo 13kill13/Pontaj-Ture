@@ -1,6 +1,6 @@
 /* Pontaj Ture — Modul Operativ: Catalog legislativ structurat pe categorii & acte normative,
-   fișe operative originale (cu link oficial legislatie.just.ro), bibliotecă Tipizate & Modele
-   (completate & albe) și Ghid rapid operativ. 100% offline. */
+   fișe operative originale (cu link oficial legislatie.just.ro), catalog de spețe demonstrative și ciorne de documente
+   (fără a le prezenta ca tipizate oficiale neverificate) și Ghid rapid operativ. 100% offline. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
