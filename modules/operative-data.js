@@ -1,5 +1,5 @@
 /* Pontaj Ture — Baza de date operativă 100% OFFLINE:
-   Modele PV pe arme (inclusiv IGPF exact după PV Contraventie.pdf), catalog fapte contravenționale
+   Structuri de lucru PV pe arme (niciun formular nu este oficial până la verificarea facsimilului curent), catalog fapte contravenționale
    cu detalii complete (competență, cuantum, minor, măsuri complementare, sursă oficială),
    proceduri operative pe arme și hub de verificări oficiale.
    NOTĂ: Informații orientative (actualizat decembrie 2026). Nu înlocuiesc actele oficiale din Monitorul Oficial. */
@@ -10,21 +10,21 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var UPDATED_AT = '2026-12-10';
+  var UPDATED_AT = '2026-12-11';
   var POINT_VALUE_DEFAULT = 216.25; // 5% din salariul minim brut 4.325 lei (HG 146/2026 / OUG 195/2002 art. 98)
 
   var BRANCHES = [
     { id: 'all',     icon: '⚖️', name: 'Toate armele' },
     { id: 'igpf',    icon: '🛂', name: 'Poliția de Frontieră (IGPF)' },
     { id: 'rutiera', icon: '🚔', name: 'Poliția Rutieră (IGPR)' },
-    { id: 'op',      icon: '🛡️', name: '🛡️ Ordine Publică — machetă orientativă (neoficială)' },
-    { id: 'igjr',    icon: '⚔️', name: '⚔️ Jandarmerie — machetă orientativă (neoficială)' },
-    { id: 'igsu',    icon: '🚒', name: '🚒 ISU — machetă orientativă (neoficială)' },
+    { id: 'op',      icon: '🛡️', name: 'Ordine Publică (IGPR)' },
+    { id: 'igjr',    icon: '⚔️', name: 'Jandarmerie Română (IGJR)' },
+    { id: 'igsu',    icon: '🚒', name: 'ISU / Pompieri (IGSU)' },
     { id: 'anp',     icon: '🔒', name: 'ANP / Penitenciare' },
-    { id: 'general', icon: '🏛️', name: '🏛️ General — machetă orientativă (neoficială)' }
+    { id: 'general', icon: '🏛️', name: 'General / alte autorități' }
   ];
 
-  /* ---------- Modele oficiale de Proces-Verbal pe arme & fapte speciale ---------- */
+  /* ---------- Modele de lucru PV pe arme; statutul oficial este separat și verificat explicit ---------- */
   var PV_MODELS = {
     igpf: {
       id: 'igpf',
@@ -127,7 +127,7 @@
       id: 'op',
       formVerifiedCurrent: false,
       formStatus: 'Nu a fost identificat și verificat un formular oficial curent, unic, aplicabil acestei structuri și situații.',
-      name: '🛡️ Ordine Publică (IGPR — Legea 61/1991 / Sesizare 112 & Bodycam)',
+      name: '🛡️ Ordine Publică — machetă orientativă (neoficială)',
       distinctNote: 'Include rubrici specifice Ordine Publică: număr apel / fișă 112, înregistrare BodyCam, persoană vătămată/apelant și măsuri de conducere la sediu.',
       headerTop: 'ROMÂNIA\nMINISTERUL AFACERILOR INTERNE\nINSPECTORATUL GENERAL AL POLIȚIEI ROMÂNE · ORDINE PUBLICĂ',
       title: 'PROCES-VERBAL DE CONSTATARE A CONTRAVENȚIEI',
@@ -158,7 +158,7 @@
       id: 'igjr',
       formVerifiedCurrent: false,
       formStatus: 'Nu a fost identificat și verificat facsimilul formularului oficial curent pentru tipul de faptă și competența agentului.',
-      name: '⚔️ Jandarmeria Română (IGJR — Ordine Publică / Competiții Sportive L. 4/2008)',
+      name: '⚔️ Jandarmerie — machetă orientativă (neoficială)',
       distinctNote: 'Include rubrici Jandarmerie: detașament/misiune, manifestare/competiție sportivă și sancțiune complementară interdicție acces stadioane (Legea 4/2008).',
       headerTop: 'ROMÂNIA\nMINISTERUL AFACERILOR INTERNE\nINSPECTORATUL GENERAL AL JANDARMERIEI ROMÂNE',
       title: 'PROCES-VERBAL DE CONSTATARE ȘI SANCȚIONARE A CONTRAVENȚIEI',
@@ -188,7 +188,7 @@
       id: 'igsu',
       formVerifiedCurrent: false,
       formStatus: 'Există formulare utilizate în practică, dar nu a fost verificată versiunea oficială curentă și anexa aplicabilă.',
-      name: '🚒 ISU / Pompieri (IGSU — Control P.S.I. Legea 307/2006 & HG 537/2007)',
+      name: '🚒 ISU — machetă orientativă (neoficială)',
       distinctNote: 'Include rubrici Control P.S.I.: obiectiv controlat, destinație/categorie construcție, deficiențe P.S.I. constatate, termen de remediere și măsura opririi funcționării.',
       headerTop: 'ROMÂNIA\nMINISTERUL AFACERILOR INTERNE\nINSPECTORATUL GENERAL PENTRU SITUAȚII DE URGENȚĂ · INSPECȚIA DE PREVENIRE',
       title: 'PROCES-VERBAL DE CONSTATARE ȘI SANCȚIONARE A CONTRAVENȚIILOR (P.S.I.)',
@@ -218,7 +218,7 @@
       id: 'general',
       formVerifiedCurrent: false,
       formStatus: 'Nu există un formular general universal; modelul diferă în funcție de autoritatea competentă și actul special.',
-      name: '🏛️ Model General OG 2/2001 (Poliția Locală / ANP / alte autorități)',
+      name: '🏛️ General — machetă orientativă (neoficială)',
       distinctNote: 'Model cadru OG 2/2001 aplicabil oricărei autorități constatatoare (Poliția Locală, ANP, Garda de Mediu, primării).',
       headerTop: 'ROMÂNIA\nAUTORITATEA / INSTITUȚIA CONSTATATOARE',
       title: 'PROCES-VERBAL DE CONSTATARE ȘI SANCȚIONARE A CONTRAVENȚIEI',
