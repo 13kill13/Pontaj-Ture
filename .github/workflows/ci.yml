@@ -22,6 +22,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check modules/ux.js
+          node --check modules/operative-data.js
+          node --check modules/operative-laws.js
+          node --check modules/operative-guides.js
+          node --check modules/operative-activity.js
+          node --check modules/operative-pv.js
       - name: Run regression tests
         run: npm test
       - name: Build complete distribution
