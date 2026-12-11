@@ -553,7 +553,7 @@
     modal.style.display = 'flex';
   }
 
-  /* ---------- Generare HTML oficial A4 (3 Exemplare: IGPF / Rutieră / OP / IGJR / IGSU / General) ---------- */
+  /* ---------- Randare internă PV; disponibilă la tipărire numai după verificarea formularului oficial ---------- */
   function cnpBoxesHtml(cnp, blank, showMarkers, required) {
     var s = blank ? '' : String(cnp || '').replace(/\D/g, '');
     var miss = !blank && showMarkers && required && s.length < 13;
@@ -844,7 +844,7 @@
 
   function buildSingleExemplarHtml(exNum, blank, showMarkers) {
     var p = opState.pv;
-    var mdl = D().PV_MODELS[p.model] || D().PV_MODELS.igpf;
+    var mdl = D().PV_MODELS[p.model] || {};
     var tot = computePvTotals();
     var mk = !!showMarkers && !blank;
 
@@ -939,7 +939,11 @@
 
   function buildAllExemplarsHtml(blank, showMarkers) {
     var mk = showMarkers === undefined ? opState.showMarkers : !!showMarkers;
-    return buildSingleExemplarHtml(1, blank, mk) + buildSingleExemplarHtml(2, blank, mk) + buildSingleExemplarHtml(3, blank, mk);
+    var mdl = D().PV_MODELS[opState.pv.model];
+    var count = mdl && Number(mdl.exemplars) > 0 ? Math.floor(Number(mdl.exemplars)) : 0;
+    var html = '';
+    for (var i = 1; i <= count; i++) html += buildSingleExemplarHtml(i, blank, mk);
+    return html;
   }
 
   function validatePvNullities() {
@@ -1456,11 +1460,11 @@
     '<div class="op-off-list">' + cards + '</div>';
   }
 
-  /* ---------- Sub-fila 2: Wizard PV (5 pași + Slider + Scanare CI/MRZ + 3 Exemplare) ---------- */
+  /* ---------- Sub-fila 2: Wizard PV (selectare explicită, date condiționale, validare) ---------- */
   function renderPvTab() {
     var p = opState.pv;
     var mdl = D().PV_MODELS[p.model] || {};
-    var formVerifiedCurrent = !!(mdl && mdl.formVerifiedCurrent === true && mdl.formSourceUrl && mdl.formVerifiedAt);
+    var formVerifiedCurrent = !!(mdl && mdl.formVerifiedCurrent === true && mdl.formSourceUrl && mdl.formVerifiedAt && Number(mdl.exemplars) > 0);
     var tot = computePvTotals();
     var steps = [
       [1, '1. Model & Agent'],
@@ -2408,7 +2412,7 @@
       };
     });
 
-    // Pas 5: Print 3 exemplare (CURAT vs CU MARKERE)
+    // Pas 5: Print numai după verificarea formularului oficial curent și a numărului de exemplare
     var tbMk = $('pv-toggle-markers');
     if (tbMk) tbMk.onclick = function () { opState.showMarkers = !opState.showMarkers; saveUiSess(); renderOperative(); };
     var tbBlank = $('pv-toggle-blank');
@@ -2416,7 +2420,7 @@
 
     function openPvPrintWindow(withMarkers) {
       var mdl = D().PV_MODELS[opState.pv.model];
-      if (!mdl || mdl.formVerifiedCurrent !== true || !mdl.formSourceUrl || !mdl.formVerifiedAt) {
+      if (!mdl || mdl.formVerifiedCurrent !== true || !mdl.formSourceUrl || !mdl.formVerifiedAt || !(Number(mdl.exemplars) > 0)) {
         uiToast('⛔ Tipărirea este blocată: formularul oficial curent nu a fost verificat și reprodus fidel.', 'err');
         return false;
       }
@@ -2424,7 +2428,7 @@
       var w = window.open('', '_blank', 'width=900,height=960');
       if (!w) { uiToast('Permite ferestrele pop-up pentru printare PDF.'); return; }
       w.document.write(
-        '<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>Proces-Verbal (3 Exemplare' + (withMarkers ? ' — cu markere' : ' — curat') + ')</title>' +
+        '<!DOCTYPE html><html lang="ro"><head><meta charset="utf-8"><title>Proces-Verbal (' + mdl.exemplars + ' exemplare' + (withMarkers ? ' — cu markere' : ' — curat') + ')</title>' +
         '<style>*{box-sizing:border-box}body{margin:0;padding:0;font-family:"Times New Roman",Georgia,serif;color:#111;font-size:10pt;line-height:1.35}' +
         '.pv-page{width:210mm;min-height:282mm;padding:9mm 13mm;margin:0 auto;page-break-after:always;position:relative;border:0}' +
         '.pv-page:last-child{page-break-after:auto}' +
