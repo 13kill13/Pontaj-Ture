@@ -2140,8 +2140,12 @@ html[data-motion="off"] .op-cam-scanline { animation:none; }
 .op-ho-box ul { margin:0; padding-left:18px; display:grid; gap:4px; }
 
 /* Previzualizare autentică 3 exemplare A4 (foaie albă cu cerneală neagră și în tema întunecată) */
-.pv-preview-wrap { display:grid; gap:16px; }
-.pv-page { background:#ffffff; color:#111111; border:1px solid #888; border-radius:8px; padding:18px 20px; font-family:"Times New Roman", Georgia, serif; font-size:12.5px; line-height:1.42; box-shadow:0 4px 16px rgba(0,0,0,.14); position:relative; overflow-x:auto; }
+.pv-preview-wrap { display:grid; gap:16px; justify-items:center; max-width:100%; overflow:auto; padding:4px 2px 12px; }
+.pv-preview-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0 8px; }
+.pv-preview-toolbar > b { margin-right:auto; }
+.pv-preview-toolbar > span { color:var(--text-muted); font-size:12px; font-variant-numeric:tabular-nums; }
+.pv-preview-wrap .pv-page { width:210mm; min-height:297mm; box-sizing:border-box; zoom:var(--pv-zoom,1); }
+.pv-page { background:#ffffff; color:#111111; border:1px solid #888; border-radius:3px; padding:18px 20px; font-family:"Times New Roman", Georgia, serif; font-size:12.5px; line-height:1.42; box-shadow:0 4px 16px rgba(0,0,0,.14); position:relative; overflow-wrap:anywhere; }
 .pv-watermark { font-family:system-ui, sans-serif; font-size:9.5px; text-align:center; color:#b42318; border:1px dashed #b42318; background:#fff5f5; padding:3px 8px; border-radius:4px; margin-bottom:10px; font-weight:700; }
 .pv-hdr { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; border-bottom:1.5px solid #111; padding-bottom:6px; margin-bottom:8px; font-size:11px; }
 .pv-title-row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:6px 0 8px; }
@@ -2165,6 +2169,7 @@ html[data-motion="off"] .op-cam-scanline { animation:none; }
 .op-proc-steps label:hover { background:var(--bg-stat); }
 
 .op-ver-tools { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
+@media (max-width: 700px) { .pv-preview-toolbar { position:sticky; top:0; z-index:3; background:var(--bg-card); padding:6px; border-radius:10px; } .pv-preview-wrap { justify-items:start; } }
 @media (max-width:900px) { .op-ver-tools { grid-template-columns:1fr; } }
 .op-vtool { background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:12px; display:grid; gap:8px; align-content:start; }
 .op-vtool h4 { margin:0; font-size:13.5px; font-weight:800; color:var(--text-main); }
