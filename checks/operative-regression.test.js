@@ -189,9 +189,8 @@ Laws.RETRAINING_QUIZ.forEach(q => {
   assert.ok(q.q && Array.isArray(q.options) && q.options.length >= 3 && typeof q.correct === 'number' && q.explain, 'Quiz item valid: ' + q.id);
 });
 
-// 12. Enciclopedie OperativeGuides (12 Capitole, 12 Checklist-uri complexe, 20 Quiz) + Verificări SUMAL 2.0
-const Guides = require('../modules/operative-guides.js');
-assert.ok(Array.isArray(Guides.CHAPTERS) && Guides.CHAPTERS.length >= 12, 'At least 12 guide chapters');
+// 12. Enciclopedie OperativeGuides (15 Capitole, 12 Checklist-uri complexe, 20 Quiz) + Verificări SUMAL 2.0
+assert.ok(Array.isArray(Guides.CHAPTERS) && Guides.CHAPTERS.length >= 15, 'At least 15 guide chapters');
 Guides.CHAPTERS.forEach(ch => {
   assert.ok(ch.id && ch.title && ch.legalRef && Array.isArray(ch.rules) && ch.rules.length >= 4, 'Guide chapter valid: ' + ch.id);
 });
