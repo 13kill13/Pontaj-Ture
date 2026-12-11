@@ -112,7 +112,8 @@ Validările trebuie să diferențieze nulitatea expres prevăzută de lege, ceri
 **Niciun model din generator nu este marcat ca formular oficial curent verificat.** Acesta este un blocaj intenționat, nu o lipsă de funcționalitate ascunsă:
 - IGPF: există un PDF în arhiva proiectului, dar emitentul, versiunea și concordanța cu formularul aflat în vigoare nu au fost confirmate.
 - Rutier: Ordinul MAI nr. 125/2018 indică Anexa 1 și Anexa 2; macheta din aplicație nu este facsimilul acestor anexe.
-- Silvic, OP, IGJR, IGSU și General: structurile curente sunt machete orientative, nu formulare oficiale verificate.
+- Silvic: modelul legal este identificat în Legea nr. 171/2010, art. 42 alin. (1)-(2), Anexa nr. 1; forma consolidată din Portalul Legislativ este valabilă din 12.01.2025. Art. 42 alin. (1) prevede 3 exemplare. Anexa nr. 2 este înștiințarea de plată, iar Anexa nr. 3 este formularul separat de reținere/confiscare/dare în custodie (4 exemplare). Sursa: https://legislatie.just.ro/Public/DetaliiDocument/293248. Totuși, facsimilul tipizat folosit efectiv nu a fost încă comparat vizual, deci generatorul rămâne blocat.
+- OP, IGJR, IGSU și General: structurile curente sunt machete orientative, nu formulare oficiale verificate.
 
 Consecințe în aplicație:
 - Nu se mai selectează automat IGPF pentru un PV nou.
