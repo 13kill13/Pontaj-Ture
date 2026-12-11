@@ -1,0 +1,33 @@
+name: Verify Pontaj Ture
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run regression tests
+        run: npm test
+      - name: Build complete distribution
+        run: npm run build
+      - name: Verify distribution artifacts
+        run: |
+          test -s dist/index.html
+          test -s dist/sw.js
+          test -s "dist/Pontaj Ture.zip"
