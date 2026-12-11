@@ -194,13 +194,13 @@
     var filterBar =
       '<div class="op-tpl-bar">' +
         '<div class="row wrap-row" style="gap:6px">' +
-          [['all', '📚 Toate tipizatele'], ['pv', '📄 PV Contravenție (pe arme)'], ['anexa', '📋 Acte & Anexe operative']].map(function (f) {
+          [['all', '📚 Toate documentele'], ['pv', '📄 Exemple PV'], ['anexa', '📋 Acte & Anexe operative']].map(function (f) {
             return '<button type="button" class="mini-btn' + (uiState.tplFilter === f[0] ? ' primary' : '') + '" data-tpl-filt="' + f[0] + '">' + f[1] + '</button>';
           }).join('') +
         '</div>' +
         '<div class="seg" id="op-tpl-mode">' +
-          '<button type="button" class="' + (uiState.tplMode === 'filled' ? 'on' : '') + '" data-tpl-mode="filled">✍️ Exemple completate</button>' +
-          '<button type="button" class="' + (uiState.tplMode === 'blank' ? 'on' : '') + '" data-tpl-mode="blank">⬜ Modele necompletate (Albe)</button>' +
+          '<button type="button" class="' + (uiState.tplMode === 'filled' ? 'on' : '') + '" data-tpl-mode="filled">✍️ Spețe demonstrative</button>' +
+          '<button type="button" class="' + (uiState.tplMode === 'blank' ? 'on' : '') + '" data-tpl-mode="blank">⬜ Ciorne de completare</button>' +
         '</div>' +
       '</div>';
 
@@ -209,7 +209,7 @@
         var sp = t.samplePv || {};
         var isBlank = uiState.tplMode === 'blank';
         var pvModelMeta = (window.OperativeData && window.OperativeData.PV_MODELS && window.OperativeData.PV_MODELS[t.pvModel]) || {};
-        var pvFormVerified = !!(pvModelMeta.formVerifiedCurrent === true && pvModelMeta.formSourceUrl && pvModelMeta.formVerifiedAt);
+        var pvFormVerified = !!(pvModelMeta.formVerifiedCurrent === true && pvModelMeta.formSourceUrl && pvModelMeta.formVerifiedAt && Number(pvModelMeta.exemplars) > 0);
         return '<article class="op-tpl-card">' +
           '<div class="op-tpl-head">' +
             '<span class="op-tpl-ico">' + t.icon + '</span>' +
