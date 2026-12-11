@@ -112,7 +112,14 @@ Object.keys(Data.PV_MODELS).forEach(function (id) {
   const model = Data.PV_MODELS[id];
   assert.strictEqual(model.formVerifiedCurrent, false, 'Do not mark an unverified PV form as official/current: ' + id);
   assert.ok(model.formStatus && model.formStatus.length > 30, 'Every PV form must explain its verification status: ' + id);
-  assert.strictEqual(model.exemplars, null, 'Do not assume a copy count before reading the official form: ' + id);
+  if (id === 'silvic') {
+    assert.strictEqual(model.exemplars, 3, 'Silvic PV has 3 copies expressly set by Legea 171/2010 art. 42(1)');
+    assert.ok(model.formSourceUrl && model.formSourceUrl.includes('legislatie.just.ro'), 'Silvic model must cite the official Portal Legislativ source');
+    assert.strictEqual(model.formVerifiedCurrent, false, 'Silvic form remains blocked until facsimile layout is checked');
+    assert.strictEqual(model.defaultSeries, 'CCS', 'Silvic series must follow Anexa 1');
+  } else {
+    assert.strictEqual(model.exemplars, null, 'Do not assume a copy count before reading the official form: ' + id);
+  }
 });
 assert.ok(!Data.PV_MODELS.igpf.name.includes('PDF oficial'), 'IGPF archived PDF must not be presented as current official form without verification');
 assert.strictEqual(Data.PV_MODELS.op.hasOpBlock, true, 'OP PV model must have hasOpBlock');
