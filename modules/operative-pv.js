@@ -1218,7 +1218,7 @@
     '</div>' : '';
 
     var currentSubtabName = ({ leg: 'Legislație', pv: 'Proces-Verbal', proc: 'Ghid & proceduri', verify: 'Verificări', access: 'Acces', admin: 'Administrare' })[opState.subtab] || 'Modul Operativ';
-    var currentDetailName = opState.subtab === 'proc' ? ({ guides: 'Ghiduri', checklist: 'Checklist-uri', quiz: 'Reinstruire' })[opState.procMode] : (opState.subtab === 'pv' ? ({ wizard: 'Generator PV', tipizate: 'Tipizate & modele', activity: 'Activitate' })[opState.pvView] : '');
+    var currentDetailName = opState.subtab === 'proc' ? ({ guides: 'Ghiduri', checklist: 'Checklist-uri', quiz: 'Reinstruire' })[opState.procMode] : (opState.subtab === 'pv' ? ({ wizard: 'Generator PV', tipizate: 'Exemple & ciorne', activity: 'Activitate' })[opState.pvView] : '');
     var contextHtml = '<div class="op-context" aria-label="Poziția curentă în Modulul Operativ">' +
       '<div class="op-breadcrumb"><span>Operativ</span><span class="op-crumb-sep">›</span><strong>' + esc(currentSubtabName) + '</strong>' +
       (currentDetailName ? '<span class="op-crumb-sep">›</span><span aria-current="page">' + esc(currentDetailName) + '</span>' : '') + '</div>' +
