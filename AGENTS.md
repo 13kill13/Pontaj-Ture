@@ -25,6 +25,12 @@
 5. **Structura arhivei `.zip` pentru PC:**
    - Arhiva `.zip` din `dist` trebuie organizată intuitiv pentru utilizatorii fără cunoștințe tehnice: în rădăcina arhivei să existe un singur punct de intrare evident (ex. `Pontaj Ture.html` / `Deschive Pontaj Ture.html` cu iconița verde de calendar), iar toate fișierele tehnice (`app.js`, `styles.css`, `modules/`, fișierele `.json` etc.) să fie grupate într-un subfolder ordonat (`app/`), astfel încât în rădăcină să nu apară o listă confuză de zeci de fișiere.
 
+7. **Acuratețe legislativă și modele de documente:** Nu eticheta un model drept oficial/actual/identic fără sursa oficială și verificarea versiunii. Separă formularele oficiale reproduse fidel de instrumentele orientative și modelele neverificate. Pentru fiecare faptă păstrează separat norma de descriere, norma de sancționare, alineatul/litera, competența și data verificării. Nu modifica schema Supabase de producție fără aprobare explicită; partajarea între conturi necesită RLS și acord explicit.
+
+8. **Filtrarea ghidurilor și verificări:** Ghidurile se afișează pentru o singură armă/structură selectată; un ghid comun apare în fiecare structură aplicabilă. Hub-ul Verificări grupează resursele, explică scopul categoriilor și permite căutare.
+
+9. **Previzualizare documente:** Previzualizările PV respectă proporțiile A4, se încadrează inițial pe telefon și oferă zoom manual. Zoom-ul nu modifică documentul tipărit/exportat.
+
 6. **Build obligatoriu și complet în `dist` la FIECARE modificare:**
    - Nicio modificare nu este considerată finalizată până când folderul `dist` nu este complet regenerat.
    - La fiecare sarcină, rulează obligatoriu scripturile de build astfel încât în `dist` să fie actualizate la ultima versiune:
