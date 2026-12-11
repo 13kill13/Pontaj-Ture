@@ -67,6 +67,9 @@
         subtab: opState.subtab,
         pvView: opState.pvView,
         procMode: opState.procMode,
+        guideBranch: opState.guideBranch,
+        verCat: opState.verCat,
+        pvZoom: opState.pvZoom,
         branch: opState.branch,
         pvStep: opState.pvStep,
         catFilter: opState.catFilter,
@@ -92,6 +95,7 @@
     pvView: _norm0.pvView,              // wizard | tipizate | activity
     procMode: _u0.procMode || 'guides', // guides | checklist | quiz
     guideCat: 'all',
+    guideBranch: _u0.guideBranch || '',
     guideQuery: '',
     openGuideId: null,
     chkDone: loadChkDone(),
@@ -99,6 +103,8 @@
     quizWrongOnly: false,
     quizAnswers: {},
     verQuery: '',
+    verCat: _u0.verCat || 'all',
+    pvZoom: Math.max(0.35, Math.min(1, ((window.innerWidth || 900) - 32) / 794)),
     branch: _u0.branch || 'all',        // implicit toate armele ca să nu pară lacune în legislație
     query: '',
     favOnly: false,
@@ -193,7 +199,7 @@
       citizenship: 'Română', nationality: 'Română',
       // PJ
       companyName: '', regCom: '', cui: '', companyRep: '',
-      // Brigada Rutieră / Poliția Rutieră (Anexa 1A HG 1391/2006)
+      // Poliția Rutieră: modelul de referință este stabilit prin Ordinul MAI 125/2018
       plateNo: '', carMake: '', vehOwner: '', licenseCat: '', licenseNo: '', licenseIssuedBy: '',
       roadDirection: '',
       radarDevice: '', radarCert: '', radarValue: '',
@@ -219,6 +225,7 @@
       absentOrRefuses: false,
       absentReason: 'refuză să semneze', // nu este de față | refuză | nu poate lua la cunoștință
       hasWitness: false,
+      hasAudioVideoProof: false,
       witName: '', witCity: '', witStr: '', witNr: '', witBl: '', witCounty: '', witIdType: 'C.I.', witIdSeries: '', witIdNr: '', witIdIssuer: '', witCnp: '',
       noWitnessReason: '',
       hasObjections: false,
@@ -714,7 +721,7 @@
           '<div><b>Martor asistent</b>' + (mk ? '<small class="pv-sign-note">(altul decât colegul)</small>' : '') + '<br><br>_____________________</div>' +
         '</div>' +
         buildSlipsHtml(exNum, blank, mk, p, mdl, tot) +
-        ((mk || blank) ? '<div class="pv-watermark">MODEL ORIENTATIV BRIGADA RUTIERĂ (Anexa 1A HG 1391/2006) · Pontaj Ture · Nu înlocuiește tipizatul cu regim special</div>' : '') +
+        ((mk || blank) ? '<div class="pv-watermark">INSTRUMENT DE LUCRU PONTAJ TURE · Referință Ordin MAI 125/2018 · Nu este facsimilul formularului oficial</div>' : '') +
       '</div>';
     return body;
   }
@@ -934,11 +941,11 @@
     if (!p.agentName.trim()) errs.push('Lipsește numele/gradul agentului constatator (OG 2/2001 art. 17 — nulitate absolută!).');
     if (p.personType === 'pf' && !p.fullName.trim()) errs.push('Lipsește numele și prenumele contravenientului (art. 17 — nulitate absolută!).');
     if (p.personType === 'pj' && !p.companyName.trim()) errs.push('Lipsește denumirea persoanei juridice (art. 17 — nulitate absolută!).');
-    if (p.personType === 'pf' && !p.cnp.trim()) errs.push('Lipsește CNP-ul contravenientului (art. 17 — nulitate absolută dacă e cetățean român!).');
+    if (p.personType === 'pf' && p.citizenship === 'Română' && !p.cnp.trim()) errs.push('Lipsește CNP-ul contravenientului (art. 17 — nulitate absolută pentru persoanele cărora li s-a atribuit CNP).');
     if (p.minorStatus === 'under14') errs.push('⛔ STOP: Contravenientul are SUB 14 ANI — nu răspunde contravențional (OG 2/2001 art. 11 alin. 2)!');
     if (!p.items.length) errs.push('Nu ai adăugat nicio faptă contravențională în Pasul 3.');
     if (!p.actDate.trim()) errs.push('Lipsește data săvârșirii faptei (art. 17 — nulitate absolută!).');
-    if (p.absentOrRefuses && !p.hasWitness && !p.noWitnessReason.trim()) {
+    if (p.absentOrRefuses && !p.hasWitness && !p.hasAudioVideoProof && !p.noWitnessReason.trim()) {
       errs.push('Contravenientul refuză / lipsește și nu ai martor: trebuie completat obligatoriu motivul lipsei martorului (art. 19)!');
     }
     return errs;
@@ -1471,7 +1478,8 @@
               }).join('') +
             '</select>' +
           '</label>' +
-          (mdl.distinctNote ? ('<div class="op-alert ok full" style="grid-column:1/-1;margin:0">📌 <b>Specificul acestui model:</b> ' + esc(mdl.distinctNote) + '</div>') : '') +
+          (mdl.distinctNote ? ('<div class="op-alert warn full" style="grid-column:1/-1;margin:0">📌 <b>Specificul modelului:</b> ' + esc(mdl.distinctNote) + '</div>') : '') +
+          '<div class="op-alert warn full" style="grid-column:1/-1;margin:0"><b>Statutul formularului:</b> ' + (p.model === 'rutiera' ? 'Referința normativă este Ordinul MAI nr. 125/2018 (Anexa 1 sau 2, după modalitatea constatării). Previzualizarea Pontaj Ture nu este încă o reproducere facsimil a formularului oficial.' : 'Model de lucru orientativ. Nu a fost confirmată o reproducere a formularului oficial curent pentru această structură. Verifică tipizatul intern în vigoare înainte de utilizare.') + '</div>' +
           '<label>Seria PV <input type="text" data-pv="series" value="' + esc(p.series) + '" placeholder="ex. K / PR / CS / OP" /></label>' +
           '<label>Număr PV <input type="text" data-pv="number" value="' + esc(p.number) + '" placeholder="ex. 0325451" /></label>' +
           '<label>Data încheierii <input type="text" data-pv="date" value="' + esc(p.date) + '" /></label>' +
@@ -1493,7 +1501,7 @@
       var specFieldsHtml = '';
       if (mdl.hasRadarBlock) {
         specFieldsHtml +=
-          '<div class="op-spec-form full"><h4>🚔 Rubrici specifice Brigada Rutieră / Poliția Rutieră (Anexa 1A HG 1391/2006)</h4><div class="op-form-grid">' +
+          '<div class="op-spec-form full"><h4>🚔 Rubrici specifice Poliției Rutiere (OUG 195/2002 · Ordin MAI 125/2018)</h4><div class="op-form-grid">' +
             '<label>Ocupația contravenientului<input type="text" data-pv="occupation" value="' + esc(p.occupation) + '" placeholder="ex. Șofer / Inginer / Fără ocupație" /></label>' +
             '<label>Locul de muncă<input type="text" data-pv="workplace" value="' + esc(p.workplace) + '" placeholder="ex. S.C. Exemplu S.R.L." /></label>' +
             '<label>Proprietar / Deținător autovehicul<input type="text" data-pv="vehOwner" value="' + esc(p.vehOwner) + '" placeholder="ex. Același / S.C. Leasing S.A." /></label>' +
@@ -1697,6 +1705,7 @@
                   '</select></label>' +
                   '<label class="chk" style="align-self:end"><input type="checkbox" data-pv-chk="hasWitness"' + (p.hasWitness ? ' checked' : '') + ' /> Există martor asistent (altul decât agentul)</label>' +
                 '</div>' +
+                '<label class="chk" style="margin-top:8px"><input type="checkbox" data-pv-chk="hasAudioVideoProof"' + (p.hasAudioVideoProof ? ' checked' : '') + ' /> Refuzul / imposibilitatea de a semna este înregistrată audio-video (OG 2/2001 art. 19 alin. 4)</label>' +
                 (p.hasWitness
                   ? '<div class="op-form-grid" style="margin-top:6px">' +
                       '<label class="full">Nume și prenume martor <input type="text" data-pv="witName" value="' + esc(p.witName) + '" /></label>' +
@@ -1706,9 +1715,9 @@
                       '<label>CI serie / nr <input type="text" data-pv="witIdSeries" value="' + esc(p.witIdSeries) + '" placeholder="ex. TM 123456" /></label>' +
                       '<label>CNP martor <input type="text" data-pv="witCnp" value="' + esc(p.witCnp) + '" maxlength="13" /></label>' +
                     '</div>'
-                  : '<label style="display:grid;gap:4px;margin-top:6px;font-size:12px;font-weight:700">Motivul obiectiv pentru care nu a fost de față niciun martor (obligatoriu art. 19!)' +
+                  : (p.hasAudioVideoProof ? '<div class="op-alert ok">✓ Înregistrarea audio-video documentează refuzul / imposibilitatea de semnare; martorul nu este necesar în condițiile art. 19 alin. (4).</div>' : '<label style="display:grid;gap:4px;margin-top:6px;font-size:12px;font-weight:700">Motivul obiectiv pentru care nu a fost de față niciun martor (art. 19 alin. 3)' +
                       '<input type="text" data-pv="noWitnessReason" value="' + esc(p.noWitnessReason) + '" placeholder="ex. ora înaintată și lipsa altor persoane în zonă / persoanele prezente au refuzat calitatea de martor" />' +
-                    '</label>') +
+                    '</label>')) +
               '</div>'
             : '') +
 
@@ -1783,7 +1792,8 @@
           '<div class="op-ho-box"><h4>👤 Ce înmânezi CONTRAVENIENTULUI</h4><ul>' + mdl.handoverOffender.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
           '<div class="op-ho-box"><h4>🛡️ Ce păstrezi la AGENT / UNITATE</h4><ul>' + mdl.handoverAgent.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
         '</div>' +
-        '<div class="pv-preview-wrap" id="pv-preview-wrap">' + buildAllExemplarsHtml(opState.pvBlankMode, opState.showMarkers) + '</div>' +
+        '<div class="pv-preview-toolbar"><b>Previzualizare document A4</b><span>Zoom ' + Math.round(opState.pvZoom * 100) + '%</span><button type="button" class="mini-btn" data-pv-zoom="fit">Încadrează pagina</button><button type="button" class="mini-btn" data-pv-zoom="out">−</button><button type="button" class="mini-btn" data-pv-zoom="in">+</button><button type="button" class="mini-btn" data-pv-zoom="reset">100%</button></div>' +
+        '<div class="pv-preview-wrap" id="pv-preview-wrap" style="--pv-zoom:' + opState.pvZoom + '">' + buildAllExemplarsHtml(opState.pvBlankMode, opState.showMarkers) + '</div>' +
       '</div>';
     }
 
@@ -1814,9 +1824,11 @@
 
     if (mode === 'guides') {
       var gq = (opState.guideQuery || '').trim();
-      var filtered = chapters.filter(function (ch) {
+      var guideBranch = opState.guideBranch || '';
+      var branchChapters = guideBranch ? chapters.filter(function (ch) { return !ch.branch || ch.branch.indexOf('all') >= 0 || ch.branch.indexOf(guideBranch) >= 0; }) : [];
+      var filtered = branchChapters.filter(function (ch) {
+        if (!guideBranch) return false;
         if (opState.guideCat !== 'all' && ch.cat !== opState.guideCat) return false;
-        if (opState.branch !== 'all' && ch.branch && ch.branch.indexOf('all') < 0 && ch.branch.indexOf(opState.branch) < 0) return false;
         if (gq) {
           var hay = [ch.title, ch.legalRef, ch.summary, (ch.rules || []).join(' '), ch.script || '', ch.pitfalls || ''].join(' ');
           if (!matchLawText(hay, gq)) return false;
@@ -1825,7 +1837,7 @@
       });
       var catBar = '<div class="op-cat-chips">' +
         (gd.GUIDE_CATS || []).map(function (c) {
-          var cnt = c.id === 'all' ? chapters.length : chapters.filter(function (x) { return x.cat === c.id; }).length;
+          var cnt = c.id === 'all' ? branchChapters.length : branchChapters.filter(function (x) { return x.cat === c.id; }).length;
           return '<button type="button" class="op-cat-chip' + (opState.guideCat === c.id ? ' on' : '') + '" data-gcat="' + esc(c.id) + '">' +
             c.icon + ' ' + esc(c.name) + ' <small>' + cnt + '</small></button>';
         }).join('') +
@@ -1860,9 +1872,11 @@
         '</details>';
       }).join('') : '<div class="op-wiz-card"><p class="hint" style="margin:0">Niciun capitol nu corespunde filtrului curent.</p><button type="button" class="mini-btn primary" id="op-g-reset">↻ Arată toate cele ' + chapters.length + ' capitole</button></div>';
 
+      var guideBranchOptions = D().BRANCHES.filter(function (b) { return b.id !== 'all'; }).map(function (b) { return '<option value="' + esc(b.id) + '"' + (guideBranch === b.id ? ' selected' : '') + '>' + b.icon + ' ' + esc(b.name) + '</option>'; }).join('');
       return modeBar +
-        '<div class="op-guide-intro">🎓 <b>Enciclopedie & Ghid de Reinstruire Cadre (100% offline · ' + chapters.length + ' capitole structurate)</b> — tabele de praguri legale (viteză, alcool, pirotehnice, nulități OG 2/2001, ciocan silvic, Schengen), formule exacte de teren/PV și legături directe spre Wizard PV, Legislație și SUMAL 2.0.</div>' +
-        '<div class="op-search-bar" style="margin-bottom:8px"><input type="search" id="op-g-search" value="' + esc(gq) + '" placeholder="🔎 Caută în ghiduri (ex. nulitate, SUMAL, OPP, etilotest, dovadă, minor, pirotehnice, flagrant, ultraj)…" /></div>' +
+        '<div class="op-guide-intro">🎓 <b>Ghiduri filtrate pe o singură armă / structură</b> — ghidurile comune apar în fiecare structură căreia i se aplică.</div>' +
+        '<div class="op-wiz-card"><label><b>Arma / structura pentru ghiduri</b><select id="op-guide-branch"><option value="">— Selectează o structură —</option>' + guideBranchOptions + '</select></label></div>' +
+        (guideBranch ? '<div class="op-search-bar" style="margin-bottom:8px"><input type="search" id="op-g-search" value="' + esc(gq) + '" placeholder="🔎 Caută în ghidurile structurii selectate…" /></div>' : '<div class="op-alert warn">Selectează mai întâi arma / structura. Nu afișăm toate ghidurile amestecate.</div>') +
         catBar +
         '<div class="op-proc-list" style="margin-top:8px">' + cardsHtml + '</div>';
     }
@@ -1970,13 +1984,14 @@
   function renderVerifyTab() {
     var vq = (opState.verQuery || '').trim();
     var allV = D().VERIFIERS || [];
-    var filteredV = vq
-      ? allV.filter(function (v) { return matchLawText([v.name, v.desc, v.cat, v.url].join(' '), vq); })
-      : allV;
+    var filteredV = allV.filter(function (v) { if (opState.verCat !== 'all' && v.cat !== opState.verCat) return false; return !vq || matchLawText([v.name, v.desc, v.cat, v.url].join(' '), vq); });
     var cats = {};
     filteredV.forEach(function (v) { (cats[v.cat] = cats[v.cat] || []).push(v); });
+    var categoryInfo = { '🌲 Silvic & Mediu (SUMAL 2.0)': 'Resurse publice pentru trasabilitatea materialului lemnos și protecția mediului.', '🚗 Auto, Rutier & Transport': 'Portaluri pentru identificarea vehiculelor și verificarea documentelor și operatorilor.', '🛂 Frontieră, Documente & Specimene': 'Surse publice pentru specimene de documente și informații de frontieră.', '🔍 Persoane & Alerte Polițienești': 'Surse publice; nu înlocuiesc bazele operative cu acces restricționat.', '⚖️ Firme, Justiție & Plată Amenzi': 'Portaluri legislative, judiciare și administrative publice.' };
+    var categories = Array.from(new Set(allV.map(function (v) { return v.cat; })));
+    var categoryBar = '<div class="op-cat-chips"><button type="button" class="op-cat-chip' + (opState.verCat === 'all' ? ' on' : '') + '" data-ver-cat="all">Toate categoriile <small>' + allV.length + '</small></button>' + categories.map(function (c) { return '<button type="button" class="op-cat-chip' + (opState.verCat === c ? ' on' : '') + '" data-ver-cat="' + esc(c) + '">' + esc(c) + ' <small>' + allV.filter(function (v) { return v.cat === c; }).length + '</small></button>'; }).join('') + '</div>';
     var portalsHtml = Object.keys(cats).length ? Object.keys(cats).map(function (cat) {
-      return '<div class="op-ver-cat"><h4>' + esc(cat) + '</h4><div class="op-ver-grid">' +
+      return '<div class="op-ver-cat"><h4>' + esc(cat) + '</h4><p class="hint">' + esc(categoryInfo[cat] || 'Resurse publice relevante pentru verificări.') + '</p><div class="op-ver-grid">' +
         cats[cat].map(function (v) {
           return '<a class="op-ver-card" href="' + esc(v.url) + '" target="_blank" rel="noopener">' +
             '<span class="op-ver-ico">' + v.icon + '</span>' +
@@ -2021,9 +2036,8 @@
         '<h3 style="margin:0">🌐 Portaluri Oficiale de Verificare (' + allV.length + ' surse oficiale — SUMAL 2.0, RAR, AIDA, Poliție, PRADO, Justiție)</h3>' +
       '</div>' +
       '<div class="op-search-bar" style="margin-bottom:10px">' +
-        '<input type="search" id="v-portal-search" value="' + esc(vq) + '" placeholder="🔎 Filtrează portalurile (ex. SUMAL, lemn, RAR, ITP, RCA, rovinietă, furate, Interpol, PRADO, ANAF, Just)…" />' +
-      '</div>' +
-      portalsHtml +
+        '<input type="search" id="v-portal-search" value="' + esc(vq) + '" placeholder="🔎 Caută după denumire, categorie sau subiect…" />' +
+      '</div>' + categoryBar + portalsHtml +
     '</div>';
   }
 
@@ -2086,8 +2100,10 @@
     host.querySelectorAll('[data-gcat]').forEach(function (b) {
       b.onclick = function () { opState.guideCat = b.dataset.gcat; opState.openGuideId = null; renderOperative(); };
     });
+    var gbranch = $('op-guide-branch');
+    if (gbranch) gbranch.onchange = function () { opState.guideBranch = gbranch.value; opState.guideCat = 'all'; opState.guideQuery = ''; opState.openGuideId = null; saveUiSess(); renderOperative(); };
     var grst = $('op-g-reset');
-    if (grst) grst.onclick = function () { opState.guideCat = 'all'; opState.guideQuery = ''; opState.branch = 'all'; renderOperative(); };
+    if (grst) grst.onclick = function () { opState.guideCat = 'all'; opState.guideQuery = ''; opState.guideBranch = ''; renderOperative(); };
     host.querySelectorAll('[data-gact-ch]').forEach(function (b) {
       b.onclick = function () {
         var ch = (G().CHAPTERS || []).find(function (x) { return x.id === b.dataset.gactCh; });
@@ -2432,6 +2448,8 @@
     };
 
     // Hub Verificări offline + Căutare portaluri
+    host.querySelectorAll('[data-ver-cat]').forEach(function (b) { b.onclick = function () { opState.verCat = b.dataset.verCat; renderOperative(); }; });
+    host.querySelectorAll('[data-pv-zoom]').forEach(function (b) { b.onclick = function () { var a = b.dataset.pvZoom; if (a === 'fit') opState.pvZoom = Math.max(0.35, Math.min(1, ((window.innerWidth || 900) - 32) / 794)); else if (a === 'out') opState.pvZoom = Math.max(0.3, Math.round((opState.pvZoom - 0.1) * 100) / 100); else if (a === 'in') opState.pvZoom = Math.min(1.6, Math.round((opState.pvZoom + 0.1) * 100) / 100); else opState.pvZoom = 1; saveUiSess(); renderOperative(); }; });
     var vpsrch = $('v-portal-search');
     if (vpsrch) vpsrch.oninput = function () {
       opState.verQuery = vpsrch.value;
