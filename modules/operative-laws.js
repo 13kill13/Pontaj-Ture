@@ -742,8 +742,8 @@
   var TIPIZATE = [
     {
       id: 'tpl-pv-silvic', kind: 'pv', branch: 'op', icon: '🌲',
-      title: 'PV Contravenții Silvice / Materiale Lemnoase (Legea 171/2010 · SUMAL 2.0)',
-      subtitle: 'Formular distinct pentru transport material lemnos fără aviz SUMAL, cu specie, volum m³, prejudiciu, confiscare & custode Ocol Silvic',
+      title: 'Exemplu fictiv de speță silvică (Legea 171/2010)',
+      subtitle: 'Speță demonstrativă; macheta nu este formular oficial verificat și nu trebuie folosită ca tipizat.',
       pvModel: 'silvic',
       samplePv: {
         model: 'silvic', series: 'CS', number: '0048219', locality: 'Vatra Dornei', county: 'Suceava',
@@ -760,8 +760,8 @@
     },
     {
       id: 'tpl-pv-igpf', kind: 'pv', branch: 'igpf', icon: '🛂',
-      title: 'PV Contravenție — Poliția de Frontieră (IGPF · 3 exemplare)',
-      subtitle: 'Model fidel PDF oficial cu Înștiințare de plată (Ex. 1), Dovadă + Poștă (Ex. 2) și Cotor (Ex. 3)',
+      title: 'Exemplu fictiv PV — Poliția de Frontieră (IGPF)',
+      subtitle: 'Speță demonstrativă. PDF-ul arhivat în proiect nu este confirmat ca formular oficial curent.',
       pvModel: 'igpf',
       samplePv: {
         model: 'igpf', series: 'K', number: '0325451', locality: 'Nădlac', county: 'Arad',
@@ -774,8 +774,8 @@
     },
     {
       id: 'tpl-pv-rutiera', kind: 'pv', branch: 'rutiera', icon: '🚗',
-      title: 'PV Contravenție — Poliția Rutieră (OUG 195/2002 · Concurs + Dovadă)',
-      subtitle: 'Exemplu fictiv cu 2 fapte în concurs (centură + telefon mobil) + rubrică autovehicul & puncte penalizare',
+      title: 'Exemplu fictiv PV rutier (OUG 195/2002)',
+      subtitle: 'Speță demonstrativă; macheta nu reproduce facsimilul anexelor 1/2 din Ordinul MAI nr. 125/2018.',
       pvModel: 'rutiera',
       samplePv: {
         model: 'rutiera', series: 'PR', number: '1048291', locality: 'Cluj-Napoca', county: 'Cluj',
@@ -789,8 +789,8 @@
     },
     {
       id: 'tpl-pv-op-martor', kind: 'pv', branch: 'op', icon: '🛡️',
-      title: 'PV Contravenție — Ordine Publică (Legea 61/1991 · Refuz semnare + Martor asistent)',
-      subtitle: 'Exemplu didactic complet de aplicare a art. 19 OG 2/2001 când contravenientul refuză semnarea',
+      title: 'Exemplu fictiv de speță — Ordine Publică (Legea 61/1991)',
+      subtitle: 'Exemplu didactic pentru analiza art. 19 OG 2/2001; nu este formular oficial.',
       pvModel: 'op',
       samplePv: {
         model: 'op', series: 'OP', number: '448120', locality: 'Brașov', county: 'Brașov',
@@ -805,8 +805,8 @@
     },
     {
       id: 'tpl-pv-minor', kind: 'pv', branch: 'op', icon: '⚠️',
-      title: 'PV Contravenție — Contravenient Minor 14–18 ani (Limite reduse automat la ½)',
-      subtitle: 'Exemplu didactic cu CNP de minor 16 ani: verifică reducerea automată la jumătate (OG 2/2001 art. 11)',
+      title: 'Exemplu fictiv — contravenient minor 14–18 ani',
+      subtitle: 'Speță didactică pentru verificarea regulilor privind minorii; nu este formular oficial.',
       pvModel: 'op',
       samplePv: {
         model: 'op', series: 'OP', number: '519002', locality: 'Iași', county: 'Iași',
@@ -819,8 +819,8 @@
     },
     {
       id: 'tpl-pv-igjr', kind: 'pv', branch: 'igjr', icon: '🔰',
-      title: 'PV Contravenție — Jandarmeria Română (IGJR)',
-      subtitle: 'Model completat/alb pentru misiuni de ordine publică, competiții sportive (L. 4/2008) și legitimare',
+      title: 'Exemplu fictiv PV — Jandarmeria Română (IGJR)',
+      subtitle: 'Speță demonstrativă; structura formularului oficial curent nu a fost verificată.',
       pvModel: 'igjr',
       samplePv: {
         model: 'igjr', series: 'JR', number: '209114', locality: 'București', county: 'București',
@@ -833,8 +833,8 @@
     },
     {
       id: 'tpl-pv-igsu', kind: 'pv', branch: 'igsu', icon: '🚒',
-      title: 'PV Contravenție — Inspectoratul pentru Situații de Urgență (ISU)',
-      subtitle: 'Model completat/alb pentru Legea 307/2006 / HG 537/2007 (ardere vegetație / blocare căi evacuare)',
+      title: 'Exemplu fictiv PV — Inspectoratul pentru Situații de Urgență (ISU)',
+      subtitle: 'Speță demonstrativă; structura formularului oficial curent nu a fost verificată.',
       pvModel: 'igsu',
       samplePv: {
         model: 'igsu', series: 'ISU', number: '008412', locality: 'Sibiu', county: 'Sibiu',
