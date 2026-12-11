@@ -133,6 +133,10 @@ Data.OFFENSES.forEach(function (o) {
 });
 assert.ok(Array.isArray(Data.PROCEDURES) && Data.PROCEDURES.length >= 6, 'Procedures present');
 assert.ok(Array.isArray(Data.VERIFIERS) && Data.VERIFIERS.length >= 10, 'Verifiers present');
+assert.ok(Guides.CHAPTERS.length >= 15, 'Operative guide library must have at least 15 chapters');
+Guides.CHAPTERS.forEach(function (chapter) {
+  assert.ok(['in-review', 'partial', 'draft', 'verified'].includes(chapter.reviewStatus), 'Every guide chapter must declare its review status: ' + chapter.id);
+});
 const pvUiSource = require('fs').readFileSync(require('path').join(__dirname, '../modules/operative-pv.js'), 'utf8');
 assert.ok(pvUiSource.includes('guideBranch'), 'Guides must have a dedicated single-branch filter');
 assert.ok(pvUiSource.includes('data-ver-cat'), 'Verifier hub must expose category filters');
