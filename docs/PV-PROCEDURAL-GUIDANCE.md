@@ -175,3 +175,48 @@ Fiecare ghid de speță trebuie să aibă pași numerotați și să distingă: *
 - Dacă evenimentul nu este încă produs ori data nu este cunoscută, afișează „Termenul începe de la înmânare/comunicare; data-limită nu poate fi stabilită încă”.
 - Dacă există derogare sau incertitudine privind legea specială, nu calcula automat; afișează avertisment și cere verificare.
 - Data depunerii/transmiterii copiei chitanței este o obligație distinctă și nu trebuie confundată cu termenul de plată redusă.
+
+
+## 11. Proceduri operaționale cap-coadă pentru spețe
+
+### Scop
+Biblioteca Operativ nu se limitează la formulare și la pașii de completare a PV. Pentru fiecare speță relevantă trebuie să existe, în timp, o procedură completă care îl ajută pe utilizator să înțeleagă întregul parcurs al intervenției, de la observare/sesizare până la închiderea și predarea cazului.
+
+### Structură standard a unei proceduri
+1. **Identificarea speței:** ce situație a fost observată/sesizată, ce informații sunt confirmate și ce este încă presupunere.
+2. **Competență și temei:** cine are competență, ce condiții legale trebuie să existe, ce limite și excepții se aplică.
+3. **Evaluare inițială:** riscuri pentru persoane, public și personal; necesitatea sprijinului/serviciilor specializate; priorități de protecție și asistență.
+4. **Pregătire și coordonare:** roluri/responsabilități, comunicare, solicitarea resurselor și informarea persoanei responsabile, după caz.
+5. **Contact și verificări:** comunicare, legitimare, verificări permise, consimțământ sau temei legal unde este necesar; distincția între suspiciune și fapt constatat.
+6. **Constatare și măsuri:** opțiuni legale, condiții pentru fiecare măsură, autoritatea care o poate dispune, proporționalitate și alternative.
+7. **Persoane și bunuri:** protejarea persoanelor, drepturi și informări, măsuri privind bunurile/obiectele, inventariere și trasabilitate, numai în condițiile legii.
+8. **Loc și probe:** protejarea/conservarea locului, identificarea și documentarea urmelor, fotografiere/înregistrare când este permis, lanț de custodie și predarea către structura competentă.
+9. **Raportare și documentare:** informarea superiorului și a instituțiilor competente, consemnarea cronologică, documentele și anexele necesare.
+10. **Încheiere și predare:** verificarea măsurilor rămase, predarea persoanelor/bunurilor/probelor/documentelor, confirmarea primirii, informarea persoanelor îndreptățite și pașii ulteriori.
+
+### Ramificații specifice speței
+Procedura nu este o listă rigidă în care toate măsurile se execută automat. Fiecare etapă trebuie să conțină decizii de tipul:
+- Ce s-a constatat efectiv?
+- Există temei legal pentru următoarea măsură?
+- Cine are competența să o dispună sau să o execute?
+- Este necesară și proporțională în circumstanțele concrete?
+- Ce drepturi, garanții și informări trebuie respectate?
+- Ce se documentează și cui se predă?
+- Dacă măsura nu este permisă sau nu mai este necesară, care este alternativa legală și sigură?
+
+### Exemple de componente care pot apărea numai condiționat
+În funcție de speță, competență și condițiile legale, procedura poate include verificarea zonei pentru alte urme, solicitarea sprijinului, protejarea unui perimetru, controlul persoanei/bagajului/vehiculului/spațiului, conducerea la sediu, folosirea mijloacelor de constrângere, ridicarea ori confiscarea bunurilor și anunțarea superiorului. Niciuna nu este implicit obligatorie pentru toate cazurile. Fiecare necesită condițiile, autoritatea, limitele și documentarea aferente.
+
+### Limită pentru conținutul tactic
+Aplicația nu va genera sau inventa instrucțiuni tactice detaliate privind poziționarea operativă, formații, unghiuri, pătrunderea/degajarea/controlul tactic al clădirilor, tehnici de încătușare ori metode de căutare tactică. Acestea se trimit la materialele instituționale aprobate și la instruirea de specialitate. Aplicația poate reda principii generale de siguranță, coordonare, comunicare, proporționalitate și obligația de a respecta ordinele și procedurile instituționale.
+
+### Prezentare în aplicație
+- Procedură completă, împărțită în etape expandabile, cu progres și pași rămași.
+- Rezumat contextual scurt lângă funcția relevantă (de exemplu la măsuri, probe, comunicare sau documente).
+- Legături directe între etapa procedurală, checklist, temei legal, ghid, formular PV și documentele de predare.
+- Roluri explicite: responsabil, sprijin, superior/structură notificată, destinatarul predării.
+- Pentru fiecare etapă: „Acțiune”, „Condiție/temei”, „Atenție”, „Ce consemnezi”, „Ce urmează”.
+- Versiune, dată de verificare, surse oficiale și statut de validare vizibile. Procedurile aflate în schiță sau audit nu se prezintă drept proceduri oficiale aprobate.
+
+### Separarea de ghidul PV
+Ghidul PV rămâne un modul/document subordonat: explică întocmirea și circuitul procesului-verbal. Procedura operațională cap-coadă explică gestionarea întregii spețe. Ele se conectează, dar nu se confundă.
