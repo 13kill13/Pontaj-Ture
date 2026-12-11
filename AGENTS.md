@@ -39,7 +39,7 @@
    - JAC este reper de claritate, structurare și densitate vizuală; nu copia identitatea grafică, textele sau activele sale.
    - Fiecare ghid declară `reviewStatus`, `lastVerifiedAt` și `sourceUrls`; starea `draft`/`in-review`/`partial` este vizibilă utilizatorului. Niciun ghid nu devine `verified` fără verificarea fiecărui articol, alineat, literă, competență și sancțiune în sursa oficială curentă.
 
-9. **Build obligatoriu și complet în `dist` la FIECARE modificare:**
+10. **Build obligatoriu și complet în `dist` la FIECARE modificare:**
    - Nicio modificare nu este considerată finalizată până când folderul `dist` nu este complet regenerat.
    - La fiecare sarcină, rulează obligatoriu scripturile de build astfel încât în `dist` să fie actualizate la ultima versiune:
      1. Toate fișierele web/PWA (`index.html`, `sw.js`, `manifest.json`, `supabase.js`, `app.js`, `guides.js`, `modules/`, datele și iconițele);
