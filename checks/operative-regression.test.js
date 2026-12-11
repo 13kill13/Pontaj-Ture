@@ -176,7 +176,6 @@ assert.strictEqual(bestNoisy.parsed.fullName, 'Popescu Andrei');
 assert.strictEqual(bestNoisy.parsed.cnp, '1950412350129');
 
 // 11. Căutare full-text cu rădăcini românești (exploziv, lemnos, arme, deșeu, viteză) + Ghiduri & Quiz
-const Laws = require('../modules/operative-laws.js');
 assert.ok(Laws.ACTS.length >= 20, 'At least 20 Romanian legal acts');
 assert.ok(Laws.searchActs('exploziv').some(a => a.id === 'l126'), 'Searching "exploziv" must find Legea 126/1995');
 assert.ok(Laws.searchActs('lemnos').some(a => a.id === 'l171'), 'Searching "lemnos" must find Legea 171/2010');
