@@ -94,12 +94,18 @@
     silvic: {
       id: 'silvic',
       formVerifiedCurrent: false,
-      formStatus: 'Nu a fost identificat și verificat facsimilul formularului oficial aplicabil tuturor situațiilor silvice.',
-      name: '🌲 Silvic — machetă orientativă (neoficială)',
-      distinctNote: 'Formular distinct pentru fapte silvice (L. 171/2010): cod aviz SUMAL 2.0, specie lemn, sortiment, volum (m³), prejudiciu estimat, confiscare fizică/valorică, reținere vehicul și custode / Ocol Silvic!',
-      headerTop: 'ROMÂNIA\nMINISTERUL AFACERILOR INTERNE / GARDA FORESTIERĂ\nPROCES-VERBAL DE CONSTATARE A CONTRAVENȚIILOR SILVICE (LEGEA 171/2010)',
+      formStatus: 'Modelul legal este identificat în Legea nr. 171/2010, art. 42 alin. (1)-(2), Anexa nr. 1; forma consolidată afișată de Portalul Legislativ este valabilă din 12.01.2025. Art. 42 alin. (1) prevede 3 exemplare. Facsimilul tipizat folosit efectiv și identitatea vizuală nu au fost încă comparate; tipărirea rămâne blocată.',
+      formSourceUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/293248',
+      formSourceLabel: 'Portalul Legislativ — Legea nr. 171/2010, art. 42 și Anexa nr. 1',
+      name: '🌲 Silvic — model legal Anexa 1 (facsimil neintegrat)',
+      distinctNote: 'Anexa nr. 1 prevede rubrici pentru agenți, făptuitor PF/PJ, loc, fapte și împrejurări, pagubă, bunuri confiscate, custodie, despăgubiri, sancțiuni, obiecțiuni, semnături și martor. Înștiințarea de plată este formular separat (Anexa nr. 2), iar reținerea/confiscarea/darea în custodie are formular separat (Anexa nr. 3).',
+      relatedForms: [
+        { annex: 2, title: 'Înștiințare de plată', copies: null, relation: 'Se înmânează/comunică împreună cu PV când se aplică amendă sau se stabilesc despăgubiri.' },
+        { annex: 3, title: 'PV de reținere/confiscare/dare în custodie', copies: 4, relation: 'Formular distinct; Anexa nr. 3 prevede 4 exemplare.' }
+      ],
+      headerTop: 'ANTET — denumirea și adresa instituției din care face parte agentul constatator',
       title: 'PROCES-VERBAL DE CONSTATARE ȘI SANCȚIONARE A CONTRAVENȚIILOR SILVICE',
-      defaultSeries: 'CS',
+      defaultSeries: 'CCS',
       hasAutoBlock: true,
       hasRadarBlock: false,
       hasSilvicBlock: true,
@@ -111,16 +117,16 @@
       hasConfiscationBlock: true,
       hasDamagesBlock: true,
       hasDovadaInlocuitoare: false,
-      exemplars: null,
+      exemplars: 3,
       handoverAgent: [
-        'Exemplarul nr. 1 semnat + anexa de inventariere / cubaj material lemnos (SUMAL 2.0) — rămâne la agent / unitate.',
-        'DOVADA de primire semnată de contravenient / conducător auto (sau comunicare poștală/afișare).',
-        'Proces-verbal de predare în custodie a materialului lemnos confiscat (și a vehiculului reținut, după caz) către Ocolul Silvic / custode.',
-        'Exemplarul nr. 3 — la cotor.'
+        'Exemplarul nr. 1 rămâne la instituția agentului; dacă amenda nu este achitată în termenul legal, instituția îl transmite organului fiscal central competent (Legea 171/2010 art. 42 alin. 1).',
+        'Exemplarul nr. 3 rămâne la instituția din care face parte agentul constatator (Legea 171/2010 art. 42 alin. 1).',
+        'Înștiințarea de plată este formular distinct, Anexa nr. 2, și se comunică împreună cu PV în cazurile prevăzute de art. 27 alin. 3.'
       ],
       handoverOffender: [
-        'Exemplarul nr. 2 al Procesului-Verbal silvic + ÎNȘTIINȚAREA DE PLATĂ (½ din minim în 15 zile — OG 2/2001 art. 28).',
-        'Copia procesului-verbal de confiscare / reținere a materialului lemnos și/sau a mijlocului de transport.'
+        'Exemplarul nr. 2 al PV silvic se înmânează contravenientului (Legea 171/2010 art. 42 alin. 1).',
+        'Înștiințarea de plată — formular distinct, Anexa nr. 2, dacă se aplică amendă sau se stabilesc despăgubiri (art. 27 alin. 3).',
+        'Dacă se rețin/confiscă bunuri sau se dau în custodie, se întocmește separat formularul din Anexa nr. 3.'
       ]
     },
     op: {
