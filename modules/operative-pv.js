@@ -1,9 +1,8 @@
 /* Pontaj Ture — Modul Operativ (Acces Verificat Supabase + Cache Offline):
    1) Gate verificare prin cod de acces (RPC redeem_operative_code) sau aprobare manuală (operative_access)
    2) Legislație offline căutabilă + Favorite + detalii complete (competență, minor, cuantum, sursă)
-   3) Wizard Proces-Verbal pe arme (IGPF fidel PV Contraventie.pdf, Rutieră, OP, IGJR, IGSU, General)
-      cu Concurs contravenții, Slider amendă, Scanare CI/MRZ/CNP 100% locală, Checklist „Înainte de semnare”,
-      Generare 3 Exemplare (Înștiințare + Dovadă + Cotor) Completat & Necompletat (Alb) + Instrucțiuni predare
+   3) Flux de lucru PV pe structuri, cu selectare explicită și câmpuri condiționale;
+      tipărirea este blocată până la verificarea facsimilului oficial curent și a versiunii aplicabile
    4) Proceduri operative pe arme (offline)
    5) Hub Verificări (Offline CNP/MRZ/VIN + portaluri oficiale ITP, RCA, Rovinietă, Auto Furate, PRADO, EUVID) */
 (function () {
