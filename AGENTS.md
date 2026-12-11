@@ -37,6 +37,7 @@
    - Folosește dezvăluire progresivă: ecran inițial simplu, secțiuni retractabile închise implicit, câmpuri condiționale numai când sunt relevante, căutare în listele lungi și fără bannere repetate.
    - Butonul Back al browserului/telefonului trebuie să revină la subpagina, filtrul, ghidul deschis și poziția de scroll anterioare, nu doar la începutul secțiunii.
    - JAC este reper de claritate, structurare și densitate vizuală; nu copia identitatea grafică, textele sau activele sale.
+   - Fiecare ghid declară `reviewStatus`, `lastVerifiedAt` și `sourceUrls`; starea `draft`/`in-review`/`partial` este vizibilă utilizatorului. Niciun ghid nu devine `verified` fără verificarea fiecărui articol, alineat, literă, competență și sancțiune în sursa oficială curentă.
 
 9. **Build obligatoriu și complet în `dist` la FIECARE modificare:**
    - Nicio modificare nu este considerată finalizată până când folderul `dist` nu este complet regenerat.
