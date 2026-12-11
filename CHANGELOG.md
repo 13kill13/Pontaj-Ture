@@ -15,6 +15,9 @@ Acest proiect este separat de Pontaj Ture Business (alt repository, alt proiect 
 - Ghidurile sunt închise implicit, se deschide un singur capitol, iar ajutorul rapid nu mai aglomerează toate submodulele.
 - Navigarea Back reface submodulul, modulul secundar, filtrul/ghidul și poziția de scroll.
 - Generatorul PV nu mai selectează automat IGPF; structura trebuie aleasă explicit. Pentru toate cele 7 machete, tipărirea și etapa de document final sunt blocate până la verificarea facsimilului oficial curent.
+- Biblioteca de ghiduri a fost extinsă la 15 capitole (droguri/produse psihoactive, drone/UAS, câini periculoși/agresivi și protecția animalelor). Fiecare capitol afișează starea verificării legislative.
+- Corectări juridice suplimentare: CNP în art. 17 OG 2/2001, excepția martorului art. 19 alin. (4), comunicarea art. 25 alin. (1^2), excepțiile art. 28 alin. (1^1), actualizarea regimului pirotehnic după Legea 92/2025 și OUG 90/2025, plus clarificarea accidentelor cu victime.
+- Modelul silvic este legat de Legea 171/2010, art. 42 și anexele 1–3; se preiau doar numerele de exemplare stabilite expres de lege, dar tipărirea rămâne blocată până la comparația facsimilului.
 
 ## 2.1 — Studio de calcul, Normă configurabilă și audit complet (09.12.2026)
 
