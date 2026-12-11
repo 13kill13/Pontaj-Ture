@@ -104,13 +104,11 @@
         '<div><b>' + esc(g.step + '. ' + g.title) + '</b><p>' + esc(g.desc) + '</p></div>' +
       '</div>';
     }).join('');
-    return '<div class="op-qg-box" id="op-qg-box">' +
-      '<div class="op-qg-head">' +
-        '<b>📖 Ghid rapid operativ — cum folosești eficient modulul</b>' +
-        '<button type="button" class="mini-btn" id="op-qg-hide">✕ Ascunde ghidul</button>' +
-      '</div>' +
+    return '<details class="op-qg-box" id="op-qg-box">' +
+      '<summary class="op-qg-head"><b>📖 Ghid rapid operativ</b><small>Deschide explicațiile</small></summary>' +
       '<div class="op-qg-grid">' + steps + '</div>' +
-    '</div>';
+      '<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="mini-btn" id="op-qg-hide">Ascunde definitiv acest ajutor</button></div>' +
+    '</details>';
   }
 
   /* ---------- 2. Fișă detaliată articol (Modal intuitiv stil JAC) ---------- */
