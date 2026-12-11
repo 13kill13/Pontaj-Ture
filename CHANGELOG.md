@@ -78,3 +78,9 @@ Acest proiect este separat de Pontaj Ture Business (alt repository, alt proiect 
 
 ## 1.x — Versiuni anterioare
 - Vezi `MODIFICARI_30-11-2026.md` și istoricul Git (`git log`).
+
+## 11.12.2026 — Specificație UX PV
+- Documentată funcția „Slide to reveal” pentru compararea progresivă a formularului necompletat cu cel completat, pe același facsimil oficial.
+- Stabilite condițiile de activare, accesibilitatea tactilă/desktop, sincronizarea pe pagini și exemplare și separarea strictă de semnare, validare, salvare, export și tipărire.
+- Funcția rămâne indisponibilă până la verificarea facsimilului oficial curent; nu modifică starea PV-urilor sau datele personale.
+
