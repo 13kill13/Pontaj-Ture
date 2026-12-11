@@ -16,13 +16,13 @@
     { id: 'pv',      icon: '📝', name: 'PV & OG 2/2001' },
     { id: 'rutier',  icon: '🚔', name: 'Rutieră & Accidente' },
     { id: 'penal',   icon: '🚨', name: 'Penal & Violență' },
-    { id: 'special', icon: '🌲', name: 'Silvic / Arme / Explozivi' },
-    { id: 'arme',    icon: '🛂', name: 'Frontieră / IGJR / ISU' }
+    { id: 'special', icon: '🧭', name: 'Domenii speciale & control' },
+    { id: 'arme',    icon: '🛂', name: 'Frontieră & structuri specializate' }
   ];
 
   var CHAPTERS = [
     {
-      id: 'ch-legitimare-forta', cat: 'tactica', icon: '🪪', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr'],
+      id: 'ch-legitimare-forta', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'tactica', icon: '🪪', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr'],
       title: '1. Legitimarea, Controlul Corporal, Controlul Auto, Conducerea la Sediu & Utilizarea Forței',
       legalRef: 'Legea 218/2002 (art. 31–38) · OUG 104/2001 · Legea 550/2004 · Legea 17/1996',
       summary: 'Cadrul complet al măsurilor polițienești în teren: când poți legitima, limitele controlului corporal și al vehiculului, termenul legal la sediu și gradualitatea forței.',
@@ -51,7 +51,7 @@
       ]
     },
     {
-      id: 'ch-pv-og2-complet', cat: 'pv', icon: '📝', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr', 'igsu', 'general'],
+      id: 'ch-pv-og2-complet', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'pv', icon: '📝', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr', 'igsu', 'general'],
       title: '2. Procesul-Verbal Blindat în Instanță — OG 2/2001 Complet (Nulități, Martor, Minori, Comunicare)',
       legalRef: 'O.G. nr. 2/2001 (art. 10, 11, 13, 16, 17, 19, 25–28, 31)',
       summary: 'Ghid complet de redactare fără greșeli de fond sau formă: diferența dintre nulitatea absolută (art. 17) și relativă (art. 16), concursul de contravenții, minori și comunicarea poștală/afișare.',
@@ -81,7 +81,7 @@
       ]
     },
     {
-      id: 'ch-rutier-praguri', cat: 'rutier', icon: '🚔', branch: ['all', 'rutiera', 'op'],
+      id: 'ch-rutier-praguri', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'rutier', icon: '🚔', branch: ['all', 'rutiera', 'op'],
       title: '3. Codul Rutier în Teren — Clase I–V, Viteză, Alcool, DrugTest & Dovadă Înlocuitoare',
       legalRef: 'OUG 195/2002 (art. 88, 98–112) · HG 1391/2006 (reguli de aplicare) · Ordin MAI 125/2018 (modelele PV din anexele 1–2) · Cod Penal art. 334–338',
       summary: 'Toate pragurile critice din trafic într-un singur loc: clasele de amendă (valoare punct 2026), tabelul de viteză, delimitarea alcool contravenție vs infracțiune și regimul dovezii înlocuitoare.',
@@ -116,7 +116,7 @@
       ]
     },
     {
-      id: 'ch-accidente-rutiere', cat: 'rutier', icon: '🚑', branch: ['all', 'rutiera', 'op', 'igsu'],
+      id: 'ch-accidente-rutiere', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'rutier', icon: '🚑', branch: ['all', 'rutiera', 'op', 'igsu'],
       title: '4. Accidente Rutiere — Tamponare (24h) vs Accident cu Victime & Părăsirea Locului (art. 338 CP)',
       legalRef: 'OUG 195/2002 (art. 75–80) · Cod Penal art. 196 & art. 338',
       summary: 'Diferențierea imediată între tamponare cu pagube materiale și accident cu vătămare corporală, securizarea locului faptei, testarea obligatorie și eliberarea autorizației de reparație.',
@@ -136,7 +136,7 @@
       ]
     },
     {
-      id: 'ch-violenta-opp', cat: 'penal', icon: '🏠', branch: ['all', 'op', 'igjr'],
+      id: 'ch-violenta-opp', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'penal', icon: '🏠', branch: ['all', 'op', 'igjr'],
       title: '5. Violența Domestică & Ordinul de Protecție Provizoriu (OPP 5 zile — Legea 217/2003)',
       legalRef: 'Legea 217/2003 (art. 28–34, art. 47) · Ordin MAI 146/2018 · Legea 146/2021 (SIME)',
       summary: 'Procedura completă la intervențiile în familie: intrarea în locuință, evaluarea riscului iminent, emiterea OPP, evacuarea agresorului, monitorizarea electronică și sesizarea parchetului.',
@@ -164,7 +164,7 @@
       ]
     },
     {
-      id: 'ch-flagrant-probe', cat: 'penal', icon: '🚨', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr'],
+      id: 'ch-flagrant-probe', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'penal', icon: '🚨', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr'],
       title: '6. Infracțiunea Flagrantă, Art. 61 & 293 CPP & Conservarea Probelor',
       legalRef: 'Codul de Procedură Penală (art. 61, art. 293, art. 310) · Codul Penal (art. 112, 257, 372)',
       summary: 'Cum delimitezi infracțiunea de contravenție, cum protejezi urmele în primele 5 minute și cum redactezi PV de constatare a infracțiunii flagrante astfel încât probele să nu fie excluse.',
@@ -184,7 +184,7 @@
       ]
     },
     {
-      id: 'ch-silvic-sumal', cat: 'special', icon: '🌲', branch: ['all', 'op', 'rutiera', 'igjr', 'igpf', 'general'],
+      id: 'ch-silvic-sumal', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'special', icon: '🌲', branch: ['all', 'op', 'rutiera', 'igjr', 'igpf', 'general'],
       title: '7. Control Silvic & Materiale Lemnoase — SUMAL 2.0, Cubaj, Prag Penal & PV Silvic',
       legalRef: 'Legea 171/2010 (art. 8, art. 19, art. 30) · Codul Silvic (Legea 331/2024) · HG 497/2020',
       summary: 'Ghid complet pentru oprirea și verificarea camioanelor cu lemn: interogarea Inspectorului Pădurii / SUMAL 2.0, ciocanul silvic, identificarea proprietarului, confiscarea și pragul penal.',
@@ -215,7 +215,7 @@
       ]
     },
     {
-      id: 'ch-arme-explozivi', cat: 'special', icon: '🧨', branch: ['all', 'op', 'igjr', 'igpf', 'igsu'],
+      id: 'ch-arme-explozivi', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'special', icon: '🧨', branch: ['all', 'op', 'igjr', 'igpf', 'igsu'],
       title: '8. Materii Explozive, Pirotehnice (L. 126/1995) & Regimul Armelor (L. 295/2004)',
       legalRef: 'Legea 126/1995 (art. 34, 37, 38) · Legea 295/2004 (art. 129–130) · Cod Penal art. 342 & 372',
       summary: 'Cum încadrezi corect petardele, bateriile de artificii, armele neletale/letale și armele albe: tabel clar F1–F4 / P1 / T1 și linia roșie dintre contravenție și infracțiune.',
@@ -244,7 +244,7 @@
       ]
     },
     {
-      id: 'ch-frontiera-schengen', cat: 'arme', icon: '🛂', branch: ['all', 'igpf'],
+      id: 'ch-frontiera-schengen', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'arme', icon: '🛂', branch: ['all', 'igpf'],
       title: '9. Poliția de Frontieră — Control Documente (FEEL-LOOK-TILT), Minori & Străini',
       legalRef: 'OUG 105/2001 · Legea 248/2005 (art. 30) · OUG 194/2002 · Codul Frontierelor Schengen',
       summary: 'Ghid operativ PTF & frontieră verde: verificarea falsurilor de documente, condițiile actualizate de ieșire a minorilor români, calculul 90/180 zile și zona de frontieră.',
@@ -273,7 +273,7 @@
       ]
     },
     {
-      id: 'ch-jandarmerie-stadioane', cat: 'arme', icon: '⚔️', branch: ['all', 'igjr', 'op'],
+      id: 'ch-jandarmerie-stadioane', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'arme', icon: '⚔️', branch: ['all', 'igjr', 'op'],
       title: '10. Jandarmeria Română — Adunări Publice, Stadioane (L. 4/2008) & Somații Legale',
       legalRef: 'Legea 550/2004 · Legea 60/1991 (adunări publice) · Legea 4/2008 (competiții sportive)',
       summary: 'Procedura somațiilor legale 1-2-3 înaintea intervenției în forță, sancțiunile pe stadioane cu interdicție de acces și protejarea ordinii la manifestări publice.',
@@ -292,7 +292,7 @@
       ]
     },
     {
-      id: 'ch-isu-psi', cat: 'arme', icon: '🚒', branch: ['all', 'igsu'],
+      id: 'ch-isu-psi', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'arme', icon: '🚒', branch: ['all', 'igsu'],
       title: '11. ISU / Inspecția de Prevenire — Control P.S.I., Incendii Vegetație & Oprire Funcționare',
       legalRef: 'Legea 307/2006 · HG 537/2007 · HG 571/2016 · HG 915/2015 (oprire funcționare)',
       summary: 'Criteriile de control P.S.I. la operatori economici, verificarea autorizației de securitate la incendiu, sancționarea arderii miriștilor și aplicarea măsurii de oprire a funcționării.',
@@ -312,7 +312,7 @@
       ]
     },
     {
-      id: 'ch-bodycam-gdpr', cat: 'tactica', icon: '🎥', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr', 'igsu', 'anp', 'general'],
+      id: 'ch-bodycam-gdpr', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'tactica', icon: '🎥', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr', 'igsu', 'anp', 'general'],
       title: '12. BodyCam, Drepturile Persoanei, Comunicare De-escaladare & Protecția Datelor (GDPR)',
       legalRef: 'Legea 363/2018 (date personale autorități) · Regulamentul UE 2016/679 · Dispoziții MAI BodyCam',
       summary: 'Reguli esențiale de protecție juridică a agentului în era filmărilor pe telefon: utilizarea corectă a BodyCam, gestionarea conflictelor verbale și protecția datelor din PV.',
@@ -329,6 +329,71 @@
         { label: '🪪 Scaner MRZ 100% Local (Offline)', type: 'pv', model: 'igpf' }
       ]
     }
+    ,
+    {
+      id: 'ch-droguri-substante', reviewStatus: 'draft', lastVerifiedAt: null,
+      sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocument/295513', 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/132824'],
+      cat: 'penal', icon: '💊', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr', 'igsu', 'anp', 'general'],
+      title: '13. Droguri și produse psihoactive — verificare, probe și încadrare',
+      legalRef: 'Legea 143/2000 · Legea 194/2011 · tabelele substanțelor controlate · jurisprudență ICCJ',
+      summary: 'Ghid de orientare pentru diferențierea substanțelor controlate de produsele susceptibile de efecte psihoactive. Încadrarea nu se stabilește după aspectul materialului sau după denumirea comercială.',
+      rules: [
+        'Nu identifica juridic o substanță după culoare, miros, formă, ambalaj, denumire stradală sau un test orientativ. Identitatea și regimul juridic se stabilesc prin verificările și analizele competente, raportate la tabelele legale în vigoare.',
+        'Separă domeniul Legii 143/2000 (substanțe aflate sub control național) de cel al Legii 194/2011 (produse susceptibile de efecte psihoactive care nu au regimul stabilit prin alte acte). Verifică definițiile și tabelele actualizate.',
+        'Nu echivala automat deținerea pentru consum propriu cu traficul. Analizează operațiunea concretă, scopul, probele, contextul și condițiile fiecărui text legal; diferența dintre art. 2 și art. 4 din Legea 143/2000 este esențială.',
+        'Consemnează fapte observabile, nu concluzii chimice: locul, momentul, persoanele, ambalajele, cantitatea constatată prin metoda legală, declarațiile și împrejurările relevante.',
+        'Respectă procedura de ridicare, ambalare, sigilare, etichetare, predare și trasabilitate a probelor. Nu gusta, nu mirosi și nu manipula inutil materialul; folosește echipamentul și procedura unității.',
+        'Verifică jurisprudența obligatorie înainte de a reține încadrări concurente. În situații în care același produs intră sub incidența ambelor legi, nu dubla automat încadrarea; analizează dezlegările ICCJ aplicabile.'
+      ],
+      pitfalls: 'Aspectul sau testul rapid nu înlocuiește analiza de laborator; denumirea comercială nu dovedește compoziția; nu confunda posesia pentru consum propriu cu traficul și nu cita tabele vechi.',
+      actions: [
+        { label: '📘 Legea 143/2000 — Portal Legislativ', type: 'leg', actId: 'l143' },
+        { label: '🧪 Legea 194/2011 — Portal Legislativ', type: 'leg', actId: 'l194' }
+      ]
+    },
+    {
+      id: 'ch-drone-uas', reviewStatus: 'draft', lastVerifiedAt: null,
+      sourceUrls: ['https://eur-lex.europa.eu/eli/reg_impl/2019/947/oj?locale=ro', 'https://eur-lex.europa.eu/eli/reg_del/2019/945/oj?locale=ro'],
+      cat: 'special', icon: '🛸', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr', 'igsu', 'general'],
+      title: '14. Drone / UAS — identificare, zone geografice și documentarea zborului',
+      legalRef: 'Regulamentul de punere în aplicare (UE) 2019/947 · Regulamentul delegat (UE) 2019/945 · AACR',
+      summary: 'Fișă de orientare pentru sesizări privind aeronave fără pilot la bord. Încadrarea depinde de categoria operațiunii, zona geografică și condițiile concrete, nu doar de dimensiunea dronei.',
+      rules: [
+        'Identifică în siguranță aparatul, marcajul clasei, seria, operatorul și pilotul la distanță, dacă datele sunt accesibile. Nu presupune că lipsa unei etichete vizibile dovedește singură o încălcare.',
+        'Distinge categoria „deschisă”, „specifică” și „certificată” potrivit operațiunii efective și evaluării de risc. Nu presupune că toate zborurile au aceleași cerințe de autorizare.',
+        'Verifică zona geografică UAS și restricțiile temporare în sursa oficială AACR, la data și ora incidentului. O captură sau o hartă salvată anterior nu dovedește regimul actual al spațiului aerian.',
+        'Documentează separat locul, ora, direcția, durata, înălțimea numai dacă poate fi determinată fiabil, persoanele afectate, imaginile disponibile și eventualele date de identificare ale operatorului.',
+        'Nu confisca și nu reține aparatul doar pentru că este o dronă sau zboară într-o zonă sensibilă; verifică temeiul legal, competența și coordonarea cu AACR și autoritățile aeronautice.',
+        'Evaluează separat riscurile pentru persoane, trafic aerian, infrastructură, viață privată și date personale. Protejează victimele și evită distribuirea neautorizată a imaginilor.'
+      ],
+      pitfalls: 'Nu confunda înregistrarea operatorului cu certificatul pilotului; nu aplica o interdicție generală tuturor dronelor; zonele UAS și restricțiile temporare trebuie verificate în timp real.',
+      actions: [
+        { label: '🇪🇺 Regulamentul UE 2019/947', type: 'url', url: 'https://eur-lex.europa.eu/eli/reg_impl/2019/947/oj?locale=ro' },
+        { label: '🇪🇺 Regulamentul UE 2019/945', type: 'url', url: 'https://eur-lex.europa.eu/eli/reg_del/2019/945/oj?locale=ro' }
+      ]
+    },
+    {
+      id: 'ch-caini-periculosi', reviewStatus: 'draft', lastVerifiedAt: null,
+      sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocument/35790', 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/157840'],
+      cat: 'special', icon: '🐕', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr', 'igsu', 'general'],
+      title: '15. Câini periculoși sau agresivi și protecția animalelor',
+      legalRef: 'OUG 55/2002 · Legea 205/2004 · norme sanitar-veterinare aplicabile',
+      summary: 'Ghid de intervenție și documentare pentru incidente cu câini periculoși/agresivi sau animale aflate în pericol. Obligațiile depind de categoria legală, loc și împrejurări.',
+      rules: [
+        'Stabilește mai întâi dacă există un pericol imediat pentru persoane sau animale. Păstrează distanța de siguranță, evită provocarea și solicită sprijinul specializat când situația o cere.',
+        'Nu încadra un câine într-o categorie legală numai după aspect sau după afirmațiile martorilor. Verifică definițiile, criteriile legale, documentele și împrejurările prevăzute de OUG 55/2002.',
+        'Verifică obligațiile concrete ale deținătorului în funcție de categoria legală și locul în care se află animalul. Nu generaliza obligația de botniță/lesă pentru orice câine și orice spațiu.',
+        'Consemnează obiectiv identitatea deținătorului, datele de identificare disponibile ale animalului, locul, momentul, comportamentul observat, eventualele victime, leziunile și martorii.',
+        'În caz de mușcătură sau vătămare, asigură îngrijirea medicală și notificările necesare; documentează animalul și deținătorul și coordonează cu autoritatea sanitar-veterinară/structura competentă.',
+        'Aplică separat dispozițiile Legii 205/2004 privind protecția animalelor și măsurile de protecție temporară. Nu confunda regimul câinilor periculoși cu regimul animalelor fără stăpân.'
+      ],
+      pitfalls: 'Nu stabili rasa sau categoria legală prin simplă apreciere vizuală; nu aplica automat aceleași obligații tuturor câinilor; separă măsurile de siguranță de sancțiunea contravențională.',
+      actions: [
+        { label: '🐕 OUG 55/2002 — câini periculoși/agresivi', type: 'leg', actId: 'oug55' },
+        { label: '🐾 Legea 205/2004 — protecția animalelor', type: 'leg', actId: 'l205' }
+      ]
+    }
+
   ];
 
   /* ---------- 12 Checklist-uri Operative Complexe (cu pași CRITICI & legături directe) ---------- */
