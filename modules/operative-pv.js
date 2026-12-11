@@ -1867,6 +1867,8 @@
 
       var cardsHtml = filtered.length ? filtered.map(function (ch, idx) {
         var isOpen = opState.openGuideId === ch.id;
+        var reviewLabel = ch.reviewStatus === 'partial' ? 'Verificat parțial — auditul continuă' : (ch.reviewStatus === 'draft' ? 'Schiță documentară — nevalidată' : 'În verificare legislativă');
+        var reviewHtml = '<div class="op-guide-status"><span>' + esc(reviewLabel) + '</span>' + (ch.lastVerifiedAt ? '<small>Ultima verificare parțială: ' + esc(ch.lastVerifiedAt) + '</small>' : '') + '</div>';
         var tblHtml = ch.table ? (
           '<div class="op-g-tbl-wrap"><table class="op-g-table">' +
             '<thead><tr>' + ch.table.headers.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead>' +
@@ -1883,7 +1885,7 @@
         }).join('');
         return '<details id="op-guide-' + esc(ch.id) + '" class="op-proc-card op-guide-card"' + (isOpen ? ' open' : '') + '>' +
           '<summary><span><b>' + ch.icon + ' ' + highlightText(ch.title, gq) + '</b></span><small>' + esc(ch.legalRef) + '</small></summary>' +
-          '<p class="op-guide-sum">' + highlightText(ch.summary, gq) + '</p>' +
+          '<p class="op-guide-sum">' + highlightText(ch.summary, gq) + '</p>' + reviewHtml +
           '<ol class="op-guide-pts">' +
             (ch.rules || []).map(function (pt) { return '<li>' + highlightText(pt, gq) + '</li>'; }).join('') +
           '</ol>' +
