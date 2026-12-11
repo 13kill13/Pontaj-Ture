@@ -1166,6 +1166,7 @@
     opState.guideQuery = '';
     opState.openGuideId = chapterId;
     saveUiSess();
+    pushOperativeHistory();
     renderOperative();
     setTimeout(function () {
       var el = document.getElementById('op-guide-' + chapterId);
@@ -2073,6 +2074,7 @@
       if (opState.branch !== 'all' && D().PV_MODELS[opState.branch] && !opState.pv.items.length) {
         opState.pv.model = opState.branch;
       }
+      pushOperativeHistory();
       renderOperative();
     };
     host.querySelectorAll('.op-subtabs [data-st]').forEach(function (b) {
@@ -2100,6 +2102,17 @@
     host.querySelectorAll('[data-proc-mode]').forEach(function (b) {
       b.onclick = function () { opState.procMode = b.dataset.procMode; opState.openGuideId = null; saveUiSess(); pushOperativeHistory(); renderOperative(); };
     });
+    host.querySelectorAll('.op-guide-card').forEach(function (card) {
+      var summary = card.querySelector('summary');
+      if (!summary) return;
+      summary.addEventListener('click', function () {
+        var opening = !card.open;
+        opState.openGuideId = opening ? card.id.replace(/^op-guide-/, '') : null;
+        saveUiSess();
+        pushOperativeHistory();
+        if (opening) host.querySelectorAll('.op-guide-card').forEach(function (other) { if (other !== card) other.open = false; });
+      });
+    });
     var gsrch = $('op-g-search');
     if (gsrch) gsrch.oninput = function () {
       opState.guideQuery = gsrch.value;
@@ -2113,7 +2126,7 @@
     var gbranch = $('op-guide-branch');
     if (gbranch) gbranch.onchange = function () { opState.guideBranch = gbranch.value; opState.guideCat = 'all'; opState.guideQuery = ''; opState.openGuideId = null; saveUiSess(); pushOperativeHistory(); renderOperative(); };
     var grst = $('op-g-reset');
-    if (grst) grst.onclick = function () { opState.guideCat = 'all'; opState.guideQuery = ''; opState.guideBranch = ''; renderOperative(); };
+    if (grst) grst.onclick = function () { opState.guideCat = 'all'; opState.guideQuery = ''; opState.guideBranch = ''; opState.openGuideId = null; saveUiSess(); pushOperativeHistory(); renderOperative(); };
     host.querySelectorAll('[data-gact-ch]').forEach(function (b) {
       b.onclick = function () {
         var ch = (G().CHAPTERS || []).find(function (x) { return x.id === b.dataset.gactCh; });
@@ -2559,7 +2572,7 @@
     if (typeof window.pushAppHistory === 'function') window.pushAppHistory({ ptView: 'operativ', opSubtab: opState.subtab, opState: getHistoryState() });
   }
   function getHistoryState() {
-    return { opSubtab: opState.subtab, opPvView: opState.pvView, opProcMode: opState.procMode, opGuideBranch: opState.guideBranch, opGuideCat: opState.guideCat, opGuideId: opState.openGuideId, opBranch: opState.branch, opVerCat: opState.verCat };
+    return { opSubtab: opState.subtab, opPvView: opState.pvView, opProcMode: opState.procMode, opGuideBranch: opState.guideBranch, opGuideCat: opState.guideCat, opGuideQuery: opState.guideQuery, opGuideId: opState.openGuideId, opBranch: opState.branch, opVerCat: opState.verCat, opPvStep: opState.pvStep };
   }
   function restoreHistoryState(st) {
     if (!st) return;
@@ -2569,7 +2582,9 @@
     if (source.opProcMode) opState.procMode = source.opProcMode;
     if (source.opGuideBranch !== undefined) opState.guideBranch = source.opGuideBranch;
     if (source.opGuideCat) opState.guideCat = source.opGuideCat;
+    if (source.opGuideQuery !== undefined) opState.guideQuery = source.opGuideQuery;
     if (source.opGuideId !== undefined) opState.openGuideId = source.opGuideId;
+    if (source.opPvStep) opState.pvStep = source.opPvStep;
     if (source.opBranch) opState.branch = source.opBranch;
     if (source.opVerCat) opState.verCat = source.opVerCat;
     saveUiSess(); renderOperative();
