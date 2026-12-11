@@ -1,8 +1,7 @@
-/* Pontaj Ture — Enciclopedie Operativă & Reinstruire Cadre (100% OFFLINE):
-   - 12 Capitole structurate pe 6 domenii (stil JAC extins >100%) cu tabele de praguri legale,
-     formule recomandate în teren/PV, capcane de instanță și legături directe spre Wizard PV / Legislație / Verificări.
-   - 12 Checklist-uri operative complexe cu pași critici și bară de progres.
-   - 20 Întrebări Quiz Reinstruire pe categorii cu scor procentual, mod „Doar greșite” și explicații juridice. */
+/* Pontaj Ture — Bibliotecă Operativă & Reinstruire Cadre (offline-first):
+   - 15 capitole tematice cu reguli, surse, atenționări și legături spre PV / Legislație / Verificări.
+   - Proceduri operaționale cap-coadă pe spețe, distincte de ghidurile PV și checklist-uri.
+   - 12 checklist-uri operative și 20 întrebări Quiz pentru reinstruire. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -396,7 +395,113 @@
 
   ];
 
-  /* ---------- 12 Checklist-uri Operative Complexe (cu pași CRITICI & legături directe) ---------- */
+  /* ---------- Proceduri operaționale cap-coadă pe spețe (distincte de ghidurile PV) ---------- */
+  var FIELD_PROCEDURES = [
+    {
+      id: 'proc-accident-victims',
+      icon: '🚑',
+      category: 'rutier',
+      branch: ['rutiera', 'op', 'igsu'],
+      title: 'Accident rutier cu persoane rănite — de la sesizare la predarea cazului',
+      summary: 'Parcursul coordonat al intervenției: alertare, protejarea vieții, gestionarea locului, documentarea constatărilor și predarea către structurile competente.',
+      legalRef: 'OUG 195/2002 · Codul de procedură penală · procedurile instituționale de intervenție și cercetare',
+      reviewStatus: 'in-review',
+      lastVerifiedAt: null,
+      sourceUrls: [
+        'https://legislatie.just.ro/Public/DetaliiDocument/41076',
+        'https://legislatie.just.ro/Public/DetaliiDocument/310737'
+      ],
+      scope: 'Se folosește când sesizarea sau constatările inițiale indică persoane rănite ori posibilitatea unei vătămări. Încadrarea juridică nu se stabilește doar din relatarea inițială sau din aspectul leziunilor.',
+      roles: 'Conducătorul intervenției stabilește responsabilitățile în funcție de efective și procedura unității. Pot exista roluri distincte: conducătorul intervenției, polițist de contact/comunicare, polițist responsabil de protecție/siguranță, legătura cu dispeceratul și documentarea. Rolurile nu impun o formație sau poziționare tactică fixă.',
+      stages: [
+        { title: '1. Sesizarea și alertarea', objective: 'Obține informațiile esențiale fără a întârzia răspunsul de urgență.', actions: ['Notează sursa sesizării, ora, localizarea cât mai exactă și datele deja cunoscute despre vehicule și persoane.', 'Clarifică dacă sunt persoane rănite/blocate, incendiu, scurgeri, pericol pentru trafic sau alte riscuri raportate.', 'Solicită prin dispecerat resursele medicale, de descarcerare, pompieri ori alte structuri atunci când informațiile o justifică.'], record: 'Ora sesizării, informațiile primite, apelurile și resursele solicitate.', next: 'Deplasarea și evaluarea la fața locului.' },
+        { title: '2. Sosirea și evaluarea riscurilor', objective: 'Stabilește dacă zona poate fi abordată în siguranță și ce pericole necesită intervenție specializată.', actions: ['Evaluează riscurile vizibile pentru persoane, trafic și personal: trafic în mișcare, incendiu, combustibili, instalații electrice, vehicule instabile sau substanțe necunoscute.', 'Nu expune personalul ori publicul unui pericol necontrolat; solicită resurse specializate și urmează coordonarea competentă.', 'Actualizează dispeceratul și conducătorul intervenției cu situația constatată, nu cu presupuneri.'], record: 'Ora sosirii, riscurile observate, măsurile de protecție inițiale și solicitările suplimentare.', next: 'Protejarea persoanelor și coordonarea intervenției.' },
+        { title: '3. Protejarea vieții și acordarea sprijinului', objective: 'Prioritizează viața, integritatea și asistența medicală.', actions: ['Identifică persoanele care au nevoie de ajutor și facilitează accesul echipajelor medicale și de salvare.', 'Acordă primul ajutor numai în limita instruirii și competenței; urmează indicațiile personalului medical.', 'Nu muta persoane sau obiecte decât când este necesar pentru salvarea vieții, prevenirea unui pericol imediat ori la indicația personalului competent.', 'Identifică minorii și persoanele vulnerabile și transmite informațiile necesare structurilor competente.'], record: 'Persoanele identificate, starea declarată/observată fără diagnostic propriu, solicitările și intervențiile medicale cunoscute.', next: 'Coordonarea rolurilor și protejarea zonei.' },
+        { title: '4. Coordonarea echipei și protejarea zonei', objective: 'Evită acțiunile contradictorii și păstrează accesul structurilor de urgență.', actions: ['Conducătorul intervenției desemnează responsabilități clare: contact/comunicare, protejarea persoanelor și a zonei, legătura cu dispeceratul și consemnarea cronologiei.', 'Asigură delimitarea și gestionarea accesului în măsura necesară și legală, fără a împiedica salvarea sau intervenția specializată.', 'Stabilește un canal de actualizare a situației și consemnează schimbările relevante.'], record: 'Responsabilitățile atribuite, persoana care coordonează, actualizările și schimbările de situație.', next: 'Constatarea faptelor și conservarea informațiilor.' },
+        { title: '5. Constatarea și identificarea persoanelor', objective: 'Separă observațiile directe de relatări și ipoteze.', actions: ['Identifică, în limitele competenței, conducătorii, ocupanții, victimele și martorii; consemnează datele și modalitatea identificării.', 'Notează separat ce a observat direct echipajul și ce a fost relatat de alte persoane.', 'Păstrează declarațiile spontane în forma și condițiile permise de lege; nu sugera răspunsuri și nu transforma discuția preliminară într-o audiere neautorizată.', 'Documentează obiectiv condițiile relevante, fără a modifica locul sau urmele.'], record: 'Identități, date de contact, martori, sursa fiecărei informații și cronologia constatărilor.', next: 'Conservarea locului și predarea către structura competentă.' },
+        { title: '6. Conservarea locului și a probelor', objective: 'Previne alterarea urmelor până la preluarea de către personalul competent.', actions: ['Protejează urmele și obiectele relevante de acces neautorizat, intemperii sau contaminare, în măsura posibilă și legală.', 'Fotografierea, măsurătorile, ridicarea și ambalarea se fac numai de personalul competent, potrivit procedurii aplicabile și cu documentarea trasabilității.', 'Verificările suplimentare ale zonei pentru alte urme se fac numai dacă sunt necesare, autorizate și repartizate personalului competent; nu se improvizează căutări și nu se manipulează urme.', 'Predă informațiile despre orice modificare inevitabilă a locului, inclusiv cele produse pentru salvarea persoanelor.'], record: 'Ce a fost observat, protejat sau modificat, de cine, când și de ce; bunurile/urmele predate și documentele de trasabilitate.', next: 'Informarea organelor judiciare și documentarea intervenției.' },
+        { title: '7. Informarea și documentarea', objective: 'Asigură informarea la timp și o cronologie verificabilă.', actions: ['Informează superiorul și structurile competente potrivit gravității și procedurilor instituționale.', 'Sesizarea organului de urmărire penală și solicitarea echipei de cercetare se fac potrivit competenței și cadrului legal.', 'Întocmește documentele care revin echipajului și atașează evidențele permise: ore, apeluri, imagini, persoane, măsuri și predări.', 'Nu formula concluzii medico-legale sau concluzii definitive de vinovăție.'], record: 'Rapoarte, procese-verbale, înregistrări și anexe, cu sursa, data și autorul.', next: 'Predarea cazului și închiderea intervenției.' },
+        { title: '8. Predarea și închiderea', objective: 'Încheie intervenția numai după transferul clar al responsabilităților.', actions: ['Predă cazul, locul, persoanele și bunurile către structura competentă, cu inventar și confirmarea primirii, după caz.', 'Eliberarea locului se face de persoana/structura competentă, după finalizarea activităților necesare.', 'Verifică dacă au rămas solicitări, documente, persoane vulnerabile sau măsuri de protecție nefinalizate.', 'Consemnează ora încheierii și destinatarul predării.'], record: 'Procesul de predare-primire, bunurile/documentele transferate, responsabilul care preia și măsurile rămase.', next: 'Urmărirea solicitărilor ulterioare și completarea evidențelor.' }
+      ],
+      closingChecks: ['Persoanele rănite au primit sau li s-a solicitat ajutor medical.', 'Riscurile rămase și resursele solicitate au fost comunicate.', 'Cronologia, persoanele, martorii și constatările sunt consemnate distinct.', 'Locul/probele au fost predate structurii competente.', 'Documentele și responsabilitățile rămase au un destinatar clar.'],
+      guardrails: 'Nu substituie procedurile de cercetare la fața locului, protocoalele medicale sau dispozițiile conducătorului intervenției. Nu stabilește automat încadrarea penală.'
+    },
+    {
+      id: 'proc-domestic-violence',
+      icon: '🏠',
+      category: 'penal',
+      branch: ['op', 'igjr'],
+      title: 'Sesizare de violență domestică — evaluare, protecție și urmărire',
+      summary: 'De la apelul inițial și evaluarea siguranței până la protejarea victimei, evaluarea riscului, măsurile legale aplicabile, sesizări și monitorizarea pașilor rămași.',
+      legalRef: 'Legea 217/2003 · Legea 218/2002 · actele metodologice și procedurile instituționale aplicabile',
+      reviewStatus: 'in-review',
+      lastVerifiedAt: null,
+      sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocument/44014', 'https://legislatie.just.ro/Public/DetaliiDocument/257252'],
+      scope: 'Se aplică sesizărilor privind posibile acte de violență domestică. Procedura concretă depinde de situația de fapt, competență, evaluarea riscului și forma actuală a legii.',
+      roles: 'Conducătorul echipajului stabilește rolurile în funcție de personal și situație: polițist de contact/comunicare, polițist responsabil de protecția persoanelor și copiilor, legătura cu dispeceratul și consemnarea. Nu se impune o poziționare sau o formație standard.',
+      stages: [
+        { title: '1. Preluarea sesizării', objective: 'Obține informații esențiale și transmite corect nivelul de urgență.', actions: ['Notează cine sesizează, locul, momentul, natura faptelor relatate și existența unor pericole imediate.', 'Clarifică dacă sunt persoane rănite, copii, persoane vulnerabile, arme ori amenințări actuale.', 'Solicită sprijin medical sau alte resurse prin dispecerat când informațiile indică necesitatea.'], record: 'Sesizarea, ora, informațiile inițiale și resursele solicitate.', next: 'Evaluarea situației la fața locului.' },
+        { title: '2. Evaluarea inițială și siguranța', objective: 'Identifică riscurile urgente și nevoile de protecție.', actions: ['Evaluează situația fără a presupune că lipsa leziunilor vizibile înseamnă lipsa pericolului.', 'Identifică persoanele prezente, copiii și persoanele dependente sau vulnerabile.', 'Solicită asistență medicală și sprijin specializat dacă există leziuni, stare de șoc ori alte nevoi.', 'Orice acces într-un spațiu privat trebuie să aibă un temei legal concret; verifică situația și condițiile prevăzute de lege înainte de măsură.'], record: 'Riscurile observate, persoanele prezente, nevoile medicale și temeiul oricărei măsuri intruzive.', next: 'Organizarea comunicării și protejarea persoanelor.' },
+        { title: '3. Contact, comunicare și protecție', objective: 'Permite comunicarea în condiții de siguranță și fără intimidare.', actions: ['Desemnează responsabilul de comunicare cu persoanele implicate și responsabilul pentru protecția persoanelor vulnerabile, în funcție de echipaj.', 'Evită expunerea victimei la presiuni sau la divulgarea inutilă a relatării în fața persoanei indicate ca agresor.', 'Explică pe înțelesul persoanei măsurile care pot fi luate, drepturile și opțiunile de sprijin, în limitele atribuțiilor.', 'Nu promite emiterea unui ordin sau un rezultat pe care echipajul nu îl poate garanta.'], record: 'Persoanele cu care s-a discutat, informările făcute și nevoile de protecție identificate.', next: 'Evaluarea formală și verificarea condițiilor legale.' },
+        { title: '4. Evaluarea riscului și verificarea condițiilor', objective: 'Aplică instrumentul și criteriile legale în forma lor actuală.', actions: ['Completează instrumentul oficial de evaluare a riscului potrivit instrucțiunilor în vigoare și consemnează răspunsurile fără a le interpreta selectiv.', 'Verifică istoricul relevant, amenințările, repetitivitatea, accesul la arme și prezența minorilor, în limitele legii și ale bazelor disponibile.', 'Separă faptele constatate de declarații și informații neverificate.', 'Dacă există indicii de infracțiune, informează structura competentă și urmează dispozițiile organului judiciar.'], record: 'Formularul de evaluare, sursele informațiilor și justificarea concluziilor.', next: 'Alegerea măsurilor legale și a serviciilor de sprijin.' },
+        { title: '5. Măsuri legale și sprijin', objective: 'Alege doar măsurile pentru care sunt îndeplinite condițiile legale.', actions: ['Verifică separat condițiile pentru ordinul de protecție provizoriu și competența de emitere; nu îl trata ca automat la orice sesizare.', 'Dacă măsura este legal justificată, aplică formularul, informările, comunicările și transmiterea către autoritățile competente potrivit formei actuale a legii.', 'Analizează nevoia de sprijin medical, social, DGASPC sau servicii specializate, inclusiv pentru copii.', 'Dacă nu sunt îndeplinite condițiile unei măsuri, consemnează evaluarea și explică opțiunile/pașii legali alternativi.'], record: 'Măsurile dispuse sau refuzate, temeiul, persoana competentă, comunicările și instituțiile sesizate.', next: 'Documentarea și transferul responsabilităților.' },
+        { title: '6. Documentare și sesizări', objective: 'Asigură o evidență completă și transmiterea către destinatarii competenți.', actions: ['Consemnează cronologic intervenția, declarațiile în forma permisă, constatările directe, leziunile observate și măsurile luate.', 'Păstrează înregistrările și documentele potrivit regulilor de acces, integritate și retenție ale instituției.', 'Informează superiorul și sesizează structurile competente potrivit procedurii și gravității.', 'Transmite documentele privind ordinul și evaluarea riscului în termenele și către destinatarii prevăzuți de forma legală aplicabilă.'], record: 'Raport, formular de risc, documente privind măsurile, confirmări de transmitere și evidența probelor.', next: 'Predare și verificarea măsurilor de protecție.' },
+        { title: '7. Predare și urmărire', objective: 'Nu lăsa victima sau măsurile dispuse fără responsabil clar.', actions: ['Predă cazul către structura/autoritatea competentă și obține confirmarea transmiterii documentelor.', 'Verifică dacă persoanele au primit informațiile și contactele de sprijin care trebuie comunicate.', 'Consemnează măsurile care necesită urmărire și structura responsabilă de continuare.', 'Orice încălcare ulterioară a măsurilor se tratează ca o nouă sesizare, cu verificarea temeiului și a condițiilor legale actuale.'], record: 'Destinatarul predării, confirmări, măsuri în curs și responsabilul de follow-up.', next: 'Închiderea intervenției și urmărirea instituțională.' }
+      ],
+      closingChecks: ['Evaluarea riscului este completată conform instrumentului actual.', 'Copiii și persoanele vulnerabile au fost evaluate pentru nevoi de protecție.', 'Măsurile au temei, autoritate competentă și comunicări documentate.', 'Superiorul și instituțiile competente au fost informate, după caz.', 'Există confirmare de predare și responsabil pentru măsurile ulterioare.'],
+      guardrails: 'Pragurile, formularele, termenele și destinatarii trebuie reverificați în legislația și metodologia în vigoare înainte de marcarea procedurii ca verificată integral.'
+    },
+    {
+      id: 'proc-flagrant',
+      icon: '🚨',
+      category: 'penal',
+      branch: ['op', 'rutiera', 'igpf', 'igjr'],
+      title: 'Posibilă infracțiune flagrantă — constatare, conservare și sesizare',
+      summary: 'Gestionarea inițială a unei situații observate direct sau imediat după faptă, cu protejarea persoanelor, conservarea informațiilor și predarea către organul competent.',
+      legalRef: 'Codul de procedură penală · Codul penal · legile speciale aplicabile faptei',
+      reviewStatus: 'draft',
+      lastVerifiedAt: null,
+      sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocument/310737'],
+      scope: 'Nu orice suspiciune este flagrant și nu orice persoană prezentă este autor. Încadrarea și măsurile procesuale depind de condițiile legale și de competență.',
+      roles: 'Conducătorul intervenției desemnează polițistul de contact/comunicare, polițistul responsabil de protecția persoanelor/zonei și legătura cu dispeceratul/superiorul. Rolurile sunt funcționale, nu instrucțiuni de poziționare tactică.',
+      stages: [
+        { title: '1. Observarea și clarificarea situației', objective: 'Stabilește ce a fost perceput direct și ce informații provin din alte surse.', actions: ['Notează momentul, locul și împrejurările observate nemijlocit.', 'Distinge între fapt observat, relatare, indiciu și presupunere.', 'Solicită sprijin și comunică situația prin canalele instituționale.'], record: 'Cronologia observațiilor și sursa fiecărei informații.', next: 'Evaluarea riscurilor și protejarea persoanelor.' },
+        { title: '2. Siguranța și asistența', objective: 'Prioritizează viața și evită agravarea situației.', actions: ['Evaluează riscurile imediate și solicită sprijin medical/specializat când este necesar.', 'Aplică numai măsurile de siguranță permise de lege și de instruirea profesională.', 'Informează superiorul și dispeceratul despre evoluție și resursele necesare.'], record: 'Riscuri, măsuri, solicitări și comunicări.', next: 'Conservarea situației și identificarea persoanelor.' },
+        { title: '3. Protejarea locului și a informațiilor', objective: 'Previne pierderea sau alterarea urmelor până la sosirea personalului competent.', actions: ['Limitează accesul neautorizat în măsura legală și necesară.', 'Nu manipula, deschide, gusta, mirosi sau transporta obiecte/substanțe necunoscute.', 'Nu muta obiecte decât dacă este necesar pentru salvarea unei persoane ori înlăturarea unui pericol imediat; documentează motivul.', 'Solicită personal specializat pentru examinare, ridicare, ambalare și sigilare.'], record: 'Starea inițială, accesul, modificările inevitabile și persoanele care au intervenit.', next: 'Identificarea și documentarea persoanelor.' },
+        { title: '4. Identificare și drepturi', objective: 'Asigură identificarea și respectarea garanțiilor legale.', actions: ['Identifică persoanele și martorii în limitele competenței.', 'Orice măsură asupra libertății, persoanei, bagajelor, vehiculului sau spațiilor necesită temei legal distinct și respectarea condițiilor sale.', 'Informează persoana despre drepturile care devin aplicabile în situația concretă; nu efectua acte de urmărire penală în afara competenței.', 'Nu utiliza forța sau mijloacele de constrângere decât în condițiile legii, necesității și proporționalității.'], record: 'Identitatea, temeiul fiecărei măsuri, informările și documentele întocmite.', next: 'Sesizarea organului judiciar și conservarea probelor.' },
+        { title: '5. Obiecte, urme și probe', objective: 'Asigură integritatea și trasabilitatea probelor.', actions: ['Descrie obiectele numai în măsura în care pot fi observate în siguranță, fără manipulare inutilă.', 'Ridicarea, ambalarea, sigilarea, etichetarea și transportul se realizează potrivit procedurii legale de către personalul competent.', 'Nu improviza ambalaje sau metode de conservare pentru substanțe, arme ori obiecte periculoase.', 'Consemnează cine a preluat fiecare bun și la ce oră.'], record: 'Descriere, fotografii permise, numere de sigiliu, documente și lanțul de predare.', next: 'Informarea organului de urmărire penală.' },
+        { title: '6. Sesizare și coordonare judiciară', objective: 'Transferă rapid informațiile către autoritatea competentă.', actions: ['Informează organul de urmărire penală/procurorul potrivit competenței și procedurii instituționale.', 'Păstrează separat relatarea spontană și constatările proprii; actele procesuale se efectuează numai de organele abilitate.', 'Respectă dispozițiile legale privind drepturile persoanelor și conservarea înregistrărilor.'], record: 'Ora sesizării, destinatarul, dispozițiile primite și documentele transmise.', next: 'Predarea persoanelor, bunurilor și documentelor.' },
+        { title: '7. Predare și închidere', objective: 'Încheie intervenția cu trasabilitate completă.', actions: ['Predă persoanele, bunurile, probele și documentele către autoritatea competentă, după caz, cu confirmare.', 'Consemnează orice bun care nu a putut fi predat și măsurile de protejare temporară permise.', 'Completează raportul cronologic și verifică dacă toate solicitările superiorului/organului judiciar au primit răspuns.'], record: 'Destinatar, oră, document de predare și responsabilități rămase.', next: 'Urmărirea dispozițiilor și completarea dosarului.' }
+      ],
+      closingChecks: ['Faptele observate sunt separate de presupuneri.', 'Măsurile intruzive au temei și documentare distinctă.', 'Urmele/obiectele nu au fost manipulate nejustificat.', 'Organul competent a fost informat.', 'Predarea persoanelor, bunurilor și documentelor este trasabilă.'],
+      guardrails: 'Procedură-cadru în schiță. Nu oferă tehnici de imobilizare, încătușare, pătrundere, poziționare sau control tactic al spațiilor.'
+    },
+    {
+      id: 'proc-suspicious-object',
+      icon: '⚠️',
+      category: 'special',
+      branch: ['op', 'igpf', 'igjr', 'igsu', 'general'],
+      title: 'Descoperirea unui obiect sau material suspect/periculos',
+      summary: 'De la raportarea descoperirii până la izolarea prudentă, solicitarea specialiștilor, evidența persoanelor și predarea în siguranță.',
+      legalRef: 'Legislația specială aplicabilă obiectului · procedurile instituționale pentru materiale periculoase',
+      reviewStatus: 'draft',
+      lastVerifiedAt: null,
+      sourceUrls: [],
+      scope: 'Se aplică atunci când natura obiectului/materialului nu este cunoscută sau există indicii de pericol. Nu încerca identificarea prin atingere, deschidere, mirosire ori testare.',
+      roles: 'Conducătorul intervenției stabilește responsabilul de contact cu dispeceratul, responsabilul de protecția persoanelor și legătura cu echipele specializate. Nu se descriu distanțe, formații sau metode tactice de apropiere.',
+      stages: [
+        { title: '1. Raportarea descoperirii', objective: 'Transmite informații utile fără manipularea obiectului.', actions: ['Notează cine a semnalat, ora, locul și descrierea vizuală de la distanță.', 'Întreabă dacă obiectul a fost atins, mutat, deschis sau dacă există persoane expuse.', 'Anunță dispeceratul și solicită structura specializată corespunzătoare tipului de risc.'], record: 'Sursa sesizării, descrierea vizuală, istoricul manipulării și apelurile.', next: 'Protejarea persoanelor și a zonei.' },
+        { title: '2. Protejarea persoanelor', objective: 'Împiedică expunerea suplimentară și solicită ajutor specializat.', actions: ['Nu atinge, nu muta, nu deschide, nu gusta și nu mirosi obiectul/materialul.', 'Împiedică accesul neautorizat numai în limitele legale și potrivit indicațiilor autorității competente.', 'Solicită sprijin medical dacă există persoane expuse sau simptomatice.', 'Urmează instrucțiunile dispeceratului și ale echipei specializate.'], record: 'Persoane expuse, măsuri de protecție, resurse solicitate și indicații primite.', next: 'Preluarea de către specialiști.' },
+        { title: '3. Coordonarea cu structurile specializate', objective: 'Transferă evaluarea tehnică către personalul calificat.', actions: ['Comunică descrierea, locul, accesul cunoscut și orice manipulare anterioară.', 'Nu formula o identificare certă a obiectului doar după aspect.', 'Nu efectua teste, neutralizare, transport sau ambalare.', 'Păstrează o evidență a instrucțiunilor primite și a persoanei/structurii care preia.'], record: 'Structura solicitată, persoana de contact, ora și indicațiile primite.', next: 'Documentarea și predarea.' },
+        { title: '4. Documentare și martori', objective: 'Păstrează informațiile despre descoperire și expunere.', actions: ['Identifică persoana care a descoperit obiectul și martorii, în limitele competenței.', 'Consemnează cine a atins sau mutat obiectul și în ce împrejurări.', 'Păstrează înregistrările și imaginile existente potrivit regulilor instituției; nu te apropia pentru a obține imagini suplimentare.', 'Nu publica imagini sau date despre incident pe canale neautorizate.'], record: 'Declarații/informații, cronologie, imagini existente și traseul comunicărilor.', next: 'Predare către structura competentă și închidere.' },
+        { title: '5. Predare și urmărire', objective: 'Încheie intervenția numai după confirmarea preluării și clarificarea măsurilor rămase.', actions: ['Predă locul și informațiile echipei specializate, fără a manipula obiectul.', 'Consemnează cine a preluat responsabilitatea și ce instrucțiuni au fost comunicate.', 'Verifică dacă sunt necesare informări suplimentare către superior, autorități sau persoane afectate.', 'Închide raportarea după confirmarea preluării și completarea documentelor.'], record: 'Confirmarea preluării, destinatarul, ora și măsurile ulterioare.', next: 'Închiderea evidențelor.' }
+      ],
+      closingChecks: ['Obiectul/materialul nu a fost manipulat de personal neautorizat.', 'Dispeceratul și structura specializată au fost informate.', 'Persoanele expuse au fost identificate și sprijinite.', 'Predarea și instrucțiunile primite sunt consemnate.'],
+      guardrails: 'Nu include identificare tehnică, neutralizare, distanțe de siguranță sau metode de intervenție specializată. Acestea aparțin exclusiv echipelor competente.'
+    }
+  ];
+
+  /* ---------- Checklist-uri operative (verificări punctuale, distincte de procedurile cap-coadă) ---------- */
   var CHECKLISTS = [
     {
       id: 'chk-pv-nulitate', icon: '📝', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr', 'igsu', 'general'],
@@ -623,6 +728,7 @@
   return {
     GUIDE_CATS: GUIDE_CATS,
     CHAPTERS: CHAPTERS,
+    FIELD_PROCEDURES: FIELD_PROCEDURES,
     CHECKLISTS: CHECKLISTS,
     QUIZ_CATS: QUIZ_CATS,
     QUIZ: QUIZ

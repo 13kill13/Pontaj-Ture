@@ -141,6 +141,22 @@ assert.ok(Guides.CHAPTERS.length >= 15, 'Operative guide library must have at le
 Guides.CHAPTERS.forEach(function (chapter) {
   assert.ok(['in-review', 'partial', 'draft', 'verified'].includes(chapter.reviewStatus), 'Every guide chapter must declare its review status: ' + chapter.id);
 });
+assert.ok(Array.isArray(Guides.FIELD_PROCEDURES) && Guides.FIELD_PROCEDURES.length >= 4, 'End-to-end field procedures must be available separately from PV guides and checklists');
+Guides.FIELD_PROCEDURES.forEach(function (procedure) {
+  assert.ok(procedure.id && procedure.title && procedure.summary && procedure.scope && procedure.roles, 'Field procedure missing core metadata: ' + procedure.id);
+  assert.ok(['in-review', 'partial', 'draft', 'verified'].includes(procedure.reviewStatus), 'Every field procedure must declare its review status: ' + procedure.id);
+  assert.ok(Array.isArray(procedure.branch) && procedure.branch.length, 'Field procedure must declare applicable branches: ' + procedure.id);
+  assert.ok(Array.isArray(procedure.stages) && procedure.stages.length >= 5, 'Field procedure must cover the full case lifecycle: ' + procedure.id);
+  procedure.stages.forEach(function (stage, index) {
+    assert.ok(stage.title && stage.objective && Array.isArray(stage.actions) && stage.actions.length, 'Procedure stage incomplete: ' + procedure.id + ':' + index);
+    assert.ok(stage.record && stage.next, 'Procedure stage must specify record and next step: ' + procedure.id + ':' + index);
+  });
+  assert.ok(Array.isArray(procedure.closingChecks) && procedure.closingChecks.length, 'Procedure must have closure checks: ' + procedure.id);
+  (procedure.sourceUrls || []).forEach(function (url) {
+    assert.ok(url.startsWith('https://legislatie.just.ro/'), 'Procedure sources must be official Portal Legislativ URLs: ' + procedure.id);
+  });
+});
+
 const pvUiSource = require('fs').readFileSync(require('path').join(__dirname, '../modules/operative-pv.js'), 'utf8');
 assert.ok(pvUiSource.includes('guideBranch'), 'Guides must have a dedicated single-branch filter');
 assert.ok(pvUiSource.includes('data-ver-cat'), 'Verifier hub must expose category filters');
@@ -150,6 +166,8 @@ assert.ok(!pvUiSource.includes('Anexa 1A HG 1391/2006'), 'Do not label the curre
 assert.ok(pvUiSource.includes('formularul oficial curent nu a fost verificat'), 'Printing must be blocked until a current official facsimile is verified');
 assert.ok(pvUiSource.includes('Nu generăm și nu tipărim o machetă în locul formularului oficial'), 'Unverified forms must not be shown as generated PV documents');
 assert.ok(pvUiSource.includes('op-guide-cat') && pvUiSource.includes('op-context'), 'Guides must use one branch selector, compact category dropdown and current-location breadcrumb');
+assert.ok(pvUiSource.includes('data-proc-mode=\"procedures\"') && pvUiSource.includes('data-field-procedure-id'), 'End-to-end procedures must have a dedicated UI mode and expandable procedure cards');
+assert.ok(pvUiSource.includes('op-procedure-search') && pvUiSource.includes('op-procedure-branch'), 'End-to-end procedures must support search and structure filtering');
 assert.ok(pvUiSource.includes("var mdlId = '';"), 'A new PV must not default to IGPF or another structure');
 assert.ok(pvUiSource.includes('Number(mdl.exemplars) > 0'), 'PV printing must require the verified number of official copies');
 assert.ok(pvUiSource.includes('var isOpen = opState.openGuideId === ch.id;'), 'Guide chapters must be collapsed by default');
@@ -209,4 +227,4 @@ assert.ok(Data.VERIFIERS.length >= 25, 'At least 25 official verification portal
 assert.ok(Data.VERIFIERS.some(v => v.url.includes('inspectorulpadurii.ro')), 'SUMAL 2.0 / Inspectorul Pădurii must be in VERIFIERS');
 assert.ok(Data.VERIFIERS.some(v => /sumal/i.test(v.name)), 'SUMAL portal must be in VERIFIERS');
 
-console.log('✓ operative-regression.test.js: toate cele 12 suite au trecut (CNP, MRZ, OCR, VIN, 7 Modele PV + Silvic, Stem exploziv/lemnos, 12 Ghiduri, 12 Checklist-uri, 20 Quiz, 26 Verificări + SUMAL 2.0).');
+console.log('✓ operative-regression.test.js: suite trecute (CNP, MRZ, OCR, VIN, 7 Modele PV + Silvic, ' + Guides.CHAPTERS.length + ' Ghiduri, ' + Guides.FIELD_PROCEDURES.length + ' Proceduri cap-coadă / ' + Guides.FIELD_PROCEDURES.reduce(function (n, p) { return n + p.stages.length; }, 0) + ' etape, ' + Guides.CHECKLISTS.length + ' Checklist-uri, ' + Guides.QUIZ.length + ' Quiz, ' + Data.VERIFIERS.length + ' Verificări + SUMAL 2.0).');

@@ -2484,3 +2484,23 @@ mark.op-hl { background:#fef08a; color:#111827; padding:0 2px; border-radius:3px
 .pv-guide-select input,.pv-guide-select select{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-input);color:var(--text-main)}
 .pv-guide-foot{padding:10px 12px;border-left:3px solid var(--warning,#d97706);background:var(--bg-input);font-size:12px;line-height:1.5}
 @media(max-width:600px){.pv-procedure-guide{padding:10px}.pv-guide-item{padding:9px}.pv-guide-select input,.pv-guide-select select{font-size:16px}}
+
+/* Proceduri operaționale cap-coadă — etape, roluri și verificare de închidere */
+.op-field-procedure-list{display:grid;gap:10px}
+.op-field-procedure-card{padding:0;overflow:hidden}
+.op-field-procedure-card>summary{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px 14px;cursor:pointer;list-style:none}
+.op-field-procedure-card>summary::-webkit-details-marker{display:none}
+.op-field-procedure-card>summary b{font-size:13.5px;line-height:1.4}
+.op-field-procedure-card>summary small{max-width:38%;text-align:right;color:var(--text-muted);font-size:10px;line-height:1.35}
+.op-field-procedure-card[open]{border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+.op-field-procedure-card>.op-guide-sum,.op-field-procedure-card>.op-guide-status,.op-field-procedure-card>.op-field-meta,.op-field-procedure-card>.op-field-stages,.op-field-procedure-card>.op-field-close,.op-field-procedure-card>.op-alert,.op-field-procedure-card>p.hint,.op-field-procedure-card>.row{margin-left:13px;margin-right:13px}
+.op-field-meta{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-stat);font-size:12px;line-height:1.5;color:var(--text-main)}
+.op-field-stages{display:grid;gap:8px;margin-top:10px;margin-bottom:10px}
+.op-field-stage{padding:11px 12px;border:1px solid var(--border);border-radius:11px;background:var(--bg-main,transparent)}
+.op-field-stage h5{margin:0 0 6px;font-size:13px;color:var(--text-main)}
+.op-field-stage p{margin:5px 0;font-size:11.8px;line-height:1.5;color:var(--text-muted)}
+.op-field-stage ol{margin:7px 0;padding-left:19px;display:grid;gap:6px;font-size:12.2px;line-height:1.5;color:var(--text-main)}
+.op-field-stage-objective{font-size:12px!important;color:var(--text-main)!important}
+.op-field-close{margin-top:10px;margin-bottom:12px;padding:11px 12px;border:1px solid var(--border);border-radius:11px}
+.op-field-close ul{margin:7px 0 0;padding-left:18px;display:grid;gap:5px;font-size:12px;line-height:1.45}
+@media(max-width:600px){.op-field-procedure-card>summary{display:grid}.op-field-procedure-card>summary small{max-width:none;text-align:left}.op-field-stage{padding:10px}}

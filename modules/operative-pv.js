@@ -86,7 +86,7 @@
   }
   function G() {
     if (window.OperativeGuides) return window.OperativeGuides;
-    return { GUIDE_CATS: [], CHAPTERS: [], CHECKLISTS: [], QUIZ_CATS: [], QUIZ: [] };
+    return { GUIDE_CATS: [], CHAPTERS: [], FIELD_PROCEDURES: [], CHECKLISTS: [], QUIZ_CATS: [], QUIZ: [] };
   }
 
   /* ---------- Stare UI modul operativ (datele contravenientului rămân DOAR în RAM — zero cloud!) ---------- */
@@ -95,13 +95,12 @@
   var opState = {
     subtab: _norm0.subtab,              // leg | pv | proc | verify | access | admin
     pvView: _norm0.pvView,              // wizard | tipizate | activity
-    procMode: _u0.procMode || 'guides', // guides | checklist | quiz
+    procMode: _u0.procMode || 'guides', // guides | procedures | checklist | quiz
     guideCat: 'all',
     guideBranch: _u0.guideBranch || '',
     guideQuery: _u0.guideQuery || '',
     guideCat: _u0.guideCat || 'all',
     openGuideId: _u0.openGuideId || null,
-    openGuideId: null,
     chkDone: loadChkDone(),
     quizCat: 'all',
     quizWrongOnly: false,
@@ -1882,6 +1881,7 @@
   function renderProcTab() {
     var gd = G();
     var chapters = gd.CHAPTERS && gd.CHAPTERS.length ? gd.CHAPTERS : [];
+    var fieldProcedures = gd.FIELD_PROCEDURES && gd.FIELD_PROCEDURES.length ? gd.FIELD_PROCEDURES : [];
     var checklists = gd.CHECKLISTS && gd.CHECKLISTS.length ? gd.CHECKLISTS : [];
     var quizAll = gd.QUIZ && gd.QUIZ.length ? gd.QUIZ : [];
     var mode = opState.procMode || 'guides';
@@ -1890,6 +1890,7 @@
       '<div class="op-inner-seg">' +
         '<div class="seg" id="op-proc-seg">' +
           '<button type="button" class="' + (mode === 'guides' ? 'on' : '') + '" data-proc-mode="guides">📘 Ghid Reinstruire (' + chapters.length + ')</button>' +
+          '<button type="button" class="' + (mode === 'procedures' ? 'on' : '') + '" data-proc-mode="procedures">🧭 Proceduri cap-coadă (' + fieldProcedures.length + ')</button>' +
           '<button type="button" class="' + (mode === 'checklist' ? 'on' : '') + '" data-proc-mode="checklist">📋 Checklist-uri (' + checklists.length + ')</button>' +
           '<button type="button" class="' + (mode === 'quiz' ? 'on' : '') + '" data-proc-mode="quiz">🧠 Quiz (' + quizAll.length + ')</button>' +
         '</div>' +
@@ -1952,6 +1953,58 @@
         (guideBranch ? '<div class="op-search-bar" style="margin-bottom:8px"><input type="search" id="op-g-search" value="' + esc(gq) + '" placeholder="🔎 Caută în ghidurile structurii selectate…" /></div>' : '<div class="op-alert warn">Selectează mai întâi arma / structura. Nu afișăm toate ghidurile amestecate.</div>') +
         catBar +
         '<div class="op-proc-list" style="margin-top:8px">' + cardsHtml + '</div>';
+    }
+
+    if (mode === 'procedures') {
+      var pq = (opState.guideQuery || '').trim();
+      var procedureBranch = opState.guideBranch || '';
+      var branchProcedures = procedureBranch ? fieldProcedures.filter(function (pr) {
+        return !pr.branch || pr.branch.indexOf('all') >= 0 || pr.branch.indexOf(procedureBranch) >= 0;
+      }) : [];
+      var procedureFiltered = branchProcedures.filter(function (pr) {
+        if (!procedureBranch) return false;
+        if (!pq) return true;
+        var hay = [pr.title, pr.summary, pr.legalRef, pr.scope, pr.roles, pr.guardrails,
+          (pr.stages || []).map(function (st) { return [st.title, st.objective, (st.actions || []).join(' '), st.record, st.next].join(' '); }).join(' '),
+          (pr.closingChecks || []).join(' ')].join(' ');
+        return matchLawText(hay, pq);
+      });
+      var procedureBranchOptions = D().BRANCHES.filter(function (b) { return b.id !== 'all'; }).map(function (b) {
+        return '<option value="' + esc(b.id) + '"' + (procedureBranch === b.id ? ' selected' : '') + '>' + b.icon + ' ' + esc(b.name) + '</option>';
+      }).join('');
+      var procedureCards = procedureFiltered.length ? procedureFiltered.map(function (pr) {
+        var openKey = 'procedure:' + pr.id;
+        var isOpen = opState.openGuideId === openKey;
+        var statusLabel = pr.reviewStatus === 'verified' ? 'Verificată integral' : (pr.reviewStatus === 'partial' ? 'Verificată parțial — audit în curs' : (pr.reviewStatus === 'draft' ? 'Schiță documentară — nevalidată' : 'În verificare legislativă'));
+        var sourceLinks = (pr.sourceUrls || []).map(function (url, i) {
+          return '<a class="mini-btn" href="' + esc(url) + '" target="_blank" rel="noopener">Sursă oficială ' + (i + 1) + ' ↗</a>';
+        }).join('');
+        var stageHtml = (pr.stages || []).map(function (st, si) {
+          return '<section class="op-field-stage">' +
+            '<h5>' + esc(st.title) + '</h5>' +
+            '<p class="op-field-stage-objective"><b>Scop:</b> ' + esc(st.objective || '') + '</p>' +
+            '<ol>' + (st.actions || []).map(function (action) { return '<li>' + esc(action) + '</li>'; }).join('') + '</ol>' +
+            (st.record ? '<p><b>Consemnezi:</b> ' + esc(st.record) + '</p>' : '') +
+            (st.next ? '<p><b>Urmează:</b> ' + esc(st.next) + '</p>' : '') +
+          '</section>';
+        }).join('');
+        return '<details id="op-procedure-' + esc(pr.id) + '" class="op-proc-card op-field-procedure-card"' + (isOpen ? ' open' : '') + ' data-field-procedure-id="' + esc(pr.id) + '">' +
+          '<summary><span><b>' + (pr.icon || '🧭') + ' ' + esc(pr.title) + '</b></span><small>' + esc(pr.legalRef || '') + '</small></summary>' +
+          '<p class="op-guide-sum">' + esc(pr.summary || '') + '</p>' +
+          '<div class="op-guide-status"><span>' + esc(statusLabel) + '</span>' + (pr.lastVerifiedAt ? '<small>Ultima verificare: ' + esc(pr.lastVerifiedAt) + '</small>' : '') + '</div>' +
+          '<div class="op-field-meta"><b>Domeniu:</b> ' + esc(pr.scope || '') + '</div>' +
+          '<div class="op-field-meta"><b>Roluri și coordonare:</b> ' + esc(pr.roles || '') + '</div>' +
+          '<div class="op-field-stages">' + stageHtml + '</div>' +
+          (pr.closingChecks && pr.closingChecks.length ? '<div class="op-field-close"><b>Verificare înainte de încheiere</b><ul>' + pr.closingChecks.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+          (pr.guardrails ? '<div class="op-alert warn" style="margin-top:8px"><b>Limite și atenționări:</b> ' + esc(pr.guardrails) + '</div>' : '') +
+          (sourceLinks ? '<div class="row wrap-row" style="gap:6px;margin-top:8px">' + sourceLinks + '</div>' : '<p class="hint">Sursele oficiale specifice acestei proceduri nu sunt încă validate; procedura rămâne schiță.</p>') +
+        '</details>';
+      }).join('') : '<div class="op-wiz-card"><p class="hint" style="margin:0">Nu există proceduri pentru structura sau căutarea selectată.</p></div>';
+      return modeBar +
+        '<div class="op-guide-intro">🧭 <b>Proceduri operaționale cap-coadă</b> — de la sesizare/observare până la predare și închiderea intervenției. Pașii condiționali se aplică numai dacă există temei, competență și necesitate.</div>' +
+        '<div class="op-wiz-card"><label><b>Arma / structura pentru proceduri</b><select id="op-procedure-branch"><option value="">— Selectează o structură —</option>' + procedureBranchOptions + '</select></label></div>' +
+        (procedureBranch ? '<div class="op-search-bar" style="margin-bottom:8px"><input type="search" id="op-procedure-search" value="' + esc(pq) + '" placeholder="🔎 Caută în procedurile cap-coadă…" /></div>' : '<div class="op-alert warn">Selectează mai întâi arma / structura. Procedurile comune apar în fiecare structură aplicabilă.</div>') +
+        '<div class="op-proc-list op-field-procedure-list">' + procedureCards + '</div>';
     }
 
     if (mode === 'quiz') {
@@ -2174,6 +2227,17 @@
         if (opening) host.querySelectorAll('.op-guide-card').forEach(function (other) { if (other !== card) other.open = false; });
       });
     });
+    host.querySelectorAll('.op-field-procedure-card').forEach(function (card) {
+      var summary = card.querySelector('summary');
+      if (!summary) return;
+      summary.addEventListener('click', function () {
+        var opening = !card.open;
+        opState.openGuideId = opening ? ('procedure:' + card.dataset.fieldProcedureId) : null;
+        saveUiSess();
+        pushOperativeHistory();
+        if (opening) host.querySelectorAll('.op-field-procedure-card').forEach(function (other) { if (other !== card) other.open = false; });
+      });
+    });
     var gsrch = $('op-g-search');
     if (gsrch) {
       gsrch.oninput = function () {
@@ -2186,6 +2250,25 @@
       };
       gsrch.onchange = function () { opState.guideQuery = gsrch.value; saveUiSess(); pushOperativeHistory(); };
     }
+    var procedureSearch = $('op-procedure-search');
+    if (procedureSearch) {
+      procedureSearch.oninput = function () {
+        opState.guideQuery = procedureSearch.value;
+        saveUiSess();
+        var pos = procedureSearch.selectionStart;
+        renderOperative();
+        var p2 = $('op-procedure-search');
+        if (p2) { p2.focus(); try { p2.setSelectionRange(pos, pos); } catch (e) {} }
+      };
+      procedureSearch.onchange = function () { opState.guideQuery = procedureSearch.value; saveUiSess(); pushOperativeHistory(); };
+    }
+    var procedureBranchSelect = $('op-procedure-branch');
+    if (procedureBranchSelect) procedureBranchSelect.onchange = function () {
+      opState.guideBranch = procedureBranchSelect.value;
+      opState.guideQuery = '';
+      opState.openGuideId = null;
+      saveUiSess(); pushOperativeHistory(); renderOperative();
+    };
     var guideCatSelect = $('op-guide-cat');
     if (guideCatSelect) guideCatSelect.onchange = function () { opState.guideCat = guideCatSelect.value; opState.openGuideId = null; pushOperativeHistory(); renderOperative(); };
     var gbranch = $('op-guide-branch');

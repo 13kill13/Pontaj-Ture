@@ -256,3 +256,14 @@ A fost creată specificația dedicată `docs/PV-PROCEDURAL-GUIDANCE.md`.
 - Pentru PF cu domiciliu în România se explică regula bugetului local de domiciliu (Legea 203/2018 art. 8 alin. (4)); nu se inventează contul bancar. Regula nu este extinsă automat la PJ.
 - Distribuția exactă a exemplarelor și anexelor rămâne blocată de verificarea facsimilului și a procedurii specifice fiecărui formular.
 
+
+
+## 14. Proceduri operaționale cap-coadă pe spețe (11.12.2026)
+
+Procedurile pe spețe sunt o componentă distinctă de ghidurile de reinstruire, checklist-uri și ghidul de completare PV. Primul set este introdus în interfață ca „Proceduri cap-coadă”, cu selector de structură, căutare, carduri expandabile și etape cronologice.
+
+Sunt incluse patru proceduri-cadru: accident rutier cu persoane rănite; sesizare de violență domestică; posibilă infracțiune flagrantă; descoperirea unui obiect/material suspect sau periculos. Fiecare etapă afișează scopul, acțiunile, ce se consemnează și pasul următor. Procedurile au roluri funcționale, verificări de închidere, surse și statut de validare.
+
+Stările sunt „în verificare” sau „schiță”; nu există procedură declarată verificată integral. Măsurile precum controlul persoanei/spațiului, conducerea la sediu, folosirea constrângerii, ridicarea/confiscarea și verificările suplimentare sunt condiționale, dependente de temei, competență, necesitate și proporționalitate. Nu sunt adăugate tactici detaliate de poziționare, pătrundere, control tactic al clădirilor, încătușare ori căutare. Acestea rămân la procedurile și instruirea instituțională aprobate.
+
+Specificația dedicată și catalogul inițial: `docs/PROCEDURI-OPERATIVE.md`. Testele verifică separat existența procedurilor, structura etapelor, metadatele și filtrarea/căutarea UI.

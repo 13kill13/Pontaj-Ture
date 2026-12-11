@@ -84,3 +84,4 @@
    - Exemple precum „verificarea malului pentru alte urme”, „controlul clădirilor”, „conducerea la sediu”, „controlul corporal”, „încătușarea”, „confiscarea” nu devin pași universali. Sunt ramuri condiționale, afișate doar când speța și legea permit, cu avertismente privind competența, necesitatea, proporționalitatea, documentarea și alternativele.
    - Fiecare procedură trebuie să indice clar sursa și data ultimei verificări, statutul (verificată integral/parțial/în lucru/schiță), instituția competentă și nivelul de autoritate al sursei. O procedură neverificată nu se afișează ca instrucțiune oficială.
    - Procedura cap-coadă este separată de ghidul de completare PV, dar este conectată la acesta: din fiecare etapă se poate deschide documentul, checklist-ul, temeiul legal sau formularul relevant.
+   - Specificația de produs și structura datelor/UI: `docs/PROCEDURI-OPERATIVE.md`; ghidul generatorului PV rămâne separat în `docs/PV-PROCEDURAL-GUIDANCE.md`.
