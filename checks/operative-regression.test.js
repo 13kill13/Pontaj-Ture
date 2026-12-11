@@ -141,6 +141,61 @@ assert.ok(Guides.CHAPTERS.length >= 15, 'Operative guide library must have at le
 Guides.CHAPTERS.forEach(function (chapter) {
   assert.ok(['in-review', 'partial', 'draft', 'verified'].includes(chapter.reviewStatus), 'Every guide chapter must declare its review status: ' + chapter.id);
 });
+const policePowersGuide = Guides.CHAPTERS.find(function (chapter) { return chapter.id === 'ch-legitimare-forta'; });
+assert.ok(policePowersGuide, 'Police powers guide must exist');
+assert.ok(policePowersGuide.legalRef.includes('32^1–32^13') && policePowersGuide.rules.some(function (rule) { return rule.includes('32^2'); }) && policePowersGuide.rules.some(function (rule) { return rule.includes('32^13'); }), 'Police powers guide must use the dedicated chapter numbering introduced for identification, control and coercive measures');
+assert.ok(policePowersGuide.sourceUrls.some(function (url) { return url === 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/218282'; }), 'Police powers guide must link to the official republished Law 218/2002');
+assert.ok(!/8\s*h|12\s*h|art\.\s*36|art\.\s*33|art\.\s*32\s*L\.\s*218/i.test(policePowersGuide.rules.join(' ') + policePowersGuide.legalRef + policePowersGuide.table.rows.join(' ')), 'Police powers guide must not retain obsolete 8/12-hour or old article references');
+assert.ok(policePowersGuide.rules.some(function (rule) { return rule.includes('32^6') && rule.includes('avocat'); }), 'Police station procedure must surface statutory rights');
+assert.ok(policePowersGuide.rules.some(function (rule) { return rule.includes('32^8') && rule.includes('copie'); }), 'Police station procedure must surface the mandatory record and copy');
+const domesticGuide = Guides.CHAPTERS.find(function (chapter) { return chapter.id === 'ch-violenta-opp'; });
+assert.ok(domesticGuide && domesticGuide.reviewStatus === 'in-review', 'Domestic violence guide must remain in legal review');
+assert.ok(domesticGuide.sourceUrls.includes('https://legislatie.just.ro/Public/DetaliiDocument/305267'), 'Domestic violence guide must cite Law 232/2025 from the official Portal Legislativ');
+assert.ok(domesticGuide.rules.some(function (rule) { return rule.includes('minimum 6') && rule.includes('8–21'); }), 'Risk assessment threshold must use 6 affirmative answers for questions 8–21');
+assert.ok(!/cel puțin 4 răspunsuri „DA” la întrebările 8–21|art\. 28\^1 L\. 217\/2003|100–200 m/i.test(domesticGuide.rules.join(' ') + domesticGuide.legalRef), 'Domestic violence guide must not retain the old risk threshold, entry article or invented distance');
+assert.ok(domesticGuide.rules.some(function (rule) { return rule.includes('art. 29') && rule.includes('sesizarea indică în mod expres'); }), 'Entry into premises must follow the express-report condition in art. 29(2)');
+assert.ok(domesticGuide.rules.some(function (rule) { return rule.includes('Legea nr. 232/2025') && rule.includes('până la soluționarea în primă instanță'); }), 'Guide must describe the automatic extension under Law 232/2025');
+assert.ok(domesticGuide.rules.some(function (rule) { return rule.includes('art. 47 alin. (3)') && rule.includes('jumătate'); }), 'Guide must include the repeat-offence aggravation introduced by Law 232/2025');
+assert.deepStrictEqual(Guides.FIELD_PROCEDURES.find(function (p) { return p.id === 'proc-domestic-violence'; }).branch, ['op'], 'OPP issuer procedure must be shown for Police, not as a Jandarmerie issuing power');
+const oppChecklist = Guides.CHECKLISTS.find(function (item) { return item.id === 'chk-opp-217'; });
+assert.ok(oppChecklist && !oppChecklist.pvModel, 'OPP checklist must not open the contravention PV wizard as if it were the OPP record');
+assert.ok(oppChecklist.title.includes('120h') && oppChecklist.steps.some(function (step) { return /minimum 6/.test(step.text); }), 'OPP checklist must reflect 120h initial duration and the correct risk threshold');
+assert.ok(oppChecklist.steps.some(function (step) { return step.text.includes('Legea 232/2025') && step.text.includes('până la soluționarea în primă instanță'); }), 'OPP checklist must include the Law 232/2025 extension');
+assert.ok(!/≥4 DA|fără contact|BodyCam activ/.test(oppChecklist.steps.map(function (step) { return step.text; }).join(' ')), 'OPP checklist must not retain old threshold, non-OPP contact measure or universal BodyCam assumption');
+const policeChecklist = Guides.CHECKLISTS.find(function (item) { return item.id === 'chk-legitimare-sediu'; });
+assert.ok(policeChecklist && !policeChecklist.pvModel && policeChecklist.branch.join(',') === 'all,op', 'Police-powers checklist must not be presented as a Jandarmerie/Border Police procedure or a contravention PV');
+assert.ok(policeChecklist.steps.some(function (step) { return step.text.includes('art. 32^4') && step.text.includes('imediat'); }), 'Police-powers checklist must reflect immediate verification/release rules');
+assert.ok(!/max(?:imum)?\.?\s*8\s*h|extensibil(?:ă|e)?[^.]{0,24}12\s*h|art\. 31–36/.test(policeChecklist.steps.map(function (step) { return step.text; }).join(' ')), 'Police-powers checklist must not retain obsolete 8/12-hour limits or article numbering');
+const q13 = Guides.QUIZ.find(function (q) { return q.id === 'q13'; });
+const q15 = Guides.QUIZ.find(function (q) { return q.id === 'q15'; });
+const silvicGuide = Guides.CHAPTERS.find(function (chapter) { return chapter.id === 'ch-silvic-sumal'; });
+const silvicChecklist = Guides.CHECKLISTS.find(function (item) { return item.id === 'chk-silvic-sumal'; });
+const q17 = Guides.QUIZ.find(function (q) { return q.id === 'q17'; });
+const q18 = Guides.QUIZ.find(function (q) { return q.id === 'q18'; });
+const silvicOffense = Laws.EXTRA_OFFENSES.find(function (item) { return item.id === 'silv-transport-fara-aviz'; });
+const silvicCuttingCrime = Laws.EXTRA_OFFENSES.find(function (item) { return item.id === 'silv-taiere-fara-drept'; });
+const silvicFfnDamage = Laws.EXTRA_OFFENSES.find(function (item) { return item.id === 'silv-rupere-distrugere-ffn'; });
+const silvicOutsideFfn = Laws.EXTRA_OFFENSES.find(function (item) { return item.id === 'silv-taiere-afara-ffn'; });
+assert.ok(Laws.ACTS.some(function (act) { return act.id === 'l331' && act.url === 'https://legislatie.just.ro/Public/DetaliiDocument/312599'; }), 'Current Forestry Code must be available as a first-class legal act');
+assert.ok(silvicCuttingCrime && silvicCuttingCrime.actId === 'l331' && silvicCuttingCrime.isCrimeAlert === true && !silvicCuttingCrime.defaultModel && silvicCuttingCrime.prevArt.includes('143'), 'Unauthorized cutting of trees in FFN must be treated as a crime, not a contravention PV');
+assert.ok(silvicFfnDamage && silvicFfnDamage.prevArt.includes('8 alin. (1) lit. a)') && !/tăierea fără drept/.test(silvicFfnDamage.title), 'FFN damage/uprootal acts must remain separate from unauthorized cutting');
+assert.ok(silvicOutsideFfn && silvicOutsideFfn.prevArt.includes('8 alin. (1) lit. b)') && silvicOutsideFfn.maxLei === 50000, 'Vegetation outside FFN must have its separate volume-based contravention record');
+
+assert.ok(silvicGuide && silvicGuide.reviewStatus === 'partial' && silvicGuide.sourceUrls.includes('https://legislatie.just.ro/Public/DetaliiDocument/312599'), 'Silvic guide must cite the official current Forestry Code and remain partially verified');
+assert.ok(silvicGuide.rules.some(function (rule) { return rule.includes('5,01 mc') && rule.includes('nu de la 10 mc'); }), 'Silvic guide must use the 5.01 mc criminal threshold');
+assert.ok(silvicGuide.rules.some(function (rule) { return rule.includes('OUG nr. 63/2025') && rule.includes('cel puțin două ori'); }), 'Silvic guide must include the repeated-transport amendment');
+assert.ok(silvicGuide.rules.some(function (rule) { return rule.includes('SUMAL 3.0') && rule.includes('proiect'); }), 'Silvic guide must distinguish the SUMAL 3.0 project from the system in force');
+assert.ok(!/3 fotografii|art\. 30 alin\. 8|>10 m³/.test(silvicGuide.rules.join(' ') + silvicGuide.legalRef), 'Silvic guide must not retain unverified photo count, old cubage article or obsolete >10 mc threshold');
+assert.ok(silvicChecklist.steps.some(function (step) { return step.text.includes('5,01 mc') && step.text.includes('art. 151'); }), 'Silvic checklist must use the current 5.01 mc threshold');
+assert.ok(!/pornește BodyCam|cele 3 fotografii|imobilizează transportul|>10 m³/.test(silvicChecklist.steps.map(function (step) { return step.text; }).join(' ')), 'Silvic checklist must not assume universal BodyCam, fixed photos, automatic immobilization or old threshold');
+assert.ok(q17 && q17.options[q17.correct].includes('5,01') && q18 && q18.options[q18.correct].includes('SUMAL 2.0'), 'Forestry quiz must teach current volume threshold and SUMAL status');
+assert.ok(silvicOffense && silvicOffense.lawUrl === 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248' && silvicOffense.legalSummary.includes('5,01 mc'), 'Silvic offense record must link the current Law 171/2010 and distinguish the 5.01 mc criminal threshold');
+
+assert.ok(q13 && q13.explain.includes('Legea 232/2025') && q13.options[q13.correct].includes('parchet'), 'Domestic violence quiz must explain current OPP referral and extension');
+assert.ok(q15 && q15.q.includes('32^4') && q15.explain.includes('nu instituie pragul generic'), 'Police powers quiz must not teach the obsolete 8/12-hour rule');
+
+
+
 assert.ok(Array.isArray(Guides.FIELD_PROCEDURES) && Guides.FIELD_PROCEDURES.length >= 4, 'End-to-end field procedures must be available separately from PV guides and checklists');
 Guides.FIELD_PROCEDURES.forEach(function (procedure) {
   assert.ok(procedure.id && procedure.title && procedure.summary && procedure.scope && procedure.roles, 'Field procedure missing core metadata: ' + procedure.id);
@@ -152,8 +207,10 @@ Guides.FIELD_PROCEDURES.forEach(function (procedure) {
     assert.ok(stage.record && stage.next, 'Procedure stage must specify record and next step: ' + procedure.id + ':' + index);
   });
   assert.ok(Array.isArray(procedure.closingChecks) && procedure.closingChecks.length, 'Procedure must have closure checks: ' + procedure.id);
+  (procedure.relatedGuideIds || []).forEach(function (guideId) { assert.ok(Guides.CHAPTERS.some(function (guide) { return guide.id === guideId; }), 'Related guide must exist: ' + procedure.id + ' -> ' + guideId); });
+  (procedure.relatedChecklistIds || []).forEach(function (checkId) { assert.ok(Guides.CHECKLISTS.some(function (checklist) { return checklist.id === checkId; }), 'Related checklist must exist: ' + procedure.id + ' -> ' + checkId); });
   (procedure.sourceUrls || []).forEach(function (url) {
-    assert.ok(url.startsWith('https://legislatie.just.ro/'), 'Procedure sources must be official Portal Legislativ URLs: ' + procedure.id);
+    assert.ok(/^https:\/\/(legislatie\.just\.ro|anes\.gov\.ro|politiaromana\.ro)\//.test(url), 'Procedure sources must be official government/legal URLs: ' + procedure.id);
   });
 });
 
@@ -168,6 +225,8 @@ assert.ok(pvUiSource.includes('Nu generăm și nu tipărim o machetă în locul 
 assert.ok(pvUiSource.includes('op-guide-cat') && pvUiSource.includes('op-context'), 'Guides must use one branch selector, compact category dropdown and current-location breadcrumb');
 assert.ok(pvUiSource.includes('data-proc-mode=\"procedures\"') && pvUiSource.includes('data-field-procedure-id'), 'End-to-end procedures must have a dedicated UI mode and expandable procedure cards');
 assert.ok(pvUiSource.includes('op-procedure-search') && pvUiSource.includes('op-procedure-branch'), 'End-to-end procedures must support search and structure filtering');
+assert.ok(pvUiSource.includes('data-procedure-guide') && pvUiSource.includes('data-open-checklist'), 'End-to-end procedures must link to their related retraining guides and checklists');
+assert.ok(pvUiSource.includes('op-checklist-') && pvUiSource.includes("'checklist:' + checklistId"), 'Procedure-to-checklist links must open the selected checklist and preserve navigation state');
 assert.ok(pvUiSource.includes("var mdlId = '';"), 'A new PV must not default to IGPF or another structure');
 assert.ok(pvUiSource.includes('Number(mdl.exemplars) > 0'), 'PV printing must require the verified number of official copies');
 assert.ok(pvUiSource.includes('var isOpen = opState.openGuideId === ch.id;'), 'Guide chapters must be collapsed by default');
@@ -202,7 +261,7 @@ assert.ok(Laws.searchActs('deseu').some(a => a.id === 'oug92'), 'Searching "dese
 const explMatches = Laws.EXTRA_OFFENSES.filter(o => Laws.matchesQuery([o.title, o.law, o.legalSummary, o.fieldGuide, o.keywords].join(' '), 'exploziv'));
 assert.ok(explMatches.length >= 2, 'Searching "exploziv" must match both contravention and crime entries in Legea 126/1995');
 const silvMatches = Laws.EXTRA_OFFENSES.filter(o => Laws.matchesQuery([o.title, o.law, o.legalSummary, o.fieldGuide, o.keywords].join(' '), 'materiale lemnoase'));
-assert.ok(silvMatches.length >= 3, 'Searching "materiale lemnoase" must match Legea 171/2010 entries');
+assert.ok(silvMatches.length >= 2, 'Searching "materiale lemnoase" must match the transport and deposit Legea 171/2010 entries');
 assert.ok(Laws.TIPIZATE.some(t => t.id === 'tpl-pv-silvic' && t.pvModel === 'silvic'), 'Silvic Tipizat must be present');
 assert.ok(Array.isArray(Laws.RETRAINING_GUIDES) && Laws.RETRAINING_GUIDES.length >= 7, 'At least 7 retraining guides');
 assert.ok(Array.isArray(Laws.RETRAINING_QUIZ) && Laws.RETRAINING_QUIZ.length >= 6, 'At least 6 retraining quiz questions');

@@ -78,3 +78,39 @@ Pentru fiecare procedură se verifică separat:
 - toate ramificațiile și situațiile în care o măsură nu se aplică.
 
 Până la finalizarea verificărilor, starea rămâne `draft`, `in-review` sau `partial`. Nicio procedură nu este promovată automat la `verified`.
+
+
+## 8. Legături funcționale între proceduri, ghiduri și checklist-uri
+
+Procedura nu este o insulă. Fiecare legătură trebuie să fie explicită în date și să ducă direct la resursa relevantă, fără căutare manuală:
+
+| Procedură | Ghiduri asociate | Checklist asociat |
+|---|---|---|
+| Accident rutier cu persoane rănite | Accidente rutiere; Codul Rutier | Intervenție accident rutier cu victime |
+| Violență domestică | Violența domestică și OPP | Intervenție violență domestică și OPP |
+| Posibilă infracțiune flagrantă | Infracțiunea flagrantă și conservarea probelor | Constatare infracțiune flagrantă și ridicare probe |
+| Obiect/material suspect | Nu se atașează un ghid generic până la identificarea categoriei; ghidul de arme/explozivi sau cel de droguri se recomandă numai după clasificarea legală preliminară de către personal competent | Nu se atașează checklist generic fără speță confirmată |
+
+În interfață, butonul de ghid deschide capitolul și păstrează navigarea internă; butonul de checklist deschide direct checklist-ul relevant și îl aduce în zona vizibilă. Legăturile sunt validate automat în testele de regresie, astfel încât un ID șters sau redenumit să nu lase un buton mort.
+
+## 9. Clarificare pentru procedura de violență domestică
+
+Procedura de violență domestică este afișată pentru structura Poliției Române (OP), deoarece OPP este emis de polițiști în condițiile Legii nr. 217/2003. Alte structuri pot acorda sprijin în limitele competenței, dar nu trebuie prezentate ca autoritate emitentă a OPP.
+
+Checklist-ul asociat este separat de generatorul PV contravențional: OPP este un act de protecție cu propriul model și circuit, nu un PV contravențional. Legăturile dintre procedură, capitolul juridic și checklist sunt validate automat.
+
+Pentru această speță, aplicația folosește metodologia formularului de risc (2 răspunsuri DA la întrebările 1–7 sau, dacă pragul nu este atins, 6 răspunsuri DA la întrebările 8–21), art. 29 alin. (2) pentru accesul în spațiu și art. 34 alin. (7)/art. 47 alin. (3), astfel cum au fost modificate prin Legea nr. 232/2025. Statutul rămâne în verificare până la confirmarea formei consolidate și a normelor instituționale actuale.
+
+
+## 10. Procedura de control silvic — praguri și măsuri
+
+Procedura de control silvic trebuie să distingă lipsa documentului specific de transport, lipsa provenienței legale și diferențele față de aviz. Pentru transport fără document ori fără proveniență legală, pragul penal din art. 151 alin. (2) L. 331/2024 începe la 5,01 mc; se verifică separat diferențele de minimum 20% și minimum 5,01 mc (alin. 3) și repetarea în interval de un an (alin. 4, modificat prin OUG 63/2025).
+
+Confiscarea mijlocului de transport este obligatorie în ipotezele infracționale prevăzute de art. 151 alin. (2)–(4), nu pentru orice contravenție. Pentru contravențiile de transport se stabilește persoana răspunzătoare potrivit art. 19 alin. (10) L. 171/2010 și se identifică proprietarul materialelor confiscate conform alin. (10^1). Materialele lemnoase confiscate în natură se predau în custodie potrivit art. 152 L. 331/2024.
+
+La data auditului, SUMAL 3.0 este proiect în consultare publică, nu sistem în vigoare. Nu se introduc ca obligații curente prevederi care există doar în proiect.
+
+
+## 11. Procedura pentru fapte asupra arborilor
+
+Nu trata toate faptele asupra arborilor ca aceeași contravenție. Tăierea fără drept de arbori din FFN este infracțiune potrivit art. 143 L. 331/2024; valoarea prejudiciului stabilește varianta de pedeapsă. Art. 8 alin. (1) lit. a) L. 171/2010 privește ruperea/distrugerea/degradarea/scoaterea din rădăcini din FFN în condițiile sale, iar lit. b) privește faptele asupra vegetației forestiere din afara FFN, sancționate pe tranșe de volum. Confirmă statutul terenului și natura exactă a acțiunii înainte de alegerea actului și a documentului.

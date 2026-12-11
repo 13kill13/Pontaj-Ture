@@ -21,31 +21,36 @@
 
   var CHAPTERS = [
     {
-      id: 'ch-legitimare-forta', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'tactica', icon: '🪪', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr'],
-      title: '1. Legitimarea, Controlul Corporal, Controlul Auto, Conducerea la Sediu & Utilizarea Forței',
-      legalRef: 'Legea 218/2002 (art. 31–38) · OUG 104/2001 · Legea 550/2004 · Legea 17/1996',
-      summary: 'Cadrul complet al măsurilor polițienești în teren: când poți legitima, limitele controlului corporal și al vehiculului, termenul legal la sediu și gradualitatea forței.',
+      id: 'ch-legitimare-forta', reviewStatus: 'in-review', lastVerifiedAt: null,
+      sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocumentAfis/218282'],
+      cat: 'tactica', icon: '🪪', branch: ['op', 'rutiera'],
+      title: '1. Legitimarea, controlul persoanei/bagajului/vehiculului, conducerea la sediu și mijloacele de constrângere',
+      legalRef: 'Legea nr. 218/2002: art. 31, art. 32^1–32^13 și art. 34–35 (forma consolidată trebuie reverificată la sursa oficială)',
+      summary: 'Ghid de orientare juridică pentru măsurile polițienești. Fiecare măsură are condiții proprii; legitimarea, controlul, conducerea la sediu, percheziția și folosirea constrângerii nu sunt interschimbabile.',
       rules: [
-        'Declinarea calității: înainte de a cere actul, te prezinți clar (grad, nume, unitate). În ținută civilă prezinți OBLIGATORIU legitimația de serviciu înaintea oricărei măsuri (excepție: flagrant iminent cu risc de vătămare).',
-        'Temeiuri legale de legitimare (art. 31 L. 218/2002): încălcarea legii, suspiciuni rezonabile de pregătire/comitere faptă ilegală, perimetru restricționat/eveniment, martor ocular, solicitare sprijin.',
-        'Controlul corporal și al bagajelor (art. 32): de regulă de către o persoană de același sex, strict pentru eliminarea riscului (arme/obiecte periculoase) sau descoperirea bunurilor ilicite. Obiectele ridicate se consemnează obligatoriu în PV de ridicare.',
-        'Controlul vehiculului (art. 33): verificarea interiorului și portbagajului se face în prezența conducătorului auto; la refuz nejustificat în condiții de suspiciune rezonabilă/flagrant se aplică dispozițiile legale și se filmează cu BodyCam.',
-        'Conducerea la sediu (art. 36): max. 8 ore (prelungire motivată până la 12 ore) când nu se poate stabili identitatea pe loc, persoana periclitează ordinea publică sau există indicii de infracțiune. Consemnează obligatoriu ora exactă de intrare/ieșire în registru + raport.',
-        'Gradualitatea forței (art. 34–38): prezență → comunicare/somație verbală → forță fizică/imobilizare → cătușe / spray iritant / baston → armă de foc (strict în condițiile Legii 17/1996, după somație „STAI! POLIȚIA!” și foc vertical, cu excepția atacului iminent).'
+        'Legitimarea și stabilirea identității se fac numai în situațiile prevăzute de art. 32^2 din Legea nr. 218/2002. Persoanei i se comunică verbal motivul legitimării. Identificarea și verificările se realizează prin modalitățile și bazele de date permise de lege; măsurile suplimentare de identificare au condiții proprii.',
+        'Controlul corporal, al bagajului sau al vehiculului este reglementat distinct de art. 32^3 și poate fi efectuat numai în scopurile expres prevăzute acolo. Nu este o verificare generală fără motiv și nu trebuie confundat cu percheziția corporală ori a vehiculului, supusă normelor de procedură penală.',
+        'Art. 32^3 stabilește limite concrete: controlul corporal respectă demnitatea umană și este efectuat de o persoană de același sex; controlul bagajului și al vehiculului are întinderea definită de lege. Nu se deschide/citește corespondența și nu se accesează telefonul, sistemele informatice sau mediile de comunicare/stocare în cadrul acestui control. Rezultatul controlului se consemnează în proces-verbal, iar copia se predă persoanei/reprezentantului legal.',
+        'Conducerea la sediul poliției se analizează separat, numai în situațiile limitativ prevăzute de art. 32^4. Nu se aplică automat pentru orice refuz, suspiciune sau imposibilitate de identificare. Se raportează șefului ierarhic în cel mai scurt timp de la sosire, se fac verificările de îndată și persoana este lăsată să plece imediat după finalizarea lor, dacă nu se dispune o altă măsură legală.',
+        'Persoana condusă la sediu beneficiază de drepturile art. 32^6, inclusiv informare, contestație, avocat, comunicarea măsurii unei persoane desemnate, asistență medicală și interpret, în condițiile legii. Pentru minori și persoane lipsite de capacitate există obligații suplimentare privind reprezentantul legal și interdicția luării declarațiilor/semnării înscrisurilor în lipsa acestuia, cu excepția datelor de identificare.',
+        'Art. 32^8 impune un proces-verbal cu motivele conducerii, măsurile efectuate, informarea și exercitarea drepturilor, rezultatele controalelor, urmele vizibile de violență, folosirea mijloacelor de constrângere și momentele temporale relevante. Documentul se înregistrează, se semnează potrivit legii și o copie se predă persoanei/reprezentantului legal.',
+        'Mijloacele de constrângere sunt reglementate distinct de art. 32^9–32^13. Intensitatea și durata nu pot depăși nevoile reale, folosirea încetează când scopul a fost realizat, iar gradualitatea și avertizarea verbală se aplică în condițiile legii, cu excepția situației de acțiune violentă iminentă prevăzute de text. Cătușele și celelalte mijloace au condiții proprii; nu se aplică automat doar pentru că o persoană este condusă la sediu.',
+        'Dacă o persoană prezintă simptome vizibile care impun asistență medicală de urgență, se solicită serviciile specializate potrivit art. 32^5. După folosirea mijloacelor prevăzute de art. 32^13 sau rănirea unei persoane, se aplică obligațiile de asistență medicală și raportare prevăzute de lege.',
+        'Nu se deduce din aceste articole o durată generică de 8 ore cu prelungire la 12 ore pentru conducerea administrativă la sediu. Nu se transferă automat asupra Poliției Române reguli din legile speciale aplicabile Jandarmeriei, Poliției de Frontieră ori altor structuri.'
       ],
       table: {
-        headers: ['Măsură polițienească', 'Temei legal', 'Durată / Limită', 'Document obligatoriu'],
+        headers: ['Măsură', 'Referință principală', 'Control obligatoriu al legalității/documentării'],
         rows: [
-          ['Legitimare & verificare baze', 'Art. 31 L. 218/2002', 'Strict cât durează verificarea', 'Mențiune în raport / BodyCam'],
-          ['Control corporal / bagaje', 'Art. 32 L. 218/2002', 'Același sex (regulă)', 'PV ridicare dacă se găsesc bunuri'],
-          ['Conducere la sediu', 'Art. 36 L. 218/2002', 'Max. 8 h (extins motivat 12 h)', 'PV conducere la sediu + Registru'],
-          ['Încătușare / Mijloace dotare', 'Art. 34–35 L. 218/2002', 'Doar cât persistă pericolul', 'Raport utilizare forță (obligatoriu!)']
+          ['Legitimare și stabilirea identității', 'Art. 32^2', 'Temeiul concret din situațiile legale; motivul comunicat verbal; modalitatea de identificare permisă.'],
+          ['Control corporal / bagaj / vehicul', 'Art. 32^3', 'Scop legal expres; limitele examinării; demnitate; proces-verbal și copie; fără accesarea corespondenței/telefonului.'],
+          ['Conducerea la sediu', 'Art. 32^4–32^8', 'Condiție legală concretă; informarea persoanei; drepturi și contestație; raportarea superiorului; verificare de îndată; proces-verbal și copie.'],
+          ['Mijloace de constrângere', 'Art. 32^9–32^13', 'Necesitate, proporționalitate, gradualitate, avertizare când este cerută, încetare la atingerea scopului, asistență medicală și raportare.']
         ]
       },
-      script: '„Bună ziua, sunt [grad + nume] din cadrul [unitatea]. Intervenția este înregistrată audio-video. Vă rog să prezentați actul de identitate în baza art. 31 din Legea 218/2002, întrucât [motiv concret].”',
-      pitfalls: 'Nu omite raportul scris după orice folosire a forței/cătușelor/spray-ului și nu opri BodyCam în timpul conducerii la sediu. Nu reține actul de identitate mai mult decât durata verificării!',
+      script: '„Vă comunic motivul legitimării: [motiv concret, verificabil], în legătură cu situația prevăzută de art. 32^2 din Legea nr. 218/2002. Vă rog să prezentați un act de identitate sau documentul prevăzut de lege pentru stabilirea identității.”',
+      pitfalls: 'Nu folosi vechile trimiteri art. 31–38 pentru legitimare/control/conducere la sediu. Nu utiliza pragul generic de 8/12 ore. Nu confunda controlul prevăzut de Legea nr. 218/2002 cu percheziția procesual penală. Nu prezenta BodyCam ca obligație universală fără identificarea temeiului aplicabil. Verifică forma consolidată oficială și normele instituționale înainte de aplicare.',
       actions: [
-        { label: '⚖️ Legislație Ordine Publică', type: 'leg', actId: 'l61' },
+        { label: '⚖️ Legislație — Legea nr. 218/2002', type: 'url', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/218282' },
         { label: '📝 Întocmește PV Ordine Publică', type: 'pv', model: 'op' }
       ]
     },
@@ -135,30 +140,43 @@
       ]
     },
     {
-      id: 'ch-violenta-opp', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'penal', icon: '🏠', branch: ['all', 'op', 'igjr'],
-      title: '5. Violența Domestică & Ordinul de Protecție Provizoriu (OPP 5 zile — Legea 217/2003)',
-      legalRef: 'Legea 217/2003 (art. 28–34, art. 47) · Ordin MAI 146/2018 · Legea 146/2021 (SIME)',
-      summary: 'Procedura completă la intervențiile în familie: intrarea în locuință, evaluarea riscului iminent, emiterea OPP, evacuarea agresorului, monitorizarea electronică și sesizarea parchetului.',
+      id: 'ch-violenta-opp', reviewStatus: 'in-review', lastVerifiedAt: null,
+      sourceUrls: [
+        'https://anes.gov.ro/wp-content/uploads/2025/07/LEGE-Nr-217-2003.pdf',
+        'https://politiaromana.ro/ro/prevenire/violenta-domestica/ordinul-de-protectie-provizoriu',
+        'https://legislatie.just.ro/Public/DetaliiDocument/305267'
+      ],
+      cat: 'penal', icon: '🏠', branch: ['op'],
+      title: '5. Violența domestică — intervenție, evaluarea riscului și Ordinul de Protecție Provizoriu',
+      legalRef: 'Legea nr. 217/2003 (art. 28–35, 47) · Legea nr. 232/2025 · Ordinul MAI nr. 146/2.578/2018 · Legea nr. 146/2021',
+      summary: 'Ghid de orientare pentru intervenția Poliției Române: verificarea sesizării, protecția persoanelor, evaluarea riscului, condițiile OPP, comunicarea, transmiterea la parchet și urmărirea măsurilor.',
       rules: [
-        'Accesul în locuință (art. 28^1 L. 217/2003): polițiștii au dreptul să pătrundă în domiciliu/reședință FĂRĂ acordul persoanelor dacă există indicii privind o stare de pericol pentru viața/integritatea victimei.',
-        'Separare imediată & verificare minori/arme: separă agresorul de victimă în camere diferite (pentru ca victima să răspundă sincer fără intimidare!), verifică dacă există copii în casă și dacă agresorul deține arme (letale/neletale/albe).',
-        'Formularul de Evaluare a Riscului (OBLIGATORIU la fiecare apel!): se completează punct cu punct. Risc iminent = cel puțin 2 răspunsuri „DA” la întrebările 1–7 SAU cel puțin 4 răspunsuri „DA” la întrebările 8–21!',
-        'Emiterea OPP (valabil 5 zile): poți dispune simultan evacuarea temporară a agresorului (chiar dacă e proprietarul casei!), distanță minimă (ex. 100–200 m), interzicerea contactului telefonic/online, predarea armelor și montarea brățării electronice SIME (unde sistemul e operațional).',
-        'Refuzul victimei: dacă există risc iminent dar victima se opune emiterii OPP, consemnezi expres opoziția sub semnătura victimei (atenție: dacă sunt implicați minori sau infracțiuni ce se urmăresc din oficiu, informezi imediat DGASPC și parchetul!).',
-        'Transmitere & Încălcare: OPP + evaluarea riscului se transmit parchetului în max. 24h (procurorul confirmă în 48h). Încălcarea ORICĂREI măsuri din OPP de către agresor = INFRACȚIUNE (art. 47 L. 217/2003, 6 luni–5 ani închisoare)!'
+        'Verificarea sesizării și accesul în spațiu (art. 29 din Legea nr. 217/2003): polițiștii pot obține probe prin constatări proprii, baze de date, declarații, înregistrări și înscrisuri. Pot pătrunde fără acord în domiciliul/reședința persoanei fizice sau în sediul persoanei juridice dacă sesizarea indică în mod expres că actele de violență domestică au loc sau au avut loc în acel spațiu. Temeiul nu se reduce la vechea trimitere „art. 28^1” și nu se extinde la orice sesizare fără condiția legală.',
+        'Evaluarea riscului (art. 28 alin. (3) și Ordinul nr. 146/2.578/2018): polițistul completează formularul și metodologia aplicabilă. Potrivit metodologiei formularului, există risc iminent dacă sunt minimum 2 răspunsuri DA la întrebările 1–7 sau, dacă acest prag nu este atins, minimum 6 răspunsuri DA la întrebările 8–21. Nu utiliza pragul de 4 răspunsuri. Dacă victima nu poate furniza informațiile, evaluarea se face pe baza probelor disponibile, în condițiile metodologiei.',
+        'Evaluarea nu se reduce la numărarea răspunsurilor: art. 28 cere evaluarea situației de fapt și a probelor. Documentează constatările polițistului, vulnerabilitățile, copiii/martorii, leziunile, amenințările, caracterul repetitiv și contextul. Nu transforma formularul într-un substitut pentru analiza probelor și nu condiționa protecția de existența unei plângeri penale.',
+        'Condițiile OPP (art. 28 și 31): polițistul emite ordinul dacă, în urma evaluării situației de fapt, constată riscul iminent prevăzut de lege. Dacă nu sunt întrunite condițiile, informează persoana despre posibilitatea solicitării ordinului de protecție de la instanță și îi pune la dispoziție formularul legal. Nu prezenta acordul victimei ca o condiție generală distinctă fără verificarea textului aplicabil; acordul persoanei protejate este expres relevant pentru monitorizarea electronică.',
+        'Măsurile OPP sunt limitate la cele prevăzute de art. 31: evacuarea temporară a agresorului și reintegrarea victimei/copii se dispun împreună; poate fi impusă o distanță minimă determinată; monitorizarea electronică poate fi dispusă numai dacă există măsura distanței și persoanele protejate își exprimă acordul pentru purtarea dispozitivului; se poate dispune predarea armelor. Nu inventa distanțe standard și nu introduce în OPP interdicția generală de contact telefonic/online, care aparține regimului ordinului de protecție judiciar în condițiile art. 38.',
+        'Durata inițială este de 5 zile, adică 120 de ore de la emitere (art. 31–32). Măsurile devin obligatorii imediat după emitere. Comunicarea se face potrivit art. 33; refuzul de primire/semnare și plecarea din locul emiterii în condițiile legii se consemnează în proces-verbal. Verifică și regula specială pentru situația în care agresorul nu a fost prezent, inclusiv probele prin care i s-a comunicat emiterea și conținutul măsurilor.',
+        'Transmiterea și confirmarea (art. 34): unitatea de poliție înaintează OPP la parchetul competent în 24 de ore, împreună cu formularul de evaluare și probele. Procurorul decide asupra necesității menținerii măsurilor în 48 de ore de la emitere; nu formula acest lucru ca o confirmare automată. Dacă procurorul confirmă și înaintează OPP la judecătorie, art. 34 alin. (7), modificat prin Legea nr. 232/2025, prelungește de drept măsurile până la soluționarea în primă instanță a cererii pentru ordinul de protecție. Nu presupune că măsurile expiră automat la 120 de ore în acest scenariu.',
+        'Încălcarea măsurilor OPP constituie infracțiune potrivit art. 47 alin. (2), pedeapsa de bază fiind închisoarea de la 6 luni la 5 ani. Legea nr. 232/2025 a introdus art. 47 alin. (3): dacă fapta este săvârșită de o persoană care a comis anterior o infracțiune de încălcare a unui ordin de protecție sau OPP, limitele speciale se majorează cu jumătate. Verifică antecedentul și forma legală aplicabilă.',
+        'Protecția minorilor și a persoanelor vulnerabile se coordonează cu autoritățile competente potrivit atribuțiilor și situației concrete. Art. 31 alin. (7) prevede măsuri urgente și specifice pentru minori, persoane cu dizabilități sau nevoi speciale; sesizarea DGASPC și a organelor judiciare se face în condițiile legii și ale procedurilor aplicabile, nu ca formulă automată nediferențiată pentru orice apel.'
       ],
       table: {
-        headers: ['Situație constatată', 'Măsură obligatorie', 'Termen legal'],
+        headers: ['Punct de decizie', 'Regulă / măsură', 'Documentare și continuare'],
         rows: [
-          ['Risc iminent = DA + Victima de acord', 'Emitere OPP (evacuare + distanță + predare arme)', 'Valabil 5 zile · trimis Procuror în 24h'],
-          ['Risc iminent = DA + Victima se opune', 'Consemnare refuz sub semnătură + informare drepturi', 'Verificare minori (anunțare DGASPC!)'],
-          ['Agresorul revine / sună victima pe durata OPP', 'INFRACȚIUNE (art. 47 L. 217/2003) → Dosar penal', 'Conducere sediu · verificare reținere 24h']
+          ['Sesizare verificată', 'Probe obținute prin mijloacele prevăzute de art. 29; acces fără acord numai în condițiile art. 29 alin. (2).', 'Consemnează sesizarea, constatările, declarațiile, înregistrările și înscrisurile.'],
+          ['Evaluarea riscului', 'Formular completat de polițist; 2 DA la 1–7 sau, dacă nu, 6 DA la 8–21; evaluare de ansamblu a probelor.', 'Completează metodologia și explică rezultatul persoanelor potrivit procedurii.'],
+          ['Condiții OPP îndeplinite', 'Măsurile art. 31, alese în funcție de risc; evacuare + reintegrare împreună; monitorizare electronică numai cu condițiile legale.', 'OPP cu motive, probe, măsuri, început/sfârșit și dreptul la contestație; comunicare art. 33.'],
+          ['Condiții OPP neîndeplinite', 'Informare despre ordinul de protecție judiciar și punerea la dispoziție a formularului cererii.', 'Documentează evaluarea, informarea și pașii de protecție/urmărire care rămân aplicabili.'],
+          ['OPP emis', 'Transmitere la parchet în 24h; decizia procurorului în 48h de la emitere.', 'Dosar cu formularul de risc și probele; urmărește soluția și comunicarea.'],
+          ['OPP trimis la judecătorie după confirmare', 'Legea 232/2025: prelungire de drept până la soluționarea în primă instanță.', 'Urmărește informarea persoanelor și executarea măsurilor până la soluția instanței.']
         ]
       },
-      script: 'Informare agresor (pe BodyCam): „Prin Ordinul de Protecție Provizoriu nr. [X] aveți obligația să părăsiți imobilul și să păstrați o distanță minimă de [N] metri timp de 5 zile. Nerespectarea oricărei măsuri constituie infracțiune conform art. 47 din Legea 217/2003 și atrage răspunderea penală.”',
-      pitfalls: 'Nu pleca niciodată de la o intervenție de violență în familie fără să completezi Formularul de evaluare a riscului, chiar dacă victima spune „ne-am certat puțin, nu mai depun plângere”!',
+      script: '„Vă informez că, în urma verificării sesizării și a evaluării situației de fapt, au fost/nu au fost întrunite condițiile legale pentru emiterea unui ordin de protecție provizoriu. Vă comunic măsurile dispuse, durata și drepturile/posibilitățile prevăzute de lege.”',
+      pitfalls: 'Nu folosi pragul de 4 răspunsuri DA; nu cita art. 28^1 pentru accesul în spațiu; nu confunda OPP cu ordinul de protecție judiciar; nu inventa distanțe; nu include interdicția de contact în OPP ca măsură standard; nu presupune expirarea la 120h dacă procurorul a trimis ordinul la judecătorie potrivit art. 34 alin. (6)–(7).',
       actions: [
-        { label: '⚖️ Articole Legea 217/2003', type: 'leg', actId: 'l217' },
+        { label: '⚖️ Legea nr. 217/2003', type: 'leg', actId: 'l217' },
+        { label: '⚖️ Legea nr. 232/2025 — modificarea art. 34 și 47', type: 'url', url: 'https://legislatie.just.ro/Public/DetaliiDocument/305267' },
         { label: '📋 Checklist OPP 217/2003', type: 'checklist' }
       ]
     },
@@ -183,34 +201,45 @@
       ]
     },
     {
-      id: 'ch-silvic-sumal', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'special', icon: '🌲', branch: ['all', 'op', 'rutiera', 'igjr', 'igpf', 'general'],
-      title: '7. Control Silvic & Materiale Lemnoase — SUMAL 2.0, Cubaj, Prag Penal & PV Silvic',
-      legalRef: 'Legea 171/2010 (art. 8, art. 19, art. 30) · Codul Silvic (Legea 331/2024) · HG 497/2020',
-      summary: 'Ghid complet pentru oprirea și verificarea camioanelor cu lemn: interogarea Inspectorului Pădurii / SUMAL 2.0, ciocanul silvic, identificarea proprietarului, confiscarea și pragul penal.',
+      id: 'ch-silvic-sumal', reviewStatus: 'partial', lastVerifiedAt: '2026-12-11',
+      sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocument/312599', 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248', 'https://mmediu.ro/transparenta/proiecte-acte-normative/ministerul-mediului-apelor-si-padurilor-supune-consultarii-publice-proiectul-de-hotarare-a-guvernului-privind-privind-aprobarea-normelor-metodologice-referitoare-la-provenienta-lemnului-trasabilita/'],
+      cat: 'special', icon: '🌲', branch: ['all', 'op', 'rutiera', 'igjr', 'igpf', 'general'],
+      title: '7. Control silvic și materiale lemnoase — SUMAL 2.0, praguri contravenționale/penale și custodie',
+      legalRef: 'Legea nr. 171/2010 art. 19 · Codul silvic — Legea nr. 331/2024 art. 108, 151–152 · OUG nr. 63/2025 · HG nr. 497/2020 · Ordinul nr. 118/2021',
+      summary: 'Ghid de orientare pentru controlul transporturilor: verificarea avizului și provenienței, delimitarea contravenției de infracțiune, inventarierea tehnică, confiscarea materialelor și a mijlocului de transport numai în condițiile prevăzute de lege.',
       rules: [
-        'Verificare instant în Inspectorul Pădurii (SUMAL 2.0): introdu numărul de înmatriculare al camionului (și remorcii!). Verifică: 1) aviz activ în curs; 2) cele 3 fotografii ale încărcăturii (corespund cu ce e în benă?); 3) traseul GPS și ora emiterii; 4) specia și volumul declarat.',
-        'Semne clasice de fraudă în teren: „poze clonă” / poze neclare/întunecate, aviz închis prematur sau emis după oprire, diferență vizibilă de specie (ex. fag/stejar declarat ca lemn de foc sau molid) ori supraplin de volum.',
-        'Cubajul & Competența tehnică (art. 30 alin. 8 L. 171/2010): dacă apar nereguli, imobilizează transportul și solicită de îndată personal silvic (Ocol Silvic / Garda Forestieră) pentru inventariere și cubaj legal exact.',
-        'Prag Contravenție vs Infracțiune: transportul materialelor lemnoase fără proveniență legală peste pragul penal prevăzut de Codul Silvic (ex. >10 m³) constituie INFRACȚIUNE! Sub prag se încheie PV Silvic (Legea 171/2010).',
-        'Obligație art. 19 alin. (10^1) L. 171/2010: în PV-ul silvic TREBUIE să stabilești și să menționezi cine este PROPRIETARUL materialelor lemnoase confiscate (dacă e altul decât șoferul/emitentul) sau motivele pentru care nu s-a putut identifica!',
-        'Confiscare & Custodie: lemnul fără proveniență se confiscă fizic (și se predă în custodie Ocolului Silvic pe bază de PV predare-primire) sau valoric; verifică și condițiile legale de reținere/confiscare a mijlocului de transport!'
+        'Sistemul aplicabil la data verificării: SUMAL 2.0. Verifică avizul și datele disponibile în sistem pentru autovehicul/ansamblu, emitent, momentul emiterii, origine, destinație, specie, sortiment și volum. Nu presupune că orice transport are exact trei fotografii ori că toate informațiile GPS sunt disponibile; consemnează numai datele efectiv afișate și verificate.',
+        'Separă trei situații care nu sunt echivalente: lipsa documentului specific de transport; existența documentului, dar lipsa provenienței legale; existența unui aviz legal, dar diferențe între volumul/specia constatată și cele înscrise. Verifică separat toleranțele, contragerile și excepțiile din normele aplicabile.',
+        'Transportul fără documente specifice în intervalul 0,1–5,00 mc poate constitui contravenție potrivit art. 19 alin. (2) lit. a) din Legea nr. 171/2010, dacă nu sunt întrunite condițiile unei infracțiuni. Transportul fără proveniență legală în intervalul 0,1–5,00 mc intră în regimul contravențional prevăzut de art. 19 alin. (2) lit. c). Nu trata simpla lipsă a unui document ca dovadă automată că proveniența este ilegală.',
+        'Pragul penal pentru transportul materialelor lemnoase neînsoțite de aviz sau fără proveniență legală începe de la 5,01 mc, nu de la 10 mc: art. 151 alin. (2) din Legea nr. 331/2024: 5,01–10,00 mc (lit. a), 10,01–20,00 mc (lit. b), minimum 20,01 mc (lit. c).',
+        'Art. 151 alin. (3): transportul însoțit de aviz emis legal poate constitui infracțiune dacă diferența dintre volumul înscris și cel constatat este de minimum 20%, dar nu mai puțin de 5,01 mc. Nu confunda această ipoteză cu orice diferență minoră sau cu toleranțele legale.',
+        'Art. 151 alin. (4), astfel cum a fost modificat prin OUG nr. 63/2025: transportul repetat fără proveniență legală, sub limita individuală de 5,01 mc, poate intra în sfera infracțiunii dacă fapta a fost săvârșită de cel puțin două ori în interval de un an, iar volumul cumulat depășește 5,01 mc. Verifică istoricul și condițiile exacte; nu însuma arbitrar transporturi.',
+        'Confiscarea mijlocului de transport nu este o consecință generică a oricărei contravenții silvice. Art. 151 alin. (5) prevede confiscarea obligatorie în natură a bunurilor folosite/destinate săvârșirii infracțiunilor prevăzute la alin. (2)–(4), inclusiv a mijloacelor de transport. Pentru contravenții aplică numai măsurile expres prevăzute de Legea nr. 171/2010.',
+        'Materialele lemnoase rezultate din fapte ce pot constitui infracțiuni se confiscă în natură sau prin echivalent, potrivit art. 152 alin. (1). În cazul confiscării în natură, se ridică și se predau în custodie ocolului silvic cu sediul social cel mai apropiat de locul constatării; transportatorul are obligația transportării la locul indicat. Art. 152 alin. (4) prevede luarea obligatorie a măsurilor asigurătorii pentru faptele art. 143, 150 și 151.',
+        'În materia contravențiilor de transport, art. 19 alin. (10) din Legea nr. 171/2010 stabilește cine suportă sancțiunea principală în funcție de fapta concretă (emitent, transportator profesionist ori conducătorul vehiculului/atelajului). Nu sancționa automat șoferul pentru orice abatere. Art. 19 alin. (10^1) obligă agentul să identifice proprietarul materialelor lemnoase confiscate și să înscrie datele în PV sau motivele pentru care identificarea nu a fost posibilă.',
+        'Când situația impune cubaj/inventariere tehnică, solicită personalul silvic sau specialistul competent potrivit atribuțiilor legale. Consemnează metoda, instrumentele, specia/grupa de specii, sortimentul, dimensiunile, volumul, toleranțele și persoanele care au efectuat determinarea. Oprirea, reținerea sau imobilizarea temporară a transportului trebuie să aibă un temei concret; nu o aplica automat doar pentru o neconcordanță vizuală.',
+        'La 11.12.2026, SUMAL 3.0 este încă prezentat de Ministerul Mediului ca proiect de act normativ aflat în consultare publică (publicat la 08.05.2026), nu ca sistem operațional în vigoare. Până la adoptarea și intrarea în vigoare a unui nou act, nu înlocui în ghidurile curente SUMAL 2.0 cu prevederi din proiect.',
+        'Marcajele/urmele de ciocan silvic nu trebuie interpretate exclusiv după forma geometrică dintr-un tabel neoficial. Verifică marcajul, identificatorul și evidența în registrele/sistemele oficiale și solicită confirmarea personalului silvic competent; forma vizuală singură nu stabilește legalitatea tăierii sau proveniența.',
+        'Separă tăierea fără drept de celelalte forme de afectare a arborilor: tăierea fără drept din FFN este infracțiune potrivit art. 143 L. 331/2024, iar valoarea prejudiciului determină varianta sancționatorie; art. 8 L. 171/2010 tratează distinct ruperea/distrugerea/degradarea/scoaterea din rădăcini în condițiile alin. (1) lit. a) și faptele asupra vegetației din afara FFN la lit. b). Nu folosi un singur PV sau o singură încadrare pentru toate situațiile.'
       ],
       table: {
-        headers: ['Amprentă ciocan silvic', 'Semnificație operativă'],
+        headers: ['Situație verificată', 'Regim principal', 'Consecințe / verificări'],
         rows: [
-          ['⭕ Rotundă', 'Arbore marcat legal pentru tăiere / recoltare (legat de APV în SUMAL)'],
-          ['⬜ Pătrată', 'Delimitare parchet de exploatare'],
-          ['⬠ Pentagonală', 'Cioată de arbore tăiat ILEGAL (constatată de controlori / delict silvic!)'],
-          ['🔺 Triunghiulară', 'Ciocan de control al inspectorilor Gărzii Forestiere'],
-          ['▭ Dreptunghiulară', 'Material lemnos în tranzit / verificat']
+          ['Fără document specific de transport, 0,1–5,00 mc', 'Contravenție — art. 19 alin. (2) lit. a) L. 171/2010, dacă nu există condiții de infracțiune', 'Verifică sancțiunea pe tranșa de volum și persoana răspunzătoare potrivit art. 19 alin. (10); confiscarea materialelor.'],
+          ['Fără proveniență legală, 0,1–5,00 mc', 'Contravenție — art. 19 alin. (2) lit. c) L. 171/2010, dacă nu operează art. 151', 'Verifică proveniența și sancțiunea specifică; identifică proprietarul materialelor confiscate conform art. 19 alin. (10^1).'],
+          ['Fără aviz / fără proveniență legală, 5,01–10,00 mc', 'Infracțiune — art. 151 alin. (2) lit. a) L. 331/2024', 'Sesizare penală; confiscarea materialelor și a mijlocului de transport potrivit art. 151 alin. (5).'],
+          ['Fără aviz / fără proveniență legală, 10,01–20,00 mc', 'Infracțiune — art. 151 alin. (2) lit. b)', 'Încadrare penală potrivit tranșei; măsuri asigurătorii și confiscare conform art. 151–152.'],
+          ['Fără aviz / fără proveniență legală, minimum 20,01 mc', 'Infracțiune — art. 151 alin. (2) lit. c)', 'Încadrare penală potrivit tranșei; măsuri asigurătorii și confiscare conform art. 151–152.'],
+          ['Aviz legal, diferență de minimum 20% și minimum 5,01 mc', 'Infracțiune — art. 151 alin. (3)', 'Verifică volumul și toleranțele prin determinare competentă; confiscare conform art. 151 alin. (5).'],
+          ['Transport repetat sub 5,01 mc, minimum două fapte într-un an, cumulat peste 5,01 mc', 'Poate constitui infracțiune — art. 151 alin. (4), modificat prin OUG 63/2025', 'Verifică istoricul, fiecare faptă și volumul cumulat; nu aplica mecanic.']
         ]
       },
-      script: 'Verificare radio / Ocol Silvic: „Am oprit pe [drum/km] ansamblul auto [nr. cap + remorcă] încărcat cu material lemnos [specia], fără aviz activ în SUMAL 2.0 / cu diferențe evidente de volum. Solicit echipaj Ocol Silvic / Garda Forestieră pentru inventariere și cubaj.”',
-      pitfalls: 'Nu folosi un PV generic de Ordine Publică sau Rutieră pentru materiale lemnoase — folosește modelul dedicat „🌲 PV Silvic (Legea 171/2010)” care include tabelul de cubaj, codul SUMAL, proprietarul și custodele Ocol Silvic!',
+      script: '„În cadrul controlului transportului de materiale lemnoase, am verificat documentele specifice și datele disponibile în SUMAL 2.0, confruntându-le cu materialele transportate. Neconcordanțele constatate, determinările tehnice și măsurile dispuse sunt descrise distinct mai jos, cu indicarea temeiului legal și a persoanelor care au efectuat verificările.”',
+      pitfalls: 'Pragul penal începe la 5,01 mc, nu la 10 mc. Nu confunda lipsa documentului cu lipsa provenienței legale. Nu aplica automat confiscarea vehiculului la contravenție. Nu presupune că SUMAL 3.0 este deja în vigoare. Nu transforma forma unui marcaj de ciocan într-o concluzie juridică. Nu imobiliza transportul fără temei legal.',
       actions: [
-        { label: '🌲 Deschide Inspectorul Pădurii (SUMAL)', type: 'url', url: 'https://inspectorulpadurii.ro/' },
-        { label: '📝 Deschide PV Silvic (L. 171/2010)', type: 'pv', model: 'silvic' },
-        { label: '⚖️ Articole Legea 171/2010', type: 'leg', actId: 'l171' }
+        { label: '⚖️ Codul silvic — Legea nr. 331/2024', type: 'url', url: 'https://legislatie.just.ro/Public/DetaliiDocument/312599' },
+        { label: '⚖️ Legea nr. 171/2010 — contravenții silvice', type: 'url', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248' },
+        { label: '🌲 Proiect SUMAL 3.0 — Ministerul Mediului', type: 'url', url: 'https://mmediu.ro/transparenta/proiecte-acte-normative/ministerul-mediului-apelor-si-padurilor-supune-consultarii-publice-proiectul-de-hotarare-a-guvernului-privind-privind-aprobarea-normelor-metodologice-referitoare-la-provenienta-lemnului-trasabilita/' }
       ]
     },
     {
@@ -399,6 +428,8 @@
   var FIELD_PROCEDURES = [
     {
       id: 'proc-accident-victims',
+      relatedGuideIds: ['ch-accidente-rutiere', 'ch-rutier-praguri'],
+      relatedChecklistIds: ['chk-accident-victime'],
       icon: '🚑',
       category: 'rutier',
       branch: ['rutiera', 'op', 'igsu'],
@@ -428,15 +459,17 @@
     },
     {
       id: 'proc-domestic-violence',
+      relatedGuideIds: ['ch-violenta-opp'],
+      relatedChecklistIds: ['chk-opp-217'],
       icon: '🏠',
       category: 'penal',
-      branch: ['op', 'igjr'],
+      branch: ['op'],
       title: 'Sesizare de violență domestică — evaluare, protecție și urmărire',
       summary: 'De la apelul inițial și evaluarea siguranței până la protejarea victimei, evaluarea riscului, măsurile legale aplicabile, sesizări și monitorizarea pașilor rămași.',
-      legalRef: 'Legea 217/2003 · Legea 218/2002 · actele metodologice și procedurile instituționale aplicabile',
+      legalRef: 'Legea nr. 217/2003 (art. 28–35, 47) · Legea nr. 232/2025 · Ordinul MAI nr. 146/2.578/2018',
       reviewStatus: 'in-review',
       lastVerifiedAt: null,
-      sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocument/44014', 'https://legislatie.just.ro/Public/DetaliiDocument/257252'],
+      sourceUrls: ['https://anes.gov.ro/wp-content/uploads/2025/07/LEGE-Nr-217-2003.pdf', 'https://legislatie.just.ro/Public/DetaliiDocument/305267', 'https://politiaromana.ro/ro/prevenire/violenta-domestica/ordinul-de-protectie-provizoriu'],
       scope: 'Se aplică sesizărilor privind posibile acte de violență domestică. Procedura concretă depinde de situația de fapt, competență, evaluarea riscului și forma actuală a legii.',
       roles: 'Conducătorul echipajului stabilește rolurile în funcție de personal și situație: polițist de contact/comunicare, polițist responsabil de protecția persoanelor și copiilor, legătura cu dispeceratul și consemnarea. Nu se impune o poziționare sau o formație standard.',
       stages: [
@@ -453,6 +486,8 @@
     },
     {
       id: 'proc-flagrant',
+      relatedGuideIds: ['ch-flagrant-probe'],
+      relatedChecklistIds: ['chk-flagrant'],
       icon: '🚨',
       category: 'penal',
       branch: ['op', 'rutiera', 'igpf', 'igjr'],
@@ -556,27 +591,32 @@
     },
     {
       id: 'chk-silvic-sumal', icon: '🌲', branch: ['all', 'op', 'rutiera', 'igjr', 'igpf', 'general'],
-      title: '5. Control Transport Materiale Lemnoase (SUMAL 2.0 & Legea 171/2010)', ref: 'Legea 171/2010 art. 19 & 30 · Cod Silvic · HG 497/2020', pvModel: 'silvic',
+      title: '5. Control transport materiale lemnoase — SUMAL 2.0, praguri și custodie', ref: 'Legea 171/2010 art. 19 · Legea 331/2024 art. 108, 151–152 · OUG 63/2025 · HG 497/2020', pvModel: 'silvic',
       steps: [
-        { critical: true, text: 'Oprește ansamblul auto în siguranță, legitimează șoferul și pornește BodyCam.' },
-        { critical: true, text: 'Verifică imediat nr. de înmatriculare (cap tractor + remorcă) în Inspectorul Pădurii / SUMAL 2.0!' },
-        { critical: true, text: 'Confruntă cele 3 fotografii din SUMAL cu încărcătura reală, ora generării avizului, traseul GPS, specia și volumul.' },
-        { critical: true, text: 'La lipsă aviz / diferențe vizibile / fotografii neconforme: imobilizează transportul și cheamă Ocolul Silvic / Garda Forestieră pentru cubaj legal.' },
-        { critical: true, text: 'Verifică pragul penal din Codul Silvic (ex. >10 m³ fără proveniență = INFRACȚIUNE, nu contravenție!).' },
-        { critical: true, text: 'Sub pragul penal: întocmește „🌲 PV Silvic (L. 171/2010)” cu cubaj pe specii, proprietarul lemnului (art. 19 alin. 10^1) și confiscare.' },
-        { critical: true, text: 'Predă lemnul confiscat în custodie Ocolului Silvic pe bază de PV predare-primire (și verifică reținerea vehiculului!).' }
+        { critical: true, text: 'Stabilește temeiul controlului și competența pentru oprirea/verificarea transportului. Nu porni de la presupunerea că orice neconcordanță permite imobilizarea vehiculului.' },
+        { critical: true, text: 'Verifică avizul și datele disponibile în SUMAL 2.0: emitent, vehicul/ansamblu, stare, moment, origine, destinație, specie, sortiment și volum. Consemnează exact ce afișează sistemul.' },
+        { critical: true, text: 'Confruntă documentele cu încărcătura. Separă lipsa documentului, lipsa provenienței legale și diferența dintre aviz și volumul/specia constatată; verifică toleranțele și excepțiile.' },
+        { critical: true, text: 'Dacă este necesar cubaj/inventariere tehnică, solicită personal silvic/specialist competent. Consemnează metoda, speciile, sortimentele, dimensiunile, volumul, toleranțele și persoanele care au făcut determinarea.' },
+        { critical: true, text: 'Pentru transport fără document ori fără proveniență legală: 0,1–5,00 mc poate intra în regimul contravențional al art. 19 alin. (2) L. 171/2010; de la 5,01 mc începe pragul infracțiunii art. 151 alin. (2) L. 331/2024. Verifică distinct diferența de minimum 20% și minimum 5,01 mc (art. 151 alin. (3)) și transportul repetat (alin. (4), OUG 63/2025).' },
+        { critical: true, text: 'La contravenție, stabilește persoana răspunzătoare potrivit art. 19 alin. (10) și identifică proprietarul materialelor confiscate potrivit alin. (10^1). Nu sancționa automat conducătorul vehiculului.' },
+        { critical: true, text: 'Pentru infracțiunile art. 151 alin. (2)–(4), verifică confiscarea obligatorie a bunurilor folosite, inclusiv mijlocul de transport (alin. (5)). Această măsură nu se extinde automat la orice contravenție.' },
+        { critical: true, text: 'Materialele lemnoase confiscate în natură se predau în custodie ocolului silvic cel mai apropiat, potrivit art. 152 alin. (1), iar transportatorul le duce la locul indicat. Documentează predarea și custodia.' },
+        { critical: false, text: 'Nu folosi SUMAL 3.0 ca sistem în vigoare: la 11.12.2026 proiectul ministerial este în consultare; verifică din nou adoptarea înainte de a actualiza procedura. Modelul PV Silvic rămâne ciornă până la verificarea facsimilului oficial curent.' }
       ]
     },
     {
-      id: 'chk-opp-217', icon: '🏠', branch: ['all', 'op', 'igjr'],
-      title: '6. Intervenție Violență Domestică & Emitere OPP (5 zile)', ref: 'Legea 217/2003 art. 28–34 & 47 · Ordin MAI 146/2018', pvModel: 'op',
+      id: 'chk-opp-217', icon: '🏠', branch: ['all', 'op'],
+      title: '6. Intervenție violență domestică & OPP (120h inițial; posibilă prelungire)', ref: 'Legea 217/2003 art. 28–35, 47 · Legea 232/2025 · Ordin MAI 146/2018',
       steps: [
-        { critical: true, text: 'Intră defensiv cu BodyCam activ, separă imediat victima de agresor și verifică dacă sunt copii sau arme în locuință.' },
-        { critical: false, text: 'Solicită echipaj medical dacă victima are leziuni și informeaz-o despre certificatul medico-legal.' },
-        { critical: true, text: 'Completează OBLIGATORIU Formularul de Evaluare a Riscului împreună cu victima (separat de agresor!).' },
-        { critical: true, text: 'Dacă rezultă risc iminent (≥2 DA la Q1–7 sau ≥4 DA la Q8–21): emite Ordinul de Protecție Provizoriu (5 zile) — evacuare, distanță, fără contact, predare arme.' },
-        { critical: true, text: 'Aduce la cunoștința agresorului (pe BodyCam + semnătură) că încălcarea OPP este INFRACȚIUNE (art. 47 L. 217/2003).' },
-        { critical: true, text: 'Dacă sunt minori afectați anunță DGASPC; transmite OPP + probele parchetului în max. 24 de ore!' }
+        { critical: true, text: 'Verifică sesizarea și pericolul imediat; solicită sprijin medical/alte resurse când situația o cere. Accesul fără acord într-un spațiu privat se face numai în condițiile exprese ale art. 29 alin. (2) din Legea 217/2003.' },
+        { critical: true, text: 'Obține și consemnează probele permise de art. 29: constatări proprii, declarații, înregistrări și înscrisuri. Identifică nevoile de protecție ale copiilor și persoanelor vulnerabile.' },
+        { critical: true, text: 'Completează formularul oficial de evaluare a riscului conform Ordinului 146/2.578/2018: minimum 2 răspunsuri DA la întrebările 1–7 sau, dacă nu sunt atinse, minimum 6 răspunsuri DA la întrebările 8–21. Dacă victima nu poate răspunde, folosește probele disponibile potrivit metodologiei.' },
+        { critical: true, text: 'Verifică separat condițiile legale pentru emiterea OPP. Dacă nu sunt îndeplinite, informează victima despre posibilitatea cererii de ordin de protecție la instanță și pune-i la dispoziție formularul legal.' },
+        { critical: true, text: 'Dacă emiți OPP, dispune numai măsurile art. 31: evacuare + reintegrare împreună; distanță determinată; monitorizare electronică numai cu distanță și acordul persoanei protejate pentru dispozitiv; predarea armelor. Nu introduce interdicția generală de contact ca măsură OPP.' },
+        { critical: true, text: 'Comunică ordinul victimei și agresorului potrivit art. 33; consemnează refuzul de primire/semnare și situațiile speciale. OPP are inițial 5 zile/120 de ore de la emitere.' },
+        { critical: true, text: 'Înaintează OPP, formularul de risc și probele la parchet în 24 de ore. Procurorul decide asupra menținerii măsurilor în 48 de ore de la emitere; urmărește soluția și comunicările.' },
+        { critical: true, text: 'Dacă procurorul confirmă și înaintează ordinul la judecătorie, aplică art. 34 alin. (7), modificat prin Legea 232/2025: măsurile se prelungesc de drept până la soluționarea în primă instanță. Nu considera că expiră automat la 120 de ore.' },
+        { critical: false, text: 'La încălcarea măsurilor, verifică art. 47 alin. (2); dacă există o condamnare/infracțiune anterioară de același tip, verifică și agravarea de la alin. (3). Informează superiorul și sesizează structura competentă potrivit legii.' }
       ]
     },
     {
@@ -592,14 +632,18 @@
       ]
     },
     {
-      id: 'chk-legitimare-sediu', icon: '🛡️', branch: ['all', 'op', 'igjr', 'igpf'],
-      title: '8. Legitimare, Control Corporal & Conducere la Sediu', ref: 'Legea 218/2002 art. 31–36 · Legea 550/2004', pvModel: 'op',
+      id: 'chk-legitimare-sediu', icon: '🛡️', branch: ['all', 'op'],
+      title: '8. Legitimare, control corporal/bagaj/vehicul & conducere la sediu', ref: 'Legea 218/2002 art. 32^1–32^13',
       steps: [
-        { critical: true, text: 'Pornește BodyCam, prezintă-te (grad, nume, unitate) și comunică motivul legal al legitimării.' },
-        { critical: false, text: 'Verifică identitatea și eventualele alerte (persoane urmărite / mandate / OPP activ).' },
-        { critical: true, text: 'Control corporal preventiv efectuat de regulă de personal de același sex, strict pentru siguranță/obiecte ilicite.' },
-        { critical: true, text: 'La conducerea la sediu: consemnează ora exactă a sosirii, starea persoanei, verificările și ora plecării (max. 8h / extins 12h).' },
-        { critical: true, text: 'Dacă ai folosit forța / cătușele / spray-ul: întocmește obligatoriu raportul de utilizare a mijloacelor din dotare!' }
+        { critical: true, text: 'Stabilește și consemnează motivul concret de legitimare din situațiile prevăzute de art. 32^2; comunică verbal persoanei motivul legitimării.' },
+        { critical: true, text: 'Stabilește identitatea prin documentele și verificările permise de art. 32^2. Dacă nu se poate, aplică numai măsurile suplimentare prevăzute de lege și consemnează rezultatul.' },
+        { critical: true, text: 'Efectuează control corporal/bagaj/vehicul numai pentru scopurile expres prevăzute de art. 32^3. Controlul corporal se face de o persoană de același sex; respectă limitele examinării și demnitatea persoanei.' },
+        { critical: true, text: 'În cadrul controlului art. 32^3 nu deschide/citi corespondența și nu accesa telefonul, sistemele informatice sau mediile de comunicare/stocare. Nu confunda controlul cu percheziția procesual penală.' },
+        { critical: true, text: 'Consemnează rezultatul controlului în proces-verbal potrivit art. 32^3 alin. (10), semnează potrivit legii și predă copia persoanei/reprezentantului legal.' },
+        { critical: true, text: 'Conducerea la sediu este permisă numai în situațiile art. 32^4. Raportează șefului ierarhic cât mai repede după sosire; verificarea situației se face de îndată, iar persoana este lăsată să plece imediat după finalizare dacă nu se dispune altă măsură legală. Nu există un prag generic 8/12 ore pentru această măsură.' },
+        { critical: true, text: 'Informează persoana despre motive și drepturile art. 32^6; asigură avocatul, comunicarea către persoana desemnată, medicul și interpretul în condițiile legii. Aplică garanțiile speciale pentru minori și persoane lipsite de capacitate; solicită asistență medicală de urgență când art. 32^5 o impune.' },
+        { critical: true, text: 'Întocmește și înregistrează procesul-verbal art. 32^8 cu motivele, măsurile, drepturile, rezultatele controalelor, urmele vizibile de violență, mijloacele de constrângere și momentele temporale; predă copia.' },
+        { critical: false, text: 'Dacă folosești mijloace de constrângere, verifică distinct art. 32^9–32^13: necesitate, proporționalitate, gradualitate, avertizare când este cerută, încetare la atingerea scopului, asistență medicală și raportare.' }
       ]
     },
     {
@@ -697,25 +741,25 @@
       options: ['Secția de poliție prin agentul constatator', 'OBLIGATORIU Procurorul (Parchetul competent — art. 56 CPP)', 'Poliția Locală'], correct: 1,
       explain: 'Pentru infracțiunea de ultraj (art. 257 CP), urmărirea penală se efectuează obligatoriu de către procuror (art. 56 alin. 3 lit. b CPP).' },
 
-    { id: 'q13', cat: 'op', q: 'La o intervenție de violență domestică, victima are leziuni și Formularul de risc indică 3 răspunsuri „DA” la Q1–Q7. Ce faci?',
-      options: ['Pleci dacă agresorul promite că se calmează', 'Emiți Ordin de Protecție Provizoriu (5 zile) și îl transmiți parchetului în max. 24h', 'Aplici doar amendă după Legea 61/1991'], correct: 1,
-      explain: '≥2 răspunsuri DA la întrebările 1–7 indică risc iminent conform Ordinului MAI 146/2018 & Legii 217/2003 → emitere OPP valabil 5 zile.' },
+    { id: 'q13', cat: 'op', q: 'La o intervenție de violență domestică, formularul indică 3 răspunsuri DA la întrebările 1–7, iar probele susțin riscul iminent. Ce urmează?',
+      options: ['Nu se ia nicio măsură fără plângere penală', 'Se verifică toate condițiile art. 28 și se emite OPP dacă sunt întrunite; se transmite la parchet în 24h', 'Se aplică automat și interdicția generală de contact în OPP'], correct: 1,
+      explain: 'Pragul de 2 răspunsuri DA la întrebările 1–7 este îndeplinit, dar emiterea depinde de evaluarea situației de fapt și de condițiile art. 28. OPP se transmite la parchet în 24h; dacă procurorul îl înaintează judecătoriei, art. 34 alin. (7), modificat prin Legea 232/2025, prelungește măsurile până la soluția în primă instanță.' },
     { id: 'q14', cat: 'op', q: 'Agresorul evacuat prin Ordin de Protecție Provizoriu revine la ușa victimei a doua zi. Ce faptă săvârșește?',
       options: ['Contravenție Legea 61/1991', 'INFRACȚIUNE — art. 47 Legea 217/2003 (încălcarea ordinului de protecție, 6 luni–5 ani)', 'Nu e faptă dacă e proprietarul apartamentului'], correct: 1,
       explain: 'Nerespectarea oricărei măsuri din OPP/OP constituie infracțiune (art. 47 Legea 217/2003), indiferent de dreptul de proprietate asupra locuinței.' },
-    { id: 'q15', cat: 'op', q: 'Care este durata maximă a conducerii la sediul poliției pentru stabilirea identității conform art. 36 din Legea 218/2002?',
-      options: ['24 de ore', '8 ore (cu posibilitatea prelungirii motivate până la cel mult 12 ore)', '2 ore'], correct: 1,
-      explain: 'Art. 36 din Legea 218/2002 limitează măsura conducerii la sediu la max. 8 ore (extensibil motivat până la 12 ore dacă identitatea nu a putut fi stabilită).' },
+    { id: 'q15', cat: 'op', q: 'Cum se aplică durata conducerii administrative la sediul poliției potrivit art. 32^4 din Legea 218/2002?',
+      options: ['Există un plafon general de 8 ore, extensibil la 12 ore', 'Verificările se fac de îndată, iar persoana pleacă imediat după finalizare dacă nu se dispune altă măsură legală', 'Persoana poate fi ținută automat 24 de ore'], correct: 1,
+      explain: 'Art. 32^4 alin. (4)–(5) impune verificarea de îndată și permiterea plecării imediat după finalizare, dacă nu se dispune o altă măsură legală; nu instituie pragul generic 8/12 ore.' },
 
     { id: 'q16', cat: 'special', q: 'O persoană deține și aprinde fără autorizație petarde/baterii categoria F3 sau P1 (Legea 126/1995). Ce încadrare are?',
       options: ['Contravenție Legea 61/1991', 'INFRACȚIUNE — art. 37 Legea 126/1995 (operațiuni fără drept cu articole pirotehnice interzise publicului)', 'Contravenție 200 lei'], correct: 1,
       explain: 'Categoriile F2–F4, P1, T1/T2 sunt destinate pirotehnicienilor; operațiunile fără drept ale persoanelor neautorizate constituie infracțiune (art. 37 L. 126/1995).' },
-    { id: 'q17', cat: 'special', q: 'La oprirea unui camion cu lemn fără aviz SUMAL 2.0, ce obligație expresă ai în PV Silvic conform art. 19 alin. (10^1) Legea 171/2010?',
-      options: ['Doar să scrii numărul camionului', 'Să stabilești și să consemnezi cine este proprietarul materialelor lemnoase confiscate (sau motivul dacă nu poate fi identificat)', 'Să îl sancționezi pe PV de Poliție Rutieră'], correct: 1,
-      explain: 'Art. 19 alin. (10^1) L. 171/2010 obligă agentul să stabilească proprietarul lemnului confiscat și să îl menționeze în PV Silvic; totodată trebuie verificat pragul penal (>10 m³) și cubajul cu personal silvic!' },
-    { id: 'q18', cat: 'special', q: 'Ce indică o amprentă PENTAGONALĂ de ciocan silvic găsită pe cioata unui arbore în pădure?',
-      options: ['Tăiere legală autorizată prin APV', 'Cioată de arbore tăiat ILEGAL (delict silvic constatat de controlori)', 'Limită de parchet'], correct: 1,
-      explain: 'Amprenta rotundă = marcare legală; pătrată = limită parchet; pentagonală = delict silvic (tăiere ilegală); triunghiulară = inspectori Garda Forestieră.' },
+    { id: 'q17', cat: 'special', q: 'Care este pragul de volum de la care transportul fără aviz sau fără proveniență legală intră în sfera art. 151 alin. (2) din Codul silvic?',
+      options: ['Peste 10,00 mc', 'De la 5,01 mc', 'Orice volum, fără excepție'], correct: 1,
+      explain: 'Art. 151 alin. (2) din Legea nr. 331/2024 stabilește prima tranșă penală la 5,01–10,00 mc; pragurile următoare sunt 10,01–20,00 mc și minimum 20,01 mc. Se verifică distinct diferențele de volum și transportul repetat.' },
+    { id: 'q18', cat: 'special', q: 'Ce sistem de trasabilitate este în vigoare la 11 decembrie 2026, în lipsa adoptării proiectului SUMAL 3.0?',
+      options: ['SUMAL 3.0, deja operațional', 'SUMAL 2.0; proiectul SUMAL 3.0 nu se aplică până la adoptare și intrare în vigoare', 'Niciun sistem informatic'], correct: 1,
+      explain: 'Ministerul Mediului a publicat la 8 mai 2026 proiectul de norme pentru SUMAL 3.0 în consultare publică. Proiectul nu înlocuiește normele și sistemul aplicabil până la adoptare și intrarea în vigoare.' },
 
     { id: 'q19', cat: 'arme', q: 'La ieșirea din România a unui minor român însoțit de un bunic (însoțitor major), mai trebuie prezentat cazierul judiciar pe hârtie?',
       options: ['Da, obligatoriu în original și legalizat', 'Nu — polițistul de frontieră verifică electronic în bazele de date, rămânând obligatorie declarația notarială a ambilor părinți', 'Nu este necesară nicio declarație'], correct: 1,

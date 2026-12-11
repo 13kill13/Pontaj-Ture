@@ -29,7 +29,8 @@
     { id: 'oug105', cat: 'frontiera', icon: '🛂', code: 'OUG 105/2001', title: 'Frontiera de stat a României', url: 'https://legislatie.just.ro/Public/DetaliiDocument/29674', summary: 'Regimul zonei de frontieră, fâșiei de protecție, PTF, avize de activitate, documente și control la trecerea frontierei.' },
     { id: 'oug194', cat: 'frontiera', icon: '🌍', code: 'OUG 194/2002', title: 'Regimul străinilor în România', url: 'https://legislatie.just.ro/Public/DetaliiDocument/40812', summary: 'Șederea legală, vize, declarații de găzduire, documente de identitate ale cetățenilor terți.' },
     { id: 'l248', cat: 'frontiera', icon: '✈️', code: 'Legea 248/2005', title: 'Libera circulație a cetățenilor români în străinătate', url: 'https://legislatie.just.ro/Public/DetaliiDocument/63705', summary: 'Condiții de ieșire din țară pentru cetățeni români și minori însoțiți / neînsoțiți.' },
-    { id: 'l171', cat: 'silvic', icon: '🌲', code: 'Legea 171/2010', title: 'Stabilirea și sancționarea contravențiilor silvice (Materiale lemnoase & SUMAL 2.0)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/120660', summary: 'Transportul și deținerea materialelor lemnoase fără proveniență legală / aviz SUMAL 2.0, diferențe de volum, tăieri ilegale, confiscare lemn și reținere mijloc de transport (PV Silvic dedicat!).' },
+    { id: 'l171', cat: 'silvic', icon: '🌲', code: 'Legea 171/2010', title: 'Stabilirea și sancționarea contravențiilor silvice (Materiale lemnoase & SUMAL 2.0)', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248', summary: 'Contravenții silvice: transport/depozitare, anumite fapte asupra vegetației forestiere și confiscarea materialelor în condițiile legii; tăierea fără drept din FFN este reglementată ca infracțiune distinctă de Codul silvic.' },
+    { id: 'l331', cat: 'silvic', icon: '🌲', code: 'Legea 331/2024', title: 'Codul silvic — proveniență, circulația lemnului, infracțiuni și răspunderi', url: 'https://legislatie.just.ro/Public/DetaliiDocument/312599', summary: 'Codul silvic actual: art. 143 privind tăierea fără drept de arbori din FFN; art. 151 privind transportul/depozitarea și confiscarea mijloacelor de transport; art. 152 privind confiscarea și custodia materialelor lemnoase.' },
     { id: 'l126', cat: 'altele', icon: '🧨', code: 'Legea 126/1995', title: 'Regimul materiilor explozive și articolelor pirotehnice', url: 'https://legislatie.just.ro/Public/DetaliiDocument/7164', summary: 'Verifică forma după Legea 92/2025 (în vigoare 09.08.2025) și OUG 90/2025 (31.12.2025): art. 7 alin. (3) lit. a), c), d), art. 34 alin. (5), art. 37 și art. 38; nu aplica excepțiile sau interdicțiile în mod generic.' },
     { id: 'l143', cat: 'penal', icon: '💊', code: 'Legea 143/2000', title: 'Prevenirea și combaterea traficului și consumului ilicit de droguri', url: 'https://legislatie.just.ro/Public/DetaliiDocument/295513', summary: 'Definițiile și tabelele substanțelor controlate, operațiunile ilicite, deținerea pentru consum propriu, traficul și măsurile privind probele; identificarea juridică nu se face după aspectul materialului.' },
     { id: 'l194', cat: 'penal', icon: '🧪', code: 'Legea 194/2011', title: 'Produse susceptibile de a avea efecte psihoactive', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/132824', summary: 'Regimul produselor susceptibile de efecte psihoactive, autorizarea, controlul, sesizarea organelor penale și infracțiunile; verifică forma consolidată și jurisprudența privind suprapunerea cu Legea 143/2000.' },
@@ -447,39 +448,75 @@
     // === LEGEA 171/2010 — MATERIALE LEMNOASE / CONTRAVENȚII SILVICE (MODEL PV SILVIC!) ===
     {
       id: 'silv-transport-fara-aviz', cat: 'silvic', actId: 'l171', branch: ['op', 'rutiera', 'igjr', 'igpf', 'general'], defaultModel: 'silvic',
-      law: 'Legea 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/120660',
-      prevArt: 'art. 19 alin. (1) lit. a)–b) / alin. (2)', sancArt: 'art. 19 alin. (2) & alin. (2^1)',
-      title: 'Transportul materialelor lemnoase fără aviz de însoțire / fără cod SUMAL 2.0 sau cu diferențe de volum',
-      classification: 'Contravenție silvică gravă (cu confiscare lemn & posibilă reținere vehicul)',
-      legalSummary: 'Expedierea, transportul sau deținerea materialelor lemnoase fără aviz de însoțire valabil în SUMAL 2.0, fără proveniență legală ori cu diferențe între volumul înscris în aviz și cel măsurat la inventariere (atenție: peste 10 m³ fără proveniență legală poate atrage răspundere penală conform Codului Silvic!).',
-      fieldGuide: '1) Verifică avizul în aplicația Inspectorul Pădurii / SUMAL 2.0 după nr. auto. 2) Solicită sprijinul unui reprezentant al Ocolului Silvic / Gărzii Forestiere pentru cubaj exact (specie, sortiment, volum m³). 3) Folosește modelul dedicat „🌲 PV Silvic (Legea 171/2010)” în Wizard PV!',
+      law: 'Legea 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248',
+      prevArt: 'art. 19 alin. (2) lit. a)–c), alin. (10) și (10^1)', sancArt: 'art. 19 alin. (2), cu delimitarea art. 151 alin. (2)–(4) din Legea nr. 331/2024',
+      title: 'Control transport materiale lemnoase — lipsă document/proveniență, diferențe de volum și prag penal',
+      classification: 'Contravenție pentru ipotezele și volumele prevăzute de art. 19 L. 171/2010; verifică separat infracțiunea de la 5,01 mc și celelalte ipoteze din art. 151 L. 331/2024',
+      legalSummary: 'Separă lipsa documentului de transport, lipsa provenienței legale și diferența dintre volumul/specia constatată și aviz. Pentru transport fără document ori fără proveniență legală, regimul contravențional al art. 19 alin. (2) L. 171/2010 acoperă, în ipotezele prevăzute de lege, volumele de 0,1–5,00 mc; pragul penal al art. 151 alin. (2) L. 331/2024 începe la 5,01 mc (5,01–10,00; 10,01–20,00; minimum 20,01). Verifică separat art. 151 alin. (3)–(4), inclusiv repetarea în interval de un an, astfel cum a fost modificat prin OUG 63/2025. Nu confunda lipsa documentului cu lipsa provenienței legale.',
+      fieldGuide: 'Verifică avizul și datele disponibile în SUMAL 2.0, confruntă documentele cu încărcătura și separă lipsa documentului, lipsa provenienței și diferența de volum/specie. Pentru cubaj, solicită personal silvic/specialist competent și consemnează metoda, speciile, sortimentele, toleranțele și rezultatul. Folosește PV Silvic numai pentru contravenția concretă și după verificarea modelului oficial curent.',
       competenceConst: 'Poliția Română, Jandarmeria, Poliția de Frontieră (în zona de competență), Garda Forestieră, personal silvic împuternicit',
       competenceApply: 'Agentul constatator (cu inventariere tehnică silvică)',
-      minLei: 5000, maxLei: 10000, halfIn15Days: true,
+      minLei: 1000, maxLei: 10000, halfIn15Days: true,
       minorRule: '14–18 ani: limite reduse la ½. Pentru operatori economici (PJ) amenzile sunt mai mari conform pragului de volum.',
-      complementary: 'Confiscarea fizică (sau valorică, dacă lemnul nu se mai găsește) a materialului lemnos fără proveniență + predare în custodie la Ocolul Silvic; verifică pragul penal din Codul Silvic (Legea 331/2024)!',
-      retainsDoc: 'Reținere mijloc de transport / remorcă conform dispozițiilor legale aplicabile; predare lemn în custodie Ocol Silvic.',
-      pvDescTemplate: 'A transportat cu autovehiculul/ansamblul nr. ___ cantitatea de ___ m³ material lemnos (specia ___, sortiment ___) fără a deține aviz de însoțire valabil / cod SUMAL 2.0 care să ateste proveniența legală.',
-      source: 'legislatie.just.ro — Legea 171/2010 art. 19',
-      keywords: 'materiale lemnoase lemn lemne busteni cherestea transport silvic sumal 2.0 aviz insotire confiscare ocol silvic garda forestiera 171/2010'
+      complementary: 'Confiscarea materialelor lemnoase potrivit ipotezei contravenționale/penale. Pentru infracțiunile art. 151 alin. (2)–(4), mijlocul de transport se confiscă obligatoriu potrivit alin. (5); nu extinde această măsură automat la contravenții.',
+      retainsDoc: 'Predarea materialelor lemnoase în custodie potrivit art. 152 L. 331/2024. Nu reține/confisca vehiculul pentru o contravenție decât dacă există temei distinct; la infracțiunile art. 151 alin. (2)–(4), verifică confiscarea obligatorie potrivit alin. (5).',
+      pvDescTemplate: 'A transportat cu autovehiculul/ansamblul nr. ___ cantitatea de ___ m³ material lemnos (specia ___, sortiment ___), în condițiile: [lipsă document specific / lipsă proveniență legală / diferență constatată față de aviz], conform verificărilor și determinărilor consemnate în anexă.',
+      source: 'Portal Legislativ — Legea 171/2010 art. 19; Legea 331/2024 art. 151–152',
+      keywords: 'materiale lemnoase lemn lemne busteni cherestea transport silvic sumal 2.0 aviz insotire provenienta legala 5.01 mc art 151 331/2024 confiscare custodie ocol silvic 171/2010'
     },
     {
-      id: 'silv-taiere-fara-drept', cat: 'silvic', actId: 'l171', branch: ['op', 'igjr', 'general'], defaultModel: 'silvic',
-      law: 'Legea 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/120660',
-      prevArt: 'art. 8 alin. (1) lit. a)–b)', sancArt: 'art. 8 alin. (1)',
-      title: 'Tăierea, ruperea, distrugerea sau scoaterea din rădăcini fără drept de arbori (sub pragul penal)',
-      classification: 'Contravenție silvică (verifică pragul de infracțiune din Codul Silvic!)',
-      legalSummary: 'Tăierea fără drept de arbori din fondul forestier național sau din vegetația forestieră din afara acestuia, atunci când valoarea prejudiciului/volumul se situează sub pragul prevăzut de legea penală.',
-      fieldGuide: 'Stabilește împreună cu personalul silvic diametrul cioatelor, specia, volumul și valoarea prejudiciului. Dacă volumul/prejudiciul depășește pragul penal din Codul Silvic sau există recidivă/tăiere pe timp de noapte/cu mijloace mecanice în condițiile legii → devine INFRACȚIUNE!',
-      competenceConst: 'Poliția Română, Jandarmeria, Garda Forestieră, personal silvic împuternicit',
-      competenceApply: 'Agentul constatator',
-      minLei: 2000, maxLei: 5000, halfIn15Days: true,
-      minorRule: '14–18 ani: limite reduse la ½.',
-      complementary: 'Confiscarea materialului lemnos tăiat fără drept + calculul și recuperarea despăgubirilor (prejudiciu silvic).',
-      retainsDoc: 'Ridicare/confiscare material lemnos; verificare drujbă/unelte dacă fapta e penală.',
-      pvDescTemplate: 'A tăiat fără drept ___ arbori nemarcați (specia ___, volum estimat ___ m³, prejudiciu ___ lei) din fondul forestier / zona ___, fără a deține autorizație de exploatare.',
-      source: 'legislatie.just.ro — Legea 171/2010 art. 8',
-      keywords: 'taiere ilegala arbori padure cioate drujba lemn material lemnos silvic prejudiciu 171/2010'
+      id: 'silv-rupere-distrugere-ffn', cat: 'silvic', actId: 'l171', branch: ['op', 'igjr', 'general'], defaultModel: 'silvic',
+      law: 'Legea nr. 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248',
+      prevArt: 'art. 8 alin. (1) lit. a)', sancArt: 'art. 8 alin. (2)',
+      title: 'Ruperea, distrugerea, degradarea sau scoaterea din rădăcini fără drept din FFN',
+      classification: 'Contravenție numai în condițiile art. 8 alin. (1) lit. a) — prejudiciu de până la 5 ori prețul mediu și fără condiții de infracțiune',
+      legalSummary: 'Art. 8 alin. (1) lit. a) L. 171/2010 privește ruperea, distrugerea, degradarea ori scoaterea din rădăcini fără drept a arborilor, puieților sau lăstarilor din FFN, dacă prejudiciul este de până la 5 ori prețul mediu al unui mc de lemn pe picior și fapta nu a fost săvârșită în condiții de infracțiune. Nu include automat tăierea fără drept, care are regim distinct la art. 143 din Codul silvic.',
+      fieldGuide: 'Stabilește cu personalul silvic natura exactă a acțiunii (rupere/distrugere/degradare/scoatere din rădăcini versus tăiere), statutul terenului, specia, diametrul și valoarea prejudiciului. Dacă fapta este tăiere fără drept din FFN, nu utiliza această încadrare contravențională: verifică art. 143 L. 331/2024.',
+      competenceConst: 'Poliția Română, Jandarmeria, Garda Forestieră și personal silvic împuternicit, în limitele competenței',
+      competenceApply: 'Agentul constatator competent, cu determinarea tehnică a personalului silvic când este necesară',
+      minLei: 1000, maxLei: 5000, halfIn15Days: true,
+      minorRule: 'Răspunderea contravențională a minorului se stabilește potrivit OG 2/2001; verifică vârsta și regulile aplicabile.',
+      complementary: 'Măsurile complementare și despăgubirile se dispun numai potrivit textului aplicabil și după determinarea prejudiciului.',
+      retainsDoc: 'Consemnează determinarea tehnică și actele de constatare; nu utiliza acest model pentru tăierea fără drept din FFN.',
+      pvDescTemplate: 'A rupt/distrus/degradat/scos din rădăcini fără drept ___ [arbori/puieți/lăstari] din fondul forestier național, specia ___, diametrul ___, prejudiciul stabilit potrivit documentației silvice ___, în condițiile art. 8 alin. (1) lit. a) din Legea nr. 171/2010.',
+      source: 'Portal Legislativ — Legea nr. 171/2010 art. 8 alin. (1) lit. a)',
+      keywords: 'rupere distrugere degradare scoatere radacini arbori puieti lastari FFN contraventie silvica art 8 171/2010'
+    },
+    {
+      id: 'silv-taiere-afara-ffn', cat: 'silvic', actId: 'l171', branch: ['op', 'igjr', 'general'], defaultModel: 'silvic',
+      law: 'Legea nr. 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248',
+      prevArt: 'art. 8 alin. (1) lit. b)', sancArt: 'art. 8 alin. (3)',
+      title: 'Tăierea sau vătămarea arborilor din vegetația forestieră din afara FFN',
+      classification: 'Contravenție silvică — art. 8 alin. (1) lit. b), cu amendă pe tranșe de volum și confiscarea materialului lemnos',
+      legalSummary: 'Tăierea, ruperea ori scoaterea din rădăcini fără drept, precum și distrugerea sau vătămarea arborilor din vegetația forestieră din afara fondului forestier național, în condițiile art. 8 alin. (1) lit. b) L. 171/2010. Amenda și confiscarea materialelor se stabilesc pe tranșele de volum prevăzute la alin. (3): până la 10 mc; 10,01–30 mc; 30,01–100 mc; 100,01–500 mc; peste 500 mc. Verifică dacă situația intră într-o altă normă penală/specială.',
+      fieldGuide: 'Confirmă că terenul este în afara FFN și identifică regimul juridic al vegetației. Solicită determinarea volumului și a prejudiciului de către personal silvic competent; aplică tranșa de amendă și confiscarea materialului numai după verificarea condițiilor și competenței.',
+      competenceConst: 'Poliția Română, Jandarmeria, Garda Forestieră și personal silvic împuternicit, în limitele competenței',
+      competenceApply: 'Agentul constatator competent, cu documentație silvică',
+      minLei: 1000, maxLei: 50000, halfIn15Days: true,
+      minorRule: 'Răspunderea contravențională a minorului se stabilește potrivit OG 2/2001; verifică vârsta și regulile aplicabile.',
+      complementary: 'Confiscarea materialelor lemnoase în condițiile art. 8 alin. (3) L. 171/2010.',
+      retainsDoc: 'Predarea materialelor confiscate se documentează separat; nu presupune confiscarea vehiculului.',
+      pvDescTemplate: 'A tăiat, rupt, distrus sau vătămat fără drept arbori din vegetația forestieră situată în afara FFN, în volum de ___ mc, specia ___, conform determinării tehnice anexate, în condițiile art. 8 alin. (1) lit. b) și alin. (3) din Legea nr. 171/2010.',
+      source: 'Portal Legislativ — Legea nr. 171/2010 art. 8 alin. (1) lit. b) și alin. (3)',
+      keywords: 'taiere ilegala arbori vegetatie forestiera afara FFN volum amenda confiscare art 8 171/2010'
+    },
+    {
+      id: 'silv-taiere-fara-drept', cat: 'silvic', actId: 'l331', branch: ['op', 'igjr', 'general'],
+      law: 'Legea nr. 331/2024 — Codul silvic', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/312599',
+      prevArt: 'art. 143 alin. (1)', sancArt: 'art. 143 alin. (1) lit. a)–c) și alin. (3)',
+      title: 'Tăierea fără drept de arbori din fondul forestier național — infracțiune',
+      classification: 'INFRACȚIUNE SILVICĂ — art. 143 Codul silvic; nu PV contravențional',
+      legalSummary: 'Tăierea fără drept de arbori din FFN, indiferent de forma de proprietate, constituie infracțiune potrivit art. 143 alin. (1) L. 331/2024. Încadrarea sancționatorie depinde de valoarea prejudiciului raportată la prețul mediu al unui mc de lemn: până la 5 ori — închisoare 6 luni–3 ani sau amendă; peste 5 ori și până la 20 ori — închisoare 1–5 ani și interzicerea dreptului prevăzut de art. 66 alin. (1) lit. g) CP; peste 20 ori — închisoare 2–7 ani și aceeași interzicere. Tentativa se pedepsește. Verifică excepțiile art. 143 alin. (4)–(5).',
+      fieldGuide: 'Confirmă statutul FFN, lipsa dreptului de tăiere și identitatea/specia arborilor. Solicită personal silvic competent pentru măsurători și calculul prejudiciului potrivit normelor dendrometrice. Nu emite PV contravențional pentru fapta descrisă la art. 143; sesizează organul de urmărire penală și documentează probele potrivit CPP.',
+      competenceConst: 'Poliția Română și organele silvice competente, fiecare în limitele atribuțiilor legale',
+      competenceApply: 'Organul de urmărire penală / procurorul și instanța penală, potrivit competenței',
+      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
+      minorRule: 'Răspunderea penală se stabilește potrivit Codului penal, inclusiv regulile privind minorii și discernământul.',
+      complementary: 'Calculul prejudiciului forestier și măsurile asigurătorii/confiscarea numai în condițiile Codului silvic și ale CPP.',
+      retainsDoc: 'Nu folosi modelul PV contravențional Silvic; întocmește actele de constatare și sesizare penală potrivit CPP.',
+      pvDescTemplate: '',
+      source: 'Portal Legislativ — Legea nr. 331/2024 art. 143',
+      keywords: 'taiere fara drept arbori FFN infractiune art 143 cod silvic prejudiciu forestier'
     },
     {
       id: 'silv-depozitare-fara-provenienta', cat: 'silvic', actId: 'l171', branch: ['op', 'igjr', 'general'], defaultModel: 'silvic',
@@ -1092,16 +1129,23 @@
     },
     {
       id: 'guide-silvic-sumal', icon: '🌲', branch: ['all', 'op', 'rutiera', 'igjr', 'igpf', 'general'],
-      title: 'Controlul transporturilor de materiale lemnoase — SUMAL 2.0 & Legea 171/2010',
-      legalRef: 'Legea 171/2010 art. 19 · Codul Silvic (Legea 331/2024) · HG 497/2020 (SUMAL 2.0)',
-      summary: 'Cum verifici un transport de lemn în teren, când intervine Ocolul Silvic, cum completezi PV-ul Silvic și unde începe infracțiunea.',
+      title: 'Controlul transporturilor de materiale lemnoase — SUMAL 2.0, praguri și custodie',
+      legalRef: 'Legea 171/2010 art. 19 · Legea 331/2024 art. 108, 151–152 · OUG 63/2025 · HG 497/2020',
+      summary: 'Verificarea documentelor și provenienței, delimitarea contravenției de infracțiune, cubajul tehnic și circuitul confiscării/custodiei.',
+      sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocument/312599', 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248', 'https://mmediu.ro/transparenta/proiecte-acte-normative/ministerul-mediului-apelor-si-padurilor-supune-consultarii-publice-proiectul-de-hotarare-a-guvernului-privind-privind-aprobarea-normelor-metodologice-referitoare-la-provenienta-lemnului-trasabilita/'],
       keyPoints: [
-        'Verificare rapidă: caută numărul de înmatriculare în „Inspectorul Pădurii” / SUMAL 2.0 pentru a verifica existența avizului activ, fotografiile încărcăturii, traseul GPS, specia și volumul.',
-        'Indiciu de neregulă: lipsa avizului, aviz expirat, traseu deviat nejustificat, fotografii neconforme sau diferențe vizibile de volum/specie → imobilizează transportul și solicită personal silvic / Garda Forestieră pentru inventariere și cubaj.',
-        'Contravenție vs. Infracțiune: transportul fără proveniență legală peste pragul de volum prevăzut de Codul Silvic (ex. >10 m³) constituie INFRACȚIUNE! Sub prag se aplică PV Silvic (Legea 171/2010).',
-        'PV Silvic dedicat: folosește modelul „🌲 PV Silvic (L. 171/2010)” din Wizard PV — consemnează obligatoriu codul SUMAL, specia, sortimentul, volumul (m³), prejudiciul, confiscarea fizică/valorică și Ocolul Silvic custode.'
+        'La data de 11.12.2026 sistemul aplicabil este SUMAL 2.0. Verifică avizul și datele disponibile pentru vehicul/ansamblu, emitent, stare, moment, origine, destinație, specie, sortiment și volum. Nu presupune un număr fix de fotografii sau existența permanentă a tuturor datelor GPS.',
+        'Separă lipsa documentului specific de transport, lipsa provenienței legale și diferența dintre aviz și volumul/specia constatată. Verifică toleranțele, contragerile și excepțiile din normele aplicabile.',
+        'Pentru transport fără document ori fără proveniență legală, ipotezele contravenționale din art. 19 alin. (2) L. 171/2010 acoperă, în condițiile textului, volume de 0,1–5,00 mc. Nu confunda lipsa documentului cu lipsa provenienței legale.',
+        'Pragul penal al art. 151 alin. (2) L. 331/2024 începe la 5,01 mc: 5,01–10,00 mc (lit. a), 10,01–20,00 mc (lit. b), minimum 20,01 mc (lit. c).',
+        'Art. 151 alin. (3): aviz legal, dar diferență de minimum 20% și nu mai puțin de 5,01 mc — ipoteză penală distinctă. Art. 151 alin. (4), modificat prin OUG 63/2025, tratează transportul repetat fără proveniență legală, minimum două fapte într-un an și volum cumulat peste 5,01 mc.',
+        'Art. 151 alin. (5) impune confiscarea mijloacelor de transport folosite la infracțiunile de la alin. (2)–(4); nu extinde această confiscare automat la contravenții. Materialele confiscate în natură se predau în custodie ocolului silvic cel mai apropiat potrivit art. 152 alin. (1).',
+        'Pentru contravenții, art. 19 alin. (10) stabilește persoana răspunzătoare în funcție de faptă; alin. (10^1) obligă identificarea proprietarului materialelor confiscate sau menționarea motivului imposibilității identificării.',
+        'Cubajul/inventarierea tehnică se face cu personal silvic/specialist competent, cu consemnarea metodei, speciilor, sortimentelor, dimensiunilor, volumului și toleranțelor. Oprirea sau imobilizarea temporară are nevoie de temei concret.',
+        'SUMAL 3.0 este proiect ministerial aflat în consultare publică la 08.05.2026, nu sistem operațional în vigoare la data verificării. Reconfirmă stadiul înainte de actualizări viitoare.',
+        'Tăierea fără drept de arbori din FFN este infracțiune potrivit art. 143 L. 331/2024; valoarea prejudiciului stabilește varianta de pedeapsă, nu transformă automat fapta în contravenție. Art. 8 L. 171/2010 reglementează distinct ruperea/distrugerea/degradarea/scoaterea din rădăcini în condițiile lit. a) și faptele asupra vegetației forestiere din afara FFN la lit. b).'
       ],
-      pitfalls: 'Greșeală frecventă: completarea unui PV generic fără cubajul exact pe specii/sortimente și fără procesul-verbal de predare în custodie către Ocolul Silvic.'
+      pitfalls: 'Pragul penal începe la 5,01 mc, nu la 10 mc. Nu confunda lipsa documentului cu lipsa provenienței legale. Nu aplica automat confiscarea vehiculului la contravenție. Nu folosi proiectul SUMAL 3.0 ca lege în vigoare și nu deduce legalitatea doar din forma unui marcaj de ciocan.'
     }
   ];
 
@@ -1170,7 +1214,7 @@
         'Model PV Ordine Publică Legea 61/1991'
       ],
       correct: 1,
-      explain: 'Materialele lemnoase au regim special (Legea 171/2010 + Codul Silvic): necesită inventariere/cubaj cu personal silvic, verificare prag penal (>10 m³) și PV Silvic dedicat cu confiscare și predare în custodie.'
+      explain: 'Materialele lemnoase au regim special: separă lipsa documentului de lipsa provenienței, solicită cubaj competent când este necesar și verifică pragul penal de la 5,01 mc (art. 151 L. 331/2024), precum și confiscarea/custodia potrivit articolelor aplicabile. Modelul PV Silvic rămâne ciornă până la verificarea facsimilului oficial.'
     }
   ];
 

@@ -1979,6 +1979,15 @@
         var sourceLinks = (pr.sourceUrls || []).map(function (url, i) {
           return '<a class="mini-btn" href="' + esc(url) + '" target="_blank" rel="noopener">Sursă oficială ' + (i + 1) + ' ↗</a>';
         }).join('');
+        var relatedGuideLinks = (pr.relatedGuideIds || []).map(function (guideId) {
+          var guide = chapters.find(function (item) { return item.id === guideId; });
+          return guide ? '<button type="button" class="mini-btn" data-procedure-guide="' + esc(guideId) + '">📘 ' + esc(guide.title.replace(/^\d+\.\s*/, '')) + '</button>' : '';
+        }).join('');
+        var relatedChecklistLinks = (pr.relatedChecklistIds || []).map(function (checkId) {
+          var checklist = checklists.find(function (item) { return item.id === checkId; });
+          return checklist ? '<button type="button" class="mini-btn" data-open-checklist="' + esc(checkId) + '">📋 ' + esc(checklist.title.replace(/^\d+\.\s*/, '')) + '</button>' : '';
+        }).join('');
+        var relatedLinks = (relatedGuideLinks || relatedChecklistLinks) ? '<div class="row wrap-row op-field-related-links" style="gap:6px;margin:9px 13px">' + relatedGuideLinks + relatedChecklistLinks + '</div>' : '';
         var stageHtml = (pr.stages || []).map(function (st, si) {
           return '<section class="op-field-stage">' +
             '<h5>' + esc(st.title) + '</h5>' +
@@ -1994,6 +2003,7 @@
           '<div class="op-guide-status"><span>' + esc(statusLabel) + '</span>' + (pr.lastVerifiedAt ? '<small>Ultima verificare: ' + esc(pr.lastVerifiedAt) + '</small>' : '') + '</div>' +
           '<div class="op-field-meta"><b>Domeniu:</b> ' + esc(pr.scope || '') + '</div>' +
           '<div class="op-field-meta"><b>Roluri și coordonare:</b> ' + esc(pr.roles || '') + '</div>' +
+          relatedLinks +
           '<div class="op-field-stages">' + stageHtml + '</div>' +
           (pr.closingChecks && pr.closingChecks.length ? '<div class="op-field-close"><b>Verificare înainte de încheiere</b><ul>' + pr.closingChecks.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
           (pr.guardrails ? '<div class="op-alert warn" style="margin-top:8px"><b>Limite și atenționări:</b> ' + esc(pr.guardrails) + '</div>' : '') +
@@ -2082,7 +2092,8 @@
           var doneCnt = 0;
           steps.forEach(function (st, si) { if (opState.chkDone[pr.id + ':' + si]) doneCnt++; });
           var pct = steps.length ? Math.round((doneCnt / steps.length) * 100) : 0;
-          return '<details class="op-proc-card op-chk-card"' + (idx < 3 ? ' open' : '') + '>' +
+          var checklistOpen = opState.openGuideId === ('checklist:' + pr.id);
+          return '<details id="op-checklist-' + esc(pr.id) + '" class="op-proc-card op-chk-card"' + (checklistOpen || (!opState.openGuideId && idx < 3) ? ' open' : '') + '>' +
             '<summary>' +
               '<span><b>' + (pr.icon || '📋') + ' ' + esc(pr.title) + '</b></span>' +
               '<span class="row" style="gap:8px;align-items:center"><span class="op-chk-cnt">' + doneCnt + '/' + steps.length + ' (' + pct + '%)</span><small>' + esc(pr.ref) + '</small></span>' +
@@ -2275,6 +2286,23 @@
     if (gbranch) gbranch.onchange = function () { opState.guideBranch = gbranch.value; opState.guideCat = 'all'; opState.guideQuery = ''; opState.openGuideId = null; saveUiSess(); pushOperativeHistory(); renderOperative(); };
     var grst = $('op-g-reset');
     if (grst) grst.onclick = function () { opState.guideCat = 'all'; opState.guideQuery = ''; opState.guideBranch = ''; opState.openGuideId = null; saveUiSess(); pushOperativeHistory(); renderOperative(); };
+    host.querySelectorAll('[data-procedure-guide]').forEach(function (b) {
+      b.onclick = function () { openGuideChapter(b.dataset.procedureGuide); };
+    });
+    host.querySelectorAll('[data-open-checklist]').forEach(function (b) {
+      b.onclick = function () {
+        var checklistId = b.dataset.openChecklist;
+        opState.procMode = 'checklist';
+        opState.openGuideId = 'checklist:' + checklistId;
+        saveUiSess();
+        pushOperativeHistory();
+        renderOperative();
+        setTimeout(function () {
+          var target = document.getElementById('op-checklist-' + checklistId);
+          if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+      };
+    });
     host.querySelectorAll('[data-gact-ch]').forEach(function (b) {
       b.onclick = function () {
         var ch = (G().CHAPTERS || []).find(function (x) { return x.id === b.dataset.gactCh; });

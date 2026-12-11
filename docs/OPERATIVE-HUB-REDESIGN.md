@@ -267,3 +267,47 @@ Sunt incluse patru proceduri-cadru: accident rutier cu persoane rănite; sesizar
 Stările sunt „în verificare” sau „schiță”; nu există procedură declarată verificată integral. Măsurile precum controlul persoanei/spațiului, conducerea la sediu, folosirea constrângerii, ridicarea/confiscarea și verificările suplimentare sunt condiționale, dependente de temei, competență, necesitate și proporționalitate. Nu sunt adăugate tactici detaliate de poziționare, pătrundere, control tactic al clădirilor, încătușare ori căutare. Acestea rămân la procedurile și instruirea instituțională aprobate.
 
 Specificația dedicată și catalogul inițial: `docs/PROCEDURI-OPERATIVE.md`. Testele verifică separat existența procedurilor, structura etapelor, metadatele și filtrarea/căutarea UI.
+
+
+## 15. Audit juridic — legitimare, control și conducere la sediu (11.12.2026)
+
+Auditul inițial a identificat în capitolul „Legitimarea, Controlul Corporal...” trimiteri juridice depășite: legitimarea/controlul/conducerea la sediu erau atribuite vechilor art. 31–38 din Legea nr. 218/2002, iar conducerea la sediu era prezentată cu o durată generică de 8 ore, prelungibilă la 12 ore. Aceste formulări au fost eliminate.
+
+Capitolul a fost rescris cu distincția între art. 32^2 (legitimare și stabilirea identității), art. 32^3 (control corporal/bagaj/vehicul), art. 32^4–32^8 (conducerea la sediu, drepturile persoanei, contestația și procesul-verbal) și art. 32^9–32^13 (mijloace de constrângere și obligațiile asociate). Au fost adăugate limitele controlului, interdicția accesării corespondenței/telefonului în cadrul acestui control, drepturile persoanei conduse la sediu, documentarea și predarea copiei.
+
+Capitolul este limitat la structurile Poliției Române relevante pentru acest act; nu extinde automat Legea nr. 218/2002 asupra Jandarmeriei sau Poliției de Frontieră. Statutul rămâne `in-review`, deoarece sursa de bază consultată trebuie confruntată cu forma consolidată oficială valabilă la data utilizării și cu normele instituționale aplicabile. Nu au fost introduse instrucțiuni tactice detaliate.
+
+Testele de regresie verifică numerotarea articolelor, existența sursei oficiale, prezența drepturilor și documentării și absența afirmațiilor 8/12 ore ori a vechilor trimiteri.
+
+
+### Legături între proceduri, ghiduri și checklist-uri
+
+Procedurile pentru accident rutier, violență domestică și flagrant au acum legături directe către capitolele de reinstruire și checklist-urile corespunzătoare. Legătura deschide resursa selectată, păstrează navigarea internă și derulează checklist-ul în zona vizibilă. Pentru obiecte/materiale suspecte nu se afișează ghid generic până la clasificarea speței. Testele verifică integritatea ID-urilor și existența handlerelor UI.
+
+## 16. Audit juridic — violență domestică și OPP (11.12.2026)
+
+Auditul a găsit mai multe erori și omisiuni: pragul secundar al formularului era 4 răspunsuri DA în loc de 6; accesul fără acord în spațiu era trimis la o numerotare depășită, în loc de art. 29 alin. (2); măsurile ordinului de protecție judiciar erau amestecate cu măsurile OPP; era prezentată interdicția de contact ca măsură OPP și apărea o distanță generică fără temei.
+
+Capitolul, checklist-ul și întrebarea de quiz au fost corectate. OPP este prezentat cu durata inițială de 5 zile/120h, cu condițiile art. 31 și transmiterea la parchet în 24h; procurorul decide asupra menținerii în 48h de la emitere. A fost integrată Legea nr. 232/2025 (în vigoare din 19.12.2025): dacă procurorul confirmă și înaintează OPP la judecătorie, măsurile se prelungesc de drept până la soluționarea în primă instanță; repetarea infracțiunii de încălcare atrage majorarea limitelor speciale cu jumătate.
+
+Checklist-ul OPP nu mai propune deschiderea generatorului PV contravențional, iar procedura și checklist-ul sunt limitate la Poliția Română ca autoritate emitentă. Capitolul rămâne `in-review`: PDF-ul Legii 217/2003 consultat este actualizat până la 14.01.2025, iar forma consolidată oficială și metodologia instituțională trebuie reverificate integral la data utilizării.
+
+Surse: Legea nr. 217/2003 (ANES, text actualizat până la 14.01.2025), Legea nr. 232/2025 (Portal Legislativ, https://legislatie.just.ro/Public/DetaliiDocument/305267), ghidul oficial al Poliției Române și Ordinul nr. 146/2.578/2018.
+
+
+## 17. Audit juridic — transport materiale lemnoase și SUMAL (11.12.2026)
+
+A fost identificată o eroare majoră în pragul penal: ghidul, checklist-ul și fișa de faptă foloseau exemplul „peste 10 mc”, deși art. 151 alin. (2) din Legea nr. 331/2024 începe la 5,01 mc. Conținutul a fost actualizat cu tranșele 5,01–10,00 / 10,01–20,00 / minimum 20,01 mc, ipoteza diferenței de minimum 20% și minimum 5,01 mc de la alin. (3), precum și transportul repetat prevăzut la alin. (4), modificat prin OUG nr. 63/2025.
+
+Au fost separate: lipsa documentului, lipsa provenienței legale și diferența față de aviz; persoana răspunzătoare potrivit art. 19 alin. (10) L. 171/2010; identificarea proprietarului materialelor confiscate conform alin. (10^1); confiscarea vehiculului obligatorie doar pentru infracțiunile art. 151 alin. (2)–(4); custodia materialelor potrivit art. 152 L. 331/2024. Au fost eliminate afirmațiile neconfirmate despre trei fotografii obligatorii, art. 30 alin. 8 ca temei generic de cubaj și imobilizarea automată.
+
+SUMAL 3.0 este proiect ministerial publicat în consultare la 08.05.2026; la data auditului nu este tratat ca sistem în vigoare. SUMAL 2.0 rămâne sistemul operațional descris. Capitolul este marcat verificat parțial, nu integral; trebuie urmărite adoptarea normelor noi și eventualele acte ulterioare.
+
+
+## 18. Audit juridic — tăierea fără drept și faptele asupra arborilor (11.12.2026)
+
+A fost identificată o conflare importantă în fișa de faptă: tăierea fără drept de arbori din fondul forestier național era prezentată ca o contravenție „sub pragul penal”. Art. 143 din Legea nr. 331/2024 califică tăierea fără drept din FFN drept infracțiune; valoarea prejudiciului determină varianta de pedeapsă, nu transformă fapta într-o contravenție.
+
+Fișa a fost separată în trei ipoteze: (1) tăierea fără drept din FFN — infracțiune art. 143 L. 331/2024, fără generator PV contravențional; (2) ruperea/distrugerea/degradarea/scoaterea din rădăcini din FFN — art. 8 alin. (1) lit. a) L. 171/2010 în condițiile prejudiciului și ale lipsei condițiilor de infracțiune; (3) fapte asupra vegetației forestiere din afara FFN — art. 8 alin. (1) lit. b) și alin. (3), cu tranșe de amendă în funcție de volum. A fost adăugată Legea nr. 331/2024 în catalogul de acte.
+
+Această zonă rămâne în audit: trebuie verificate toate variantele agravante, prejudiciile, excepțiile art. 143 alin. (4)–(5), competențele și formularele oficiale înainte de statutul verificat integral.
