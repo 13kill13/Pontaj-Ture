@@ -46,3 +46,11 @@
      2. (Nu se mai generează `.apk`; aplicația se instalează ca PWA — ghidul `instalare.html`.)
      3. Arhiva PC **`.zip`** (cu structura intuitivă de la punctul 5).
    - Verifică ca butoanele de descărcare din interfață să indice exact către fișierul `.zip` regenerat și către `instalare.html` din `dist` (fără linkuri moarte / 404).
+
+11. **Comparație PV „Slide to reveal”:**
+   - Previzualizarea poate oferi un glisor accesibil pentru dezvăluirea progresivă a versiunii completate peste versiunea necompletată, pe același facsimil.
+   - Funcția se activează numai pentru un formular oficial curent verificat și reprodus 1:1; nu se folosește o machetă pentru a simula formularul oficial.
+   - Glisarea este strict vizuală: nu semnează, validează juridic, salvează, transmite, exportă sau tipărește și nu modifică datele PV.
+   - Pentru mai multe pagini/exemplare, poziția glisorului este sincronizată; se oferă control tactil, mouse, tastatură și alternativă statică.
+   - Datele personale rămân în fluxul local existent; funcția nu introduce sincronizare cloud.
+
