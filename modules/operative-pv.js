@@ -1462,14 +1462,14 @@
       [2, '2. Contravenient / CI'],
       [3, '3. Fapte & Sumă (' + p.items.length + ')'],
       [4, '4. Înainte de semnare'],
-      [5, '5. Previzualizare document']
+      [5, '5. Document final']
     ];
     var nav = '<div class="op-wiz-steps">' +
       steps.map(function (st) {
         return '<button type="button" class="op-step-btn' + (opState.pvStep === st[0] ? ' on' : '') + '" data-pv-step="' + st[0] + '">' + esc(st[1]) + '</button>';
       }).join('') +
       '<button type="button" class="mini-btn primary" id="pv-new-btn" title="Începe un Proces-Verbal nou (cu opțiunea de a salva sau șterge PV-ul curent)">➕ PV nou</button>' +
-      '<button type="button" class="mini-btn" id="pv-quick-blank" title="Vezi/printează formularul gol necompletat">⬜ Model alb</button>' +
+      '<button type="button" class="mini-btn" id="pv-quick-blank"' + (!formVerifiedCurrent ? ' disabled title="Indisponibil: formularul oficial curent nu a fost verificat"' : ' title="Deschide formularul oficial gol"') + '>⬜ Formular alb</button>' +
       '<button type="button" class="mini-btn danger" id="pv-wipe-pii" title="Șterge toate datele personale ale contravenientului">🗑️ Curăță date</button>' +
     '</div>';
 
@@ -1487,7 +1487,7 @@
             '</select>' +
           '</label>' +
           (mdl.distinctNote ? ('<div class="op-alert warn full" style="grid-column:1/-1;margin:0">📌 <b>Specificul modelului:</b> ' + esc(mdl.distinctNote) + '</div>') : '') +
-          '<div class="op-alert warn full" style="grid-column:1/-1;margin:0"><b>Statutul formularului:</b> ' + (p.model === 'rutiera' ? 'Referința normativă este Ordinul MAI nr. 125/2018 (Anexa 1 sau 2, după modalitatea constatării). Previzualizarea Pontaj Ture nu este încă o reproducere facsimil a formularului oficial.' : 'Model de lucru orientativ. Nu a fost confirmată o reproducere a formularului oficial curent pentru această structură. Verifică tipizatul intern în vigoare înainte de utilizare.') + '</div>' +
+          '<div class="op-alert warn full" style="grid-column:1/-1;margin:0"><b>Statutul formularului:</b> ' + esc(mdl.formStatus || 'Formular oficial curent neverificat.') + '</div>' +
           '<label>Seria PV <input type="text" data-pv="series" value="' + esc(p.series) + '" placeholder="ex. K / PR / CS / OP" /></label>' +
           '<label>Număr PV <input type="text" data-pv="number" value="' + esc(p.number) + '" placeholder="ex. 0325451" /></label>' +
           '<label>Data încheierii <input type="text" data-pv="date" value="' + esc(p.date) + '" /></label>' +
@@ -1780,6 +1780,10 @@
             : '') +
         '</div>' +
       '</div>';
+    } else if (!formVerifiedCurrent) {
+      body = '<div class="op-wiz-card"><h3>Pas 5 · Formular oficial</h3>' +
+        '<div class="op-alert danger"><b>⛔ Nu generăm și nu tipărim o machetă în locul formularului oficial.</b><p>' + esc(mdl.formStatus || 'Sursa oficială curentă și reproducerea 1:1 nu sunt verificate.') + '</p><p>Până la verificarea facsimilului oficial, această etapă rămâne indisponibilă. Poți păstra datele introduse ca proiect de lucru, dar aplicația nu va crea un document care ar putea fi confundat cu un PV valabil.</p></div>' +
+        '<div class="row wrap-row"><button type="button" class="mini-btn primary" id="pv-prev-step">← Revino la datele PV</button></div></div>';
     } else {
       var nullErrs5 = validatePvNullities();
       body = '<div class="op-wiz-card">' +
