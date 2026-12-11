@@ -243,3 +243,16 @@ Se adaugă în specificație interacțiunea de tip **Slide to reveal**, observat
 4. Testează cu formular verificat multi-pagină, cu câmpuri goale și completate, precum și cu valori lungi; nu ascunde accidental rubrici sau semnături.
 5. În starea actuală, în care niciun model nu are facsimilul oficial curent verificat, funcția nu se afișează ca disponibilă.
 
+## 13. Ghid procedural contextual, markere roșii și precompletare (11.12.2026)
+
+A fost creată specificația dedicată `docs/PV-PROCEDURAL-GUIDANCE.md`.
+
+- Se păstrează markerul roșu pentru rubricile necompletate; este separat de modul completat/necompletat și de comparația Slide to reveal.
+- Pasul 4 primește ghid procedural contextual pentru prezență/semnare, comunicare, plată, dovada plății, plângere, reținere și confiscare.
+- Canalul de plată se selectează explicit. Pentru plata electronică prin sistemele prevăzute de lege se reflectă OG 2/2001 art. 28 alin. (3), iar câmpurile pentru depunerea copiei chitanței se ascund.
+- Organul agentului este propus ca destinatar pentru copia chitanței și rămâne editabil; sugestia urmează schimbarea unității numai dacă nu a fost suprascrisă manual.
+- Pentru rutier, utilizatorul poate selecta baza teritorială a plângerii (locul faptei sau domiciliul/sediul) potrivit OUG 195/2002 art. 118 alin. (1). Numele exact al judecătoriei rămâne de confirmat; nu se ghicește după județ.
+- Instanța și IBAN-ul nu se mai preiau din profilul agentului. IBAN-ul și data-limită nu au valori fictive implicite; termenul se raportează la înmânare/comunicare.
+- Pentru PF cu domiciliu în România se explică regula bugetului local de domiciliu (Legea 203/2018 art. 8 alin. (4)); nu se inventează contul bancar. Regula nu este extinsă automat la PJ.
+- Distribuția exactă a exemplarelor și anexelor rămâne blocată de verificarea facsimilului și a procedurii specifice fiecărui formular.
+
