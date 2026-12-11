@@ -92,3 +92,6 @@ Acest proiect este separat de Pontaj Ture Business (alt repository, alt proiect 
 - Pentru rutier se poate alege baza teritorială a plângerii conform OUG 195/2002 art. 118 alin. (1); instanța exactă se confirmă, nu se ghicește.
 - Eliminată memorarea instanței și a IBAN-ului în profilul agentului; eliminate IBAN-ul fictiv și data-limită implicită calculată de la data curentă.
 - Creat `docs/PV-PROCEDURAL-GUIDANCE.md` cu schema de reguli condiționale, sursele și lucrurile rămase pentru audit.
+
+
+- 2026-12-11 — Specificație extinsă pentru generatorul PV: câmpuri obligatorii/opționale/neaplicabile separate; sugestii pentru câmpuri opționale fără markere obligatorii; rubrici neaplicabile barate numai după confirmare și în limitele facsimilului; ghiduri procedurale distribuite în fiecare etapă relevantă; termene de plată calculate doar din data înmânării/comunicării și numai după verificarea derogărilor. Detalii în `docs/PV-PROCEDURAL-GUIDANCE.md`.
