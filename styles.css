@@ -2472,3 +2472,15 @@ mark.op-hl { background:#fef08a; color:#111827; padding:0 2px; border-radius:3px
 .op-guide-status { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0 8px; color:var(--text-muted); font-size:11px; }
 .op-guide-status > span { display:inline-flex; align-items:center; padding:3px 8px; border:1px solid var(--border); border-radius:999px; background:var(--bg-stat); font-weight:750; }
 .op-guide-status small { font-size:10px; opacity:.85; }
+
+/* PV — ghid procedural contextual (OG 2/2001 / norme speciale) */
+.pv-procedure-guide{margin-top:14px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--bg-card,var(--bg-input));display:grid;gap:10px}
+.pv-procedure-guide>h4{margin:0;font-size:14px}
+.pv-procedure-guide>.hint{margin:0;font-size:12px}
+.pv-guide-item{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-main,transparent)}
+.pv-guide-item>b{display:block;margin-bottom:5px}
+.pv-guide-item p{margin:5px 0;font-size:12px;line-height:1.5}
+.pv-guide-select{display:grid;gap:5px;margin:8px 0;font-size:12px;font-weight:700}
+.pv-guide-select input,.pv-guide-select select{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-input);color:var(--text-main)}
+.pv-guide-foot{padding:10px 12px;border-left:3px solid var(--warning,#d97706);background:var(--bg-input);font-size:12px;line-height:1.5}
+@media(max-width:600px){.pv-procedure-guide{padding:10px}.pv-guide-item{padding:9px}.pv-guide-select input,.pv-guide-select select{font-size:16px}}
