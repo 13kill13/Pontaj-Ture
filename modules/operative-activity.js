@@ -19,18 +19,38 @@
     openAnexaId: null
   };
 
-  /* ---------- Stocare locală ciorne & jurnal anonimizat (strict pe dispozitiv) ---------- */
+  /* ---------- Stocare locală ciorne & jurnal anonimizat (strict pe dispozitiv, rezilient la erori) ---------- */
+  function safeRead(key, fallback) {
+    try {
+      if (window.LocalDataStore && typeof LocalDataStore.safeGetItem === 'function') {
+        var r = LocalDataStore.safeGetItem(key);
+        return (r && r.value !== null && r.value !== undefined) ? r.value : fallback;
+      }
+      var v = localStorage.getItem(key);
+      return v !== null ? v : fallback;
+    } catch (e) { return fallback; }
+  }
+  function safeWrite(key, val) {
+    try {
+      if (window.LocalDataStore && typeof LocalDataStore.safeSetItem === 'function') {
+        var res = LocalDataStore.safeSetItem(key, val);
+        if (res && !res.ok && res.messageRo && typeof uiToast === 'function') uiToast(res.messageRo, 'err');
+        return;
+      }
+      localStorage.setItem(key, val);
+    } catch (e) {}
+  }
   function loadDrafts() {
-    try { return JSON.parse(localStorage.getItem(DRAFTS_KEY) || '[]') || []; } catch (e) { return []; }
+    try { return JSON.parse(safeRead(DRAFTS_KEY, '[]') || '[]') || []; } catch (e) { return []; }
   }
   function saveDrafts(arr) {
-    try { localStorage.setItem(DRAFTS_KEY, JSON.stringify((arr || []).slice(0, 30))); } catch (e) {}
+    safeWrite(DRAFTS_KEY, JSON.stringify((arr || []).slice(0, 30)));
   }
   function loadLog() {
-    try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]') || []; } catch (e) { return []; }
+    try { return JSON.parse(safeRead(LOG_KEY, '[]') || '[]') || []; } catch (e) { return []; }
   }
   function saveLog(arr) {
-    try { localStorage.setItem(LOG_KEY, JSON.stringify((arr || []).slice(0, 200))); } catch (e) {}
+    safeWrite(LOG_KEY, JSON.stringify((arr || []).slice(0, 200)));
   }
 
   function savePvDraft(pvObj, totObj, status) {
@@ -42,12 +62,13 @@
       id: id,
       status: status || 'in_lucru',
       updatedAt: new Date().toISOString(),
-      model: clone.model || 'igpf',
+      model: clone.model || '',
+      rutieraAnnex: clone.model === 'rutiera' ? (clone.rutieraAnnex || 'anexa1') : '',
       seriesNr: ((clone.series || '') + ' ' + (clone.number || '')).trim() || 'Fără nr.',
-      personLabel: clone.fullName ? (clone.fullName.slice(0, 24) + (clone.fullName.length > 24 ? '…' : '')) : 'Contravenient necompletat',
+      personLabel: clone.fullName ? (clone.fullName.slice(0, 24) + (clone.fullName.length > 24 ? '…' : '')) : (clone.companyName ? clone.companyName.slice(0, 24) : 'Contravenient necompletat'),
       itemsCount: (clone.items || []).length,
       totalFine: totObj ? (totObj.totalFine || 0) : 0,
-      hasWarning: (clone.items || []).some(function (x) { return x.sanctionType === 'avertisment'; }),
+      hasWarning: (clone.items || []).some(function (x) { return x.mode === 'avertisment' || x.sanctionType === 'avertisment'; }),
       pv: clone
     };
     var idx = drafts.findIndex(function (d) { return d.id === id; });
@@ -68,7 +89,7 @@
       id: 'log-' + Date.now(),
       date: pvObj.date || now.toLocaleDateString('ro-RO'),
       ym: ym,
-      model: pvObj.model || 'igpf',
+      model: pvObj.model || 'neselectat',
       laws: laws.length ? laws.join('; ') : 'PV fără articole',
       itemsCount: (pvObj.items || []).length,
       sanction: hasFine ? 'Amendă' : 'Avertisment',
@@ -91,10 +112,10 @@
 
   /* ---------- 1. Ghid Rapid „Cum folosești Modulul Operativ” ---------- */
   function isGuideHidden() {
-    try { return localStorage.getItem(GUIDE_DISMISSED_KEY) === '1'; } catch (e) { return false; }
+    return safeRead(GUIDE_DISMISSED_KEY, '0') === '1';
   }
   function setGuideHidden(v) {
-    try { localStorage.setItem(GUIDE_DISMISSED_KEY, v ? '1' : '0'); } catch (e) {}
+    safeWrite(GUIDE_DISMISSED_KEY, v ? '1' : '0');
   }
   function renderQuickGuideBanner() {
     if (isGuideHidden()) return '';
@@ -104,13 +125,11 @@
         '<div><b>' + esc(g.step + '. ' + g.title) + '</b><p>' + esc(g.desc) + '</p></div>' +
       '</div>';
     }).join('');
-    return '<div class="op-qg-box" id="op-qg-box">' +
-      '<div class="op-qg-head">' +
-        '<b>📖 Ghid rapid operativ — cum folosești eficient modulul</b>' +
-        '<button type="button" class="mini-btn" id="op-qg-hide">✕ Ascunde ghidul</button>' +
-      '</div>' +
+    return '<details class="op-qg-box" id="op-qg-box">' +
+      '<summary class="op-qg-head"><b>📖 Ghid rapid operativ</b><small>Deschide explicațiile</small></summary>' +
       '<div class="op-qg-grid">' + steps + '</div>' +
-    '</div>';
+      '<div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" class="mini-btn" id="op-qg-hide">Ascunde definitiv acest ajutor</button></div>' +
+    '</details>';
   }
 
   /* ---------- 2. Fișă detaliată articol (Modal intuitiv stil JAC) ---------- */
@@ -126,28 +145,37 @@
     }
     var minL = offense.pointsMin ? Math.round(offense.pointsMin * pvVal) : (offense.minLei || 0);
     var maxL = offense.pointsMax ? Math.round(offense.pointsMax * pvVal) : (offense.maxLei || 0);
-    var halfL = (offense.halfIn15Days && minL > 0) ? Math.round(minL / 2) : 0;
+    var halfDisabled = offense.halfIn15Days === false;
+    var halfL = (!halfDisabled && minL > 0) ? Math.round(minL / 2) : 0;
+    var isAnp48 = /254\/2013/i.test(String(offense.law || ''));
+    var is48h = Number(offense.paymentDeadlineHours) === 48 || /legea\s*(?:nr\.?\s*)?4\/2008/i.test(String(offense.law || '')) || (isAnp48 && !offense.isCrimeAlert);
+    var law48Tag = isAnp48 ? 'L. 254/2013 art. 186!' : 'L. 4/2008!';
 
     var badge = offense.isCrimeAlert
       ? '<span class="op-art-badge crime">⛔ INFRACȚIUNE · SESIZARE PENALĂ</span>'
       : (offense.isGuideNote
         ? '<span class="op-art-badge guide">📖 REGULĂ DE PROCEDURĂ · OG 2/2001</span>'
         : '<span class="op-art-badge contra">⚖️ CONTRAVENȚIE</span>');
+    var extraBadges = '';
+    if (offense.noWarning) extraBadges += ' <span class="op-art-badge crime">⛔ FĂRĂ AVERTISMENT</span>';
+    if (!offense.isCrimeAlert && !offense.isGuideNote && halfDisabled) extraBadges += ' <span class="op-art-badge crime">⛔ FĂRĂ ½ ÎN 15 ZILE</span>';
+    if (!offense.isCrimeAlert && !offense.isGuideNote && is48h) extraBadges += ' <span class="op-art-badge guide">⏱️ TERMEN 48 ORE</span>';
 
     var kpis = '';
     if (!offense.isCrimeAlert && !offense.isGuideNote) {
       kpis = '<div class="op-art-kpis">' +
         '<div class="op-akpi"><span>Cuantum amendă</span><b>' + esc(offense.pointsMin ? (offense.pointsMin + '–' + offense.pointsMax + ' pct. (' + minL + '–' + maxL + ' lei)') : (minL + '–' + maxL + ' lei')) + '</b></div>' +
-        '<div class="op-akpi ok"><span>½ în 15 zile (art. 28)</span><b>' + (halfL ? (halfL + ' lei') : 'Conform legii') + '</b></div>' +
+        '<div class="op-akpi ' + (halfDisabled ? 'warn' : (is48h ? 'warn' : 'ok')) + '"><span>' + (halfDisabled ? 'Plata ½ din minim' : (is48h ? ('½ în 48 de ore (' + law48Tag + ')') : '½ în 15 zile (art. 28)')) + '</span><b>' + (halfDisabled ? '⛔ EXCLUSĂ DE LEGE' : (halfL ? (halfL + ' lei') : 'Conform legii')) + '</b></div>' +
         '<div class="op-akpi warn"><span>Minor 14–18 ani (art. 11)</span><b>' + (minL > 0 ? (Math.round(minL / 2) + '–' + Math.round(maxL / 2) + ' lei') : 'Vezi regula') + '</b></div>' +
         (offense.penalPoints ? '<div class="op-akpi"><span>Puncte penalizare</span><b>' + offense.penalPoints + ' pct.</b></div>' : '') +
+        (offense.noWarning ? '<div class="op-akpi warn"><span>Avertisment</span><b>⛔ INTERZIS (' + esc(offense.noWarningRef || 'lege specială') + ')</b></div>' : '') +
       '</div>';
     }
 
     modal.innerHTML =
       '<div class="modal-card op-art-card">' +
         '<div class="modal-header">' +
-          '<div>' + badge + '<h2 style="margin:6px 0 0;font-size:17px">' + esc(offense.law) + ' · ' + esc(offense.prevArt) + '</h2></div>' +
+          '<div>' + badge + extraBadges + '<h2 style="margin:6px 0 0;font-size:17px">' + esc(offense.law) + ' · ' + esc(offense.prevArt) + '</h2></div>' +
           '<button type="button" class="modal-close" id="op-art-close" aria-label="Închide">✕</button>' +
         '</div>' +
         '<h3 class="op-art-title">' + esc(offense.title) + '</h3>' +
@@ -173,7 +201,7 @@
             ((!offense.isCrimeAlert && !offense.isGuideNote)
               ? '<button type="button" class="mini-btn primary" id="op-art-add">+ Adaugă în PV</button>' +
                 '<button type="button" class="mini-btn" id="op-art-open">📝 Adaugă & Deschide Wizard PV</button>'
-              : (offense.isCrimeAlert ? '<span class="op-crime-note">⛔ NU se întocmește PV contravențional — folosește PV Infracțiune Flagrantă din 📑 Tipizate!</span>' : '')) +
+              : (offense.isCrimeAlert ? '<span class="op-crime-note">⛔ NU se întocmește PV contravențional — folosește modelul orientativ din 📑 Exemple & ciorne / actele unității!</span>' : '')) +
           '</div>' +
           '<a class="mini-btn" href="' + esc(offense.lawUrl) + '" target="_blank" rel="noopener" style="text-decoration:none">📖 Text oficial pe legislatie.just.ro ↗</a>' +
         '</div>' +
@@ -187,7 +215,7 @@
     if (bo) bo.onclick = function () { modal.style.display = 'none'; if (onAddOpen) onAddOpen(offense.id); };
   }
 
-  /* ---------- 3. Sub-fila „📑 Tipizate & Modele (Completate / Albe)” ---------- */
+  /* ---------- 3. Sub-fila „📑 Exemple & ciorne (Completate / Albe)” ---------- */
   function renderTipizateTabHtml() {
     var list = (L().TIPIZATE || []).filter(function (t) {
       if (uiState.tplFilter === 'all') return true;
@@ -196,13 +224,13 @@
     var filterBar =
       '<div class="op-tpl-bar">' +
         '<div class="row wrap-row" style="gap:6px">' +
-          [['all', '📚 Toate tipizatele'], ['pv', '📄 PV Contravenție (pe arme)'], ['anexa', '📋 Acte & Anexe operative']].map(function (f) {
+          [['all', '📚 Toate documentele'], ['pv', '📄 Exemple PV'], ['anexa', '📋 Acte & Anexe orientative']].map(function (f) {
             return '<button type="button" class="mini-btn' + (uiState.tplFilter === f[0] ? ' primary' : '') + '" data-tpl-filt="' + f[0] + '">' + f[1] + '</button>';
           }).join('') +
         '</div>' +
         '<div class="seg" id="op-tpl-mode">' +
-          '<button type="button" class="' + (uiState.tplMode === 'filled' ? 'on' : '') + '" data-tpl-mode="filled">✍️ Exemple completate</button>' +
-          '<button type="button" class="' + (uiState.tplMode === 'blank' ? 'on' : '') + '" data-tpl-mode="blank">⬜ Modele necompletate (Albe)</button>' +
+          '<button type="button" class="' + (uiState.tplMode === 'filled' ? 'on' : '') + '" data-tpl-mode="filled">✍️ Spețe demonstrative</button>' +
+          '<button type="button" class="' + (uiState.tplMode === 'blank' ? 'on' : '') + '" data-tpl-mode="blank">⬜ Ciorne de completare</button>' +
         '</div>' +
       '</div>';
 
@@ -210,21 +238,23 @@
       if (t.kind === 'pv') {
         var sp = t.samplePv || {};
         var isBlank = uiState.tplMode === 'blank';
+        var pvModelMeta = (window.OperativeData && window.OperativeData.PV_MODELS && window.OperativeData.PV_MODELS[t.pvModel]) || {};
+        var pvFormVerified = !!(pvModelMeta.formVerifiedCurrent === true && pvModelMeta.formSourceUrl && pvModelMeta.formVerifiedAt && Number(pvModelMeta.exemplars) > 0);
         return '<article class="op-tpl-card">' +
           '<div class="op-tpl-head">' +
             '<span class="op-tpl-ico">' + t.icon + '</span>' +
             '<div>' +
-              '<span class="op-law-tag">' + (isBlank ? '⬜ MODEL NECOMPLETAT (ALB) · 3 EXEMPLARE' : '✍️ EXEMPLU FICTIV COMPLETAT · 3 EXEMPLARE') + '</span>' +
+              '<span class="op-law-tag">' + (pvFormVerified ? (isBlank ? '⬜ FORMULAR OFICIAL VERIFICAT' : '✍️ EXEMPLU FICTIV') : (isBlank ? '⬜ CIORNĂ DE DATE · FORMULAR OFICIAL NEVERIFICAT' : '✍️ EXEMPLU FICTIV · MODEL NEVERIFICAT')) + '</span>' +
               '<h4>' + esc(t.title) + '</h4>' +
               '<p class="hint" style="margin:3px 0 0">' + esc(t.subtitle) + '</p>' +
             '</div>' +
           '</div>' +
           (!isBlank
             ? '<div class="op-tpl-preview"><b>Exemplu inclus:</b> Seria ' + esc(sp.series) + ' nr. ' + esc(sp.number) + ' · ' + esc(sp.agentUnit) + ' · ' + esc(sp.fullName) + ' · Loc: ' + esc(sp.actPlace) + '</div>'
-            : '<div class="op-tpl-preview">Formular gol cu toate cele 3 exemplare A4, casete CNP, Înștiințare de plată / Dovadă, gata de tipărire sau completare pas cu pas.</div>') +
+            : '<div class="op-tpl-preview">Ciornă pentru introducerea datelor. Nu este formular oficial și nu poate fi tipărit ca PV până la verificarea facsimilului curent.</div>') +
           '<div class="row wrap-row" style="gap:6px">' +
             '<button type="button" class="mini-btn primary" data-load-pv-tpl="' + esc(t.id) + '" data-blank="' + (isBlank ? '1' : '0') + '">' +
-              (isBlank ? '⬜ Deschide model alb (3 exemplare A4)' : '✍️ Încarcă exemplul completat în Wizard PV') +
+              (isBlank ? '⬜ Deschide ciornă în Wizard' : '✍️ Încarcă exemplul fictiv în Wizard PV') +
             '</button>' +
             (!isBlank ? '<button type="button" class="mini-btn" data-load-pv-tpl="' + esc(t.id) + '" data-blank="1">⬜ Vezi varianta albă</button>' : '<button type="button" class="mini-btn" data-load-pv-tpl="' + esc(t.id) + '" data-blank="0">✍️ Vezi exemplul completat</button>') +
           '</div>' +
@@ -236,14 +266,14 @@
         '<div class="op-tpl-head">' +
           '<span class="op-tpl-ico">' + t.icon + '</span>' +
           '<div>' +
-            '<span class="op-law-tag">' + (uiState.tplMode === 'blank' ? '⬜ TIPIZAT ALB · PRINTABIL A4' : '✍️ MODEL COMPLETAT FICTIV · A4') + '</span>' +
+            '<span class="op-law-tag">' + (uiState.tplMode === 'blank' ? '⬜ MODEL ORIENTATIV ALB · A4' : '✍️ MODEL ORIENTATIV COMPLETAT (FICTIV)') + '</span>' +
             '<h4>' + esc(t.title) + '</h4>' +
             '<p class="hint" style="margin:3px 0 0">' + esc(t.subtitle) + '</p>' +
           '</div>' +
         '</div>' +
         '<div class="row wrap-row" style="gap:6px">' +
-          '<button type="button" class="mini-btn primary" data-toggle-anexa="' + esc(t.id) + '">' + (expanded ? '▾ Ascunde previzualizarea' : '👁️ Previzualizează tipizatul') + '</button>' +
-          '<button type="button" class="mini-btn" data-print-anexa="' + esc(t.id) + '">🖨️ Printează A4</button>' +
+          '<button type="button" class="mini-btn primary" data-toggle-anexa="' + esc(t.id) + '">' + (expanded ? '▾ Ascunde previzualizarea' : '👁️ Previzualizează modelul') + '</button>' +
+          '<button type="button" class="mini-btn" data-print-anexa="' + esc(t.id) + '">🖨️ Printează A4 (ciornă)</button>' +
           '<button type="button" class="mini-btn" data-copy-anexa="' + esc(t.id) + '">📋 Copiază textul</button>' +
         '</div>' +
         (expanded ? '<pre class="op-anexa-paper">' + esc(txt) + '</pre>' : '') +

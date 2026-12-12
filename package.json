@@ -5,6 +5,6 @@
   "description": "Calculator de ore de lucru, ture si concedii",
   "scripts": {
     "build": "node build.js",
-    "test": "node checks/formula-regression.test.js && node checks/operative-regression.test.js"
+    "test": "node checks/formula-regression.test.js && node checks/operative-regression.test.js && node checks/operative-autosave.test.js && node checks/offline-precache.test.js && node checks/local-partition.test.js && node checks/guest-import.test.js && node checks/indexeddb-snapshot.test.js && node checks/storage-failure.test.js"
   }
 }

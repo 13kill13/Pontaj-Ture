@@ -2045,10 +2045,11 @@ body.view-tabs .wrap > #sec-operativ.view-active { max-width:1160px; width:100%;
 [data-theme="dark"] .op-offline-pill { color:#5ee8b5; }
 .op-subtabs { margin-bottom:12px; border-radius:14px; }
 .op-pill-cnt { display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 5px; margin-left:4px; border-radius:999px; background:var(--accent); color:#fff; font-size:10.5px; font-weight:800; }
-.op-body { display:grid; gap:12px; }
+.op-body { display:grid; gap:12px; min-width:0; max-width:100%; }
+.op-body > * { min-width:0; max-width:100%; }
 
-.op-search-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 12px; border-radius:14px; background:var(--bg-card); border:1px solid var(--border); }
-.op-search-bar input { flex:1 1 240px; min-height:38px; border:1px solid var(--border); border-radius:10px; background:var(--bg-input); color:var(--text-main); padding:0 12px; font-size:13.5px; }
+.op-search-bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 12px; border-radius:14px; background:var(--bg-card); border:1px solid var(--border); min-width:0; max-width:100%; box-sizing:border-box; }
+.op-search-bar input { flex:1 1 200px; min-width:0; max-width:100%; min-height:38px; border:1px solid var(--border); border-radius:10px; background:var(--bg-input); color:var(--text-main); padding:0 12px; font-size:13.5px; box-sizing:border-box; }
 
 .op-off-list { display:grid; gap:10px; }
 .op-off-card { background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:12px 14px; display:grid; gap:8px; transition:border-color .15s; }
@@ -2140,8 +2141,12 @@ html[data-motion="off"] .op-cam-scanline { animation:none; }
 .op-ho-box ul { margin:0; padding-left:18px; display:grid; gap:4px; }
 
 /* Previzualizare autentică 3 exemplare A4 (foaie albă cu cerneală neagră și în tema întunecată) */
-.pv-preview-wrap { display:grid; gap:16px; }
-.pv-page { background:#ffffff; color:#111111; border:1px solid #888; border-radius:8px; padding:18px 20px; font-family:"Times New Roman", Georgia, serif; font-size:12.5px; line-height:1.42; box-shadow:0 4px 16px rgba(0,0,0,.14); position:relative; overflow-x:auto; }
+.pv-preview-wrap { display:grid; gap:16px; justify-items:center; max-width:100%; overflow:auto; padding:4px 2px 12px; }
+.pv-preview-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0 8px; }
+.pv-preview-toolbar > b { margin-right:auto; }
+.pv-preview-toolbar > span { color:var(--text-muted); font-size:12px; font-variant-numeric:tabular-nums; }
+.pv-preview-wrap .pv-page { width:210mm; min-height:297mm; box-sizing:border-box; zoom:var(--pv-zoom,1); }
+.pv-page { background:#ffffff; color:#111111; border:1px solid #888; border-radius:3px; padding:18px 20px; font-family:"Times New Roman", Georgia, serif; font-size:12.5px; line-height:1.42; box-shadow:0 4px 16px rgba(0,0,0,.14); position:relative; overflow-wrap:anywhere; }
 .pv-watermark { font-family:system-ui, sans-serif; font-size:9.5px; text-align:center; color:#b42318; border:1px dashed #b42318; background:#fff5f5; padding:3px 8px; border-radius:4px; margin-bottom:10px; font-weight:700; }
 .pv-hdr { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; border-bottom:1.5px solid #111; padding-bottom:6px; margin-bottom:8px; font-size:11px; }
 .pv-title-row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:6px 0 8px; }
@@ -2165,6 +2170,7 @@ html[data-motion="off"] .op-cam-scanline { animation:none; }
 .op-proc-steps label:hover { background:var(--bg-stat); }
 
 .op-ver-tools { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
+@media (max-width: 700px) { .pv-preview-toolbar { position:sticky; top:0; z-index:3; background:var(--bg-card); padding:6px; border-radius:10px; } .pv-preview-wrap { justify-items:start; } }
 @media (max-width:900px) { .op-ver-tools { grid-template-columns:1fr; } }
 .op-vtool { background:var(--bg-card); border:1px solid var(--border); border-radius:14px; padding:12px; display:grid; gap:8px; align-content:start; }
 .op-vtool h4 { margin:0; font-size:13.5px; font-weight:800; color:var(--text-main); }
@@ -2253,7 +2259,21 @@ html[data-motion="off"] .op-cam-scanline { animation:none; }
 .op-cat-chip small { font-size:10.5px; opacity:.75; font-weight:800; }
 .op-cat-chip:hover { border-color:var(--accent); transform:translateY(-1px); }
 .op-cat-chip.on { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent); }
-.op-act-sel { min-height:38px; border:1px solid var(--border); border-radius:10px; background:var(--bg-input); color:var(--text-main); padding:0 10px; font-size:12.5px; font-weight:700; max-width:340px; }
+.op-nature-bar { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+.op-nature-pill { display:inline-flex; align-items:center; gap:5px; border:1px solid var(--border); background:var(--bg-stat); color:var(--text-main); border-radius:999px; padding:4px 10px; font-size:11.5px; font-weight:700; cursor:pointer; transition:all .15s; }
+.op-nature-pill small { font-size:10.5px; opacity:.78; font-weight:800; }
+.op-nature-pill:hover { border-color:var(--accent); }
+.op-nature-pill.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+.op-nature-pill.penal.on { background:#b42318; border-color:#b42318; color:#fff; }
+.op-nature-pill.contra.on { background:#147a5a; border-color:#147a5a; color:#fff; }
+.op-nature-pill.proc.on { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
+.op-st-pill.op-pill-warn { background:rgba(217,56,56,.16); color:#b42318; }
+.op-st-pill.op-pill-48h { background:rgba(217,130,24,.18); color:#9a5808; }
+.op-half-pill.op-half-blocked { background:rgba(217,56,56,.15); color:#b42318; }
+[data-theme="dark"] .op-st-pill.op-pill-warn,
+[data-theme="dark"] .op-half-pill.op-half-blocked { color:#ff9e96; }
+[data-theme="dark"] .op-st-pill.op-pill-48h { color:#ffd280; }
+.op-act-sel { min-height:38px; border:1px solid var(--border); border-radius:10px; background:var(--bg-input); color:var(--text-main); padding:0 10px; font-size:12.5px; font-weight:700; min-width:0; max-width:min(340px, 100%); width:100%; box-sizing:border-box; }
 .op-act-banner { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:var(--accent-soft); border:1px solid color-mix(in srgb, var(--accent) 42%, var(--border)); border-radius:13px; padding:10px 13px; }
 .op-act-banner b { font-size:13.5px; color:var(--accent-dk); }
 .op-act-banner p { margin:3px 0 0; font-size:12px; color:var(--text-main); line-height:1.4; }
@@ -2430,3 +2450,164 @@ mark.op-hl { background:#fef08a; color:#111827; padding:0 2px; border-radius:3px
 .pv-chkbox.on { color:#0b2a5b; }
 .pv-signs-4 { grid-template-columns:repeat(4, 1fr); }
 @media (max-width:600px) { .pv-signs-4 { grid-template-columns:repeat(2, 1fr); } }
+
+
+/* Modul Operativ — ierarhie vizuală și reducerea aglomerării */
+.op-context { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:0 0 10px; padding:9px 12px; border:1px solid var(--border); border-radius:12px; background:var(--bg-card); }
+.op-breadcrumb { display:flex; align-items:center; gap:8px; flex-wrap:wrap; color:var(--text-muted); font-size:12px; line-height:1.4; }
+.op-breadcrumb > span:first-child { font-weight:700; color:var(--text-muted); }
+.op-breadcrumb strong { color:var(--text-main); font-weight:800; }
+.op-breadcrumb [aria-current="page"] { color:var(--accent-dk); font-weight:800; }
+.op-crumb-sep { opacity:.5; font-weight:700; }
+.op-context-meta { display:flex; align-items:center; gap:7px; }
+.op-branch-context { display:flex; align-items:end; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:0 0 10px; padding:10px 12px; background:var(--bg-stat); border:1px solid var(--border); border-radius:12px; }
+.op-branch-context label { display:grid; gap:5px; min-width:min(100%,260px); font-size:12px; color:var(--text-muted); }
+.op-branch-context select, .op-guide-filters select { min-height:38px; width:100%; border:1px solid var(--border); border-radius:10px; background:var(--bg-input); color:var(--text-main); padding:0 10px; font-size:13px; font-weight:650; }
+.op-guide-filters { display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin:8px 0 10px; padding:9px 11px; background:var(--bg-stat); border:1px solid var(--border); border-radius:11px; }
+.op-guide-filters label { font-size:12px; font-weight:750; color:var(--text-muted); }
+.op-guide-filters select { flex:1 1 240px; max-width:440px; }
+.op-guide-intro { margin-bottom:8px; }
+.op-subtabs { position:relative; }
+.op-subtabs .cs-tab.on { box-shadow:inset 0 -3px 0 var(--accent); font-weight:850; }
+.op-guide-card { margin:0; }
+.op-guide-card summary { min-height:46px; padding:10px 12px; cursor:pointer; }
+.op-guide-card[open] { border-color:color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.op-guide-card:not([open]) > :not(summary) { display:none; }
+@media (max-width:600px) {
+  .op-context { align-items:flex-start; }
+  .op-context-meta { width:100%; justify-content:flex-start; }
+  .op-guide-filters { align-items:stretch; }
+  .op-guide-filters select { max-width:none; }
+}
+
+.op-qg-box > .op-qg-head { cursor:pointer; list-style:none; }
+.op-qg-box > .op-qg-head::-webkit-details-marker { display:none; }
+.op-qg-box > .op-qg-head small { color:var(--text-muted); font-size:11px; font-weight:650; }
+
+.op-guide-status { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:4px 0 8px; color:var(--text-muted); font-size:11px; }
+.op-guide-status > span { display:inline-flex; align-items:center; padding:3px 8px; border:1px solid var(--border); border-radius:999px; background:var(--bg-stat); font-weight:750; }
+.op-guide-status small { font-size:10px; opacity:.85; }
+
+/* PV — ghid procedural contextual (OG 2/2001 / norme speciale) */
+.pv-procedure-guide{margin-top:14px;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--bg-card,var(--bg-input));display:grid;gap:10px}
+.pv-procedure-guide>h4{margin:0;font-size:14px}
+.pv-procedure-guide>.hint{margin:0;font-size:12px}
+.pv-guide-item{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-main,transparent)}
+.pv-guide-item>b{display:block;margin-bottom:5px}
+.pv-guide-item p{margin:5px 0;font-size:12px;line-height:1.5}
+.pv-guide-select{display:grid;gap:5px;margin:8px 0;font-size:12px;font-weight:700}
+.pv-guide-select input,.pv-guide-select select{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg-input);color:var(--text-main)}
+.pv-guide-foot{padding:10px 12px;border-left:3px solid var(--warning,#d97706);background:var(--bg-input);font-size:12px;line-height:1.5}
+@media(max-width:600px){.pv-procedure-guide{padding:10px}.pv-guide-item{padding:9px}.pv-guide-select input,.pv-guide-select select{font-size:16px}}
+
+/* Proceduri operaționale cap-coadă — etape, roluri și verificare de închidere */
+.op-field-procedure-list{display:grid;gap:10px}
+.op-field-procedure-card{padding:0;overflow:hidden}
+.op-field-procedure-card>summary{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px 14px;cursor:pointer;list-style:none}
+.op-field-procedure-card>summary::-webkit-details-marker{display:none}
+.op-field-procedure-card>summary b{font-size:13.5px;line-height:1.4}
+.op-field-procedure-card>summary small{max-width:38%;text-align:right;color:var(--text-muted);font-size:10px;line-height:1.35}
+.op-field-procedure-card[open]{border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+.op-field-procedure-card>.op-guide-sum,.op-field-procedure-card>.op-guide-status,.op-field-procedure-card>.op-field-meta,.op-field-procedure-card>.op-field-stages,.op-field-procedure-card>.op-field-close,.op-field-procedure-card>.op-alert,.op-field-procedure-card>p.hint,.op-field-procedure-card>.row{margin-left:13px;margin-right:13px}
+.op-field-meta{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-stat);font-size:12px;line-height:1.5;color:var(--text-main)}
+.op-field-stages{display:grid;gap:8px;margin-top:10px;margin-bottom:10px}
+.op-field-stage{padding:11px 12px;border:1px solid var(--border);border-radius:11px;background:var(--bg-main,transparent)}
+.op-field-stage h5{margin:0 0 6px;font-size:13px;color:var(--text-main)}
+.op-field-stage p{margin:5px 0;font-size:11.8px;line-height:1.5;color:var(--text-muted)}
+.op-field-stage ol{margin:7px 0;padding-left:19px;display:grid;gap:6px;font-size:12.2px;line-height:1.5;color:var(--text-main)}
+.op-field-stage-objective{font-size:12px!important;color:var(--text-main)!important}
+.op-field-close{margin-top:10px;margin-bottom:12px;padding:11px 12px;border:1px solid var(--border);border-radius:11px}
+.op-field-close ul{margin:7px 0 0;padding-left:18px;display:grid;gap:5px;font-size:12px;line-height:1.45}
+@media(max-width:600px){.op-field-procedure-card>summary{display:grid}.op-field-procedure-card>summary small{max-width:none;text-align:left}.op-field-stage{padding:10px}}
+
+/* Modul Operativ — finisare vizuală, autosalvare, anexe Silvic/Rutieră & accesibilitate */
+.op-alert.danger { background:rgba(217,56,56,.12); border-color:rgba(217,56,56,.48); color:#a82020; }
+.op-alert.danger p { margin:5px 0 0; }
+.op-alert.danger a { color:inherit; font-weight:800; text-decoration:underline; }
+[data-theme="dark"] .op-alert.danger { background:rgba(248,113,113,.14); border-color:rgba(248,113,113,.45); color:#fecaca; }
+
+.op-autosave-pill { margin-left:auto; display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; background:color-mix(in srgb, #1D9E75 11%, var(--bg-stat)); border:1px solid color-mix(in srgb, #1D9E75 36%, var(--border)); color:#147a5a; font-size:11px; font-weight:750; white-space:nowrap; }
+[data-theme="dark"] .op-autosave-pill { color:#6ee7b7; }
+@media (max-width:760px) { .op-autosave-pill { margin-left:0; } }
+
+.op-silvic-tabs { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:9px 12px; border-radius:12px; background:color-mix(in srgb, #16a34a 8%, var(--bg-stat)); border:1px solid color-mix(in srgb, #16a34a 34%, var(--border)); }
+.op-silvic-tabs .seg { flex-wrap:wrap; }
+
+.op-silv-item-row { display:grid; grid-template-columns:minmax(180px, 1.8fr) 74px 68px 92px minmax(190px, 1.3fr) auto; gap:6px; align-items:center; padding:7px 8px; border-radius:10px; background:var(--bg-card); border:1px solid var(--border); margin-top:6px; }
+.op-silv-item-row input, .op-silv-item-row select { min-height:36px; border:1px solid var(--border); border-radius:8px; background:var(--bg-input); color:var(--text-main); padding:4px 8px; font-size:12.5px; width:100%; }
+.op-req-select { border-color:#d97706 !important; background:color-mix(in srgb, #f59e0b 10%, var(--bg-input)) !important; font-weight:700; }
+[data-theme="dark"] .op-req-select { border-color:#fbbf24 !important; }
+@media (max-width:840px) {
+  .op-silv-item-row { grid-template-columns:1fr 1fr 1fr; }
+  .op-silv-item-row input:first-child { grid-column:1 / -1; }
+  .op-silv-item-row select { grid-column:1 / span 2; }
+}
+@media (max-width:520px) {
+  .op-silv-item-row { grid-template-columns:1fr 1fr; }
+  .op-silv-item-row select { grid-column:1 / -1; }
+}
+
+.op-field-related-links { padding:8px 10px; border-radius:10px; background:color-mix(in srgb, var(--accent) 6%, var(--bg-stat)); border:1px dashed color-mix(in srgb, var(--accent) 32%, var(--border)); }
+.op-field-procedure-card > .row:last-child { margin-bottom:13px; }
+
+.op-p5-toolbar button:disabled { opacity:.52; cursor:not-allowed; filter:grayscale(.35); }
+.op-section :is(button, a, input, select, textarea, summary):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.op-wiz-card { box-shadow:var(--shadow-sm); }
+.op-context { box-shadow:var(--shadow-sm); }
+@media (max-width:768px) {
+  .op-wiz-card { padding:13px; gap:10px; }
+  .op-wiz-steps { padding:7px 8px; gap:5px; }
+  .op-step-btn { padding:6px 9px; font-size:11.5px; }
+  .op-p5-toolbar { gap:6px; }
+}
+
+/* Round 2: Validare PV stratificată, Proceduri interactive cap-coadă & Hub Verificări redesenat */
+.op-val-group { padding:10px 13px; border-radius:12px; font-size:12.5px; line-height:1.48; border:1px solid var(--border); display:grid; gap:6px; }
+.op-val-group b { font-size:12.8px; line-height:1.35; }
+.op-val-group ul { margin:0; padding-left:18px; display:grid; gap:4px; }
+.op-val-group.nullity { background:rgba(217,56,56,.11); border-color:rgba(217,56,56,.46); border-left:4px solid #dc2626; color:#991b1b; }
+.op-val-group.form { background:rgba(217,119,6,.11); border-color:rgba(217,119,6,.44); border-left:4px solid #d97706; color:#92400e; }
+.op-val-group.advisory { background:rgba(37,99,235,.09); border-color:rgba(37,99,235,.36); border-left:4px solid #2563eb; color:#1e40af; }
+[data-theme="dark"] .op-val-group.nullity { background:rgba(248,113,113,.13); color:#fecaca; border-left-color:#f87171; }
+[data-theme="dark"] .op-val-group.form { background:rgba(251,191,36,.12); color:#fde68a; border-left-color:#fbbf24; }
+[data-theme="dark"] .op-val-group.advisory { background:rgba(96,165,250,.12); color:#bfdbfe; border-left-color:#60a5fa; }
+
+.op-field-procedure-card > .op-chk-prog { margin:0 13px 8px; }
+.op-field-stage { transition:border-color .15s, background .15s; }
+.op-field-stage.is-done { border-color:color-mix(in srgb, #1D9E75 45%, var(--border)); background:color-mix(in srgb, #1D9E75 5%, var(--bg-main, transparent)); }
+.op-field-stage-head { margin-bottom:6px; }
+.op-stage-chk { display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:13.2px; font-weight:800; color:var(--text-main); line-height:1.38; }
+.op-stage-chk input[type="checkbox"] { width:17px; height:17px; margin:2px 0 0; accent-color:#1D9E75; flex:none; cursor:pointer; }
+.op-field-stage.is-done .op-stage-chk span { text-decoration:line-through; opacity:.72; }
+.op-stage-docs { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:7px 0; font-size:11.6px; color:var(--text-main); }
+.op-doc-pill { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; background:var(--bg-stat); border:1px solid var(--border); font-size:11px; font-weight:700; color:var(--text-main); }
+.op-stage-alt { margin:7px 0; padding:8px 10px; border-radius:9px; background:color-mix(in srgb, #d97706 9%, var(--bg-stat)); border:1px solid color-mix(in srgb, #d97706 32%, var(--border)); border-left:3px solid #d97706; font-size:11.8px; line-height:1.45; color:var(--text-main); }
+
+/* Hub Verificări — categorii clare, etichete Sursă publică vs Date sumare & Favorite */
+.op-verify-offline, .op-verify-online { display:grid; gap:10px; }
+.op-verify-online { margin-top:14px; }
+.op-vtool.full { grid-column:1 / -1; }
+.op-ver-cat { text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:inherit; color:var(--text-main); margin-top:12px; display:grid; gap:8px; }
+.op-ver-cat-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:5px; }
+.op-ver-cat-head h4 { margin:0; font-size:14.5px; font-weight:850; color:var(--text-main); }
+.op-ver-cat-head small { font-size:11.5px; font-weight:700; color:var(--text-muted); }
+.op-ver-cat-desc { margin:0; font-size:12.2px; color:var(--text-muted); line-height:1.45; }
+.op-ver-cat-about { padding:9px 12px; border-radius:11px; background:color-mix(in srgb, var(--accent) 8%, var(--bg-stat)); border:1px solid color-mix(in srgb, var(--accent) 34%, var(--border)); font-size:12.3px; line-height:1.45; color:var(--text-main); margin-top:4px; }
+.op-ver-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:10px; }
+@media (max-width:600px) { .op-ver-grid { grid-template-columns:1fr; } }
+.op-ver-card-wrap { position:relative; display:flex; align-items:stretch; }
+.op-ver-card-wrap .op-ver-card { flex:1; padding-right:40px; min-width:0; }
+.op-ver-body { display:grid; gap:4px; min-width:0; }
+.op-ver-body b { font-size:13.2px; line-height:1.3; margin:0; color:var(--text-main); overflow-wrap:anywhere; }
+.op-ver-body small { font-size:11.8px; line-height:1.42; color:var(--text-muted); overflow-wrap:anywhere; }
+.op-ver-meta { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:1px 0; }
+.op-ver-inst { font-size:10.5px; font-weight:750; color:var(--text-muted); background:var(--bg-stat); border:1px solid var(--border); padding:1px 7px; border-radius:999px; }
+.op-ver-badge { display:inline-flex; align-items:center; padding:1px 7px; border-radius:999px; font-size:10.3px; font-weight:800; line-height:1.35; }
+.op-ver-badge.public { background:color-mix(in srgb, #1D9E75 15%, var(--bg-stat)); color:#136b4f; border:1px solid color-mix(in srgb, #1D9E75 35%, var(--border)); }
+.op-ver-badge.summary { background:rgba(217,119,6,.13); color:#92400e; border:1px solid rgba(217,119,6,.38); }
+[data-theme="dark"] .op-ver-badge.public { color:#6ee7b7; }
+[data-theme="dark"] .op-ver-badge.summary { color:#fcd34d; }
+.op-ver-fav-btn { position:absolute; top:8px; right:8px; width:28px; height:28px; border-radius:8px; border:1px solid var(--border); background:var(--bg-stat); color:var(--text-muted); font-size:14px; line-height:1; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:all .15s; z-index:2; }
+.op-ver-fav-btn:hover { border-color:var(--accent); color:var(--accent-dk); }
+.op-ver-fav-btn.on { background:rgba(234,179,8,.18); border-color:#ca8a04; color:#ca8a04; }
+[data-theme="dark"] .op-ver-fav-btn.on { color:#facc15; border-color:#facc15; }

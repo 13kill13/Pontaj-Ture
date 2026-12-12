@@ -451,6 +451,8 @@ const LEAVE_TYPES = [
 
 // ---------- State ----------
 const STORAGE_KEY = 'ore-ture-state-v1';
+var currentUser = null;
+var _storageWarnedAt = 0;
 let state = loadState();
 let liveStateSig = null;   // ultima stare salvată văzută de sincronizarea automată
 let localCloudDirty = !!(state && state.pendingSync); // păstrează modificările offline peste reîncărcări
@@ -535,15 +537,54 @@ function backToAppFromOvertimeDetail() {
   else window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function currentLocalScope() {
+  if (typeof LocalDataStore !== 'undefined') {
+    if (typeof currentUser !== 'undefined' && currentUser && currentUser.id && !currentUser._p) {
+      return LocalDataStore.scopeForUser(currentUser.id);
+    }
+    return LocalDataStore.getActiveScope();
+  }
+  return 'guest';
+}
+function handleLocalStorageResult(res) {
+  if (!res || res.ok) return;
+  const now = Date.now();
+  if (now - _storageWarnedAt > 15000) {
+    _storageWarnedAt = now;
+    if (typeof uiToast === 'function') {
+      uiToast(res.messageRo || 'Nu am putut salva în stocarea browserului — datele rămân în memorie.', 'err');
+    }
+  }
+}
+
 function loadState() {
   let s = null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) s = JSON.parse(raw);
+    if (typeof LocalDataStore !== 'undefined') {
+      const loaded = LocalDataStore.loadPartitionedState(currentLocalScope());
+      if (loaded && loaded.state) s = loaded.state;
+    } else {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) s = JSON.parse(raw);
+    }
   } catch (e) { /* ignore corrupt storage */ }
   if (!s || !Array.isArray(s.calendars) || !s.calendars.length) {
     const first = makeCalendar('Calendarul meu');
-    return { calendars:[first], activeId:first.id, theme:'light', holidaysData:defaultHolidayState() };
+    const fresh = { calendars:[first], activeId:first.id, theme:'light', holidaysData:defaultHolidayState() };
+    // Încercare asincronă de recuperare din IndexedDB snapshot dacă localStorage a fost curățat
+    if (typeof LocalDataStore !== 'undefined' && typeof LocalDataStore.recoverStateFromIdb === 'function') {
+      LocalDataStore.recoverStateFromIdb(currentLocalScope()).then(res => {
+        if (res && res.recovered && res.state && Array.isArray(res.state.calendars) && res.state.calendars.length) {
+          res.state.calendars.forEach(normalizeCalendar);
+          if (!res.state.holidaysData || !res.state.holidaysData.days) res.state.holidaysData = defaultHolidayState();
+          state = res.state;
+          liveStateSig = JSON.stringify(state);
+          if (typeof render === 'function') render();
+          if (typeof uiToast === 'function') uiToast('✓ Datele locale au fost recuperate automat din copia de rezervă IndexedDB.', 'ok');
+        }
+      }).catch(() => {});
+    }
+    return fresh;
   }
   s.calendars.forEach(normalizeCalendar);
   if (!s.holidaysData || !s.holidaysData.days) s.holidaysData = defaultHolidayState();
@@ -662,7 +703,12 @@ function saveState() {
     state.pendingSync = true;
   }
   const raw = JSON.stringify(state);
-  localStorage.setItem(STORAGE_KEY, raw);
+  if (typeof LocalDataStore !== 'undefined') {
+    const res = LocalDataStore.savePartitionedState(currentLocalScope(), raw);
+    handleLocalStorageResult(res);
+  } else {
+    try { localStorage.setItem(STORAGE_KEY, raw); } catch (e) {}
+  }
   liveStateSig = raw;   // scrierile locale nu trebuie reconstruite ca „străine” la focus
   if (!suppressCloudPush && typeof scheduleCloudPush === 'function') scheduleCloudPush();
 }
@@ -671,7 +717,12 @@ function saveStateLocalOnly() {
   suppressCloudPush = true;
   try {
     const raw = JSON.stringify(state);
-    localStorage.setItem(STORAGE_KEY, raw);
+    if (typeof LocalDataStore !== 'undefined') {
+      const res = LocalDataStore.savePartitionedState(currentLocalScope(), raw);
+      handleLocalStorageResult(res);
+    } else {
+      try { localStorage.setItem(STORAGE_KEY, raw); } catch (e) {}
+    }
     liveStateSig = raw;
   } finally { suppressCloudPush = prev; }
 }
@@ -2773,7 +2824,6 @@ const supabaseClient = (typeof supabase !== 'undefined' && typeof supabase.creat
   ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
   : null;
 
-let currentUser = null;
 let cloudTimer = null;
 let cloudPending = !!(state && state.pendingSync);
 let cloudRetryTimer = null;
@@ -3166,15 +3216,29 @@ function setAccountStatus(text, kind) {
 async function doAccountLogout() {
   if (cloudRealtimeChannel && supabaseClient) { try { await supabaseClient.removeChannel(cloudRealtimeChannel); } catch (e) {} cloudRealtimeChannel = null; }
   clearInterval(cloudPollTimer); cloudPollTimer = null;
+  // Salvează starea curentă în partiția contului înainte de deconectare
+  if (typeof LocalDataStore !== 'undefined' && currentUser && currentUser.id) {
+    LocalDataStore.savePartitionedState(LocalDataStore.scopeForUser(currentUser.id), state);
+  }
   localCloudDirty = false;
   lastCloudUpdatedAt = null;
   clearCloudPending();
   if (supabaseClient) await supabaseClient.auth.signOut();
   currentUser = null;
+  if (typeof LocalDataStore !== 'undefined') {
+    const guestState = LocalDataStore.switchPartitionOnLogout();
+    if (guestState && Array.isArray(guestState.calendars) && guestState.calendars.length) {
+      guestState.calendars.forEach(normalizeCalendar);
+      if (!guestState.holidaysData || !guestState.holidaysData.days) guestState.holidaysData = defaultHolidayState();
+      state = guestState;
+      liveStateSig = JSON.stringify(state);
+      if (typeof render === 'function') render();
+    }
+  }
   renderAccountButton();
   updateAccountExtras();
   hideAccountRecovery();
-  setAccountStatus('✓ Deconectat. Datele rămân salvate pe acest dispozitiv.', 'ok');
+  setAccountStatus('✓ Deconectat. Datele contului și datele Guest rămân separate local.', 'ok');
 }
 function updateAccountExtras() {}
 function showAccountRecovery() {}

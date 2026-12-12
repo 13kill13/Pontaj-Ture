@@ -106,6 +106,16 @@
 
   var CAL_VIEWS = { program: 1, ture: 1, sdsl: 1, salariu: 1, zile: 1 };
 
+  function captureHistoryPosition(viewOverride, includeOperativeState) {
+    try {
+      var old = history.state && typeof history.state === 'object' ? history.state : {};
+      var view = old.ptView || viewOverride || activeView;
+      var patch = { ptView: view, scrollY: window.pageYOffset || 0 };
+      if (includeOperativeState !== false && view === 'operativ' && window.OperativeModule && OperativeModule.getHistoryState) patch.opState = OperativeModule.getHistoryState();
+      history.replaceState(Object.assign({}, old, patch), '', location.pathname + location.search + location.hash);
+    } catch (e) {}
+  }
+
   function setView(viewId, opts) {
     opts = opts || {};
     var panels = document.querySelectorAll('.wrap > [data-view]');
@@ -136,6 +146,9 @@
             var nextUrl = location.pathname + location.search + nextHash;
             var hState = { ptView: viewId, opSubtab: opts.opSubtab || (viewId === 'operativ' && window.OperativeModule && OperativeModule.getSubtab ? OperativeModule.getSubtab() : null) };
             if (!opts.fromPop && !opts.init && prevView !== viewId) {
+              captureHistoryPosition(prevView, true);
+              hState.scrollY = 0;
+              if (viewId === 'operativ' && window.OperativeModule && OperativeModule.getHistoryState) hState.opState = OperativeModule.getHistoryState();
               history.pushState(hState, '', nextUrl);
             } else {
               history.replaceState(hState, '', nextUrl);
@@ -154,7 +167,9 @@
   window.getAppView = function () { return activeView; };
   window.pushAppHistory = function (extra) {
     try {
-      var st = Object.assign({ ptView: activeView }, extra || {});
+      captureHistoryPosition(activeView, false);
+      var st = Object.assign({ ptView: activeView, scrollY: window.pageYOffset || 0 }, extra || {});
+      if (activeView === 'operativ' && window.OperativeModule && OperativeModule.getHistoryState && !st.opState) st.opState = OperativeModule.getHistoryState();
       history.pushState(st, '', location.pathname + location.search + location.hash);
     } catch (e) {}
   };
@@ -176,10 +191,14 @@
       if (hv && hv.dataset.view) targetView = hv.dataset.view;
     }
     if (!targetView) targetView = 'calendar';
-    setView(targetView, { fromPop: true, skipHash: true });
-    if (targetView === 'operativ' && st && st.opSubtab && window.OperativeModule && OperativeModule.setSubtab) {
-      OperativeModule.setSubtab(st.opSubtab, true);
+    setView(targetView, { fromPop: true, skipHash: true, skipScroll: true });
+    if (targetView === 'operativ' && st && window.OperativeModule) {
+      if (OperativeModule.restoreHistoryState && (st.opState || st.opSubtab)) OperativeModule.restoreHistoryState(st);
+      else if (st.opSubtab && OperativeModule.setSubtab) OperativeModule.setSubtab(st.opSubtab, true);
     }
+    window.requestAnimationFrame(function () {
+      window.scrollTo({ top: Math.max(0, Number(st && st.scrollY) || 0), behavior: 'auto' });
+    });
   });
 
   function goTo(id, openIds) {
