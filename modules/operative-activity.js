@@ -145,29 +145,37 @@
     }
     var minL = offense.pointsMin ? Math.round(offense.pointsMin * pvVal) : (offense.minLei || 0);
     var maxL = offense.pointsMax ? Math.round(offense.pointsMax * pvVal) : (offense.maxLei || 0);
-    var halfL = (offense.halfIn15Days && minL > 0) ? Math.round(minL / 2) : 0;
-    var is48h = Number(offense.paymentDeadlineHours) === 48 || /legea\s*(?:nr\.?\s*)?4\/2008/i.test(String(offense.law || ''));
+    var halfDisabled = offense.halfIn15Days === false;
+    var halfL = (!halfDisabled && minL > 0) ? Math.round(minL / 2) : 0;
+    var isAnp48 = /254\/2013/i.test(String(offense.law || ''));
+    var is48h = Number(offense.paymentDeadlineHours) === 48 || /legea\s*(?:nr\.?\s*)?4\/2008/i.test(String(offense.law || '')) || (isAnp48 && !offense.isCrimeAlert);
+    var law48Tag = isAnp48 ? 'L. 254/2013 art. 186!' : 'L. 4/2008!';
 
     var badge = offense.isCrimeAlert
       ? '<span class="op-art-badge crime">⛔ INFRACȚIUNE · SESIZARE PENALĂ</span>'
       : (offense.isGuideNote
         ? '<span class="op-art-badge guide">📖 REGULĂ DE PROCEDURĂ · OG 2/2001</span>'
         : '<span class="op-art-badge contra">⚖️ CONTRAVENȚIE</span>');
+    var extraBadges = '';
+    if (offense.noWarning) extraBadges += ' <span class="op-art-badge crime">⛔ FĂRĂ AVERTISMENT</span>';
+    if (!offense.isCrimeAlert && !offense.isGuideNote && halfDisabled) extraBadges += ' <span class="op-art-badge crime">⛔ FĂRĂ ½ ÎN 15 ZILE</span>';
+    if (!offense.isCrimeAlert && !offense.isGuideNote && is48h) extraBadges += ' <span class="op-art-badge guide">⏱️ TERMEN 48 ORE</span>';
 
     var kpis = '';
     if (!offense.isCrimeAlert && !offense.isGuideNote) {
       kpis = '<div class="op-art-kpis">' +
         '<div class="op-akpi"><span>Cuantum amendă</span><b>' + esc(offense.pointsMin ? (offense.pointsMin + '–' + offense.pointsMax + ' pct. (' + minL + '–' + maxL + ' lei)') : (minL + '–' + maxL + ' lei')) + '</b></div>' +
-        '<div class="op-akpi ' + (is48h ? 'warn' : 'ok') + '"><span>' + (is48h ? '½ în 48 de ore (L. 4/2008!)' : '½ în 15 zile (art. 28)') + '</span><b>' + (halfL ? (halfL + ' lei') : 'Conform legii') + '</b></div>' +
+        '<div class="op-akpi ' + (halfDisabled ? 'warn' : (is48h ? 'warn' : 'ok')) + '"><span>' + (halfDisabled ? 'Plata ½ din minim' : (is48h ? ('½ în 48 de ore (' + law48Tag + ')') : '½ în 15 zile (art. 28)')) + '</span><b>' + (halfDisabled ? '⛔ EXCLUSĂ DE LEGE' : (halfL ? (halfL + ' lei') : 'Conform legii')) + '</b></div>' +
         '<div class="op-akpi warn"><span>Minor 14–18 ani (art. 11)</span><b>' + (minL > 0 ? (Math.round(minL / 2) + '–' + Math.round(maxL / 2) + ' lei') : 'Vezi regula') + '</b></div>' +
         (offense.penalPoints ? '<div class="op-akpi"><span>Puncte penalizare</span><b>' + offense.penalPoints + ' pct.</b></div>' : '') +
+        (offense.noWarning ? '<div class="op-akpi warn"><span>Avertisment</span><b>⛔ INTERZIS (' + esc(offense.noWarningRef || 'lege specială') + ')</b></div>' : '') +
       '</div>';
     }
 
     modal.innerHTML =
       '<div class="modal-card op-art-card">' +
         '<div class="modal-header">' +
-          '<div>' + badge + '<h2 style="margin:6px 0 0;font-size:17px">' + esc(offense.law) + ' · ' + esc(offense.prevArt) + '</h2></div>' +
+          '<div>' + badge + extraBadges + '<h2 style="margin:6px 0 0;font-size:17px">' + esc(offense.law) + ' · ' + esc(offense.prevArt) + '</h2></div>' +
           '<button type="button" class="modal-close" id="op-art-close" aria-label="Închide">✕</button>' +
         '</div>' +
         '<h3 class="op-art-title">' + esc(offense.title) + '</h3>' +

@@ -357,4 +357,74 @@ assert.ok(pvUiSource.includes('data-procedure-act') && pvUiSource.includes('data
 assert.ok(pvUiSource.includes('data-ver-fav') && pvUiSource.includes('data-ver-fav-only') && pvUiSource.includes('op-ver-badge'), 'Verifier hub must expose favorites and public/summary access badges');
 assert.ok(activityUiSource.includes("x.mode === 'avertisment'") && activityUiSource.includes('48 de ore') && !activityUiSource.includes("|| 'igpf'"), 'operative-activity.js must fix hasWarning mode check, 48h modal, and remove silent igpf fallback');
 
-console.log('✓ operative-regression.test.js: suite trecute (CNP, MRZ, OCR, VIN, 7 Modele PV + Silvic Anexe 1-3 + Rutieră Anexe 1-2 + IGJR 48h + Validare stratificată, ' + Guides.CHAPTERS.length + ' Ghiduri, ' + Guides.FIELD_PROCEDURES.length + ' Proceduri cap-coadă / ' + Guides.FIELD_PROCEDURES.reduce(function (n, p) { return n + p.stages.length; }, 0) + ' etape, ' + Guides.CHECKLISTS.length + ' Checklist-uri, ' + Guides.QUIZ.length + ' Quiz, ' + Data.VERIFIERS.length + ' Verificări + SUMAL 2.0).');
+// 15. Audit Round 3 (Dec 2026): Conformitate legislativă integrală pe toate armele (incl. ANP), sancțiuni contravenționale + penale, OUG 7/2026, OUG 17/2026, L. 226/2023, L. 26/2024, L. 92/2025, L. 145/2019
+assert.ok(Data.PV_MODELS.anp && Data.PV_MODELS.anp.formVerifiedCurrent === false && Data.PV_MODELS.anp.specialPaymentDeadlineHours === 48, 'PV_MODELS.anp must exist with 48h special payment deadline and formVerifiedCurrent: false');
+assert.ok(Object.keys(Data.PV_MODELS).length >= 8, 'At least 8 PV models across all arms (incl. ANP)');
+
+const allMergedOffs = Data.OFFENSES.concat(Laws.EXTRA_OFFENSES);
+const seenOffIds = {};
+allMergedOffs.forEach(function (o) {
+  assert.ok(!seenOffIds[o.id], 'Duplicate offense ID detected across OperativeData & OperativeLaws: ' + o.id);
+  seenOffIds[o.id] = true;
+  assert.ok(o.lawUrl && /^https:\/\/legislatie\.just\.ro\//.test(o.lawUrl), 'Every offense must link directly to legislatie.just.ro: ' + o.id);
+});
+// Verify every sample template references existing offense IDs
+Laws.TIPIZATE.forEach(function (t) {
+  if (t.samplePv && Array.isArray(t.samplePv.offenseIds)) {
+    t.samplePv.offenseIds.forEach(function (oid) {
+      assert.ok(seenOffIds[oid], 'Sample template ' + t.id + ' references missing offenseId: ' + oid);
+    });
+  }
+});
+assert.ok(Laws.TIPIZATE.some(function (t) { return t.id === 'tpl-pv-anp' && t.pvModel === 'anp'; }), 'ANP PV sample template must exist');
+
+// Verify OUG 7/2026 (noWarning on suspension offenses) + Legea 226/2023 + 5 road criminal offenses
+['rut-viteza-peste-50', 'rut-alcool-contraventie', 'rut-rosu', 'rut-prioritate', 'rut-depasire-neregulamentara'].forEach(function (id) {
+  const o = allMergedOffs.find(function (x) { return x.id === id; });
+  assert.ok(o && o.noWarning === true && o.noWarningRef, 'OUG 7/2026 noWarning must be enforced on suspension offense: ' + id);
+});
+['rut-rovinieta-l226', 'rut-penal-neinmatriculat', 'rut-penal-fara-permis', 'rut-penal-alcool-droguri', 'rut-penal-refuz-probe', 'rut-penal-parasire-accident'].forEach(function (id) {
+  assert.ok(seenOffIds[id], 'Required road legislation card missing: ' + id);
+});
+assert.ok(!Laws.ACTS.some(function (a) { return a.id === 'og15'; }) && Laws.ACTS.some(function (a) { return a.id === 'l226'; }), 'Abrogated OG 15/2002 must be replaced by Legea 226/2023');
+
+// Verify OUG 17/2026 (ISU) + Legea 481/2004 + CP 260
+const isuNoAuth = allMergedOffs.find(function (x) { return x.id === 'isu-fara-autorizatie'; });
+const isuGraveVi = allMergedOffs.find(function (x) { return x.id === 'isu-incalcari-grave-vi'; });
+assert.ok(isuNoAuth && isuNoAuth.halfIn15Days === false && isuNoAuth.noWarning === true, 'OUG 17/2026: isu-fara-autorizatie must forbid half-payment and warning');
+assert.ok(isuGraveVi && isuGraveVi.minLei === 30000 && isuGraveVi.maxLei === 100000 && isuGraveVi.halfIn15Days === false && isuGraveVi.noWarning === true, 'OUG 17/2026: isu-incalcari-grave-vi (30k-100k) must forbid half-payment and warning');
+assert.ok(seenOffIds['isu-protectie-civila-l481'] && seenOffIds['isu-penal-rupere-sigiliu'], 'ISU must include Legea 481/2004 and CP art. 260');
+
+// Verify ANP (Legea 254/2013 art. 185/186 48h + Legea 145/2019 + CP 285/286), IGPF, OP (Legea 26/2024 & L. 333/2003), IGJR (Legea 60/1991 & L. 4/2008 art. 31), Speciale (L. 92/2025, L. 138/2022, L. 194/2011, OUG 92/2021)
+const anp186 = allMergedOffs.find(function (x) { return x.id === 'anp-contraventie-art186'; });
+assert.ok(anp186 && anp186.minLei === 100 && anp186.maxLei === 500 && anp186.paymentDeadlineHours === 48 && anp186.defaultModel === 'anp', 'ANP art. 186 contravention (100-500 lei, 48h) must exist');
+[
+  'anp-obiecte-interzise', 'anp-penal-evadare', 'anp-penal-inlesnire-evadare',
+  'igpf-refuz-control-frontiera', 'igpf-transportator-straini', 'igpf-trafic-migranti-alert', 'igpf-contrabanda-alert',
+  'op-paza-l333', 'op-opp-l26-alert',
+  'igjr-penal-interdictie-stadion', 'igjr-adunare-nedeclarata', 'igjr-adunare-participare',
+  'l205-animale-contr', 'l205-animale-penal', 'l194-etnobotanice-penal', 'oug92-incendiere-penal'
+].forEach(function (id) {
+  assert.ok(seenOffIds[id], 'Round 3 required sanction/crime card missing: ' + id);
+});
+const specDrone = allMergedOffs.find(function (x) { return x.id === 'spec-drone'; });
+assert.ok(specDrone && !/223956/.test(specDrone.lawUrl), 'spec-drone must not point to Legea 217/2003 URL (223956)');
+
+// Verify no stale texts in RETRAINING_GUIDES or non-operative files
+const retrainingSrc = JSON.stringify(Laws.RETRAINING_GUIDES || []);
+assert.ok(!/art\.\s*31–36|max\.?\s*8–12\s*ore|≥4\s*răspunsuri|≥\s*4\s*răspunsuri/i.test(retrainingSrc), 'RETRAINING_GUIDES must not contain obsolete Legea 218 or OPP thresholds');
+const fsMod = require('fs');
+const pathMod = require('path');
+const sectorsSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'modules/sectors.js'), 'utf8');
+assert.ok(sectorsSrc.includes('Legea 145/2019') && !/Legea 293\/2004\s*–/.test(sectorsSrc), 'modules/sectors.js must cite Legea 145/2019 as active statute instead of abrogated Legea 293/2004');
+const salHtmlSrc = fsMod.readFileSync(pathMod.join(__dirname, '..', 'calculator-salariu.html'), 'utf8');
+assert.ok(salHtmlSrc.includes('4.325') && /HG\s*(?:nr\.\s*)?146\/2026/.test(salHtmlSrc), 'calculator-salariu.html must reflect 4.325 RON minimum wage (HG nr. 146/2026)');
+
+// Verify Round 3 guides, procedures, checklists, quiz & PV UI checks
+assert.ok(Guides.CHAPTERS.length >= 16 && Guides.CHAPTERS.some(function (c) { return c.id === 'ch-anp-penitenciare'; }), 'At least 16 guide chapters including ANP');
+assert.ok(Guides.FIELD_PROCEDURES.length >= 13 && Guides.FIELD_PROCEDURES.some(function (p) { return p.id === 'proc-anp-obiecte-interzise'; }) && Guides.FIELD_PROCEDURES.some(function (p) { return p.id === 'proc-adunare-publica-l60'; }), 'At least 13 end-to-end procedures including ANP and Legea 60/1991');
+assert.ok(Guides.CHECKLISTS.length >= 13 && Guides.CHECKLISTS.some(function (c) { return c.id === 'chk-anp-incident'; }), 'At least 13 checklists including ANP');
+assert.ok(Guides.QUIZ.length >= 24 && Guides.QUIZ.some(function (q) { return q.id === 'q24'; }), 'At least 24 quiz questions');
+assert.ok(pvUiSource.includes('data-nature-f') && pvUiSource.includes('forbidWarn') && pvUiSource.includes('254\\/2013'), 'PV UI must support nature filters, noWarning enforcement, and ANP 48h deadline');
+
+console.log('✓ operative-regression.test.js: suite trecute (CNP, MRZ, OCR, VIN, ' + Object.keys(Data.PV_MODELS).length + ' Modele PV + Silvic Anexe 1-3 + Rutieră Anexe 1-2 + IGJR/ANP 48h + Validare OUG 7/17-2026, ' + Guides.CHAPTERS.length + ' Ghiduri, ' + Guides.FIELD_PROCEDURES.length + ' Proceduri cap-coadă / ' + Guides.FIELD_PROCEDURES.reduce(function (n, p) { return n + p.stages.length; }, 0) + ' etape, ' + Guides.CHECKLISTS.length + ' Checklist-uri, ' + Guides.QUIZ.length + ' Quiz, ' + allMergedOffs.length + ' Articole fără duplicate, ' + Data.VERIFIERS.length + ' Verificări + SUMAL 2.0).');

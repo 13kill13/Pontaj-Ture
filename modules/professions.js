@@ -79,15 +79,15 @@
     },
     {
       id: 'priv', icon: '💼', short: 'Privat – Birou (8h)', label: 'Privat – Program normal 8h (L–V)',
-      template: 'standard-8h', sector: 'priv', pattern: '8/5-birou', dayH: 8, nightH: 8, co: 21, cos: 0,
+      template: 'standard-8h', sector: 'priv', pattern: '8/5-birou', dayH: 8, nightH: 8, co: 20, cos: 0,
       accent: '#1D9E75', accentDk: '#147556',
-      desc: 'Program L–V 8h/zi (Codul Muncii) · 21 zile CO · compensare ore suplimentare în 90 zile.'
+      desc: 'Program L–V 8h/zi (Codul Muncii) · min. 20 zile CO (21–25 prin CCM) · compensare ore suplimentare în 90 zile.'
     },
     {
       id: 'bug', icon: '🏛️', short: 'Bugetar – Administrație', label: 'Bugetar – Administrație publică (8h)',
       template: 'bugetar-8h', sector: 'bug', pattern: '8/5-birou', dayH: 8, nightH: 8, co: 21, cos: 0,
       accent: '#23787d', accentDk: '#195b5f',
-      desc: 'Program 8h/zi (Legea 153/2017) · compensare ore suplimentare în 60 zile · 21 zile CO.'
+      desc: 'Program 8h/zi (Legea 153/2017) · compensare ore suplimentare în 60 zile · 21–25 zile CO (HG 250/1992).'
     }
   ];
 

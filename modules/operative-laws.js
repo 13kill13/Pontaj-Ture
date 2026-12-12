@@ -11,246 +11,135 @@
   var CATEGORIES = [
     { id: 'all', icon: '📚', name: 'Toate categoriile' },
     { id: 'rutier', icon: '🚗', name: 'Rutier & Trafic' },
-    { id: 'op', icon: '🛡️', name: 'Ordine Publică' },
+    { id: 'op', icon: '🛡️', name: 'Ordine Publică & Jandarmerie' },
     { id: 'frontiera', icon: '🛂', name: 'Frontieră & Străini' },
     { id: 'silvic', icon: '🌲', name: 'Silvic, Mediu & Construcții' },
-    { id: 'isu', icon: '🔥', name: 'ISU / PSI' },
+    { id: 'isu', icon: '🔥', name: 'ISU / PSI & Protecție Civilă' },
+    { id: 'anp', icon: '🔒', name: 'ANP / Penitenciare' },
     { id: 'procedura', icon: '⚖️', name: 'OG 2/2001 & Procedură' },
-    { id: 'altele', icon: '📌', name: 'Arme / Explozivi / Evidență' },
-    { id: 'penal', icon: '🚨', name: 'Alerte Penale (Infracțiuni)' }
+    { id: 'altele', icon: '📌', name: 'Arme / Explozivi / Drone / Evidență' },
+    { id: 'penal', icon: '🚨', name: 'Infracțiuni (Cod Penal & Legi Speciale)' }
   ];
 
   var ACTS = [
-    { id: 'og2', cat: 'procedura', icon: '⚖️', code: 'OG 2/2001', title: 'Regimul juridic al contravențiilor', url: 'https://legislatie.just.ro/Public/DetaliiDocument/29779', summary: 'Actul-cadru pentru întocmirea PV: art. 17 (nulități), art. 19 (martor și excepția audio-video introdusă prin OUG 84/2024), art. 25–27 (comunicare, inclusiv modificările OUG 7/2026), art. 28 (plata redusă în 15 zile, cu excepțiile legale), art. 31 (plângere).' },
-    { id: 'l61', cat: 'op', icon: '🛡️', code: 'Legea 61/1991 (r)', title: 'Norme de conviețuire socială, ordine și liniște publică', url: 'https://legislatie.just.ro/Public/DetaliiDocument/131838', summary: 'Tulburarea liniștii publice, refuz de legitimare, injurii, consum alcool în spații publice, apelare abuzivă, petreceri zgomotoase.' },
-    { id: 'oug195', cat: 'rutier', icon: '🚗', code: 'OUG 195/2002', title: 'Circulația pe drumurile publice (Codul Rutier)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/41076', summary: 'Clasele de sancțiuni I–V, viteză, oprire/staționare, anvelope iarnă, folii, pietoni, puncte penalizare, reținere permis/certificat, alcoolemie contravențională.' },
-    { id: 'l132', cat: 'rutier', icon: '📄', code: 'Legea 132/2017', title: 'Asigurarea obligatorie RCA', url: 'https://legislatie.just.ro/Public/DetaliiDocument/190032', summary: 'Circulația fără poliță RCA valabilă — amendă fixă + reținere certificat de înmatriculare și plăcuțe.' },
-    { id: 'og15', cat: 'rutier', icon: '🛣️', code: 'OG 15/2002', title: 'Tariful de utilizare a rețelei de drumuri (Rovinietă)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/33757', summary: 'Circulația fără rovinietă / TollRo valabilă pe drumurile naționale și autostrăzi.' },
-    { id: 'oug105', cat: 'frontiera', icon: '🛂', code: 'OUG 105/2001', title: 'Frontiera de stat a României', url: 'https://legislatie.just.ro/Public/DetaliiDocument/29674', summary: 'Regimul zonei de frontieră, fâșiei de protecție, PTF, avize de activitate, documente și control la trecerea frontierei.' },
-    { id: 'oug194', cat: 'frontiera', icon: '🌍', code: 'OUG 194/2002', title: 'Regimul străinilor în România', url: 'https://legislatie.just.ro/Public/DetaliiDocument/40812', summary: 'Șederea legală, vize, declarații de găzduire, documente de identitate ale cetățenilor terți.' },
-    { id: 'l248', cat: 'frontiera', icon: '✈️', code: 'Legea 248/2005', title: 'Libera circulație a cetățenilor români în străinătate', url: 'https://legislatie.just.ro/Public/DetaliiDocument/63705', summary: 'Condiții de ieșire din țară pentru cetățeni români și minori însoțiți / neînsoțiți.' },
-    { id: 'l171', cat: 'silvic', icon: '🌲', code: 'Legea 171/2010', title: 'Stabilirea și sancționarea contravențiilor silvice (Materiale lemnoase & SUMAL 2.0)', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248', summary: 'Contravenții silvice: transport/depozitare, anumite fapte asupra vegetației forestiere și confiscarea materialelor în condițiile legii; tăierea fără drept din FFN este reglementată ca infracțiune distinctă de Codul silvic.' },
-    { id: 'l331', cat: 'silvic', icon: '🌲', code: 'Legea 331/2024', title: 'Codul silvic — proveniență, circulația lemnului, infracțiuni și răspunderi', url: 'https://legislatie.just.ro/Public/DetaliiDocument/312599', summary: 'Codul silvic actual: art. 143 privind tăierea fără drept de arbori din FFN; art. 151 privind transportul/depozitarea și confiscarea mijloacelor de transport; art. 152 privind confiscarea și custodia materialelor lemnoase.' },
-    { id: 'l126', cat: 'altele', icon: '🧨', code: 'Legea 126/1995', title: 'Regimul materiilor explozive și articolelor pirotehnice', url: 'https://legislatie.just.ro/Public/DetaliiDocument/7164', summary: 'Verifică forma după Legea 92/2025 (în vigoare 09.08.2025) și OUG 90/2025 (31.12.2025): art. 7 alin. (3) lit. a), c), d), art. 34 alin. (5), art. 37 și art. 38; nu aplica excepțiile sau interdicțiile în mod generic.' },
-    { id: 'l143', cat: 'penal', icon: '💊', code: 'Legea 143/2000', title: 'Prevenirea și combaterea traficului și consumului ilicit de droguri', url: 'https://legislatie.just.ro/Public/DetaliiDocument/295513', summary: 'Definițiile și tabelele substanțelor controlate, operațiunile ilicite, deținerea pentru consum propriu, traficul și măsurile privind probele; identificarea juridică nu se face după aspectul materialului.' },
-    { id: 'l194', cat: 'penal', icon: '🧪', code: 'Legea 194/2011', title: 'Produse susceptibile de a avea efecte psihoactive', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/132824', summary: 'Regimul produselor susceptibile de efecte psihoactive, autorizarea, controlul, sesizarea organelor penale și infracțiunile; verifică forma consolidată și jurisprudența privind suprapunerea cu Legea 143/2000.' },
-    { id: 'l205', cat: 'altele', icon: '🐾', code: 'Legea 205/2004', title: 'Protecția animalelor', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/157840', summary: 'Obligațiile deținătorilor, protecția animalelor, intervenția în situații de pericol și sancțiuni; se corelează cu OUG 55/2002 pentru câinii periculoși sau agresivi.' },
-    { id: 'l295', cat: 'altele', icon: '🎯', code: 'Legea 295/2004', title: 'Regimul armelor și al munițiilor', url: 'https://legislatie.just.ro/Public/DetaliiDocument/53517', summary: 'Deținerea, portul, păstrarea, viza permisului de armă letală/neletală și distincția față de infracțiunea de nerespectare a regimului armelor (art. 342 CP).' },
-    { id: 'l217', cat: 'op', icon: '🏠', code: 'Legea 217/2003 (r)', title: 'Prevenirea și combaterea violenței domestice (Ordin protecție provizoriu)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/44014', summary: 'Formularul de evaluare a riscului, emiterea Ordinului de Protecție Provizoriu (5 zile) de către polițist și sancționarea încălcării acestuia (infracțiune art. 47).' },
-    { id: 'l4', cat: 'op', icon: '🏟️', code: 'Legea 4/2008', title: 'Prevenirea violenței cu ocazia competițiilor sportive', url: 'https://legislatie.just.ro/Public/DetaliiDocument/311788', summary: 'Interdicții pe stadioane, acces cu pirotehnice/alcool, pătrundere pe suprafața de joc, sancțiune complementară interdicție acces și termen special de plată a ½ din minim în 48 de ore.' },
-    { id: 'l307', cat: 'isu', icon: '🔥', code: 'Legea 307/2006 & HG 537/2007', title: 'Apărarea împotriva incendiilor (PSI / ISU)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/73657', summary: 'Ardere vegetație/miriști, blocare căi de evacuare, lipsă autorizație PSI, fumat în zone cu risc.' },
-    { id: 'oug92', cat: 'silvic', icon: '♻️', code: 'OUG 92/2021', title: 'Regimul deșeurilor (abandonare, incendiere, îngropare)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/245846', summary: 'Abandonarea, aruncarea sau eliminarea deșeurilor în afara spațiilor autorizate, precum și infracțiunea de incendiere/îngropare deșeuri (art. 66).' },
-    { id: 'l50', cat: 'silvic', icon: '🏗️', code: 'Legea 50/1991', title: 'Autorizarea executării lucrărilor de construcții', url: 'https://legislatie.just.ro/Public/DetaliiDocument/1573', summary: 'Executarea ori desființarea lucrărilor de construcții fără autorizație sau cu nerespectarea acesteia.' },
-    { id: 'oug55', cat: 'altele', icon: '🐕', code: 'OUG 55/2002', title: 'Regimul de deținere al câinilor periculoși sau agresivi', url: 'https://legislatie.just.ro/Public/DetaliiDocument/35790', summary: 'Acces fără lesă și botniță în spații publice, lipsă înregistrare la poliție.' },
-    { id: 'l349', cat: 'altele', icon: '🚭', code: 'Legea 349/2002', title: 'Prevenirea efectelor consumului produselor din tutun', url: 'https://legislatie.just.ro/Public/DetaliiDocument/36571', summary: 'Fumatul în spații publice închise, mijloace de transport, locuri de joacă.' },
-    { id: 'oug97', cat: 'altele', icon: '🪪', code: 'OUG 97/2005', title: 'Evidența, domiciliul, reședința și actele de identitate', url: 'https://legislatie.just.ro/Public/DetaliiDocument/63508', summary: 'Neprezentarea pentru preschimbarea CI expirate, nedeclararea schimbării domiciliului/reședinței.' },
-    { id: 'cp', cat: 'penal', icon: '🚨', code: 'Codul Penal (L. 286/2009)', title: 'Alerte frecvente de infracțiuni în teren', url: 'https://legislatie.just.ro/Public/DetaliiDocument/109855', summary: 'Situații în care NU se aplică PV contravențional, ci se întocmește PV de constatare a infracțiunii și se sesizează organele de urmărire penală.' }
+    { id: 'og2', cat: 'procedura', icon: '⚖️', code: 'OG 2/2001', title: 'Regimul juridic al contravențiilor', url: 'https://legislatie.just.ro/Public/DetaliiDocument/29779', summary: 'Actul-cadru pentru întocmirea PV: art. 11 (minori), art. 17 (nulitate absolută incl. CNP), art. 19 (martor și dovada audio-video alin. 4 — OUG 84/2024), art. 25–27 (comunicare), art. 28 (½ în 15 zile, cu derogările legale 48h / fără ½), art. 31 (plângere).' },
+    { id: 'cpp', cat: 'procedura', icon: '📋', code: 'Codul de Procedură Penală (L. 135/2010)', title: 'Constatarea infracțiunilor, flagrant și competență', url: 'https://legislatie.just.ro/Public/DetaliiDocument/310737', summary: 'Art. 56 (competența procurorului — ultraj), art. 61 (actele organelor de constatare), art. 83/108 (drepturi), art. 293 (infracțiunea flagrantă).' },
+    { id: 'l218', cat: 'op', icon: '👮', code: 'Legea 218/2002 (r)', title: 'Organizarea și funcționarea Poliției Române', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/218282', summary: 'Art. 32^1–32^13: legitimarea, stabilirea identității, controlul corporal/bagajelor/vehiculului, conducerea la sediu (verificare imediată + eliberare imediată + PV cu copie art. 32^8), forța fizică și mijloacele din dotare.' },
+    { id: 'l61', cat: 'op', icon: '🛡️', code: 'Legea 61/1991 (r, modif. L. 92/2026)', title: 'Norme de conviețuire socială, ordine și liniște publică', url: 'https://legislatie.just.ro/Public/DetaliiDocument/125824', summary: 'Tulburarea liniștii publice (ore 22–08, 13–14: 1.000–2.000 lei; petreceri private urban/rural: 4.000–6.000 lei; termen repetare extins la 72h prin L. 92/2026!), refuz de legitimare, injurii, consum alcool în spații publice.' },
+    { id: 'l217', cat: 'op', icon: '🏠', code: 'Legea 217/2003 (r, modif. L. 232/2025)', title: 'Prevenirea și combaterea violenței domestice (OPP 5 zile)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/223956', summary: 'Evaluarea riscului (≥2 DA la Q1–Q7 sau ≥6 DA la Q8–Q21), OPP 5 zile (prelungire de drept până la primă instanță — L. 232/2025), infracțiunea art. 47 (6 luni–5 ani + agravantă recidivă alin. 3).' },
+    { id: 'l26', cat: 'op', icon: '🛡️', code: 'Legea 26/2024', title: 'Ordinul de protecție EXTINS (în afara familiei)', url: 'https://legislatie.just.ro/Public/RezultateCautare?tip=Lege&numar=26&an=2024', summary: 'Extinde emiterea OPP de către polițist (5 zile) și a Ordinului de Protecție împotriva oricărui agresor din afara familiei (vecini, colegi, hărțuitori, foști parteneri). Încălcarea art. 18 = infracțiune (6 luni–5 ani).' },
+    { id: 'l333', cat: 'op', icon: '🏢', code: 'Legea 333/2003 (modif. OUG 37/2026)', title: 'Paza obiectivelor, bunurilor, valorilor și protecția persoanelor', url: 'https://legislatie.just.ro/Public/DetaliiDocument/310689', summary: 'Obligații plan pază, analiză de risc, sisteme de alarmare, atestate agenți pază. Art. 58–59: amenzi 100–300 lei (agenți), 2.000–5.000 lei (lipsă plan pază), 5.000–10.000 lei (încălcări grave).' },
+    { id: 'oug34', cat: 'op', icon: '📞', code: 'OUG 34/2008', title: 'Sistemul Național Unic pentru Apeluri de Urgență 112', url: 'https://legislatie.just.ro/Public/DetaliiDocument/90574', summary: 'Art. 32: apelare abuzivă 112 (1.000–2.000 lei) și alertare falsă (2.000–4.000 lei; repetare 1 an: 4.000–8.000 lei).' },
+    { id: 'l4', cat: 'op', icon: '🏟️', code: 'Legea 4/2008', title: 'Prevenirea violenței cu ocazia competițiilor sportive (IGJR)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/311788', summary: 'Art. 22 lit. a–e (80–3.000 lei + interdicție acces 6 luni / 1 an / 2 ani), termen special plată ½ din minim în 48 DE ORE, infracțiune art. 31 (1–3 luni sau amendă la încălcarea interdicției).' },
+    { id: 'l60', cat: 'op', icon: '📢', code: 'Legea 60/1991 (r)', title: 'Organizarea și desfășurarea adunărilor publice (IGJR)', url: 'https://legislatie.just.ro/Public/RezultateCautare?tip=Lege&numar=60&an=1991', summary: 'Declararea adunărilor publice, atribuții Jandarmerie/Poliție, somații legale; art. 26: 1.000–10.000 lei (organizatori) / 500–5.000 lei (participanți).' },
+    { id: 'l550', cat: 'op', icon: '⚔️', code: 'Legea 550/2004', title: 'Organizarea și funcționarea Jandarmeriei Române', url: 'https://legislatie.just.ro/Public/RezultateCautare?tip=Lege&numar=550&an=2004', summary: 'Atribuțiile Jandarmeriei Române în asigurarea și restabilirea ordinii publice, paza obiectivelor, legitimare, conducere la sediu și uz de forță/mijloace.' },
+    { id: 'oug195', cat: 'rutier', icon: '🚗', code: 'OUG 195/2002 (modif. OUG 7/2026)', title: 'Circulația pe drumurile publice (Codul Rutier)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/74028', summary: 'Punct-amendă 216,25 lei (HG 146/2026); Clasele I–V; OUG 7/2026 & HG 530/2026: interdicție avertisment la suspendare permis (art. 95 alin. 1^1), suspendare automată la neplata în 90 zile, comunicare electronică PV.' },
+    { id: 'l132', cat: 'rutier', icon: '📄', code: 'Legea 132/2017', title: 'Asigurarea obligatorie RCA', url: 'https://legislatie.just.ro/Public/DetaliiDocument/190029', summary: 'Art. 37 alin. (9): circulația fără poliță RCA valabilă — amendă 1.000–2.000 lei + reținere certificat de înmatriculare și plăcuțe (dovadă FĂRĂ drept de circulație).' },
+    { id: 'l226', cat: 'rutier', icon: '🛣️', code: 'Legea 226/2023 (abrogă OG 15/2002)', title: 'Tarifele rutiere — Rovinietă & TollRo (în vigoare 01.10.2026)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/272230', summary: 'Art. 18: amenzi 2×–4× tariful de 12 luni (autoturisme 456–1.320 lei; camioane până la 24.996 lei); art. 20 alin. (2): plângerea exclusiv la judecătoria domiciliului/sediului.' },
+    { id: 'oug105', cat: 'frontiera', icon: '🛂', code: 'OUG 105/2001', title: 'Frontiera de stat a României (IGPF)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/29713', summary: 'Regimul zonei de frontieră, fâșiei de protecție, PTF, avize de activitate; art. 75–76: amenzi 100–5.000 lei + repetare aviz 1.000–5.000 lei și retragere aviz.' },
+    { id: 'oug194', cat: 'frontiera', icon: '🌍', code: 'OUG 194/2002', title: 'Regimul străinilor în România (IGPF / IGI)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/40872', summary: 'Șederea legală (90/180 zile), vize, returnare; art. 134–135: depășire ședere 400–1.200 lei pe tranșe, transportator străini fără documente 5.000–15.000 lei.' },
+    { id: 'l248', cat: 'frontiera', icon: '✈️', code: 'Legea 248/2005', title: 'Libera circulație a cetățenilor români în străinătate', url: 'https://legislatie.just.ro/Public/DetaliiDocument/63705', summary: 'Art. 30–31: condiții de ieșire din țară pentru cetățeni români și minori însoțiți / neînsoțiți (≥16 ani).' },
+    { id: 'l86', cat: 'frontiera', icon: '📦', code: 'Legea 86/2006 (Codul Vamal)', title: 'Codul Vamal al României — Contrabanda (art. 270, 274)', url: 'https://legislatie.just.ro/Public/RezultateCautare?tip=Lege&numar=86&an=2006', summary: 'Infracțiunea de contrabandă (art. 270: 2–7 ani; prag 20.000 lei accizabile / 40.000 lei alte bunuri sau ≥2 fapte/an) și contrabandă calificată (art. 274: 5–15 ani).' },
+    { id: 'l171', cat: 'silvic', icon: '🌲', code: 'Legea 171/2010', title: 'Stabilirea și sancționarea contravențiilor silvice (Materiale lemnoase & SUMAL 2.0)', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248', summary: 'Contravenții silvice (art. 8, art. 19: 0,1–5,00 mc), Anexele 1–5 (PV 3 exemplare, Înștiințare distinctă, PV reținere/custodie/confiscare 4 exemplare, termen probare max. 3 zile).' },
+    { id: 'l331', cat: 'silvic', icon: '🌲', code: 'Legea 331/2024', title: 'Codul silvic — proveniență, circulația lemnului, infracțiuni și răspunderi', url: 'https://legislatie.just.ro/Public/DetaliiDocument/312599', summary: 'Codul silvic actual: art. 143 (tăiere fără drept FFN), art. 151 (prag penal ≥5,01 mc / diferență ≥20% & ≥5,01 mc / repetat OUG 63/2025 + confiscare mijloc transport), art. 152 (custodie ocol silvic).' },
+    { id: 'oug92', cat: 'silvic', icon: '♻️', code: 'OUG 92/2021', title: 'Regimul deșeurilor (abandonare, incendiere, îngropare)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/245846', summary: 'Art. 62: abandonare deșeuri (30.000–45.000 lei PF / 50.000–70.000 lei PJ + confiscare vehicul); art. 66: infracțiune incendiere/îngropare deșeuri (1–5 ani).' },
+    { id: 'l50', cat: 'silvic', icon: '🏗️', code: 'Legea 50/1991', title: 'Autorizarea executării lucrărilor de construcții', url: 'https://legislatie.just.ro/Public/DetaliiDocument/1573', summary: 'Art. 26: executarea/desființarea lucrărilor fără autorizație (1.000–100.000 lei); art. 24: infracțiune în zone protejate/monumente.' },
+    { id: 'l307', cat: 'isu', icon: '🔥', code: 'Legea 307/2006 (r, modif. OUG 17/2026) & HG 537/2007', title: 'Apărarea împotriva incendiilor (PSI / ISU)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/212916', summary: 'ACTUALIZAT OUG 17/2026: fără avertisment >2.500 lei; fără ½ în 15 zile la art. 45 pct. V (20.000–50.000 lei) și pct. VI (30.000–100.000 lei + oprire); uși încuiate/foc deschis public 10.000–20.000 lei (oprire 60 zile la a 2-a abatere); defectare instalații 24h/72h.' },
+    { id: 'l481', cat: 'isu', icon: '🚨', code: 'Legea 481/2004 (r)', title: 'Protecția civilă (ISU / IGSU)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/95836', summary: 'Art. 76: contravenții protecție civilă (adăposturi, evacuare, alarmare, neanunțare muniție neexplodată — 500–5.000 lei).' },
+    { id: 'l254', cat: 'anp', icon: '🔒', code: 'Legea 254/2013 & HG 157/2016', title: 'Executarea pedepselor și a măsurilor privative de libertate (ANP)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/150699', summary: 'Art. 185: INFRACȚIUNE introducere ilicită telefoane/SIM/GPS/stocare date/alcool (6 luni–3 ani sau amendă); art. 186: CONTRAVENȚIE alte bunuri interzise (100–500 lei + confiscare + plată ½ în 48 ORE, aplicată direct de personalul ANP!).' },
+    { id: 'l145', cat: 'anp', icon: '🛡️', code: 'Legea 145/2019', title: 'Statutul polițiștilor de penitenciare (abrogă L. 293/2004)', url: 'https://legislatie.just.ro/Public/RezultateCautare?tip=Lege&numar=145&an=2019', summary: 'Statutul în vigoare al polițiștilor de penitenciare (drepturi, îndatoriri, program de lucru, regim disciplinar, uz de mijloace/forță).' },
+    { id: 'l126', cat: 'altele', icon: '🧨', code: 'Legea 126/1995 (modif. L. 92/2025 & OUG 90/2025)', title: 'Regimul materiilor explozive și articolelor pirotehnice', url: 'https://legislatie.just.ro/Public/DetaliiDocument/7164', summary: 'ACTUALIZAT Legea 92/2025 (09.08.2025) & OUG 90/2025: art. 37 alin. (1) 3 luni–1 an sau amendă (F1 <16 ani / neautorizat); art. 37 alin. (2) 1–5 ani (F2–F4, T1–T2, P1–P2 fără drept); art. 38 contravenții 1.000–7.500 lei PF / 2.000–15.000 lei PJ.' },
+    { id: 'l295', cat: 'altele', icon: '🎯', code: 'Legea 295/2004 (r)', title: 'Regimul armelor și al munițiilor', url: 'https://legislatie.just.ro/Public/DetaliiDocument/53564', summary: 'Deținerea, portul, păstrarea, viza permisului de armă letală/neletală și delimitarea față de infracțiunea de la art. 342 CP.' },
+    { id: 'l205', cat: 'altele', icon: '🐾', code: 'Legea 205/2004 (modif. L. 138/2022)', title: 'Protecția animalelor', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/157840', summary: 'Art. 26: contravenții 3.000–12.000 lei; art. 25: infracțiuni 6 luni–3 ani / 1–5 ani / 2–7 ani (ucidere, schingiuire, lupte, zoofilie); art. 24^1: ordin plasare adăpost 45 zile.' },
+    { id: 'oug55', cat: 'altele', icon: '🐕', code: 'OUG 55/2002', title: 'Regimul de deținere al câinilor periculoși sau agresivi', url: 'https://legislatie.just.ro/Public/DetaliiDocument/35790', summary: 'Acces fără lesă și botniță în spații publice (1.500–3.000 lei), lipsă înregistrare poliție; infracțiune atac canin art. 12.' },
+    { id: 'l21', cat: 'altele', icon: '🛸', code: 'Legea 21/2020 (Codul Aerian)', title: 'Operarea dronelor (UAS) & spațiul aerian', url: 'https://legislatie.just.ro/Public/RezultateCautare?tip=Lege&numar=21&an=2020', summary: 'Art. 125–127 & Reg. UE 2019/947: înregistrare operator UAS AACR, zone restricționate (frontieră, obiective MAI/MApN, aeroporturi).' },
+    { id: 'l349', cat: 'altele', icon: '🚭', code: 'Legea 349/2002', title: 'Prevenirea efectelor consumului produselor din tutun', url: 'https://legislatie.just.ro/Public/DetaliiDocument/36571', summary: 'Fumatul în spații publice închise, mijloace de transport, locuri de joacă (100–500 lei PF / 5.000–15.000 lei PJ).' },
+    { id: 'oug97', cat: 'altele', icon: '🪪', code: 'OUG 97/2005', title: 'Evidența, domiciliul, reședința și actele de identitate', url: 'https://legislatie.just.ro/Public/DetaliiDocument/63508', summary: 'Neprezentarea pentru preschimbarea CI expirate, nedeclararea schimbării domiciliului/reședinței (40–80 lei).' },
+    { id: 'l143', cat: 'penal', icon: '💊', code: 'Legea 143/2000 (modif. L. 45/2023, L. 58/2024, L. 30/2025)', title: 'Prevenirea și combaterea traficului și consumului ilicit de droguri', url: 'https://legislatie.just.ro/Public/DetaliiDocument/295513', summary: 'Art. 4 consum propriu (3 luni–2 ani risc / 6 luni–3 ani mare risc); art. 2 trafic intern (3–10 / 5–15 ani fără suspendare); art. 3 trafic internațional (5–15 / 10–20 ani fără suspendare).' },
+    { id: 'l194', cat: 'penal', icon: '🧪', code: 'Legea 194/2011', title: 'Produse susceptibile de a avea efecte psihoactive', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/132824', summary: 'Art. 16: operațiuni fără autorizație cu produse susceptibile efecte psihoactive (închisoare 3–10 ani — sesizare DIICOT/BCCO).' },
+    { id: 'cp', cat: 'penal', icon: '🚨', code: 'Codul Penal (L. 286/2009)', title: 'Infracțiuni frecvente pe arme (Rutier, OP, Frontieră, ISU, ANP)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/109855', summary: 'Art. 257 (ultraj), art. 260 (rupere sigilii), art. 262–263 (frontieră/migranți), art. 285–286 (evadare/înlesnire), art. 334–338 (rutiere), art. 342 (arme), art. 372 (obiecte periculoase).' }
   ];
 
-  /* ---------- Fapte suplimentare + Procedură OG 2/2001 + Alerte Penale ---------- */
+  /* ---------- Fapte suplimentare + Procedură OG 2/2001 + Infracțiuni (fără duplicate față de OperativeData.OFFENSES) ---------- */
   var EXTRA_OFFENSES = [
     // OG 2/2001 — Articole cheie de procedură (ghid operativ rapid)
     {
-      id: 'og2-art17', cat: 'procedura', actId: 'og2', branch: ['igpf', 'rutiera', 'op', 'igjr', 'igsu', 'general'], defaultModel: 'general',
+      id: 'og2-art17', cat: 'procedura', actId: 'og2', branch: ['igpf', 'rutiera', 'op', 'igjr', 'igsu', 'anp', 'general'], defaultModel: 'general',
       law: 'OG 2/2001', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/29779',
       prevArt: 'art. 17', sancArt: 'Nulitate absolută',
-      title: 'Cazurile de nulitate absolută ale Procesului-Verbal',
+      title: 'Cazurile de nulitate absolută ale Procesului-Verbal (inclusiv CNP)',
       classification: 'Regulă imperativă de procedură (constatată și din oficiu de instanță)',
-      legalSummary: 'Lipsa numelui și prenumelui agentului constatator, a numelui și prenumelui contravenientului (sau denumirii/sediului la PJ), a faptei săvârșite, a datei comiterii acesteia ori a semnăturii agentului constatator atrage nulitatea absolută a procesului-verbal.',
-      fieldGuide: 'Verifică ÎNTOTDEAUNA aceste 5 elemente înainte de a înmâna PV-ul. O singură omisiune face procesul-verbal imposibil de salvat în instanță.',
+      legalSummary: 'Lipsa oricăreia dintre mențiunile: numele și prenumele agentului constatator, numele și prenumele contravenientului (ori denumirea/sediul PJ), codul numeric personal (CNP) pentru persoanele care au atribuit un asemenea cod, fapta săvârșită, data comiterii acesteia sau semnătura agentului constatator atrage nulitatea absolută a procesului-verbal.',
+      fieldGuide: 'Verifică ÎNTOTDEAUNA aceste elemente obligatorii (inclusiv CNP-ul!) înainte de a înmâna PV-ul. O singură omisiune face procesul-verbal imposibil de salvat în instanță.',
       competenceConst: 'Toți agenții constatatori', competenceApply: 'Instanța de judecată verifică din oficiu',
       minLei: 0, maxLei: 0, halfIn15Days: false, isGuideNote: true,
       minorRule: 'Verificați vârsta (CNP) la momentul faptei — sub 14 ani nu există răspundere contravențională (art. 11).',
-      complementary: 'Nulitatea relativă (art. 16) necesită dovedirea unei vătămări; cea din art. 17 operează direct.',
+      complementary: 'Nulitatea relativă (art. 16) necesită dovedirea unei vătămări; cea din art. 17 operează direct, din oficiu.',
       retainsDoc: 'Nu este cazul', pvDescTemplate: '',
-      source: 'legislatie.just.ro — OG 2/2001 art. 17',
-      keywords: 'nulitate absoluta art 17 semnatura data faptei nume agent contravenient anulare pv instanta'
+      source: 'legislatie.just.ro — OG 2/2001 art. 17 (ID 29779)',
+      keywords: 'nulitate absoluta art 17 cnp semnatura data faptei nume agent contravenient anulare pv instanta'
     },
     {
-      id: 'og2-art19', cat: 'procedura', actId: 'og2', branch: ['igpf', 'rutiera', 'op', 'igjr', 'igsu', 'general'], defaultModel: 'general',
-      law: 'OG 2/2001', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/29779',
-      prevArt: 'art. 19 alin. (1)–(3)', sancArt: 'Procedură semnare & martor',
-      title: 'Refuzul semnării, lipsa contravenientului și martorul asistent',
+      id: 'og2-art19', cat: 'procedura', actId: 'og2', branch: ['igpf', 'rutiera', 'op', 'igjr', 'igsu', 'anp', 'general'], defaultModel: 'general',
+      law: 'OG 2/2001 (modif. OUG 84/2024)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/29779',
+      prevArt: 'art. 19 alin. (1)–(4)', sancArt: 'Procedură semnare, martor & dovadă audio-video',
+      title: 'Refuzul semnării, lipsa contravenientului, martorul asistent și înregistrarea audio-video (alin. 4)',
       classification: 'Regulă procedurală obligatorie la încheierea PV',
-      legalSummary: 'Dacă contravenientul nu este de față, refuză sau nu poate să semneze, agentul constatator consemnează împrejurarea și o confirmă cu cel puțin un martor (care nu poate fi un alt agent constatator). În lipsa unui martor, se precizează concret motivele obiective.',
-      fieldGuide: 'Nu scrie formule vagi precum „nu a fost nimeni”. Precizează concret: „ora 02:30, zonă extravilană fără circulație pietonală” sau „persoanele aflate în zonă au refuzat să se legitimeze ca martori”.',
+      legalSummary: 'Dacă contravenientul nu este de față, refuză sau nu poate să semneze, agentul constatator consemnează împrejurarea și o confirmă cu cel puțin un martor (care nu poate fi un alt agent constatator). În lipsa unui martor, se precizează concret motivele obiective. Conform art. 19 alin. (4) (introdus prin OUG 84/2024), confirmarea prin martor nu este necesară dacă refuzul/imposibilitatea de a semna sunt înregistrate cu mijloace audio-video ale organului constatator (BodyCam).',
+      fieldGuide: 'Nu scrie formule vagi precum „nu a fost nimeni”. Precizează concret motivul obiectiv sau menționează numărul înregistrării audio-video (art. 19 alin. 4). Refuzul primirii înregistrat audio-video cu persoana prezentă echivalează cu comunicare pe loc (art. 25 alin. 1^1).',
       competenceConst: 'Toți agenții constatatori', competenceApply: 'Obligație la redactare PV',
       minLei: 0, maxLei: 0, halfIn15Days: false, isGuideNote: true,
       minorRule: 'La minori, PV se comunică și părinților / reprezentantului legal dacă nu sunt prezenți.',
       complementary: 'Alt polițist / jandarm / coleg din echipaj NU are calitatea legală de martor asistent!',
       retainsDoc: 'Exemplarul 2 se comunică prin poștă cu aviz de primire / afișare în max. 2 luni (art. 25–27).',
       pvDescTemplate: '',
-      source: 'legislatie.just.ro — OG 2/2001 art. 19',
-      keywords: 'martor asistent refuz semnare lipsa contravenient motiv obiectiv comunicare posta afisare art 19'
+      source: 'legislatie.just.ro — OG 2/2001 art. 19 alin. (1)–(4) (OUG 84/2024)',
+      keywords: 'martor asistent refuz semnare lipsa contravenient bodycam audio video oug 84/2024 comunicare posta afisare art 19'
     },
     {
-      id: 'og2-art11-28', cat: 'procedura', actId: 'og2', branch: ['igpf', 'rutiera', 'op', 'igjr', 'igsu', 'general'], defaultModel: 'general',
-      law: 'OG 2/2001', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/29779',
-      prevArt: 'art. 11 & art. 28 & art. 31', sancArt: 'Minori, ½ în 15 zile, Plângere',
-      title: 'Regimul minorilor, plata ½ în 15 zile și termenul de plângere',
-      classification: 'Reguli generale aplicabile tuturor contravențiilor',
-      legalSummary: 'Minorii sub 14 ani nu răspund contravențional; pentru cei între 14 și 18 ani, minimul și maximul amenzii prevăzute de lege se reduc la jumătate. Contravenientul poate achita în 15 zile de la înmânare/comunicare jumătate din minimul legal al amenzii. Plângerea se depune în 15 zile la judecătoria locului săvârșirii faptei (sau a domiciliului, conform modificărilor în vigoare).',
-      fieldGuide: 'Wizard-ul Pontaj Ture reduce automat limitele la ½ când introduci un CNP de minor 14–18 ani și calculează suma de plată în 15 zile.',
-      competenceConst: 'Toți agenții constatatori', competenceApply: 'Aplicare generală',
+      id: 'og2-art11-28', cat: 'procedura', actId: 'og2', branch: ['igpf', 'rutiera', 'op', 'igjr', 'igsu', 'anp', 'general'], defaultModel: 'general',
+      law: 'OG 2/2001 (actualizat 2026)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/29779',
+      prevArt: 'art. 11, art. 13, art. 28 & art. 31', sancArt: 'Minori, ½ în 15 zile (cu derogări 48h / fără ½ / fără avertisment), Plângere',
+      title: 'Regimul minorilor, plata ½, derogările speciale 2026 (48h / fără ½ / fără avertisment) și plângerea',
+      classification: 'Reguli generale și excepții speciale în vigoare în 2026',
+      legalSummary: 'Minorii sub 14 ani nu răspund contravențional; între 14–18 ani limitele amenzii se reduc la ½ (art. 11). Regula generală art. 28: plata a ½ din minim în 15 zile de la înmânare/comunicare. DEROGĂRI SPECIALE 2026: (1) Termen 48 DE ORE pentru Legea 4/2008 (stadioane IGJR) și art. 186 Legea 254/2013 (ANP); (2) FĂRĂ plata ½ din minim pentru Legea 307/2006 art. 45 pct. V și pct. VI (OUG 17/2026); (3) FĂRĂ AVERTISMENT la faptele rutiere cu suspendare permis (OUG 7/2026 art. 95 alin. 1^1) și la amenzi ISU >2.500 lei (OUG 17/2026). Plângerea: 15 zile la judecătoria locului faptei sau a domiciliului (excepție Legea 226/2023 rovinietă: exclusiv judecătoria domiciliului/sediului!).',
+      fieldGuide: 'Wizard-ul Pontaj Ture reduce automat limitele la ½ la CNP minor 14–18 ani, comută automat pe termenul de 48h pentru Legea 4/2008 / ANP art. 186, blochează mențiunea ½ unde legea o interzice (OUG 17/2026) și semnalează interdicția avertismentului (OUG 7/2026 / OUG 17/2026).',
+      competenceConst: 'Toți agenții constatatori', competenceApply: 'Aplicare generală cu verificarea legii speciale',
       minLei: 0, maxLei: 0, halfIn15Days: true, isGuideNote: true,
       minorRule: 'Sub 14 ani = fără răspundere; 14–18 ani = limite amendă la ½ (art. 11 alin. 2).',
       complementary: 'Prescripția aplicării sancțiunii: 6 luni de la data săvârșirii faptei (art. 13).',
-      retainsDoc: 'Menționează clar termenul de 15 zile pentru plata ½ și instanța competentă.',
+      retainsDoc: 'Menționează exact termenul legal aplicabil (15 zile / 48 ore / fără ½) și instanța competentă.',
       pvDescTemplate: '',
-      source: 'legislatie.just.ro — OG 2/2001 art. 11, 28, 31',
-      keywords: 'minor 14 18 jumatate 15 zile ghiseul trezorerie plangere judecatorie prescriptie 6 luni'
+      source: 'legislatie.just.ro — OG 2/2001 art. 11, 13, 28, 31 & OUG 7/2026 & OUG 17/2026',
+      keywords: 'minor 14 18 jumatate 15 zile 48 ore fara jumatate fara avertisment ghiseul trezorerie plangere judecatorie prescriptie 6 luni'
     },
 
-    // Legea 61/1991 — Fapte frecvente lipsă anterior
+    // Legea 61/1991 — Liniște în afara orelor de odihnă (actualizat L. 92/2026)
     {
-      id: 'op-injurii', cat: 'op', actId: 'l61', branch: ['op', 'igjr', 'igpf'], defaultModel: 'op',
-      law: 'Legea 61/1991 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/131838',
-      prevArt: 'art. 2 pct. 1', sancArt: 'art. 3 alin. (1) lit. b)',
-      title: 'Săvârșirea în public de fapte, acte sau gesturi obscene, proferarea de injurii și expresii jignitoare',
-      classification: 'Contravenție contra conviețuirii sociale și ordinii publice',
-      legalSummary: 'Proferarea în public de injurii, expresii jignitoare sau vulgare, amenințări cu acte de violență împotriva persoanelor ori bunurilor, de natură să tulbure ordinea și liniștea publică sau să provoace indignarea cetățenilor.',
-      fieldGuide: 'Descrie exact locul public, cuvintele/gesturile concrete și efectul produs (indignarea persoanelor prezente, tulburarea ordinii). Dacă există amenințare gravă ce produce o stare de temere → verifică art. 206 CP (infracțiune la plângere prealabilă).',
-      competenceConst: 'Poliția Română, Jandarmeria, Poliția de Frontieră (în zona de competență), Poliția Locală',
-      competenceApply: 'Agentul constatator',
-      minLei: 200, maxLei: 1000, halfIn15Days: true,
-      minorRule: '14–18 ani: limite reduse la ½ (100–500 lei). Sub 14 ani: nu răspunde.',
-      complementary: 'Posibilă conducere la sediu pentru stabilirea identității / încetarea stării de pericol.',
-      retainsDoc: 'Nu se rețin documente.',
-      pvDescTemplate: 'Aflat în spațiul public (str./zona ___), a proferat injurii și expresii jignitoare la adresa ___, provocând indignarea persoanelor aflate în zonă și tulburând ordinea publică.',
-      source: 'legislatie.just.ro — Legea 61/1991 art. 2 pct. 1',
-      keywords: 'injurii cuvinte vulgare jigniri scandal gesturi obscene ordine publica 61/1991 pct 1'
-    },
-    {
-      id: 'op-112-abuziv', cat: 'op', actId: 'l61', branch: ['op', 'igjr', 'igsu'], defaultModel: 'op',
-      law: 'OUG 34/2008 & Legea 61/1991', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/93115',
-      prevArt: 'art. 32 alin. (1) lit. a)–b) OUG 34/2008', sancArt: 'art. 32 alin. (1) OUG 34/2008',
-      title: 'Apelarea abuzivă a numărului unic de urgență 112 sau alertarea falsă a agențiilor de intervenție',
-      classification: 'Contravenție privind sistemul național unic pentru apeluri de urgență',
-      legalSummary: 'Apelarea repetată, cu rea-intenție, a numărului 112 fără existența unei urgențe reale ori alertarea falsă care determină deplasarea nejustificată a echipajelor de poliție, jandarmerie, pompieri sau ambulanță.',
-      fieldGuide: 'Notează ora exactă a apelului 112, numărul de telefon de pe care s-a apelat, conținutul sesizării și constatările de la fața locului care dovedesc caracterul fals/abuziv.',
-      competenceConst: 'Poliția Română, Jandarmeria, ISU (după caz)', competenceApply: 'Agentul constatator',
-      minLei: 2000, maxLei: 4000, halfIn15Days: true,
-      minorRule: '14–18 ani: limite la ½ (1000–2000 lei). La sub 14 ani: verifică răspunderea părinților dacă se aplică.',
-      complementary: 'În caz de repetare în termen de 1 an, amenda crește (4.000–8.000 lei) sau muncă în folosul comunității.',
-      retainsDoc: 'Nu se rețin documente.',
-      pvDescTemplate: 'A apelat în mod abuziv / a alertat fals serviciul de urgență 112 la ora ___ de pe nr. ___, determinând deplasarea nejustificată a echipajului la adresa ___, unde s-a constatat că cele sesizate nu se confirmă.',
-      source: 'legislatie.just.ro — OUG 34/2008 art. 32',
-      keywords: '112 apel abuziv alertare falsa gluma urgenta deplasare echipaj'
-    },
-    {
-      id: 'op-alcool-public', cat: 'op', actId: 'l61', branch: ['op', 'igjr', 'igpf'], defaultModel: 'op',
-      law: 'Legea 61/1991 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/131838',
-      prevArt: 'art. 2 pct. 23', sancArt: 'art. 3 alin. (1) lit. a)',
-      title: 'Consumul de băuturi alcoolice în locuri publice neamenajate (drumuri, parcuri, scări bloc)',
-      classification: 'Contravenție contra ordinii și liniștii publice',
-      legalSummary: 'Consumul de băuturi alcoolice pe drumuri publice, în parcuri, stadioane, instituții de învățământ, mijloace de transport în comun, gări sau alte locuri publice neamenajate și neautorizate pentru desfacerea alcoolului.',
-      fieldGuide: 'Specifică exact tipul băuturii alcoolice, recipientul deschis observat și amplasamentul exact (ex. „pe banca din parcul X”, „pe trotuarul din fața blocului Y”).',
-      competenceConst: 'Poliția Română, Jandarmeria, Poliția de Frontieră (în zona de competență), Poliția Locală',
-      competenceApply: 'Agentul constatator',
-      minLei: 100, maxLei: 500, halfIn15Days: true,
-      minorRule: '14–18 ani: 50–250 lei. Verifică și cine a vândut/servit alcoolul minorului (art. 2 pct. 21/24)!',
-      complementary: 'Încetarea consumului; verifică starea de tulburare a ordinii publice.',
-      retainsDoc: 'Nu se rețin documente.',
-      pvDescTemplate: 'A fost depistat consumând băuturi alcoolice (___) în spațiul public neamenajat din ___, loc neautorizat pentru consumul de alcool.',
-      source: 'legislatie.just.ro — Legea 61/1991 art. 2 pct. 23',
-      keywords: 'consum alcool bere bauturi alcoolice parc strada loc public 61/1991 pct 23'
-    },
-    {
-      id: 'op-liniste-zi', cat: 'op', actId: 'l61', branch: ['op', 'igjr'], defaultModel: 'op',
-      law: 'Legea 61/1991 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/131838',
-      prevArt: 'art. 2 pct. 25', sancArt: 'art. 3 alin. (1) lit. b)',
+      id: 'op-liniste-zi', cat: 'op', actId: 'l61', branch: ['op', 'igjr', 'general'], defaultModel: 'op',
+      law: 'Legea 61/1991 (r, modif. L. 92/2026)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/125824',
+      prevArt: 'art. 2 pct. 25', sancArt: 'art. 3 alin. (1) lit. b) / repetare 72h: 1.000–3.000 lei',
       title: 'Tulburarea fără drept a liniștii locuitorilor în afara orelor de odihnă (zgomote/muzică puternică)',
-      classification: 'Contravenție contra liniștii publice',
-      legalSummary: 'Tulburarea fără drept a liniștii locuitorilor prin producerea de zgomote cu orice aparat, obiect sau prin strigăte/larmă în afara intervalelor 22:00–08:00 și 13:00–14:00.',
-      fieldGuide: 'Consemnează sursa exactă a zgomotului (boxă, lucrări, petrecere), cum s-a perceput din exterior/casa scării și dacă au fost sesizări ale vecinilor.',
+      classification: 'Contravenție · 200–1.000 lei (repetare în 72h: 1.000–3.000 lei sau 50–100h)',
+      legalSummary: 'Tulburarea fără drept a liniștii locuitorilor prin producerea de zgomote cu orice aparat, obiect sau prin strigăte/larmă în afara intervalelor 22:00–08:00 și 13:00–14:00. Modificat prin Legea nr. 92/2026 (în vigoare 13.06.2026): intervalul de repetare s-a extins de la 24h la 72 de ore!',
+      fieldGuide: 'Consemnează sursa exactă a zgomotului (boxă, lucrări, petrecere), cum s-a perceput din exterior/casa scării și dacă au fost sesizări ale vecinilor. Verifică istoricul ultimelor 72 de ore pentru sancțiunea majorată!',
       competenceConst: 'Poliția Română, Jandarmeria, Poliția Locală', competenceApply: 'Agentul constatator',
       minLei: 200, maxLei: 1000, halfIn15Days: true,
       minorRule: '14–18 ani: 100–500 lei.',
-      complementary: 'La repetare în 24h, sancțiunea se majorează conform art. 3 alin. (1) lit. e) / f).',
+      complementary: 'ACTUALIZAT Legea 92/2026: repetarea în 72 de ore atrage amendă 1.000–3.000 lei sau 50–100 ore muncă în folosul comunității.',
       retainsDoc: 'Nu se rețin documente.',
       pvDescTemplate: 'A tulburat fără drept liniștea locatarilor din imobilul situat în ___, prin redarea de muzică la intensitate ridicată / producerea de zgomote puternice ce se auzeau din exterior.',
-      source: 'legislatie.just.ro — Legea 61/1991 art. 2 pct. 25',
-      keywords: 'tulburare liniste zgomot muzica ziua vecini bormasina pct 25 61/1991'
+      source: 'legislatie.just.ro — Legea 61/1991 art. 2 pct. 25 (modif. Legea 92/2026)',
+      keywords: 'tulburare liniste zgomot muzica ziua vecini bormasina pct 25 61/1991 92/2026 72 ore'
     },
 
-    // OUG 195/2002 — Completări esențiale Cod Rutier
-    {
-      id: 'rut-telefon', cat: 'rutier', actId: 'oug195', branch: ['rutiera', 'op'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
-      prevArt: 'art. 36 alin. (3)', sancArt: 'art. 101 alin. (1) pct. 18 (Clasa III)',
-      title: 'Folosirea telefonului mobil ținut în mână în timpul conducerii',
-      classification: 'Contravenție rutieră — Clasa III (6–8 pct. amendă) + 4 pct. penalizare',
-      legalSummary: 'Ținerea în mână sau folosirea cu mâinile în orice mod a telefonului mobil ori a oricărui dispozitiv mobil prevăzut cu funcție de înregistrare/redare text, foto sau video în timpul conducerii pe drumurile publice.',
-      fieldGuide: 'Dacă simultan a comis o altă regulă de circulație (ex. nu a acordat prioritate, a trecut pe roșu), se poate aplica suspendarea dreptului de a conduce pentru 30 de zile (art. 100 alin. 3 lit. h)!',
-      competenceConst: 'Poliția Rutieră', competenceApply: 'Agentul constatator',
-      pointsMin: 6, pointsMax: 8, penalPoints: 4, minLei: 0, maxLei: 0, halfIn15Days: true,
-      minorRule: '16–18 ani (cat. AM/A1/B1): limite la ½.',
-      complementary: '4 puncte penalizare; + 30 zile suspendare dacă încalcă simultan altă regulă de circulație.',
-      retainsDoc: 'Doar dacă se reține permisul (dovadă 15 zile cu drept de circulație).',
-      pvDescTemplate: 'A condus autoturismul marca ___ cu nr. ___ pe str./DN ___, ținând în mână și utilizând telefonul mobil în timpul deplasării.',
-      source: 'legislatie.just.ro — OUG 195/2002 art. 36 alin. (3)',
-      keywords: 'telefon mobil mana handsfree conducere rutiera clasa 3 puncte penalizare'
-    },
-    {
-      id: 'rut-prioritate-pietoni', cat: 'rutier', actId: 'oug195', branch: ['rutiera'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
-      prevArt: 'art. 135 lit. h) RA-OUG 195/2002', sancArt: 'art. 101 alin. (3) lit. e) (Clasa III)',
-      title: 'Neacordarea priorității de trecere pietonilor angajați regulamentar pe trecere',
-      classification: 'Contravenție rutieră — Clasa III (6–8 pct. amendă) + suspendare 60 zile',
-      legalSummary: 'Neacordarea priorității de trecere pietonilor angajați în traversarea drumului public prin locuri special amenajate și semnalizate, aflați pe sensul de deplasare al autovehiculului.',
-      fieldGuide: 'Precizează clar: marcajul și indicatorul trecerii de pietoni, sensul de mers al vehiculului și faptul că pietonul se afla angajat pe sensul de deplasare al conducătorului.',
-      competenceConst: 'Poliția Rutieră', competenceApply: 'Agentul constatator',
-      pointsMin: 6, pointsMax: 8, penalPoints: 0, minLei: 0, maxLei: 0, halfIn15Days: true,
-      minorRule: '16–18 ani: limite amendă la ½.',
-      complementary: 'Suspendarea exercitării dreptului de a conduce pentru 60 de zile.',
-      retainsDoc: 'Reținere permis de conducere + eliberare DOVADĂ cu drept de circulație 15 zile.',
-      dovada: 'Dovadă CU drept de circulație — 15 zile',
-      pvDescTemplate: 'A condus autovehiculul marca ___ cu nr. ___ pe str. ___, iar la trecerea pentru pietoni semnalizată prin indicator și marcaj situată la ___, nu a acordat prioritate de trecere pietonului angajat regulamentar în traversare pe sensul său de mers.',
-      source: 'legislatie.just.ro — OUG 195/2002 art. 101 alin. (3)',
-      keywords: 'neacordare prioritate pietoni trecere zebra suspendare 60 zile permis dovada 15 zile'
-    },
-    {
-      id: 'rut-depasire', cat: 'rutier', actId: 'oug195', branch: ['rutiera'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
-      prevArt: 'art. 120 RA-OUG 195/2002', sancArt: 'art. 101 alin. (3) lit. a) (Clasa III)',
-      title: 'Depășirea neregulamentară (linie continuă / trecere pietoni / vizibilitate redusă)',
-      classification: 'Contravenție rutieră — Clasa III (6–8 pct. amendă) + suspendare 60 zile',
-      legalSummary: 'Nerespectarea regulilor privind depășirea (încălcarea marcajului longitudinal continuu, în zona indicatorului „Depășirea interzisă”, pe treceri de pietoni, în intersecții nedirijate sau curbe fără vizibilitate).',
-      fieldGuide: 'Consemnează exact locul (km/stradă), vehiculul depășit și regula încălcată (ex. „a încălcat marcajul longitudinal continuu simplu ce desparte sensurile de mers”).',
-      competenceConst: 'Poliția Rutieră', competenceApply: 'Agentul constatator',
-      pointsMin: 6, pointsMax: 8, penalPoints: 0, minLei: 0, maxLei: 0, halfIn15Days: true,
-      minorRule: '16–18 ani: limite amendă la ½.',
-      complementary: 'Suspendarea dreptului de a conduce pentru 60 de zile.',
-      retainsDoc: 'Reținere permis de conducere + eliberare DOVADĂ cu drept de circulație 15 zile.',
-      dovada: 'Dovadă CU drept de circulație — 15 zile',
-      pvDescTemplate: 'A condus autovehiculul marca ___ cu nr. ___ pe DN/str. ___, efectuând manevra de depășire neregulamentară prin încălcarea marcajului longitudinal continuu / în zona indicatorului „Depășirea interzisă”.',
-      source: 'legislatie.just.ro — OUG 195/2002 art. 101 alin. (3) lit. a)',
-      keywords: 'depasire neregulamentara linie continua suspendare 60 zile permis rutiera'
-    },
-    {
-      id: 'rut-itp-expirat', cat: 'rutier', actId: 'oug195', branch: ['rutiera', 'igpf'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
-      prevArt: 'art. 10 alin. (1)', sancArt: 'art. 102 alin. (1) pct. 1 (Clasa IV)',
-      title: 'Conducerea unui vehicul cu ITP expirat (inclusiv verificare suspendare înmatriculare)',
-      classification: 'Contravenție rutieră — Clasa IV (9–20 pct. amendă) + reținere certificat',
-      legalSummary: 'Conducerea pe drumurile publice a unui vehicul care nu are inspecția tehnică periodică valabilă. Atenție: expirarea ITP atrage de drept și suspendarea înmatriculării (art. 11 alin. 4^3) — caz în care se verifică și sancțiunea de la art. 102 alin. 4 (conducere cu înmatriculare suspendată)!',
-      fieldGuide: 'Verifică data expirării ITP în Hub Verificări → RAR ITP. Reține certificatul de înmatriculare și plăcuțele dacă înmatricularea este suspendată de drept!',
-      competenceConst: 'Poliția Rutieră, Poliția de Frontieră (în PTF)', competenceApply: 'Agentul constatator',
-      pointsMin: 9, pointsMax: 20, penalPoints: 0, minLei: 0, maxLei: 0, halfIn15Days: true,
-      minorRule: '16–18 ani: limite amendă la ½.',
-      complementary: 'Reținere certificat de înmatriculare + plăcuțe (când înmatricularea e suspendată) · Dovadă FĂRĂ drept de circulație.',
-      retainsDoc: 'Certificat de înmatriculare + plăcuțe de înmatriculare.',
-      dovada: 'Dovadă FĂRĂ drept de circulație (înmatriculare suspendată)',
-      pvDescTemplate: 'A condus autovehiculul marca ___ cu nr. ___ pe str./DN ___, având inspecția tehnică periodică (ITP) expirată din data de ___, rezultând și suspendarea de drept a înmatriculării.',
-      source: 'legislatie.just.ro — OUG 195/2002 art. 102',
-      keywords: 'itp expirat inspectie tehnica rar inmatriculare suspendata certificat placute'
-    },
+    // OUG 195/2002 — Completări Cod Rutier (fără duplicate față de OperativeData.OFFENSES)
     {
       id: 'rut-trotineta-bici', cat: 'rutier', actId: 'oug195', branch: ['rutiera', 'op'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
-      prevArt: 'art. 70 & art. 161 RA-OUG 195/2002', sancArt: 'art. 101 alin. (1) pct. 8 (Clasa III)',
+      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/74028',
+      prevArt: 'art. 70 & art. 161 RA-OUG 195/2002', sancArt: 'art. 101 alin. (1) pct. 8 (Clasa III: 6–8 pct.)',
       title: 'Nerespectarea normelor de circulație de către conducătorii de biciclete sau trotinete electrice',
-      classification: 'Contravenție rutieră — Clasa III (6–8 pct. amendă)',
+      classification: 'Contravenție rutieră — Clasa III (6–8 pct. amendă: 1.297,50–1.730 lei)',
       legalSummary: 'Circulația pe trotuar (fără pistă), lipsa căștii la minori sub 16 ani pe trotinetă, transportul unui pasager pe trotineta electrică, traversarea pe bicicletă pe trecerea de pietoni sau lipsa luminilor/elementelor reflectorizante pe timp de noapte.',
       fieldGuide: 'Atenție la vârstă: pe trotineta electrică vârsta minimă este 14 ani! Dacă are între 14 și 18 ani, aplică reducerea la ½ a limitelor amenzii (OG 2/2001 art. 11).',
       competenceConst: 'Poliția Rutieră, Poliția de Ordine Publică (când are aviz/atribuții), Poliția Locală',
@@ -260,474 +149,15 @@
       complementary: 'Nu se aplică puncte de penalizare la permis.',
       retainsDoc: 'Nu se rețin documente.',
       pvDescTemplate: 'S-a deplasat cu bicicleta / trotineta electrică pe str. ___, încălcând normele rutiere prin aceea că ___.',
-      source: 'legislatie.just.ro — OUG 195/2002 art. 101 alin. (1) pct. 8',
+      source: 'legislatie.just.ro — OUG 195/2002 art. 101 alin. (1) pct. 8 (ID 74028)',
       keywords: 'bicicleta trotineta electrica casca trotuar trecere pietoni pasager minor'
-    },
-
-    // Frontieră & Străini (OUG 105/2001, OUG 194/2002, Legea 248/2005)
-    {
-      id: 'igpf-sedere-ilegala', cat: 'frontiera', actId: 'oug194', branch: ['igpf', 'op'], defaultModel: 'igpf',
-      law: 'OUG 194/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/40812',
-      prevArt: 'art. 134 pct. 1 / art. 11', sancArt: 'art. 135 lit. a)',
-      title: 'Depășirea termenului legal de ședere în România de către cetățean străin (stat terț)',
-      classification: 'Contravenție privind regimul străinilor',
-      legalSummary: 'Nerespectarea obligației cetățeanului dintr-un stat terț de a părăsi teritoriul României la expirarea vizei sau a termenului de ședere de 90 de zile într-o perioadă de 180 de zile.',
-      fieldGuide: 'Verifică ștampilele de intrare / sistemul EES / pașaportul, calculează exact numărul de zile de depășire și asigură traducător autorizat dacă contravenientul nu cunoaște limba română (menționează-l în PV — Pasul 4!).',
-      competenceConst: 'Inspectoratul General pentru Imigrări (IGI), Poliția de Frontieră Română (IGPF)',
-      competenceApply: 'Agentul constatator',
-      minLei: 400, maxLei: 700, halfIn15Days: true,
-      minorRule: '14–18 ani: limite la ½.',
-      complementary: 'Posibilă emitere decizie de returnare / interdicție intrare de către structura competentă.',
-      retainsDoc: 'Se verifică valabilitatea pașaportului și a vizei/permisului de ședere.',
-      pvDescTemplate: 'Fiind cetățean al statului ___, s-a prezentat în PTF ___ pe sensul de ieșire din România, constatându-se că a depășit dreptul legal de ședere pe teritoriul României cu ___ zile (intrat la data de ___).',
-      source: 'legislatie.just.ro — OUG 194/2002 art. 134–135',
-      keywords: 'strain sedere ilegala depasire 90 zile viza pasaport ptf frontiera igpf igi traducator'
-    },
-    {
-      id: 'igpf-minor-iesire', cat: 'frontiera', actId: 'l248', branch: ['igpf'], defaultModel: 'igpf',
-      law: 'Legea 248/2005', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/63705',
-      prevArt: 'art. 30–31', sancArt: 'Măsură nepermitere ieșire din țară',
-      title: 'Condițiile de ieșire din România pentru minorii cetățeni români (procură / însoțitor)',
-      classification: 'Ghid operativ control frontieră (măsură administrativă)',
-      legalSummary: 'Minorul cetățean român poate ieși din țară: cu ambii părinți; cu un părinte + declarație notarială a celuilalt (sau hotărâre judecătorească / certificat deces); cu altă persoană majoră + declarație ambilor părinți + cazier judiciar (cu excepția excepțiilor prevăzute la art. 30 alin. 2–3). Minorul peste 16 ani poate călători neînsoțit cu acordul ambilor părinți pentru studii/concursuri/tratament/vizită conform art. 30.',
-      fieldGuide: 'Verifică autenticitatea declarației notariale (termen max. 3 ani), concordanța datelor de pașaport/CI și eventuale mențiuni în bazele de date.',
-      competenceConst: 'Poliția de Frontieră Română (IGPF)', competenceApply: 'Dispoziție nepermitere ieșire (nu PV amendă)',
-      minLei: 0, maxLei: 0, halfIn15Days: false, isGuideNote: true,
-      minorRule: 'Se aplică tuturor minorilor cetățeni români (0–18 ani).',
-      complementary: 'Se întocmește documentul de nepermitere a ieșirii din țară cu motivarea legală.',
-      retainsDoc: 'Nu se rețin documente (dacă nu prezintă indicii de fals).',
-      pvDescTemplate: '',
-      source: 'legislatie.just.ro — Legea 248/2005 art. 30',
-      keywords: 'minor iesire din tara procura declaratie notariala parinte cazier frontiera ptf 248/2005'
-    },
-
-    // Altele frecvente: Câini periculoși, Fumat, CI expirat, Violență domestică
-    {
-      id: 'alt-caini-botnita', cat: 'altele', actId: 'oug55', branch: ['op', 'igjr'], defaultModel: 'op',
-      law: 'OUG 55/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/35790',
-      prevArt: 'art. 6 alin. (4)–(5)', sancArt: 'art. 18 alin. (1) lit. b)',
-      title: 'Plimbarea câinilor periculoși/agresivi fără botniță și lesă în spații publice',
-      classification: 'Contravenție privind regimul câinilor periculoși/agresivi',
-      legalSummary: 'Accesul câinilor din categoria I (Pit Bull, Boerbull, Bandog și metișii) și categoria II (Amstaff, Rottweiler, Tosa, Dogo Argentino, Cane Corso etc.) în locuri publice sau mijloace de transport fără lesă și botniță.',
-      fieldGuide: 'Identifică rasa / categoria câinelui, verifică microcipul și carnetul de sănătate/înregistrarea la secția de poliție. Dacă a avut loc un atac asupra unei persoane → verifică art. 12 OUG 55/2002 (infracțiune!).',
-      competenceConst: 'Poliția Română, Jandarmeria, Poliția Locală', competenceApply: 'Agentul constatator',
-      minLei: 1500, maxLei: 3000, halfIn15Days: true,
-      minorRule: 'Deținătorii câinilor din cat. I–II trebuie să aibă minim 18 ani!',
-      complementary: 'Sesizare birou protecția animalelor dacă lipsesc sterilizarea / înregistrarea.',
-      retainsDoc: 'Nu se rețin documente.',
-      pvDescTemplate: 'A condus pe drumul public / în parcul ___ un exemplar canin din rasa ___ (cat. I/II OUG 55/2002) fără ca acesta să poarte botniță și să fie ținut în lesă.',
-      source: 'legislatie.just.ro — OUG 55/2002 art. 6 & 18',
-      keywords: 'caine periculos agresiv botnita lesa pitbull rottweiler amstaff cane corso 55/2002'
-    },
-    {
-      id: 'alt-fumat-inchis', cat: 'altele', actId: 'l349', branch: ['op', 'igjr', 'igsu'], defaultModel: 'op',
-      law: 'Legea 349/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/36571',
-      prevArt: 'art. 3 alin. (1)', sancArt: 'art. 10 lit. a)',
-      title: 'Fumatul în spații publice închise, locuri de joacă sau mijloace de transport',
-      classification: 'Contravenție privind prevenirea consumului de tutun',
-      legalSummary: 'Fumatul (inclusiv țigări electronice în mijloace de transport / unități de învățământ / spații publice interzise) în orice spațiu public închis cu acoperiș și cel puțin doi pereți.',
-      fieldGuide: 'Pentru persoane juridice (administratorul localului care tolerează fumatul), amenda este 5.000 lei la prima abatere, 10.000 lei + suspendare activitate la a doua!',
-      competenceConst: 'Poliția Română, Jandarmeria, ISU, Poliția de Frontieră (în PTF), Poliția Locală',
-      competenceApply: 'Agentul constatator',
-      minLei: 100, maxLei: 500, halfIn15Days: true,
-      minorRule: '14–18 ani: 50–250 lei.',
-      complementary: 'Pentru PJ: 5.000 lei (art. 10 lit. b).',
-      retainsDoc: 'Nu se rețin documente.',
-      pvDescTemplate: 'A fost depistat fumând într-un spațiu public închis (___), încălcând interdicția prevăzută de Legea 349/2002.',
-      source: 'legislatie.just.ro — Legea 349/2002 art. 3 & 10',
-      keywords: 'fumat tigara spatiu inchis local transport loc de joaca 349/2002'
-    },
-    {
-      id: 'alt-ci-expirat', cat: 'altele', actId: 'oug97', branch: ['op', 'igpf', 'rutiera'], defaultModel: 'op',
-      law: 'OUG 97/2005', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/63508',
-      prevArt: 'art. 19 alin. (1) / art. 39', sancArt: 'art. 43 lit. a)',
-      title: 'Neprezentarea la termen pentru eliberarea / preschimbarea cărții de identitate expirate',
-      classification: 'Contravenție privind evidența persoanelor',
-      legalSummary: 'Nerespectarea obligației cetățeanului de a solicita eliberarea unui nou act de identitate în termenul legal (până la expirare sau în 15 zile de la modificarea datelor/domiciliului).',
-      fieldGuide: 'Verifică data expirării de pe CI (sau prin scanerul MRZ din Pasul 2!). Avertismentul scris este frecvent prima opțiune dacă expirarea e recentă și persoana cooperează.',
-      competenceConst: 'Poliția Română, SPCLEP, Poliția Locală', competenceApply: 'Agentul constatator',
-      minLei: 40, maxLei: 80, halfIn15Days: true,
-      minorRule: 'La împlinirea vârstei de 14 ani (termen 15 zile): verificare obligație părinte/reprezentant.',
-      complementary: 'Îndrumare către SPCLEP pentru preschimbare.',
-      retainsDoc: 'Nu se reține CI expirată (cu excepția indiciilor de fals).',
-      pvDescTemplate: 'Cu ocazia legitimării din data de ___, s-a constatat că deține cartea de identitate seria ___ nr. ___ expirată din data de ___, fără a solicita preschimbarea acesteia în termenul legal.',
-      source: 'legislatie.just.ro — OUG 97/2005 art. 43',
-      keywords: 'ci expirat buletin expirat carte identitate domiciliu resedinta spclep 97/2005'
-    },
-
-    // Alerte Penale frecvente în teren (NU se face PV contravențional!)
-    {
-      id: 'cp-ultraj', cat: 'penal', actId: 'cp', branch: ['op', 'rutiera', 'igpf', 'igjr', 'igsu'], defaultModel: 'op',
-      law: 'Codul Penal (L. 286/2009)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/109855',
-      prevArt: 'art. 257 CP', sancArt: 'INFRACȚIUNE (limitele faptei + ⅓; + ½ la polițist/jandarm)',
-      title: 'Ultrajul (amenințare, lovire sau violență asupra unui funcționar / polițist / jandarm în exercițiul funcțiunii)',
-      classification: '⛔ INFRACȚIUNE — competență parchet (NU PV contravențional!)',
-      legalSummary: 'Amenințarea săvârșită nemijlocit sau prin mijloace de comunicare directă, lovirea, vătămarea corporală ori lipsirea de libertate împotriva unui funcționar public / polițist / jandarm / militar aflat în exercitarea atribuțiilor de serviciu sau în legătură cu acestea.',
-      fieldGuide: '1) Activează/salvează înregistrarea bodycam! 2) Raportează imediat dispeceratului și ofițerului de serviciu. 3) Identifică martori oculari. 4) Sesizează de îndată procurorul competent — urmărirea penală aparține obligatoriu parchetului!',
-      competenceConst: 'Sesizare imediată Parchet (art. 56 CPP)', competenceApply: 'Instanța penală',
-      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
-      minorRule: 'Răspundere penală: 14–16 ani cu discernământ, >16 ani deplină (art. 113 CP).',
-      complementary: 'Certificat medico-legal imediat dacă există loviri/leziuni; păstrare probe video/audio.',
-      retainsDoc: 'Imobilizare / conducere la sediu conform procedurii legale.',
-      pvDescTemplate: '',
-      source: 'legislatie.just.ro — Codul Penal art. 257',
-      keywords: 'ultraj amenintare lovire politist jandarm bodycam parchet infractiune art 257 cp'
-    },
-    {
-      id: 'cp-port-arma-alba', cat: 'penal', actId: 'cp', branch: ['op', 'igjr', 'igpf'], defaultModel: 'op',
-      law: 'Codul Penal (L. 286/2009)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/109855',
-      prevArt: 'art. 372 CP', sancArt: 'INFRACȚIUNE (închisoare 3 luni–2 ani sau amendă penală)',
-      title: 'Portul sau folosirea fără drept de obiecte periculoase (cuțit, pumnal, spray iritant, box) în locuri publice',
-      classification: '⛔ INFRACȚIUNE — art. 372 Cod Penal',
-      legalSummary: 'Portul fără drept, la adunări publice, manifestări cultural-sportive, în locuri de distracție/agrement sau în mijloace de transport în comun, al cuțitului, pumnalului, boxului, spray-ului iritant-lacrimogen ori al altor obiecte fabricate pentru tăiere/înțepare/lovire (sau folosirea lor în orice loc public).',
-      fieldGuide: '1) Securizează obiectul (mănuși, fără alterarea urmelor). 2) Întocmește PV de constatare a infracțiunii flagrante + PV de ridicare obiecte (vezi tab-ul 📑 Tipizate!). 3) Fotografie la fața locului și audiere martori asistenți.',
-      competenceConst: 'Organe de constatare (art. 61 CPP) → organe cercetare penală', competenceApply: 'Instanța penală',
-      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
-      minorRule: 'Răspundere penală de la 14 ani (cu expertiză discernământ 14–16 ani).',
-      complementary: 'Ridicare în vederea confiscării speciale (art. 112 CP).',
-      retainsDoc: 'Obiectul periculos se ridică pe bază de PV de ridicare.',
-      pvDescTemplate: '',
-      source: 'legislatie.just.ro — Codul Penal art. 372',
-      keywords: 'cutit briceag pumnal spray lacrimogen box arma alba port obiecte periculoase art 372 cp infractiune'
-    },
-    {
-      id: 'cp-refuz-recoltare', cat: 'penal', actId: 'cp', branch: ['rutiera', 'op', 'igpf'], defaultModel: 'rutiera',
-      law: 'Codul Penal (L. 286/2009)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/109855',
-      prevArt: 'art. 337 CP', sancArt: 'INFRACȚIUNE (închisoare 1–5 ani)',
-      title: 'Refuzul sau sustragerea de la prelevarea de mostre biologice',
-      classification: '⛔ INFRACȚIUNE RUTIERĂ — art. 337 Cod Penal',
-      legalSummary: 'Refuzul ori sustragerea conducătorului unui vehicul pentru care legea prevede obligativitatea deținerii permisului (sau instructorului/examinatorului) de a se supune prelevării de mostre biologice necesare stabilirii alcoolemiei ori prezenței substanțelor psihoactive.',
-      fieldGuide: '1) Consemnează refuzul clar în PV de constatare a infracțiunii (ideal confirmat video bodycam + martor). 2) Reține permisul cu DOVADĂ FĂRĂ DREPT DE CIRCULAȚIE (art. 111 alin. 1 lit. b OUG 195/2002). 3) Întocmește dosar penal.',
-      competenceConst: 'Poliția Rutieră / organe de cercetare penală', competenceApply: 'Instanța penală',
-      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
-      minorRule: 'Răspundere penală de la 14/16 ani.',
-      complementary: 'Reținere permis cu dovadă FĂRĂ drept de circulație.',
-      retainsDoc: 'Permis de conducere (dovadă fără drept de circulație).',
-      pvDescTemplate: '',
-      source: 'legislatie.just.ro — Codul Penal art. 337',
-      keywords: 'refuz recoltare mostre biologice sange etilotest drugtest alcool droguri 337 cp infractiune'
-    },
-
-    // === LEGEA 126/1995 — MATERII EXPLOZIVE & ARTICOLE PIROTEHNICE ===
-    {
-      id: 'l126-pirotehnice-contr', cat: 'altele', actId: 'l126', branch: ['op', 'igjr', 'igpf', 'igsu'], defaultModel: 'op',
-      law: 'Legea 126/1995', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/7164',
-      prevArt: 'art. 34 alin. (2) / art. 38 lit. a)–d)', sancArt: 'art. 38 alin. (1) lit. c)–d)',
-      title: 'Folosirea articolelor pirotehnice în locuri sau intervale interzise (lângă locuințe, instalații, noaptea)',
-      classification: 'Contravenție privind regimul materiilor explozive și articolelor pirotehnice',
-      legalSummary: 'Utilizarea articolelor pirotehnice permise (ex. cat. F1) între orele 24:00–06:00 (în afara evenimentelor autorizate), la distanțe mai mici decât cele legale față de locuințe, instalații electrice/gaze, păduri, drumuri publice sau locuri aglomerate.',
-      fieldGuide: 'Verifică ÎNTÂI categoria tipărită pe ambalaj (F1, F2, F3, F4, P1, T1, T2)! Dacă persoana deține/folosește fără autorizație categorii interzise publicului larg (F2–F4, P1, T1/T2) → devine INFRACȚIUNE (art. 37 Legea 126/1995), NU contravenție!',
-      competenceConst: 'Poliția Română (inclusiv SAESP), Jandarmeria, Poliția de Frontieră (în zona de competență), ISU',
-      competenceApply: 'Agentul constatator',
-      minLei: 3000, maxLei: 6000, halfIn15Days: true,
-      minorRule: '14–18 ani: limite reduse la ½ (1.500–3.000 lei). Verificați proveniența și cine a vândut minorului.',
-      complementary: 'Confiscarea articolelor pirotehnice pe bază de PV de ridicare/confiscare; atenție la depozitarea în siguranță.',
-      retainsDoc: 'Nu se rețin documente personale; se ridică articolele pirotehnice.',
-      pvDescTemplate: 'A folosit articole pirotehnice categoria ___ în zona ___, nerespectând distanțele/intervalul orar legal față de construcțiile de locuințe și căile publice.',
-      source: 'legislatie.just.ro — Legea 126/1995 (regimul materiilor explozive)',
-      keywords: 'exploziv explozive explozivi materii explozive pirotehnice petarde artificii pocnitori f1 f2 f3 f4 p1 126/1995 revelion'
-    },
-    {
-      id: 'l126-explozivi-infractiune', cat: 'penal', actId: 'l126', branch: ['op', 'igjr', 'igpf', 'igsu'], defaultModel: 'op',
-      law: 'Legea 126/1995', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/7164',
-      prevArt: 'art. 37 lit. a)–c)', sancArt: 'INFRACȚIUNE (închisoare 3 luni–1 an sau 1–5 ani, după caz)',
-      title: 'Operațiuni fără drept cu materii explozive sau articole pirotehnice interzise (F2–F4, P1, T1/T2)',
-      classification: '⛔ INFRACȚIUNE — art. 37 Legea 126/1995 (NU PV contravențional!)',
-      legalSummary: 'Orice operațiune fără drept cu materii explozive ori articole pirotehnice din categoriile destinate exclusiv pirotehnicienilor (preparare, deținere, comercializare, transport, transmitere sau folosire), precum și vânzarea către minori sub limita legală.',
-      fieldGuide: '1) Nu manevra brusc materiale suspecte — asigură perimetrul și solicită pirotehniști / SAESP dacă există risc de detonare. 2) Fotografiază etichetele/marcajul CE și categoria. 3) Întocmește PV de constatare a infracțiunii flagrante + PV de ridicare în vederea confiscării.',
-      competenceConst: 'Organe de cercetare penală (SAESP / Poliție / IGPF) + sesizare Parchet', competenceApply: 'Instanța penală',
-      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
-      minorRule: 'Răspundere penală de la 14 ani (cu discernământ) / 16 ani.',
-      complementary: 'Ridicare și predare către SAESP / cameră de corpuri delicte specializată.',
-      retainsDoc: 'Se ridică materiile explozive / articolele pirotehnice pe bază de PV.',
-      pvDescTemplate: '',
-      source: 'legislatie.just.ro — Legea 126/1995 art. 37',
-      keywords: 'exploziv explozive explozivi materii explozive detonator dinamita pirotehnice petarde f2 f3 f4 p1 t1 saesp 126/1995 art 37 infractiune'
-    },
-
-    // === LEGEA 171/2010 — MATERIALE LEMNOASE / CONTRAVENȚII SILVICE (MODEL PV SILVIC!) ===
-    {
-      id: 'silv-transport-fara-aviz', cat: 'silvic', actId: 'l171', branch: ['op', 'rutiera', 'igjr', 'igpf', 'general'], defaultModel: 'silvic',
-      law: 'Legea 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248',
-      prevArt: 'art. 19 alin. (2) lit. a)–c), alin. (10) și (10^1)', sancArt: 'art. 19 alin. (2), cu delimitarea art. 151 alin. (2)–(4) din Legea nr. 331/2024',
-      title: 'Control transport materiale lemnoase — lipsă document/proveniență, diferențe de volum și prag penal',
-      classification: 'Contravenție pentru ipotezele și volumele prevăzute de art. 19 L. 171/2010; verifică separat infracțiunea de la 5,01 mc și celelalte ipoteze din art. 151 L. 331/2024',
-      legalSummary: 'Separă lipsa documentului de transport, lipsa provenienței legale și diferența dintre volumul/specia constatată și aviz. Pentru transport fără document ori fără proveniență legală, regimul contravențional al art. 19 alin. (2) L. 171/2010 acoperă, în ipotezele prevăzute de lege, volumele de 0,1–5,00 mc; pragul penal al art. 151 alin. (2) L. 331/2024 începe la 5,01 mc (5,01–10,00; 10,01–20,00; minimum 20,01). Verifică separat art. 151 alin. (3)–(4), inclusiv repetarea în interval de un an, astfel cum a fost modificat prin OUG 63/2025. Nu confunda lipsa documentului cu lipsa provenienței legale.',
-      fieldGuide: 'Verifică avizul și datele disponibile în SUMAL 2.0, confruntă documentele cu încărcătura și separă lipsa documentului, lipsa provenienței și diferența de volum/specie. Pentru cubaj, solicită personal silvic/specialist competent și consemnează metoda, speciile, sortimentele, toleranțele și rezultatul. Folosește PV Silvic numai pentru contravenția concretă și după verificarea modelului oficial curent.',
-      competenceConst: 'Poliția Română, Jandarmeria, Poliția de Frontieră (în zona de competență), Garda Forestieră, personal silvic împuternicit',
-      competenceApply: 'Agentul constatator (cu inventariere tehnică silvică)',
-      minLei: 1000, maxLei: 10000, halfIn15Days: true,
-      minorRule: '14–18 ani: limite reduse la ½. Pentru operatori economici (PJ) amenzile sunt mai mari conform pragului de volum.',
-      complementary: 'Confiscarea materialelor lemnoase potrivit ipotezei contravenționale/penale. Pentru infracțiunile art. 151 alin. (2)–(4), mijlocul de transport se confiscă obligatoriu potrivit alin. (5); nu extinde această măsură automat la contravenții.',
-      retainsDoc: 'Predarea materialelor lemnoase în custodie potrivit art. 152 L. 331/2024. Nu reține/confisca vehiculul pentru o contravenție decât dacă există temei distinct; la infracțiunile art. 151 alin. (2)–(4), verifică confiscarea obligatorie potrivit alin. (5).',
-      pvDescTemplate: 'A transportat cu autovehiculul/ansamblul nr. ___ cantitatea de ___ m³ material lemnos (specia ___, sortiment ___), în condițiile: [lipsă document specific / lipsă proveniență legală / diferență constatată față de aviz], conform verificărilor și determinărilor consemnate în anexă.',
-      source: 'Portal Legislativ — Legea 171/2010 art. 19; Legea 331/2024 art. 151–152',
-      keywords: 'materiale lemnoase lemn lemne busteni cherestea transport silvic sumal 2.0 aviz insotire provenienta legala 5.01 mc art 151 331/2024 confiscare custodie ocol silvic 171/2010'
-    },
-    {
-      id: 'silv-rupere-distrugere-ffn', cat: 'silvic', actId: 'l171', branch: ['op', 'igjr', 'general'], defaultModel: 'silvic',
-      law: 'Legea nr. 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248',
-      prevArt: 'art. 8 alin. (1) lit. a)', sancArt: 'art. 8 alin. (2)',
-      title: 'Ruperea, distrugerea, degradarea sau scoaterea din rădăcini fără drept din FFN',
-      classification: 'Contravenție numai în condițiile art. 8 alin. (1) lit. a) — prejudiciu de până la 5 ori prețul mediu și fără condiții de infracțiune',
-      legalSummary: 'Art. 8 alin. (1) lit. a) L. 171/2010 privește ruperea, distrugerea, degradarea ori scoaterea din rădăcini fără drept a arborilor, puieților sau lăstarilor din FFN, dacă prejudiciul este de până la 5 ori prețul mediu al unui mc de lemn pe picior și fapta nu a fost săvârșită în condiții de infracțiune. Nu include automat tăierea fără drept, care are regim distinct la art. 143 din Codul silvic.',
-      fieldGuide: 'Stabilește cu personalul silvic natura exactă a acțiunii (rupere/distrugere/degradare/scoatere din rădăcini versus tăiere), statutul terenului, specia, diametrul și valoarea prejudiciului. Dacă fapta este tăiere fără drept din FFN, nu utiliza această încadrare contravențională: verifică art. 143 L. 331/2024.',
-      competenceConst: 'Poliția Română, Jandarmeria, Garda Forestieră și personal silvic împuternicit, în limitele competenței',
-      competenceApply: 'Agentul constatator competent, cu determinarea tehnică a personalului silvic când este necesară',
-      minLei: 1000, maxLei: 5000, halfIn15Days: true,
-      minorRule: 'Răspunderea contravențională a minorului se stabilește potrivit OG 2/2001; verifică vârsta și regulile aplicabile.',
-      complementary: 'Măsurile complementare și despăgubirile se dispun numai potrivit textului aplicabil și după determinarea prejudiciului.',
-      retainsDoc: 'Consemnează determinarea tehnică și actele de constatare; nu utiliza acest model pentru tăierea fără drept din FFN.',
-      pvDescTemplate: 'A rupt/distrus/degradat/scos din rădăcini fără drept ___ [arbori/puieți/lăstari] din fondul forestier național, specia ___, diametrul ___, prejudiciul stabilit potrivit documentației silvice ___, în condițiile art. 8 alin. (1) lit. a) din Legea nr. 171/2010.',
-      source: 'Portal Legislativ — Legea nr. 171/2010 art. 8 alin. (1) lit. a)',
-      keywords: 'rupere distrugere degradare scoatere radacini arbori puieti lastari FFN contraventie silvica art 8 171/2010'
-    },
-    {
-      id: 'silv-taiere-afara-ffn', cat: 'silvic', actId: 'l171', branch: ['op', 'igjr', 'general'], defaultModel: 'silvic',
-      law: 'Legea nr. 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248',
-      prevArt: 'art. 8 alin. (1) lit. b)', sancArt: 'art. 8 alin. (3)',
-      title: 'Tăierea sau vătămarea arborilor din vegetația forestieră din afara FFN',
-      classification: 'Contravenție silvică — art. 8 alin. (1) lit. b), cu amendă pe tranșe de volum și confiscarea materialului lemnos',
-      legalSummary: 'Tăierea, ruperea ori scoaterea din rădăcini fără drept, precum și distrugerea sau vătămarea arborilor din vegetația forestieră din afara fondului forestier național, în condițiile art. 8 alin. (1) lit. b) L. 171/2010. Amenda și confiscarea materialelor se stabilesc pe tranșele de volum prevăzute la alin. (3): până la 10 mc; 10,01–30 mc; 30,01–100 mc; 100,01–500 mc; peste 500 mc. Verifică dacă situația intră într-o altă normă penală/specială.',
-      fieldGuide: 'Confirmă că terenul este în afara FFN și identifică regimul juridic al vegetației. Solicită determinarea volumului și a prejudiciului de către personal silvic competent; aplică tranșa de amendă și confiscarea materialului numai după verificarea condițiilor și competenței.',
-      competenceConst: 'Poliția Română, Jandarmeria, Garda Forestieră și personal silvic împuternicit, în limitele competenței',
-      competenceApply: 'Agentul constatator competent, cu documentație silvică',
-      minLei: 1000, maxLei: 50000, halfIn15Days: true,
-      minorRule: 'Răspunderea contravențională a minorului se stabilește potrivit OG 2/2001; verifică vârsta și regulile aplicabile.',
-      complementary: 'Confiscarea materialelor lemnoase în condițiile art. 8 alin. (3) L. 171/2010.',
-      retainsDoc: 'Predarea materialelor confiscate se documentează separat; nu presupune confiscarea vehiculului.',
-      pvDescTemplate: 'A tăiat, rupt, distrus sau vătămat fără drept arbori din vegetația forestieră situată în afara FFN, în volum de ___ mc, specia ___, conform determinării tehnice anexate, în condițiile art. 8 alin. (1) lit. b) și alin. (3) din Legea nr. 171/2010.',
-      source: 'Portal Legislativ — Legea nr. 171/2010 art. 8 alin. (1) lit. b) și alin. (3)',
-      keywords: 'taiere ilegala arbori vegetatie forestiera afara FFN volum amenda confiscare art 8 171/2010'
-    },
-    {
-      id: 'silv-taiere-fara-drept', cat: 'silvic', actId: 'l331', branch: ['op', 'igjr', 'general'],
-      law: 'Legea nr. 331/2024 — Codul silvic', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/312599',
-      prevArt: 'art. 143 alin. (1)', sancArt: 'art. 143 alin. (1) lit. a)–c) și alin. (3)',
-      title: 'Tăierea fără drept de arbori din fondul forestier național — infracțiune',
-      classification: 'INFRACȚIUNE SILVICĂ — art. 143 Codul silvic; nu PV contravențional',
-      legalSummary: 'Tăierea fără drept de arbori din FFN, indiferent de forma de proprietate, constituie infracțiune potrivit art. 143 alin. (1) L. 331/2024. Încadrarea sancționatorie depinde de valoarea prejudiciului raportată la prețul mediu al unui mc de lemn: până la 5 ori — închisoare 6 luni–3 ani sau amendă; peste 5 ori și până la 20 ori — închisoare 1–5 ani și interzicerea dreptului prevăzut de art. 66 alin. (1) lit. g) CP; peste 20 ori — închisoare 2–7 ani și aceeași interzicere. Tentativa se pedepsește. Verifică excepțiile art. 143 alin. (4)–(5).',
-      fieldGuide: 'Confirmă statutul FFN, lipsa dreptului de tăiere și identitatea/specia arborilor. Solicită personal silvic competent pentru măsurători și calculul prejudiciului potrivit normelor dendrometrice. Nu emite PV contravențional pentru fapta descrisă la art. 143; sesizează organul de urmărire penală și documentează probele potrivit CPP.',
-      competenceConst: 'Poliția Română și organele silvice competente, fiecare în limitele atribuțiilor legale',
-      competenceApply: 'Organul de urmărire penală / procurorul și instanța penală, potrivit competenței',
-      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
-      minorRule: 'Răspunderea penală se stabilește potrivit Codului penal, inclusiv regulile privind minorii și discernământul.',
-      complementary: 'Calculul prejudiciului forestier și măsurile asigurătorii/confiscarea numai în condițiile Codului silvic și ale CPP.',
-      retainsDoc: 'Nu folosi modelul PV contravențional Silvic; întocmește actele de constatare și sesizare penală potrivit CPP.',
-      pvDescTemplate: '',
-      source: 'Portal Legislativ — Legea nr. 331/2024 art. 143',
-      keywords: 'taiere fara drept arbori FFN infractiune art 143 cod silvic prejudiciu forestier'
-    },
-    {
-      id: 'silv-depozitare-fara-provenienta', cat: 'silvic', actId: 'l171', branch: ['op', 'igjr', 'general'], defaultModel: 'silvic',
-      law: 'Legea 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/120660',
-      prevArt: 'art. 19 alin. (1) lit. c)–e)', sancArt: 'art. 19 alin. (2)',
-      title: 'Primirea, depozitarea, prelucrarea sau comercializarea materialelor lemnoase fără proveniență legală',
-      classification: 'Contravenție silvică (depozite / gatere / persoane fizice & firme)',
-      legalSummary: 'Deținerea în depozite, puncte de lucru ori gospodării sau prelucrarea/comercializarea de materiale lemnoase fără documente de proveniență legală ori neîntroducerea lor în evidența SUMAL 2.0.',
-      fieldGuide: 'Inventariază stocul faptic față de stocul scriptic din SUMAL 2.0 împreună cu Garda Forestieră/Ocolul Silvic și consemnează diferența exactă pe specii și sortimente în modelul „🌲 PV Silvic”.',
-      competenceConst: 'Poliția Română, Garda Forestieră, personal silvic împuternicit',
-      competenceApply: 'Agentul constatator',
-      minLei: 5000, maxLei: 10000, halfIn15Days: true,
-      minorRule: 'Aplicabil de regulă persoanelor majore și operatorilor economici (PJ).',
-      complementary: 'Confiscarea materialului lemnos fără proveniență legală și predarea în custodie la Ocolul Silvic.',
-      retainsDoc: 'Anexă de cubaj / inventariere semnată + PV predare în custodie.',
-      pvDescTemplate: 'A deținut / depozitat la punctul de lucru din ___ cantitatea de ___ m³ material lemnos (specia ___, sortiment ___) fără documente de proveniență legală în SUMAL 2.0.',
-      source: 'legislatie.just.ro — Legea 171/2010 art. 19',
-      keywords: 'depozit lemn gater cherestea materiale lemnoase stoc sumal 2.0 silvic confiscare 171/2010'
-    },
-
-    // === LEGEA 295/2004 — ARME ȘI MUNIȚII ===
-    {
-      id: 'l295-pastrare-viza-arma', cat: 'altele', actId: 'l295', branch: ['op', 'igpf', 'igjr'], defaultModel: 'op',
-      law: 'Legea 295/2004 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/53517',
-      prevArt: 'art. 129 pct. 1–14 (obligații păstrare / viză / anunțare)', sancArt: 'art. 130 alin. (1) lit. c)–d)',
-      title: 'Nepăstrarea armelor în condiții de securitate (dulap metalic) sau neprezentarea la viza permisului',
-      classification: 'Contravenție privind regimul armelor și al munițiilor',
-      legalSummary: 'Nerespectarea obligației de păstrare a armelor și munițiilor în dulap/casetă metalică asigurată cu cheie/cifru, separat de muniție, ori neprezentarea la prelungirea valabilității permisului de armă în termenul legal.',
-      fieldGuide: 'Atenție: deținerea sau portul unei arme letale ori neletale supuse autorizării FĂRĂ drept (sau după expirarea termenului de depunere la armurier) este INFRACȚIUNE (art. 342 CP)! Anunță imediat structura Arme, Explozivi și Substanțe Periculoase (SAESP).',
-      competenceConst: 'Poliția Română (SAESP / ordine publică), Poliția de Frontieră (în zona de competență)',
-      competenceApply: 'Agentul constatator',
-      minLei: 2000, maxLei: 5000, halfIn15Days: true,
-      minorRule: 'Titularii de permise de armă sunt exclusiv persoane majore.',
-      complementary: 'Suspendarea sau anularea dreptului de deținere/port și folosire a armelor (după caz, prin SAESP).',
-      retainsDoc: 'Ridicarea armei/permisului în cazurile expres prevăzute de Legea 295/2004.',
-      pvDescTemplate: 'Cu ocazia verificării efectuate la domiciliul din ___, s-a constatat că titularul permisului de armă seria ___ nr. ___ nu a respectat condițiile legale de păstrare în siguranță a armei / nu s-a prezentat la viza periodică.',
-      source: 'legislatie.just.ro — Legea 295/2004 art. 129–130',
-      keywords: 'arma arme munitie permis arma viza pastrare dulap metalic saesp pistol vanatoare 295/2004'
-    },
-    {
-      id: 'cp-art342-arme', cat: 'penal', actId: 'l295', branch: ['op', 'igpf', 'igjr'], defaultModel: 'op',
-      law: 'Codul Penal & Legea 295/2004', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/109855',
-      prevArt: 'art. 342 CP', sancArt: 'INFRACȚIUNE (închisoare 1–5 ani / 3 luni–2 ani)',
-      title: 'Nerespectarea regimului armelor și al munițiilor (deținere/port fără drept, nedepunere după expirare)',
-      classification: '⛔ INFRACȚIUNE — art. 342 Cod Penal (NU PV contravențional!)',
-      legalSummary: 'Deținerea, portul, confecționarea sau orice operațiune privind arme letale/neletale supuse autorizării fără drept, sustragerea armelor ori nedepunerea armei la un armurier autorizat în 10 zile de la expirarea permisului.',
-      fieldGuide: '1) Asigură arma în siguranță (fără a șterge urmele papilare, verify camera cartușului doar de personal instruit!). 2) Solicită SAESP / criminalistică. 3) Întocmește PV de constatare a infracțiunii flagrante și PV de ridicare.',
-      competenceConst: 'Organe de cercetare penală (SAESP / Poliție / IGPF) + Parchet', competenceApply: 'Instanța penală',
-      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
-      minorRule: 'Răspundere penală conform art. 113 CP.',
-      complementary: 'Confiscare specială (art. 112 CP).',
-      retainsDoc: 'Ridicare armă și muniție pe bază de PV.',
-      pvDescTemplate: '',
-      source: 'legislatie.just.ro — Codul Penal art. 342',
-      keywords: 'arma arme munitie pistol pusca glont detinere fara drept 342 cp saesp 295/2004 infractiune'
-    },
-
-    // === LEGEA 217/2003 — VIOLENȚĂ DOMESTICĂ & ORDIN DE PROTECȚIE PROVIZORIU (OPP) ===
-    {
-      id: 'l217-opp-ghid', cat: 'op', actId: 'l217', branch: ['op', 'igjr'], defaultModel: 'op',
-      law: 'Legea 217/2003 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/44014',
-      prevArt: 'art. 28–34 (Ordin de protecție provizoriu — 5 zile)', sancArt: 'Procedură obligatorie poliție',
-      title: 'Emiterea Ordinului de Protecție Provizoriu (OPP — 5 zile) și Formularul de Evaluare a Riscului',
-      classification: '📖 GHID OPERATIV OBLIGATORIU — intervenție violență domestică',
-      legalSummary: 'La orice sesizare de violență domestică, polițiștii au obligația de a completa Formularul de evaluare a riscului. Dacă rezultă risc iminent, se emite pe loc Ordin de Protecție Provizoriu valabil 5 zile (evacuare temporară agresor, distanță minimă, predare arme, monitorizare electronică unde e aplicabil), care se înaintează procurorului în 24 de ore.',
-      fieldGuide: '1) Separă imediat victima de agresor și verifică dacă sunt copii/arme în locuință. 2) Completează Formularul de evaluare a riscului chiar dacă victima ezită; dacă victima se opune emiterii OPP, consemnează refuzul sub semnătură. 3) Informează agresorul că încălcarea OPP este INFRACȚIUNE (art. 47 L. 217/2003).',
-      competenceConst: 'Poliția Română (polițiștii care intervin la fața locului)', competenceApply: 'Confirmare procuror în 48 h → judecătorie',
-      minLei: 0, maxLei: 0, halfIn15Days: false, isGuideNote: true,
-      minorRule: 'Dacă sunt implicați minori, se anunță obligatoriu și DGASPC.',
-      complementary: 'Evacuare temporară agresor din locuința comună, păstrare distanță minimă, interzicere contact telefonic/online.',
-      retainsDoc: 'Predare chei / arme deținute legal pe bază de PV.',
-      pvDescTemplate: '',
-      source: 'legislatie.just.ro — Legea 217/2003 art. 28–34',
-      keywords: 'violenta domestica ordin protectie provizoriu opp formular risc evacuare agresor victima familie 217/2003'
-    },
-    {
-      id: 'l217-incalcare-opp', cat: 'penal', actId: 'l217', branch: ['op', 'igjr'], defaultModel: 'op',
-      law: 'Legea 217/2003 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/44014',
-      prevArt: 'art. 47 alin. (1)–(2)', sancArt: 'INFRACȚIUNE (închisoare 6 luni–5 ani)',
-      title: 'Încălcarea măsurilor dispuse prin Ordinul de Protecție sau Ordinul de Protecție Provizoriu',
-      classification: '⛔ INFRACȚIUNE — art. 47 Legea 217/2003 (NU PV contravențional!)',
-      legalSummary: 'Nerespectarea de către agresor a oricărei măsuri impuse prin ordinul de protecție (sau ordinul de protecție provizoriu) — inclusiv apropierea sub distanța stabilită, revenirea în locuință ori contactarea victimei prin telefon/mesaje — constituie infracțiune.',
-      fieldGuide: '1) Verifică existența și valabilitatea ordinului în evidență. 2) Documentează încălcarea (bodycam, capturi mesaje/apeluri, declarații martori). 3) Conduce agresorul la sediu și sesizează organele de cercetare penală (posibilă reținere 24h!).',
-      competenceConst: 'Poliția Română / organe de cercetare penală + Parchet', competenceApply: 'Instanța penală',
-      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
-      minorRule: 'Răspundere penală conform art. 113 CP.',
-      complementary: 'Verificare măsuri preventive (reținere 24h).',
-      retainsDoc: 'Conducere la sediu + PV constatare infracțiune flagrantă.',
-      pvDescTemplate: '',
-      source: 'legislatie.just.ro — Legea 217/2003 art. 47',
-      keywords: 'incalcare ordin protectie opp violenta domestica apropiere victima contactare 217/2003 art 47 infractiune'
-    },
-
-    // === LEGEA 4/2008 — STADIOANE & COMPETIȚII SPORTIVE ===
-    {
-      id: 'l4-stadion-alcool-pirotehnice', cat: 'op', actId: 'l4', branch: ['igjr', 'op'], defaultModel: 'igjr',
-      law: 'Legea 4/2008', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/311788',
-      prevArt: 'art. 20 lit. c), g), h)', sancArt: 'art. 22 lit. b)–c)',
-      title: 'Acces pe stadion în stare de ebrietate, introducere băuturi alcoolice sau obiecte interzise / pătrundere pe teren',
-      classification: 'Contravenție la competiții și jocuri sportive (interdicție acces + plată ½ din minim în 48 de ore)',
-      legalSummary: 'Încercarea sau pătrunderea în arena sportivă sub influența alcoolului, introducerea de băuturi alcoolice ori obiecte interzise, aruncarea cu obiecte spre teren/spectatori sau pătrunderea pe suprafața de joc. Termenul special pentru plata a jumătate din minimul amenzii este de 48 de ore conform formei consolidate a Legii nr. 4/2008.',
-      fieldGuide: 'Consemnează în modelul „⚔️ PV Jandarmerie” competiția, arena, sectorul/tribuna, termenul special de 48 de ore pentru plata a ½ din minim și sancțiunea complementară de interzicere a accesului la competiții sportive (6 luni–1 an sau 1–3 ani, după gravitate). Dacă folosește/deține materiale pirotehnice interzise (torțe, fumigene, petarde F2–F4/P1) → verifică infracțiunea art. 37 L. 126/1995!',
-      competenceConst: 'Jandarmeria Română, Poliția Română',
-      competenceApply: 'Agentul constatator',
-      minLei: 500, maxLei: 1500, halfIn15Days: true, paymentDeadlineHours: 48,
-      minorRule: '14–18 ani: limite reduse la ½.',
-      complementary: 'Interzicerea accesului la competițiile sportive de genul celei la care a săvârșit fapta (6 luni–1 an / 1–3 ani). Plată ½ din minim în 48 de ore (derogare Legea 4/2008).',
-      retainsDoc: 'Evacuare din arena sportivă; confiscare obiecte interzise.',
-      pvDescTemplate: 'Cu ocazia desfășurării competiției sportive ___ pe stadionul ___, a pătruns/încercat să pătrundă în arena sportivă având asupra sa ___ / în stare vădită de ebrietate / a pătruns pe suprafața de joc.',
-      source: 'legislatie.just.ro — Legea 4/2008 (formă consolidată ID 311788) art. 20–22',
-      keywords: 'stadion meci competitie sportiva jandarmerie suporteri galerie alcool torte fumigene interdictie acces teren 4/2008 48 ore'
-    },
-
-    // === OUG 92/2021 — DEȘEURI & LEGEA 50/1991 — CONSTRUCȚII ===
-    {
-      id: 'oug92-abandonare-deseuri', cat: 'silvic', actId: 'oug92', branch: ['op', 'igjr', 'general'], defaultModel: 'general',
-      law: 'OUG 92/2021', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/245846',
-      prevArt: 'art. 20 alin. (3)–(4)', sancArt: 'art. 62 alin. (1) lit. b)',
-      title: 'Abandonarea, aruncarea sau eliminarea deșeurilor în afara spațiilor autorizate',
-      classification: 'Contravenție privind protecția mediului și regimul deșeurilor',
-      legalSummary: 'Abandonarea, aruncarea sau ascunderea deșeurilor de orice fel în afara spațiilor autorizate (câmp, marginea drumurilor, cursuri de apă). Atenție: incendierea sau îngroparea deșeurilor constituie INFRACȚIUNE (art. 66 OUG 92/2021)!',
-      fieldGuide: 'Fotografiază deșeurile, autovehiculul utilizat la descărcare și coordonatele/locul exact. Dacă deșeurile au fost incendiate sau îngropate → sesizare penală art. 66 OUG 92/2021!',
-      competenceConst: 'Garda Națională de Mediu, Poliția Română, Jandarmeria, Poliția Locală',
-      competenceApply: 'Agentul constatator',
-      minLei: 30000, maxLei: 45000, halfIn15Days: true,
-      minorRule: '14–18 ani: limite reduse la ½. Pentru persoane juridice (PJ): 50.000–70.000 lei.',
-      complementary: 'Confiscarea autovehiculului/mijlocului folosit la săvârșirea contravenției (art. 62 alin. 2) și obligația ridicării/curățării terenului.',
-      retainsDoc: 'Verificare măsură confiscare vehicul + informare Garda de Mediu.',
-      pvDescTemplate: 'A abandonat / aruncat cantitatea de aprox. ___ kg/mc deșeuri (tip: ___) din autovehiculul nr. ___ pe terenul situat în ___, în afara spațiilor autorizate.',
-      source: 'legislatie.just.ro — OUG 92/2021 art. 20 & art. 62',
-      keywords: 'deseuri gunoi moloz abandonare aruncare mediu incendiere ardere ingropare confiscare vehicul 92/2021'
-    },
-    {
-      id: 'l50-constructii-fara-autorizatie', cat: 'silvic', actId: 'l50', branch: ['general', 'op'], defaultModel: 'general',
-      law: 'Legea 50/1991 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/1573',
-      prevArt: 'art. 26 alin. (1) lit. a)', sancArt: 'art. 26 alin. (2)',
-      title: 'Executarea sau desființarea lucrărilor de construcții fără autorizație de construire / desființare',
-      classification: 'Contravenție privind disciplina în construcții',
-      legalSummary: 'Executarea ori desființarea, totală sau parțială, fără autorizație a lucrărilor prevăzute de art. 3 din Legea 50/1991 sau cu nerespectarea autorizației și proiectului tehnic. (În zone protejate / monumente istorice → verifică infracțiunea art. 24!).',
-      fieldGuide: 'Consemnează stadiul exact al lucrărilor, dimensiunile estimative, adresa/nr. cadastral și dispune oprirea imediată a lucrărilor neautorizate.',
-      competenceConst: 'Poliția Locală (disciplina în construcții), Inspectoratul de Stat în Construcții (ISC), primar/împuterniciți',
-      competenceApply: 'Agentul constatator',
-      minLei: 1000, maxLei: 100000, halfIn15Days: true,
-      minorRule: 'Aplicabil beneficiarilor / executanților majori și persoanelor juridice.',
-      complementary: 'Oprirea executării lucrărilor și stabilirea termenului de intrare în legalitate sau desființare (art. 28).',
-      retainsDoc: 'Nu se rețin documente.',
-      pvDescTemplate: 'A executat lucrări de construire/extindere constând în ___ la imobilul situat în ___, fără a deține autorizație de construire emisă de autoritatea competentă.',
-      source: 'legislatie.just.ro — Legea 50/1991 art. 26',
-      keywords: 'constructii constructie autorizatie construire demolare santier disciplina urbanism isc 50/1991'
-    },
-
-    // === OUG 195/2002 — COMPLETĂRI RUTIERE ESENȚIALE (VITEZĂ, STAȚIONARE, ANVELOPE, FOLII, PIETONI) ===
-    {
-      id: 'rut-viteza-10-30', cat: 'rutier', actId: 'oug195', branch: ['rutiera', 'op'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
-      prevArt: 'art. 108 alin. (1) lit. a) pct. 4 / lit. b) pct. 2', sancArt: 'art. 99 alin. (2) / art. 100 alin. (2)',
-      title: 'Depășirea limitei maxime de viteză cu 10–20 km/h (Cl. I) sau 21–30 km/h (Cl. II)',
-      classification: 'Contravenție rutieră (2–3 pct. Cl. I · 4–5 pct. Cl. II)',
-      legalSummary: 'Depășirea cu 10–20 km/h a vitezei maxime admise pe sectorul de drum se sancționează cu 2–3 puncte-amendă (Clasa I); depășirea cu 21–30 km/h se sancționează cu 4–5 puncte-amendă (Clasa II).',
-      fieldGuide: 'Notează obligatoriu în rubricile „Mijloc tehnic omologat” din Wizard PV (model Rutieră): tipul/seria aparatului radar, seria buletinului de verificare metrologică, viteza măsurată și limita sectorului de drum!',
-      competenceConst: 'Poliția Rutieră', competenceApply: 'Polițistul rutier',
-      pointsMin: 2, pointsMax: 5, penalPoints: 2, halfIn15Days: true,
-      minorRule: '16–18 ani (cat. AM/A1/B1): limite reduse la ½.',
-      complementary: 'Fără reținere permis (doar puncte-amendă; verifică pragul de +50 km/h pentru suspendare!).',
-      retainsDoc: 'Nu se reține permisul.',
-      pvDescTemplate: 'A condus autovehiculul cu nr. ___ pe drumul ___, fiind înregistrat de aparatul radar seria ___ cu viteza de ___ km/h pe un sector cu limita de ___ km/h (+___ km/h).',
-      source: 'legislatie.just.ro — OUG 195/2002 art. 99–100, 108',
-      keywords: 'viteza radar depasire limita 10 20 30 km/h clasa I II pistol radar metrologie 195/2002'
-    },
-    {
-      id: 'rut-viteza-peste-50', cat: 'rutier', actId: 'oug195', branch: ['rutiera'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
-      prevArt: 'art. 102 alin. (3) lit. e) / alin. (4)', sancArt: 'art. 102 alin. (3) / (4)',
-      title: 'Depășirea vitezei maxime admise cu peste 50 km/h (90 zile) sau peste 70 km/h (120 zile suspendare)',
-      classification: 'Contravenție rutieră Clasa IV (9–20 pct. amendă + suspendare permis 90/120 zile)',
-      legalSummary: 'Depășirea cu mai mult de 50 km/h a vitezei maxime admise atrage amenda din Clasa IV (9–20 puncte) și suspendarea exercitării dreptului de a conduce pe 90 de zile; la depășirea cu peste 70 km/h, suspendarea este de 120 de zile.',
-      fieldGuide: 'Eliberează DOVADĂ ÎNLOCUITOARE CU DREPT DE CIRCULAȚIE 15 ZILE (art. 111 alin. 3 OUG 195/2002) și completează exact seria radarului + buletinul de verificare metrologică în Wizard PV!',
-      competenceConst: 'Poliția Rutieră', competenceApply: 'Polițistul rutier',
-      pointsMin: 9, pointsMax: 20, penalPoints: 0, halfIn15Days: true,
-      minorRule: '16–18 ani: limite amendă la ½; suspendarea permisului rămâne aplicabilă.',
-      complementary: 'Reținere permis de conducere — suspendare 90 zile (>50 km/h) sau 120 zile (>70 km/h).',
-      dovada: 'CU drept de circulație 15 zile',
-      retainsDoc: 'Permis de conducere (cu dovadă 15 zile).',
-      pvDescTemplate: 'A condus autovehiculul cu nr. ___ pe drumul ___, fiind înregistrat de aparatul radar seria ___ cu viteza de ___ km/h pe un sector cu limita de ___ km/h (depășire cu ___ km/h peste limita legală).',
-      source: 'legislatie.just.ro — OUG 195/2002 art. 102 alin. (3) lit. e) & alin. (4)',
-      keywords: 'viteza radar peste 50 70 km/h suspendare permis 90 120 zile clasa IV dovada 15 zile 195/2002'
-    },
-    {
-      id: 'rut-oprire-stationare', cat: 'rutier', actId: 'oug195', branch: ['rutiera', 'op', 'general'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002 & HG 1391/2006', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
-      prevArt: 'art. 142–143 RA-OUG 195/2002', sancArt: 'art. 99 alin. (2) / art. 100 alin. (2)',
-      title: 'Oprirea sau staționarea neregulamentară (trotuar, trecere pietoni, intersecție, zonă indicator)',
-      classification: 'Contravenție rutieră (Oprire: 2–3 pct. · Staționare: 4–5 pct.)',
-      legalSummary: 'Oprirea voluntară în locuri interzise (pe trecerea de pietoni sau la mai puțin de 25 m, în intersecții, în zona indicatorului „Oprirea interzisă”, pe trotuar fără spațiu de 1 m) ori staționarea neregulamentară peste 5 minute.',
-      fieldGuide: 'Precizează exact reperul (indicator, distanța față de trecerea de pietoni / intersecție, dacă este blocat trotuarul sau accesul). În lipsa conducătorului auto se aplică procedura comunicării / invitării proprietarului (art. 39 OUG 195/2002).',
-      competenceConst: 'Poliția Rutieră, Poliția Locală (în competența stabilită de Legea 155/2010)',
-      competenceApply: 'Agentul constatator',
-      pointsMin: 2, pointsMax: 5, penalPoints: 2, halfIn15Days: true,
-      minorRule: 'Aplicabil conducătorilor auto.',
-      complementary: 'Ridicarea vehiculului în cazurile prevăzute de regulamentul local / art. 64 OUG 195/2002.',
-      retainsDoc: 'Nu se rețin documente.',
-      pvDescTemplate: 'A oprit / staționat neregulamentar autovehiculul cu nr. ___ pe str. ___ (în zona indicatorului „Oprirea/Staționarea interzisă” / pe trotuar / la mai puțin de 25 m de trecerea de pietoni).',
-      source: 'legislatie.just.ro — OUG 195/2002 & HG 1391/2006 art. 142–143',
-      keywords: 'oprire stationare parcare neregulamentara trotuar trecere pietoni intersectie ridicare auto 195/2002'
     },
     {
       id: 'rut-anvelope-iarna', cat: 'rutier', actId: 'oug195', branch: ['rutiera'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
-      prevArt: 'art. 102 alin. (1) pct. 28', sancArt: 'art. 102 alin. (1)',
+      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/74028',
+      prevArt: 'art. 102 alin. (1) pct. 28', sancArt: 'art. 102 alin. (1) (Clasa IV: 9–20 pct.)',
       title: 'Circulația fără anvelope de iarnă pe drumuri acoperite cu zăpadă, gheață sau polei',
-      classification: 'Contravenție rutieră Clasa IV (9–20 pct. amendă + reținere certificat înmatriculare)',
+      classification: 'Contravenție rutieră Clasa IV (9–20 pct.: 1.946,25–4.325 lei + reținere certificat)',
       legalSummary: 'Conducerea autovehiculului pe drumurile publice acoperite cu zăpadă, gheață sau polei fără ca acesta să fie dotat cu anvelope de iarnă (marcate M+S / M.S. / M&S), iar pentru vehiculele >3,5 t fără anvelope de iarnă pe axa de tracțiune ori lanțuri antiderapante.',
       fieldGuide: 'Atenție: obligația depinde de STAREA DRUMULUI (zăpadă, gheață, polei), NU de o dată calendaristică fixă! Menționează expres în PV starea carosabilului și marcajul anvelopelor constatate.',
       competenceConst: 'Poliția Rutieră', competenceApply: 'Polițistul rutier',
@@ -737,15 +167,15 @@
       dovada: 'FĂRĂ drept de circulație',
       retainsDoc: 'Certificat de înmatriculare.',
       pvDescTemplate: 'A condus autovehiculul cu nr. ___ pe drumul ___ acoperit cu zăpadă/gheață/polei, fără a fi echipat cu anvelope de iarnă (fără marcaj M+S / M&S pe roțile ___).',
-      source: 'legislatie.just.ro — OUG 195/2002 art. 102 alin. (1) pct. 28',
+      source: 'legislatie.just.ro — OUG 195/2002 art. 102 alin. (1) pct. 28 (ID 74028)',
       keywords: 'anvelope cauciucuri iarna zapada gheata polei m+s lanturi certificat inmatriculare 195/2002'
     },
     {
       id: 'rut-folii-geamuri', cat: 'rutier', actId: 'oug195', branch: ['rutiera'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
-      prevArt: 'art. 102 alin. (1) pct. 35', sancArt: 'art. 102 alin. (1)',
+      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/74028',
+      prevArt: 'art. 102 alin. (1) pct. 35', sancArt: 'art. 102 alin. (1) (Clasa IV: 9–20 pct.)',
       title: 'Aplicarea de folii neomologate / tratamente chimice pe parbriz, lunetă ori geamuri laterale',
-      classification: 'Contravenție rutieră Clasa IV (9–20 pct. amendă + reținere certificat înmatriculare)',
+      classification: 'Contravenție rutieră Clasa IV (9–20 pct.: 1.946,25–4.325 lei + reținere certificat)',
       legalSummary: 'Aplicarea pe parbriz, geamuri laterale față sau lunetă a unor folii neomologate RAR care restrâng sau estompează vizibilitatea conducătorului auto din interior sau din exterior.',
       fieldGuide: 'Verifică existența marcajului de omologare RAR și a certificatului de conformitate. Reține certificatul de înmatriculare cu dovadă 15 zile (art. 112 alin. 1 lit. l).',
       competenceConst: 'Poliția Rutieră', competenceApply: 'Polițistul rutier',
@@ -755,15 +185,15 @@
       dovada: 'CU drept de circulație 15 zile',
       retainsDoc: 'Certificat de înmatriculare.',
       pvDescTemplate: 'A condus autovehiculul cu nr. ___ având aplicate pe geamurile laterale față / parbriz folii neomologate RAR care reduc vizibilitatea, fără certificat de conformitate.',
-      source: 'legislatie.just.ro — OUG 195/2002 art. 102 alin. (1) pct. 35',
+      source: 'legislatie.just.ro — OUG 195/2002 art. 102 alin. (1) pct. 35 (ID 74028)',
       keywords: 'folii geamuri fumurii neomologate rar parbriz vizibilitate certificat inmatriculare 195/2002'
     },
     {
       id: 'rut-pietoni-traversare', cat: 'rutier', actId: 'oug195', branch: ['rutiera', 'op', 'general'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002 & HG 1391/2006', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
-      prevArt: 'art. 72 alin. (3)–(4) OUG 195/2002', sancArt: 'art. 99 alin. (1) pct. 3',
+      law: 'OUG 195/2002 & HG 1391/2006', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/74028',
+      prevArt: 'art. 72 alin. (3)–(4) OUG 195/2002', sancArt: 'art. 99 alin. (1) pct. 3 (Clasa I: 2–3 pct.)',
       title: 'Traversarea drumului public de către pietoni prin loc nepermis sau pe culoarea roșie a semaforului',
-      classification: 'Contravenție rutieră Clasa I (2–3 puncte-amendă)',
+      classification: 'Contravenție rutieră Clasa I (2–3 puncte-amendă: 432,50–648,75 lei)',
       legalSummary: 'Traversarea părții carosabile de către pietoni prin alte locuri decât cele permise, fără asigurare, pe culoarea roșie a semaforului ori prin fața/spatele vehiculelor de transport public oprite în stație.',
       fieldGuide: 'Pentru pietoni nu se completează rubricile vehicul/permis (sau se lasă goale). Se poate aplica avertisment sau amendă Clasa I (2–3 pct.).',
       competenceConst: 'Poliția Rutieră, Poliția de Ordine Publică, Poliția Locală',
@@ -773,8 +203,426 @@
       complementary: 'Fără măsuri complementare.',
       retainsDoc: 'Nu se rețin documente.',
       pvDescTemplate: 'În calitate de pieton, a traversat partea carosabilă a str. ___ prin loc nepermis / pe culoarea roșie a semaforului destinat pietonilor, fără a respecta regulile de circulație.',
-      source: 'legislatie.just.ro — OUG 195/2002 art. 72 & art. 99',
+      source: 'legislatie.just.ro — OUG 195/2002 art. 72 & art. 99 (ID 74028)',
       keywords: 'pieton pietoni traversare loc nepermis semafor rosu zebra trecere 195/2002'
+    },
+
+    // Frontieră — Minori ieșire din țară (Legea 248/2005)
+    {
+      id: 'igpf-minor-iesire', cat: 'frontiera', actId: 'l248', branch: ['igpf'], defaultModel: 'igpf',
+      law: 'Legea 248/2005', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/63705',
+      prevArt: 'art. 30–31', sancArt: 'Măsură nepermitere ieșire din țară',
+      title: 'Condițiile de ieșire din România pentru minorii cetățeni români (procură / însoțitor / ≥16 ani)',
+      classification: 'Ghid operativ control frontieră (măsură administrativă)',
+      legalSummary: 'Minorul cetățean român poate ieși din țară: cu ambii părinți; cu un părinte + declarație notarială a celuilalt (sau hotărâre judecătorească / certificat deces); cu altă persoană majoră + declarația ambilor părinți + cazier judiciar (cu excepțiile art. 30 alin. 2–3). Minorul peste 16 ani poate călători neînsoțit cu acordul ambilor părinți pentru studii/concursuri/tratament/vizită conform art. 30.',
+      fieldGuide: 'Verifică autenticitatea declarației notariale (termen max. 3 ani), concordanța datelor de pașaport/CI și eventuale mențiuni în bazele de date.',
+      competenceConst: 'Poliția de Frontieră Română (IGPF)', competenceApply: 'Dispoziție nepermitere ieșire (nu PV amendă)',
+      minLei: 0, maxLei: 0, halfIn15Days: false, isGuideNote: true,
+      minorRule: 'Se aplică tuturor minorilor cetățeni români (0–18 ani).',
+      complementary: 'Se întocmește documentul de nepermitere a ieșirii din țară cu motivarea legală.',
+      retainsDoc: 'Nu se rețin documente (dacă nu prezintă indicii de fals).',
+      pvDescTemplate: '',
+      source: 'legislatie.just.ro — Legea 248/2005 art. 30 (ID 63705)',
+      keywords: 'minor iesire din tara procura declaratie notariala parinte cazier frontiera ptf 248/2005'
+    },
+
+    // Protecția animalelor (Legea 205/2004 modif. L. 138/2022) & Câini periculoși (OUG 55/2002)
+    {
+      id: 'l205-animale-contr', cat: 'altele', actId: 'l205', branch: ['op', 'igjr', 'general'], defaultModel: 'op',
+      law: 'Legea 205/2004 (modif. L. 138/2022)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/157840',
+      prevArt: 'art. 5 & art. 6 & art. 26 alin. (1)', sancArt: 'art. 26 alin. (2) (3.000–12.000 lei)',
+      title: 'Neasigurarea adăpostului, hranei, apei, asistenței medicale sau abandonul animalelor (Legea 205/2004)',
+      classification: 'Contravenție protecția animalelor · 3.000–12.000 lei + ordin plasare adăpost 45 zile (art. 24^1)',
+      legalSummary: 'Nerespectarea obligațiilor deținătorilor de animale (adăpost corespunzător, hrană, apă, posibilitate de mișcare, îngrijire și asistență medicală) sau abandonarea/alungarea unui animal a cărui existență depinde de îngrijirea omului. Cuantum majorat prin Legea nr. 138/2022: 3.000–12.000 lei.',
+      fieldGuide: 'Dacă animalul se află într-o situație de pericol iminent (rănit, fără hrană/apă, ținut în condiții extreme), polițistul emite pe loc Ordin de plasare a animalului în adăpost pentru 45 de zile (art. 24^1) și anunță Biroul pentru Protecția Animalelor!',
+      competenceConst: 'Poliția Română (Biroul Protecția Animalelor / OP), ANSVSA / DSVSA',
+      competenceApply: 'Agentul constatator',
+      minLei: 3000, maxLei: 12000, halfIn15Days: true,
+      minorRule: '14–18 ani: limite reduse la ½ (1.500–6.000 lei).',
+      complementary: 'Emitere Ordin de plasare a animalului în adăpost 45 de zile (art. 24^1) în caz de pericol. Pentru cruzimi/rănire/ucidere intenționată → INFRACȚIUNE art. 25!',
+      retainsDoc: 'Nu (documentare foto/video condiții animal + raport BPA).',
+      pvDescTemplate: 'În calitate de deținător al animalului (___), nu a asigurat condițiile minime de bunăstare / a abandonat animalul în zona ___, încălcând art. 5–6 din Legea 205/2004.',
+      source: 'legislatie.just.ro — Legea 205/2004 art. 24^1, art. 26 (modif. Legea 138/2022)',
+      keywords: 'animal animale protectie abandon hrana adapost cruzime 205/2004 138/2022 bpa'
+    },
+    {
+      id: 'l205-animale-penal', cat: 'penal', actId: 'l205', branch: ['op', 'igjr'], defaultModel: 'op',
+      law: 'Legea 205/2004 (modif. L. 138/2022)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/157840',
+      prevArt: 'art. 25 alin. (1)–(3) Legea 205/2004', sancArt: 'Închisoare: alin. (1) 6 luni–3 ani sau amendă · alin. (2) 1–5 ani sau amendă · alin. (3) 2–7 ani',
+      title: 'INFRACȚIUNE: Uciderea cu intenție, schingiuirea, rănirea intenționată, luptele de animale sau zoofilia',
+      classification: '⛔ INFRACȚIUNE — art. 25 Legea 205/2004 (NU PV contravențional!)',
+      legalSummary: 'Pedepse actualizate prin Legea nr. 138/2022: alin. (1) intervenții chirurgicale estetice neautorizate, despărțire pui <8 săpt., folosire animale vii la dresaj: 6 luni–3 ani sau amendă; alin. (2) rănirea cu intenție a animalelor: 1–5 ani sau amendă; alin. (3) uciderea cu intenție fără drept, schingiuirea, organizarea luptelor între/cu animale, zoofilia: 2–7 ani închisoare!',
+      fieldGuide: '1) Asigură îngrijire veterinară de urgență / emite Ordin de plasare în adăpost 45 zile (art. 24^1). 2) Conservă probele (foto/video, instrumente, corp delict) și anunță imediat Biroul pentru Protecția Animalelor + Parchetul.',
+      competenceConst: 'Poliția Română (BPA / organe cercetare penală) + Parchet', competenceApply: 'Instanța penală',
+      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
+      minorRule: 'Răspundere penală de la 14 ani (art. 113 CP).',
+      complementary: 'Ordin de plasare în adăpost 45 zile (art. 24^1) + interdicția de a deține animale (1–5 ani) dispusă de instanță.',
+      retainsDoc: 'Ridicare instrumente + fișă medicală veterinară + PV constatare flagrant.',
+      pvDescTemplate: '',
+      source: 'legislatie.just.ro — Legea 205/2004 art. 25 (modif. Legea 138/2022)',
+      keywords: 'ucidere animale schingiuire ranire lupte caini zoofilie cruzime infractiune 25 205/2004 138/2022'
+    },
+    {
+      id: 'alt-caini-botnita', cat: 'altele', actId: 'oug55', branch: ['op', 'igjr'], defaultModel: 'op',
+      law: 'OUG 55/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/35790',
+      prevArt: 'art. 6 alin. (4)–(5)', sancArt: 'art. 18 alin. (1) lit. b)',
+      title: 'Plimbarea câinilor periculoși/agresivi fără botniță și lesă în spații publice',
+      classification: 'Contravenție privind regimul câinilor periculoși/agresivi · 1.500–3.000 lei',
+      legalSummary: 'Accesul câinilor din categoria I (Pit Bull, Boerbull, Bandog și metișii) și categoria II (Amstaff, Rottweiler, Tosa, Dogo Argentino, Cane Corso etc.) în locuri publice sau mijloace de transport fără lesă și botniță.',
+      fieldGuide: 'Identifică rasa / categoria câinelui, verifică microcipul și carnetul de sănătate/înregistrarea la secția de poliție. Dacă a avut loc un atac asupra unei persoane → verifică art. 12 OUG 55/2002 (infracțiune!).',
+      competenceConst: 'Poliția Română, Jandarmeria, Poliția Locală', competenceApply: 'Agentul constatator',
+      minLei: 1500, maxLei: 3000, halfIn15Days: true,
+      minorRule: 'Deținătorii câinilor din cat. I–II trebuie să aibă minim 18 ani!',
+      complementary: 'Sesizare birou protecția animalelor dacă lipsesc sterilizarea / înregistrarea.',
+      retainsDoc: 'Nu se rețin documente.',
+      pvDescTemplate: 'A condus pe drumul public / în parcul ___ un exemplar canin din rasa ___ (cat. I/II OUG 55/2002) fără ca acesta să poarte botniță și să fie ținut în lesă.',
+      source: 'legislatie.just.ro — OUG 55/2002 art. 6 & 18 (ID 35790)',
+      keywords: 'caine periculos agresiv botnita lesa pitbull rottweiler amstaff cane corso 55/2002'
+    },
+    {
+      id: 'alt-fumat-inchis', cat: 'altele', actId: 'l349', branch: ['op', 'igjr', 'igsu'], defaultModel: 'op',
+      law: 'Legea 349/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/36571',
+      prevArt: 'art. 3 alin. (1)', sancArt: 'art. 10 lit. a)',
+      title: 'Fumatul în spații publice închise, locuri de joacă sau mijloace de transport',
+      classification: 'Contravenție · 100–500 lei PF (5.000–15.000 lei PJ)',
+      legalSummary: 'Fumatul (inclusiv țigări electronice în mijloace de transport / unități de învățământ / spații publice interzise) în orice spațiu public închis cu acoperiș și cel puțin doi pereți.',
+      fieldGuide: 'Pentru persoane juridice (administratorul localului care tolerează fumatul), amenda este 5.000 lei la prima abatere, 10.000 lei + suspendare activitate la a doua, 15.000 lei + închidere la a treia!',
+      competenceConst: 'Poliția Română, Jandarmeria, ISU, Poliția de Frontieră (în PTF), Poliția Locală',
+      competenceApply: 'Agentul constatator',
+      minLei: 100, maxLei: 500, halfIn15Days: true,
+      minorRule: '14–18 ani: 50–250 lei.',
+      complementary: 'Pentru PJ: 5.000 / 10.000 / 15.000 lei (art. 10 lit. b).',
+      retainsDoc: 'Nu se rețin documente.',
+      pvDescTemplate: 'A fost depistat fumând într-un spațiu public închis (___), încălcând interdicția prevăzută de Legea 349/2002.',
+      source: 'legislatie.just.ro — Legea 349/2002 art. 3 & 10 (ID 36571)',
+      keywords: 'fumat tigara spatiu inchis local transport loc de joaca 349/2002'
+    },
+    {
+      id: 'alt-ci-expirat', cat: 'altele', actId: 'oug97', branch: ['op', 'igpf', 'rutiera'], defaultModel: 'op',
+      law: 'OUG 97/2005', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/63508',
+      prevArt: 'art. 19 alin. (1) / art. 39', sancArt: 'art. 43 lit. a)',
+      title: 'Neprezentarea la termen pentru eliberarea / preschimbarea cărții de identitate expirate',
+      classification: 'Contravenție privind evidența persoanelor · 40–80 lei',
+      legalSummary: 'Nerespectarea obligației cetățeanului de a solicita eliberarea unui nou act de identitate în termenul legal (până la expirare sau în 15 zile de la modificarea datelor/domiciliului).',
+      fieldGuide: 'Verifică data expirării de pe CI (sau prin scanerul MRZ din Pasul 2!). Avertismentul scris este frecvent prima opțiune dacă expirarea e recentă și persoana cooperează.',
+      competenceConst: 'Poliția Română, SPCLEP, Poliția Locală', competenceApply: 'Agentul constatator',
+      minLei: 40, maxLei: 80, halfIn15Days: true,
+      minorRule: 'La împlinirea vârstei de 14 ani (termen 15 zile): verificare obligație părinte/reprezentant.',
+      complementary: 'Îndrumare către SPCLEP pentru preschimbare.',
+      retainsDoc: 'Nu se reține CI expirată (cu excepția indiciilor de fals).',
+      pvDescTemplate: 'Cu ocazia legitimării din data de ___, s-a constatat că deține cartea de identitate seria ___ nr. ___ expirată din data de ___, fără a solicita preschimbarea acesteia în termenul legal.',
+      source: 'legislatie.just.ro — OUG 97/2005 art. 43 (ID 63508)',
+      keywords: 'ci expirat buletin expirat carte identitate domiciliu resedinta spclep 97/2005'
+    },
+
+    // Infracțiuni transversale (Cod Penal & Legi speciale)
+    {
+      id: 'cp-ultraj', cat: 'penal', actId: 'cp', branch: ['op', 'rutiera', 'igpf', 'igjr', 'igsu', 'anp'], defaultModel: 'op',
+      law: 'Codul Penal (L. 286/2009)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/109855',
+      prevArt: 'art. 257 CP', sancArt: 'INFRACȚIUNE (limitele faptei + ⅓; + ½ la polițist / jandarm / polițist de penitenciare)',
+      title: 'INFRACȚIUNE: Ultrajul (amenințare, lovire sau violență asupra unui funcționar / polițist / jandarm / militar / ANP)',
+      classification: '⛔ INFRACȚIUNE — competență obligatorie Parchet (art. 56 CPP — NU PV contravențional!)',
+      legalSummary: 'Amenințarea săvârșită nemijlocit sau prin mijloace de comunicare directă, lovirea, vătămarea corporală ori lipsirea de libertate împotriva unui funcționar public (limitele +⅓) sau a unui polițist, jandarm, militar ori polițist de penitenciare aflat în exercitarea atribuțiilor de serviciu (limitele +½!).',
+      fieldGuide: '1) Activează/salvează înregistrarea bodycam! 2) Raportează imediat dispeceratului și ofițerului de serviciu. 3) Identifică martori oculari. 4) Sesizează de îndată procurorul competent — urmărirea penală aparține obligatoriu parchetului!',
+      competenceConst: 'Sesizare imediată Parchet (art. 56 CPP)', competenceApply: 'Instanța penală',
+      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
+      minorRule: 'Răspundere penală: 14–16 ani cu discernământ, >16 ani deplină (art. 113 CP).',
+      complementary: 'Certificat medico-legal imediat dacă există loviri/leziuni; păstrare probe video/audio.',
+      retainsDoc: 'Imobilizare / conducere la sediu conform procedurii legale.',
+      pvDescTemplate: '',
+      source: 'legislatie.just.ro — Codul Penal art. 257 (ID 109855)',
+      keywords: 'ultraj amenintare lovire politist jandarm anp pompier bodycam parchet infractiune art 257 cp'
+    },
+    {
+      id: 'cp-port-arma-alba', cat: 'penal', actId: 'cp', branch: ['op', 'igjr', 'igpf', 'anp'], defaultModel: 'op',
+      law: 'Codul Penal (L. 286/2009)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/109855',
+      prevArt: 'art. 372 CP', sancArt: 'Port: 3 luni–1 an sau amendă · Folosire: 6 luni–2 ani sau amendă · Instituții publice: 1–3 ani sau amendă',
+      title: 'INFRACȚIUNE: Portul sau folosirea fără drept de obiecte periculoase (cuțit, pumnal, spray iritant, box, electroșoc)',
+      classification: '⛔ INFRACȚIUNE — art. 372 Cod Penal (NU PV contravențional!)',
+      legalSummary: 'Alin. (1) portul fără drept, la adunări publice, manifestări cultural-sportive, în locuri de distracție/agrement sau în mijloace de transport în comun, al cuțitului, pumnalului, boxului, spray-ului iritant-lacrimogen, electroșocului: 3 luni–1 an sau amendă. Alin. (2) folosirea lor în astfel de locuri: 6 luni–2 ani sau amendă. Alin. (3) portul fără drept în sedii ale autorităților publice, instituțiilor publice, instanțelor: 1–3 ani sau amendă!',
+      fieldGuide: '1) Securizează obiectul (mănuși, fără alterarea urmelor). 2) Întocmește PV de constatare a infracțiunii flagrante + PV de ridicare obiecte (vezi tab-ul 📑 Tipizate!). 3) Fotografie la fața locului și audiere martori asistenți.',
+      competenceConst: 'Organe de constatare (art. 61 CPP) → organe cercetare penală', competenceApply: 'Instanța penală',
+      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
+      minorRule: 'Răspundere penală de la 14 ani (cu expertiză discernământ 14–16 ani).',
+      complementary: 'Ridicare în vederea confiscării speciale (art. 112 CP).',
+      retainsDoc: 'Obiectul periculos se ridică pe bază de PV de ridicare.',
+      pvDescTemplate: '',
+      source: 'legislatie.just.ro — Codul Penal art. 372 (ID 109855)',
+      keywords: 'cutit briceag pumnal spray lacrimogen box electrosoc arma alba port obiecte periculoase art 372 cp infractiune'
+    },
+    {
+      id: 'l194-etnobotanice-penal', cat: 'penal', actId: 'l194', branch: ['op', 'igjr', 'igpf', 'rutiera', 'anp'], defaultModel: 'op',
+      law: 'Legea 194/2011', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/132824',
+      prevArt: 'art. 16 alin. (1) Legea 194/2011', sancArt: 'Închisoare 3 – 10 ani (operațiuni fără autorizație cu produse susceptibile efecte psihoactive)',
+      title: 'INFRACȚIUNE: Operațiuni fără drept cu produse susceptibile de a avea efecte psihoactive (Legea 194/2011)',
+      classification: '⛔ INFRACȚIUNE — art. 16 Legea 194/2011 (BCCO / DIICOT — NU PV contravențional!)',
+      legalSummary: 'Efectuarea fără autorizație de operațiuni (fabricare, producere, tratare, sinteză, extracție, condiționare, distribuire, punere în vânzare, plasare pe piață, livrare, procurare, ambalare, transport, stocare-depozitare, manipulare) cu produse știind că acestea sunt susceptibile de a avea efecte psihoactive → închisoare 3–10 ani și interzicerea unor drepturi!',
+      fieldGuide: 'NU eticheta juridic substanța la fața locului! Purtare mănuși, sigilare în plic cu martor asistent (art. 293 CPP), fotografiere, PV depistare/ridicare și predare imediată către BCCO/DIICOT pentru expertiză fizico-chimică.',
+      competenceConst: 'Orice polițist / jandarm / polițist de frontieră / ANP constată flagrantul → BCCO / DIICOT', competenceApply: 'DIICOT / Instanță penală',
+      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
+      minorRule: 'Răspundere penală de la 14 ani (art. 113 CP).',
+      complementary: 'Se analizează în corelare cu tabelele din Legea 143/2000 după raportul de constatare tehnico-științifică.',
+      retainsDoc: 'Ridicare substanțe suspecte + cântare/ambalaje/telefoane pe PV ridicare.',
+      pvDescTemplate: '',
+      source: 'legislatie.just.ro — Legea 194/2011 art. 16 (DetaliiDocumentAfis/132824)',
+      keywords: 'psihoactive etnobotanice substante noi snp 194/2011 art 16 diicot bcco infractiune'
+    },
+
+    // === LEGEA 126/1995 (modif. Legea 92/2025 & OUG 90/2025) — MATERII EXPLOZIVE & ARTICOLE PIROTEHNICE ===
+    {
+      id: 'l126-pirotehnice-contr', cat: 'altele', actId: 'l126', branch: ['op', 'igjr', 'igpf', 'igsu'], defaultModel: 'op',
+      law: 'Legea 126/1995 (modif. L. 92/2025 & OUG 90/2025)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/7164',
+      prevArt: 'art. 34 alin. (2) / art. 38 alin. (1)', sancArt: 'art. 38 (1.000–7.500 lei PF · 2.000–15.000 lei PJ, +100%)',
+      title: 'Contravenții privind articolele pirotehnice permise (F1) — intervale, distanțe sau etichetare (L. 92/2025)',
+      classification: 'Contravenție · 1.000–7.500 lei PF / 2.000–15.000 lei PJ (majorate cu 100% la PJ!)',
+      legalSummary: 'Utilizarea articolelor pirotehnice permise (cat. F1) între 24:00–06:00 (fără autorizare), la distanțe mai mici decât cele legale față de locuințe, instalații electrice/gaze, păduri, drumuri publice sau locuri aglomerate, ori neîndeplinirea obligațiilor administrative art. 38. ACTUALIZAT Legea nr. 92/2025 (în vigoare 09.08.2025) & OUG 90/2025: deținerea/folosirea F2, F3, F4, T1, T2, P1, P2 de către publicul larg fără drept este INFRACȚIUNE (art. 37 alin. 2 — 1–5 ani)!',
+      fieldGuide: 'Verifică ÎNTÂI categoria CE de pe ambalaj! DOAR F1 (vârstă ≥16 ani) este permisă publicului larg (cu excepțiile stricte art. 7 alin. 3 pentru P1 auto/PSI). Orice F2, F3, F4, P1/P2 (petarde/baterii), T1/T2 fără autorizare = INFRACȚIUNE art. 37 alin. (2)!',
+      competenceConst: 'Poliția Română (inclusiv SAESP), Jandarmeria, Poliția de Frontieră (în zona de competență), ISU',
+      competenceApply: 'Agentul constatator',
+      minLei: 1000, maxLei: 7500, halfIn15Days: true,
+      minorRule: 'F1 se poate deține/folosi doar de la 16 ani; vânzarea F1 către <16 ani = INFRACȚIUNE art. 37 alin. (1)! Pentru contravenții 14–18 ani: limite la ½.',
+      complementary: 'Pentru persoane juridice limitele se majorează cu 100% (2.000–15.000 lei)! Confiscarea articolelor pirotehnice pe PV de ridicare.',
+      retainsDoc: 'Ridicarea articolelor pirotehnice pe PV.',
+      pvDescTemplate: 'A folosit articole pirotehnice categoria F1 în zona ___, nerespectând distanțele/intervalul orar legal față de construcțiile de locuințe și căile publice (Legea 126/1995 art. 34, 38).',
+      source: 'legislatie.just.ro — Legea 126/1995 art. 34, 38 (modif. Legea 92/2025 & OUG 90/2025)',
+      keywords: 'exploziv explozive explozivi materii explozive pirotehnice petarde artificii pocnitori f1 f2 f3 f4 p1 126/1995 92/2025 revelion'
+    },
+    {
+      id: 'l126-explozivi-infractiune', cat: 'penal', actId: 'l126', branch: ['op', 'igjr', 'igpf', 'igsu'], defaultModel: 'op',
+      law: 'Legea 126/1995 (modif. L. 92/2025 & OUG 90/2025)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/7164',
+      prevArt: 'art. 37 alin. (1) & alin. (2)', sancArt: 'Alin. (1): 3 luni–1 an sau amendă (F1 <16 ani / neautorizat) · Alin. (2): 1–5 ani (F2, F3, F4, T1, T2, P1, P2 fără drept!)',
+      title: 'INFRACȚIUNE: Operațiuni fără drept cu materii explozive sau articole pirotehnice F2–F4, T1–T2, P1–P2 (L. 92/2025)',
+      classification: '⛔ INFRACȚIUNE — art. 37 Legea 126/1995 (NU PV contravențional!)',
+      legalSummary: 'ACTUALIZAT Legea nr. 92/2025 (în vigoare 09.08.2025) & OUG 90/2025: Art. 37 alin. (1) (3 luni–1 an sau amendă): comercializarea F1 către persoane sub 16 ani, comercializarea/prepararea/depozitarea F1 de persoane neautorizate, depășirea capacității de depozitare cu >25%. Art. 37 alin. (2) (închisoare 1–5 ani!): prepararea, producerea, experimentarea, deținerea, transmiterea, depozitarea, distrugerea, comercializarea sau folosirea fără drept a articolelor pirotehnice din categoriile F2, F3, F4, T1, T2, P1, P2 (cu excepțiile stricte art. 7 alin. 3 pentru P1 auto/PSI)!',
+      fieldGuide: '1) Nu manevra brusc materiale suspecte — asigură perimetrul și solicită pirotehniști / SAESP dacă există risc de detonare. 2) Fotografiază etichetele/marcajul CE și categoria (F2/F3/F4/P1/T1). 3) Întocmește PV de constatare a infracțiunii flagrante + PV de ridicare în vederea confiscării.',
+      competenceConst: 'Organe de cercetare penală (SAESP / Poliție / IGPF) + sesizare Parchet', competenceApply: 'Instanța penală',
+      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
+      minorRule: 'Răspundere penală de la 14 ani (cu discernământ) / 16 ani.',
+      complementary: 'Ridicare și predare către SAESP / cameră de corpuri delicte specializată.',
+      retainsDoc: 'Se ridică materiile explozive / articolele pirotehnice pe bază de PV.',
+      pvDescTemplate: '',
+      source: 'legislatie.just.ro — Legea 126/1995 art. 37 (modif. Legea 92/2025 & OUG 90/2025)',
+      keywords: 'exploziv explozive explozivi materii explozive detonator dinamita pirotehnice petarde f2 f3 f4 p1 p2 t1 t2 saesp 126/1995 92/2025 art 37 infractiune'
+    },
+
+    // === LEGEA 171/2010 & LEGEA 331/2024 — MATERIALE LEMNOASE / SILVIC ===
+    {
+      id: 'silv-transport-fara-aviz', cat: 'silvic', actId: 'l171', branch: ['op', 'rutiera', 'igjr', 'igpf', 'general'], defaultModel: 'silvic',
+      law: 'Legea 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248',
+      prevArt: 'art. 19 alin. (2) lit. a)–c), alin. (10) și (10^1)', sancArt: 'art. 19 alin. (2), cu delimitarea art. 151 alin. (2)–(4) din Legea nr. 331/2024',
+      title: 'Control transport materiale lemnoase — lipsă document/proveniență, diferențe de volum și prag penal (5,01 mc)',
+      classification: 'Contravenție pentru 0,1–5,00 mc (art. 19 L. 171/2010); INFRACȚIUNE de la 5,01 mc (art. 151 L. 331/2024)',
+      legalSummary: 'Separă lipsa documentului de transport, lipsa provenienței legale și diferența dintre volumul/specia constatată și aviz. Pentru transport fără document ori fără proveniență legală, regimul contravențional al art. 19 alin. (2) L. 171/2010 acoperă, în ipotezele prevăzute de lege, volumele de 0,1–5,00 mc; pragul penal al art. 151 alin. (2) L. 331/2024 începe la 5,01 mc (5,01–10,00; 10,01–20,00; minimum 20,01). Verifică separat art. 151 alin. (3)–(4), inclusiv repetarea în interval de un an (OUG 63/2025).',
+      fieldGuide: 'Verifică avizul și datele disponibile în SUMAL 2.0, confruntă documentele cu încărcătura și separă lipsa documentului, lipsa provenienței și diferența de volum/specie. Pentru cubaj, solicită personal silvic/specialist competent și consemnează metoda, speciile, sortimentele, toleranțele și rezultatul. Folosește PV Silvic (Anexele 1, 2, 3) numai pentru contravenția concretă.',
+      competenceConst: 'Poliția Română, Jandarmeria, Poliția de Frontieră (în zona de competență), Garda Forestieră, personal silvic împuternicit',
+      competenceApply: 'Agentul constatator (cu inventariere tehnică silvică)',
+      minLei: 1000, maxLei: 10000, halfIn15Days: true,
+      minorRule: '14–18 ani: limite reduse la ½. Pentru operatori economici (PJ) amenzile sunt mai mari conform pragului de volum.',
+      complementary: 'Confiscarea materialelor lemnoase (Anexa nr. 3 distinctă, 4 exemplare, termen probare max. 3 zile). Pentru infracțiunile art. 151 alin. (2)–(4), mijlocul de transport se confiscă obligatoriu potrivit alin. (5); nu extinde această măsură automat la contravenții.',
+      retainsDoc: 'Predarea materialelor lemnoase în custodie potrivit art. 152 L. 331/2024.',
+      pvDescTemplate: 'A transportat cu autovehiculul/ansamblul nr. ___ cantitatea de ___ m³ material lemnos (specia ___, sortiment ___), în condițiile: [lipsă document specific / lipsă proveniență legală / diferență constatată față de aviz], conform verificărilor și determinărilor consemnate în anexă.',
+      source: 'Portal Legislativ — Legea 171/2010 art. 19 (ID 293248); Legea 331/2024 art. 151–152 (ID 312599)',
+      keywords: 'materiale lemnoase lemn lemne busteni cherestea transport silvic sumal 2.0 aviz insotire provenienta legala 5.01 mc art 151 331/2024 confiscare custodie ocol silvic 171/2010'
+    },
+    {
+      id: 'silv-rupere-distrugere-ffn', cat: 'silvic', actId: 'l171', branch: ['op', 'igjr', 'general'], defaultModel: 'silvic',
+      law: 'Legea nr. 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248',
+      prevArt: 'art. 8 alin. (1) lit. a)', sancArt: 'art. 8 alin. (2)',
+      title: 'Ruperea, distrugerea, degradarea sau scoaterea din rădăcini fără drept din FFN',
+      classification: 'Contravenție numai în condițiile art. 8 alin. (1) lit. a) — prejudiciu ≤5× prețul mediu, fără condiții de infracțiune',
+      legalSummary: 'Art. 8 alin. (1) lit. a) L. 171/2010 privește ruperea, distrugerea, degradarea ori scoaterea din rădăcini fără drept a arborilor, puieților sau lăstarilor din FFN, dacă prejudiciul este de până la 5 ori prețul mediu al unui mc de lemn pe picior și fapta nu a fost săvârșită în condiții de infracțiune. Nu include tăierea fără drept, care are regim penal distinct la art. 143 Codul silvic.',
+      fieldGuide: 'Stabilește cu personalul silvic natura exactă a acțiunii, statutul terenului, specia, diametrul și valoarea prejudiciului. Dacă fapta este tăiere fără drept din FFN → verifică infracțiunea art. 143 L. 331/2024.',
+      competenceConst: 'Poliția Română, Jandarmeria, Garda Forestieră și personal silvic împuternicit, în limitele competenței',
+      competenceApply: 'Agentul constatator competent, cu determinarea tehnică a personalului silvic când este necesară',
+      minLei: 1000, maxLei: 5000, halfIn15Days: true,
+      minorRule: 'Răspunderea contravențională a minorului se stabilește potrivit OG 2/2001.',
+      complementary: 'Măsurile complementare și despăgubirile se dispun potrivit textului aplicabil și după determinarea prejudiciului.',
+      retainsDoc: 'Consemnează determinarea tehnică și actele de constatare.',
+      pvDescTemplate: 'A rupt/distrus/degradat/scos din rădăcini fără drept ___ [arbori/puieți/lăstari] din fondul forestier național, specia ___, diametrul ___, prejudiciul stabilit potrivit documentației silvice ___, în condițiile art. 8 alin. (1) lit. a) din Legea nr. 171/2010.',
+      source: 'Portal Legislativ — Legea nr. 171/2010 art. 8 alin. (1) lit. a) (ID 293248)',
+      keywords: 'rupere distrugere degradare scoatere radacini arbori puieti lastari FFN contraventie silvica art 8 171/2010'
+    },
+    {
+      id: 'silv-taiere-afara-ffn', cat: 'silvic', actId: 'l171', branch: ['op', 'igjr', 'general'], defaultModel: 'silvic',
+      law: 'Legea nr. 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248',
+      prevArt: 'art. 8 alin. (1) lit. b)', sancArt: 'art. 8 alin. (3)',
+      title: 'Tăierea sau vătămarea arborilor din vegetația forestieră din afara FFN',
+      classification: 'Contravenție silvică — art. 8 alin. (1) lit. b), cu amendă pe tranșe de volum (1.000–50.000 lei) + confiscare',
+      legalSummary: 'Tăierea, ruperea ori scoaterea din rădăcini fără drept, precum și distrugerea sau vătămarea arborilor din vegetația forestieră din afara fondului forestier național, în condițiile art. 8 alin. (1) lit. b) L. 171/2010. Amenda și confiscarea materialelor se stabilesc pe tranșele de volum de la alin. (3): ≤10 mc; 10,01–30 mc; 30,01–100 mc; 100,01–500 mc; >500 mc.',
+      fieldGuide: 'Confirmă că terenul este în afara FFN și identifică regimul juridic al vegetației. Solicită determinarea volumului și a prejudiciului de către personal silvic competent.',
+      competenceConst: 'Poliția Română, Jandarmeria, Garda Forestieră și personal silvic împuternicit, în limitele competenței',
+      competenceApply: 'Agentul constatator competent, cu documentație silvică',
+      minLei: 1000, maxLei: 50000, halfIn15Days: true,
+      minorRule: 'Răspunderea contravențională a minorului se stabilește potrivit OG 2/2001.',
+      complementary: 'Confiscarea materialelor lemnoase în condițiile art. 8 alin. (3) L. 171/2010.',
+      retainsDoc: 'Predarea materialelor confiscate se documentează separat (Anexa 3); nu presupune confiscarea vehiculului.',
+      pvDescTemplate: 'A tăiat, rupt, distrus sau vătămat fără drept arbori din vegetația forestieră situată în afara FFN, în volum de ___ mc, specia ___, conform determinării tehnice anexate, în condițiile art. 8 alin. (1) lit. b) și alin. (3) din Legea nr. 171/2010.',
+      source: 'Portal Legislativ — Legea nr. 171/2010 art. 8 alin. (1) lit. b) și alin. (3) (ID 293248)',
+      keywords: 'taiere ilegala arbori vegetatie forestiera afara FFN volum amenda confiscare art 8 171/2010'
+    },
+    {
+      id: 'silv-taiere-fara-drept', cat: 'silvic', actId: 'l331', branch: ['op', 'igjr', 'general'],
+      law: 'Legea nr. 331/2024 — Codul silvic', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/312599',
+      prevArt: 'art. 143 alin. (1)', sancArt: 'art. 143 alin. (1) lit. a)–c) (6 luni–3 ani / 1–5 ani / 2–7 ani)',
+      title: 'INFRACȚIUNE: Tăierea fără drept de arbori din fondul forestier național (art. 143 Codul silvic)',
+      classification: '⛔ INFRACȚIUNE SILVICĂ — art. 143 Codul silvic (NU PV contravențional!)',
+      legalSummary: 'Tăierea fără drept de arbori din FFN, indiferent de forma de proprietate, constituie infracțiune potrivit art. 143 alin. (1) L. 331/2024: prejudiciu ≤5× preț mediu → 6 luni–3 ani sau amendă; 5×–20× → 1–5 ani + interzicere art. 66 alin. (1) lit. g) CP; >20× → 2–7 ani + interzicere. Tentativa se pedepsește. Verifică excepțiile art. 143 alin. (4)–(5).',
+      fieldGuide: 'Confirmă statutul FFN, lipsa dreptului de tăiere și identitatea/specia arborilor. Solicită personal silvic competent pentru măsurători și calculul prejudiciului. Nu emite PV contravențional; sesizează organul de urmărire penală!',
+      competenceConst: 'Poliția Română și organele silvice competente, fiecare în limitele atribuțiilor legale',
+      competenceApply: 'Organul de urmărire penală / procurorul și instanța penală',
+      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
+      minorRule: 'Răspunderea penală se stabilește potrivit Codului penal (art. 113 CP).',
+      complementary: 'Calculul prejudiciului forestier și măsurile asigurătorii/confiscarea potrivit Codului silvic și CPP.',
+      retainsDoc: 'Nu folosi modelul PV contravențional Silvic; întocmește actele de constatare și sesizare penală potrivit CPP.',
+      pvDescTemplate: '',
+      source: 'Portal Legislativ — Legea nr. 331/2024 art. 143 (ID 312599)',
+      keywords: 'taiere fara drept arbori FFN infractiune art 143 cod silvic prejudiciu forestier 331/2024'
+    },
+    {
+      id: 'silv-depozitare-fara-provenienta', cat: 'silvic', actId: 'l171', branch: ['op', 'igjr', 'general'], defaultModel: 'silvic',
+      law: 'Legea 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248',
+      prevArt: 'art. 19 alin. (1) lit. c)–e)', sancArt: 'art. 19 alin. (2)',
+      title: 'Primirea, depozitarea, prelucrarea sau comercializarea materialelor lemnoase fără proveniență legală',
+      classification: 'Contravenție silvică · 5.000–10.000 lei + confiscare material lemnos (Anexa 3)',
+      legalSummary: 'Deținerea în depozite, puncte de lucru ori gospodării sau prelucrarea/comercializarea de materiale lemnoase fără documente de proveniență legală ori neintroducerea lor în evidența SUMAL 2.0.',
+      fieldGuide: 'Inventariază stocul faptic față de stocul scriptic din SUMAL 2.0 împreună cu Garda Forestieră/Ocolul Silvic și consemnează diferența exactă pe specii și sortimente în modelul „🌲 PV Silvic” (Anexele 1, 2 și 3).',
+      competenceConst: 'Poliția Română, Garda Forestieră, personal silvic împuternicit',
+      competenceApply: 'Agentul constatator',
+      minLei: 5000, maxLei: 10000, halfIn15Days: true,
+      minorRule: 'Aplicabil de regulă persoanelor majore și operatorilor economici (PJ).',
+      complementary: 'Confiscarea materialului lemnos fără proveniență legală și predarea în custodie la Ocolul Silvic (Anexa 3).',
+      retainsDoc: 'Anexă de cubaj / inventariere semnată + Anexa 3 predare în custodie.',
+      pvDescTemplate: 'A deținut / depozitat la punctul de lucru din ___ cantitatea de ___ m³ material lemnos (specia ___, sortiment ___) fără documente de proveniență legală în SUMAL 2.0.',
+      source: 'legislatie.just.ro — Legea 171/2010 art. 19 (ID 293248)',
+      keywords: 'depozit lemn gater cherestea materiale lemnoase stoc sumal 2.0 silvic confiscare 171/2010'
+    },
+
+    // === LEGEA 295/2004 — ARME ȘI MUNIȚII ===
+    {
+      id: 'l295-pastrare-viza-arma', cat: 'altele', actId: 'l295', branch: ['op', 'igpf', 'igjr'], defaultModel: 'op',
+      law: 'Legea 295/2004 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/53564',
+      prevArt: 'art. 129 pct. 1–14 (obligații păstrare / viză / anunțare)', sancArt: 'art. 130 alin. (1) lit. c)–d)',
+      title: 'Nepăstrarea armelor în condiții de securitate (dulap metalic) sau neprezentarea la viza permisului',
+      classification: 'Contravenție privind regimul armelor și al munițiilor · 2.000–5.000 lei',
+      legalSummary: 'Nerespectarea obligației de păstrare a armelor și munițiilor în dulap/casetă metalică asigurată cu cheie/cifru, separat de muniție, ori neprezentarea la prelungirea valabilității permisului de armă în termenul legal.',
+      fieldGuide: 'Atenție: deținerea sau portul unei arme letale ori neletale supuse autorizării FĂRĂ drept (sau nedepunerea la armurier în 10 zile de la expirarea permisului) este INFRACȚIUNE (art. 342 CP)! Anunță imediat SAESP.',
+      competenceConst: 'Poliția Română (SAESP / ordine publică), Poliția de Frontieră (în zona de competență)',
+      competenceApply: 'Agentul constatator',
+      minLei: 2000, maxLei: 5000, halfIn15Days: true,
+      minorRule: 'Titularii de permise de armă sunt exclusiv persoane majore.',
+      complementary: 'Suspendarea sau anularea dreptului de deținere/port și folosire a armelor (prin SAESP).',
+      retainsDoc: 'Ridicarea armei/permisului în cazurile expres prevăzute de Legea 295/2004.',
+      pvDescTemplate: 'Cu ocazia verificării efectuate la domiciliul din ___, s-a constatat că titularul permisului de armă seria ___ nr. ___ nu a respectat condițiile legale de păstrare în siguranță a armei / nu s-a prezentat la viza periodică.',
+      source: 'legislatie.just.ro — Legea 295/2004 art. 129–130 (ID 53564)',
+      keywords: 'arma arme munitie permis arma viza pastrare dulap metalic saesp pistol vanatoare 295/2004'
+    },
+    {
+      id: 'cp-art342-arme', cat: 'penal', actId: 'l295', branch: ['op', 'igpf', 'igjr', 'anp'], defaultModel: 'op',
+      law: 'Codul Penal & Legea 295/2004', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/109855',
+      prevArt: 'art. 342 CP', sancArt: 'Letale: 1–5 ani · Neletale: 3 luni–1 an sau amendă · Sustragere: 2–7 ani · Nedepunere 10 zile: 6 luni–3 ani',
+      title: 'INFRACȚIUNE: Nerespectarea regimului armelor și al munițiilor (art. 342 Cod Penal)',
+      classification: '⛔ INFRACȚIUNE — art. 342 Cod Penal (NU PV contravențional!)',
+      legalSummary: 'Alin. (1) deținerea, portul, confecționarea, transportul, orice operațiune fără drept cu arme letale/muniții: închisoare 1–5 ani; alin. (2) arme neletale supuse autorizării fără drept: 3 luni–1 an sau amendă; alin. (3) sustragerea armelor/munițiilor: 2–7 ani; alin. (6) nedepunerea armei/muniției la armurier autorizat în 10 zile de la expirarea perioadei de valabilitate a permisului: 6 luni–3 ani!',
+      fieldGuide: '1) Asigură arma în siguranță (fără a șterge urmele papilare, verifică camera cartușului doar de personal instruit!). 2) Solicită SAESP / criminalistică. 3) Întocmește PV de constatare a infracțiunii flagrante și PV de ridicare.',
+      competenceConst: 'Organe de cercetare penală (SAESP / Poliție / IGPF) + Parchet', competenceApply: 'Instanța penală',
+      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
+      minorRule: 'Răspundere penală conform art. 113 CP.',
+      complementary: 'Confiscare specială (art. 112 CP).',
+      retainsDoc: 'Ridicare armă și muniție pe bază de PV.',
+      pvDescTemplate: '',
+      source: 'legislatie.just.ro — Codul Penal art. 342 (ID 109855)',
+      keywords: 'arma arme munitie pistol pusca glont detinere fara drept nedepunere 10 zile 342 cp saesp 295/2004 infractiune'
+    },
+
+    // === LEGEA 217/2003 (modif. L. 232/2025) & LEGEA 26/2024 — ORDIN DE PROTECȚIE PROVIZORIU ===
+    {
+      id: 'l217-opp-ghid', cat: 'op', actId: 'l217', branch: ['op', 'igjr'], defaultModel: 'op',
+      law: 'Legea 217/2003 (r, modif. L. 232/2025) & Legea 26/2024', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/223956',
+      prevArt: 'art. 28–35 L. 217/2003 & L. 26/2024 (OPP 5 zile)', sancArt: 'Procedură obligatorie poliție',
+      title: 'Emiterea Ordinului de Protecție Provizoriu (OPP — 5 zile) în familie (L. 217/2003) & în afara familiei (L. 26/2024)',
+      classification: '📖 GHID OPERATIV OBLIGATORIU — violență domestică & violență extinsă',
+      legalSummary: 'La orice sesizare de violență domestică (L. 217/2003), polițiștii completează Formularul de evaluare a riscului (risc iminent: ≥2 DA la Q1–Q7 sau ≥6 DA la Q8–Q21). Pentru fapte de violență/hărțuire/urmărire în afara familiei (vecini, colegi, foști parteneri), se aplică Legea nr. 26/2024 (de asemenea OPP 5 zile emis de polițist!). OPP-ul se transmite parchetului în 24h (confirmare în 48h); prin Legea nr. 232/2025, odată sesizată instanța, OPP se prelungește de drept până la soluționarea în primă instanță.',
+      fieldGuide: '1) Separă imediat victima de agresor și verifică dacă sunt copii/arme în locuință. 2) Completează Formularul de evaluare a riscului corespunzător (L. 217/2003 sau L. 26/2024). 3) Informează agresorul că încălcarea OPP este INFRACȚIUNE (6 luni–5 ani — art. 47 L. 217/2003 / art. 18 L. 26/2024).',
+      competenceConst: 'Poliția Română (polițiștii care intervin la fața locului)', competenceApply: 'Confirmare procuror în 48 h → judecătorie',
+      minLei: 0, maxLei: 0, halfIn15Days: false, isGuideNote: true,
+      minorRule: 'Dacă sunt implicați minori, se anunță obligatoriu și DGASPC.',
+      complementary: 'Evacuare temporară agresor, reintegrare victimă, distanță minimă determinată, predare arme, monitorizare electronică SIME.',
+      retainsDoc: 'Predare chei / arme deținute legal pe bază de PV.',
+      pvDescTemplate: '',
+      source: 'legislatie.just.ro — Legea 217/2003 (ID 223956), Legea 232/2025 (ID 305267) & Legea 26/2024',
+      keywords: 'violenta domestica ordin protectie provizoriu opp formular risc evacuare agresor victima familie 217/2003 232/2025 26/2024'
+    },
+    {
+      id: 'l217-incalcare-opp', cat: 'penal', actId: 'l217', branch: ['op', 'igjr'], defaultModel: 'op',
+      law: 'Legea 217/2003 (r, modif. L. 232/2025)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/223956',
+      prevArt: 'art. 47 alin. (1)–(3)', sancArt: 'INFRACȚIUNE (închisoare 6 luni–5 ani; alin. 3 recidivă: limitele +½!)',
+      title: 'INFRACȚIUNE: Încălcarea Ordinului de Protecție / OPP în violența domestică (agravantă recidivă L. 232/2025)',
+      classification: '⛔ INFRACȚIUNE — art. 47 Legea 217/2003 (NU PV contravențional!)',
+      legalSummary: 'Nerespectarea de către agresor a oricărei măsuri impuse prin ordinul de protecție sau ordinul de protecție provizoriu constituie infracțiune și se pedepsește cu închisoare de la 6 luni la 5 ani. ACTUALIZAT Legea nr. 232/2025: conform art. 47 alin. (3), dacă fapta este săvârșită de o persoană care a mai comis anterior o infracțiune de încălcare a OP/OPP, limitele speciale ale pedepsei se majorează cu jumătate (+½)!',
+      fieldGuide: '1) Verifică existența și valabilitatea ordinului în evidență/SIME. 2) Documentează încălcarea (bodycam, capturi mesaje/apeluri, declarații martori). 3) Conduce agresorul la sediu și sesizează organele de cercetare penală (posibilă reținere 24h!).',
+      competenceConst: 'Poliția Română / organe de cercetare penală + Parchet', competenceApply: 'Instanța penală',
+      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
+      minorRule: 'Răspundere penală conform art. 113 CP.',
+      complementary: 'Verificare măsuri preventive (reținere 24h).',
+      retainsDoc: 'Conducere la sediu + PV constatare infracțiune flagrantă.',
+      pvDescTemplate: '',
+      source: 'legislatie.just.ro — Legea 217/2003 art. 47 (modif. Legea 232/2025, ID 305267)',
+      keywords: 'incalcare ordin protectie opp violenta domestica apropiere victima contactare 217/2003 232/2025 art 47 infractiune'
+    },
+
+    // === OUG 92/2021 — DEȘEURI (CONTRAVENȚIE & INFRACȚIUNE) & LEGEA 50/1991 — CONSTRUCȚII ===
+    {
+      id: 'oug92-abandonare-deseuri', cat: 'silvic', actId: 'oug92', branch: ['op', 'igjr', 'general'], defaultModel: 'general',
+      law: 'OUG 92/2021', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/245846',
+      prevArt: 'art. 20 alin. (3)–(4)', sancArt: 'art. 62 alin. (1) lit. b) (30.000–45.000 PF / 50.000–70.000 PJ)',
+      title: 'Abandonarea, aruncarea sau eliminarea deșeurilor în afara spațiilor autorizate',
+      classification: 'Contravenție privind protecția mediului · 30.000–45.000 lei PF / 50.000–70.000 lei PJ + confiscare vehicul',
+      legalSummary: 'Abandonarea, aruncarea sau ascunderea deșeurilor de orice fel în afara spațiilor autorizate (câmp, marginea drumurilor, cursuri de apă). Atenție: incendierea sau îngroparea deșeurilor constituie INFRACȚIUNE (art. 66 OUG 92/2021 — 1–5 ani închisoare)!',
+      fieldGuide: 'Fotografiază deșeurile, autovehiculul utilizat la descărcare și coordonatele/locul exact. Dacă deșeurile au fost incendiate sau îngropate → sesizare penală art. 66 OUG 92/2021!',
+      competenceConst: 'Garda Națională de Mediu, Poliția Română, Jandarmeria, Poliția Locală',
+      competenceApply: 'Agentul constatator',
+      minLei: 30000, maxLei: 45000, halfIn15Days: true,
+      minorRule: '14–18 ani: limite reduse la ½. Pentru persoane juridice (PJ): 50.000–70.000 lei.',
+      complementary: 'Confiscarea autovehiculului/mijlocului folosit la săvârșirea contravenției (art. 62 alin. 2) și obligația ridicării/curățării terenului.',
+      retainsDoc: 'Verificare măsură confiscare vehicul + informare Garda de Mediu.',
+      pvDescTemplate: 'A abandonat / aruncat cantitatea de aprox. ___ kg/mc deșeuri (tip: ___) din autovehiculul nr. ___ pe terenul situat în ___, în afara spațiilor autorizate.',
+      source: 'legislatie.just.ro — OUG 92/2021 art. 20 & art. 62 (ID 245846)',
+      keywords: 'deseuri gunoi moloz abandonare aruncare mediu confiscare vehicul 92/2021'
+    },
+    {
+      id: 'oug92-incendiere-penal', cat: 'penal', actId: 'oug92', branch: ['op', 'igjr', 'igsu', 'general'], defaultModel: 'general',
+      law: 'OUG 92/2021', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/245846',
+      prevArt: 'art. 66 alin. (1) lit. e)–g) OUG 92/2021', sancArt: 'Închisoare 1 – 5 ani sau amendă penală',
+      title: 'INFRACȚIUNE: Incendierea, îngroparea sau eliminarea ilegală a deșeurilor (OUG 92/2021 art. 66)',
+      classification: '⛔ INFRACȚIUNE DE MEDIU — art. 66 OUG 92/2021 (NU PV contravențional!)',
+      legalSummary: 'Incendierea oricărui tip de deșeu și/sau substanță ori obiect, îngroparea deșeurilor sau eliminarea acestora în afara spațiilor autorizate cu punerea în pericol a vieții/sănătății/mediului constituie infracțiune (închisoare 1–5 ani sau amendă penală; 3–5 ani conform modificărilor speciale pentru incendiere/îngropare!).',
+      fieldGuide: '1) Solicită ISU pentru stingere dacă focul e activ. 2) Fotografiază/filmează focarul, tipul deșeurilor (cabluri, anvelope, plastic, deșeuri periculoase) și identifică făptuitorii. 3) Întocmește PV constatare infracțiune flagrantă + sesizare Garda de Mediu & Parchet.',
+      competenceConst: 'Poliția Română, Jandarmeria, Garda Națională de Mediu, ISU (constatare/sesizare)', competenceApply: 'Parchet / Instanță penală',
+      minLei: 0, maxLei: 0, halfIn15Days: false, isCrimeAlert: true,
+      minorRule: 'Răspundere penală de la 14 ani (art. 113 CP).',
+      complementary: 'Sesizare Garda de Mediu pentru evaluare poluare/prejudiciu ecologic.',
+      retainsDoc: 'Probe foto/video + PV constatare flagrant.',
+      pvDescTemplate: '',
+      source: 'legislatie.just.ro — OUG 92/2021 art. 66 (ID 245846)',
+      keywords: 'incendiere ardere ingropare deseuri cabluri cauciucuri anvelope poluare infractiune 66 92/2021'
+    },
+    {
+      id: 'l50-constructii-fara-autorizatie', cat: 'silvic', actId: 'l50', branch: ['general', 'op'], defaultModel: 'general',
+      law: 'Legea 50/1991 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/1573',
+      prevArt: 'art. 26 alin. (1) lit. a)', sancArt: 'art. 26 alin. (2) (1.000–100.000 lei)',
+      title: 'Executarea sau desființarea lucrărilor de construcții fără autorizație de construire / desființare',
+      classification: 'Contravenție privind disciplina în construcții · 1.000–100.000 lei',
+      legalSummary: 'Executarea ori desființarea, totală sau parțială, fără autorizație a lucrărilor prevăzute de art. 3 din Legea 50/1991 sau cu nerespectarea autorizației și proiectului tehnic. (În zone protejate / monumente istorice → verifică infracțiunea art. 24!).',
+      fieldGuide: 'Consemnează stadiul exact al lucrărilor, dimensiunile estimative, adresa/nr. cadastral și dispune oprirea imediată a lucrărilor neautorizate.',
+      competenceConst: 'Poliția Locală (disciplina în construcții), Inspectoratul de Stat în Construcții (ISC), primar/împuterniciți',
+      competenceApply: 'Agentul constatator',
+      minLei: 1000, maxLei: 100000, halfIn15Days: true,
+      minorRule: 'Aplicabil beneficiarilor / executanților majori și persoanelor juridice.',
+      complementary: 'Oprirea executării lucrărilor și stabilirea termenului de intrare în legalitate sau desființare (art. 28).',
+      retainsDoc: 'Nu se rețin documente.',
+      pvDescTemplate: 'A executat lucrări de construire/extindere constând în ___ la imobilul situat în ___, fără a deține autorizație de construire emisă de autoritatea competentă.',
+      source: 'legislatie.just.ro — Legea 50/1991 art. 26 (ID 1573)',
+      keywords: 'constructii constructie autorizatie construire demolare santier disciplina urbanism isc 50/1991'
     }
   ];
 
@@ -896,15 +744,29 @@
     {
       id: 'tpl-pv-igsu', kind: 'pv', branch: 'igsu', icon: '🚒',
       title: 'Exemplu fictiv PV — Inspectoratul pentru Situații de Urgență (ISU)',
-      subtitle: 'Speță demonstrativă; structura formularului oficial curent nu a fost verificată.',
+      subtitle: 'Speță demonstrativă; structura formularului oficial curent nu a fost verificată (actualizat OUG 17/2026).',
       pvModel: 'igsu',
       samplePv: {
-        model: 'igsu', series: 'ISU', number: '008412', locality: 'Sibiu', county: 'Sibiu',
+        model: 'igsu', series: 'SU', number: '008412', locality: 'Sibiu', county: 'Sibiu',
         agentName: 'Plt. adj. Sava Cristian', agentUnit: 'I.S.U. „Cpt. Dumitru Croitoru” Sibiu', court: 'Judecătoria Sibiu',
         fullName: 'Tudor Gheorghe (exemplu fictiv)', idType: 'C.I.', idSeries: 'SB', idNumber: '445566', idIssuedBy: 'SPCLEP Sibiu',
         cnp: '1750918320017', domCity: 'Sibiu', domStr: 'Str. Lungă', domNr: '78', domCounty: 'Sibiu',
         citizenship: 'Română', nationality: 'Română', actPlace: 'Teren extravilan limitrof DJ106, com. Șelimbăr',
-        offenseIds: ['isu-ardere-vegetatie'], objections: 'Am stins focul imediat după avertizare.'
+        offenseIds: ['isu-ardere-miristi'], objections: 'Am stins focul imediat după avertizare.'
+      }
+    },
+    {
+      id: 'tpl-pv-anp', kind: 'pv', branch: 'anp', icon: '🔒',
+      title: 'Exemplu fictiv PV — ANP / Penitenciare (art. 186 Legea 254/2013 · termen 48h)',
+      subtitle: 'Speță demonstrativă contravenție ANP (bunuri interzise de regulament în afara art. 185 + confiscare + 48h).',
+      pvModel: 'anp',
+      samplePv: {
+        model: 'anp', series: 'ANP', number: '001245', locality: 'Timișoara', county: 'Timiș',
+        agentName: 'Ag. pr. pol. pen. Luca Florin', agentUnit: 'Penitenciarul Timișoara', court: 'Judecătoria Timișoara',
+        fullName: 'Nistor Pavel (exemplu fictiv)', idType: 'C.I.', idSeries: 'TM', idNumber: '667788', idIssuedBy: 'SPCLEP Timișoara',
+        cnp: '1860412350012', domCity: 'Timișoara', domStr: 'Str. Popa Șapcă', domNr: '7', domCounty: 'Timiș',
+        citizenship: 'Română', nationality: 'Română', actPlace: 'Sector vizite / control acces — Penitenciarul Timișoara',
+        offenseIds: ['anp-contraventie-art186'], objections: 'Nu am știut că obiectele sunt interzise de regulament.'
       }
     },
 
@@ -1069,52 +931,52 @@
     {
       id: 'guide-legitimare', icon: '🪪', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr'],
       title: 'Legitimarea, controlul corporal, controlul bagajelor și conducerea la sediu',
-      legalRef: 'Legea 218/2002 (art. 31–36) · OUG 104/2001 · Legea 550/2004',
-      summary: 'Când ai dreptul să legitimezi o persoană, limitele controlului corporal preventiv și procedura conducerii la sediul unității (max. 8–12 ore).',
+      legalRef: 'Legea 218/2002 rep. (art. 32^1–32^13) · OUG 104/2001 · Legea 550/2004',
+      summary: 'Când ai dreptul să legitimezi o persoană, limitele controlului corporal preventiv și procedura conducerii la sediul poliției (verificare imediată + eliberare imediată + PV cu copie).',
       keyPoints: [
-        'Prezentarea calității: înainte de a solicita actul de identitate, polițistul/jandarmul se prezintă cu grad, nume, unitate și (dacă este în civil) prezintă legitimația de serviciu.',
+        'Prezentarea calității: înainte de a solicita actul de identitate, polițistul/jandarmul se prezintă cu grad, nume, unitate și (dacă este în civil) prezintă legitimația de serviciu (art. 32^2).',
         'Cazuri de legitimare: încălcarea legii, suspiciuni rezonabile privind pregătirea/săvârșirea unei fapte ilegale, zone cu risc sau perimetre restricționate, martori ai unei fapte.',
-        'Controlul corporal și al bagajelor: se efectuează de regulă de o persoană de același sex, strict pentru prevenirea riscului (arme/obiecte periculoase) sau descoperirea bunurilor provenite din fapte ilicite; dacă se ridică bunuri, se întocmește PV de ridicare.',
-        'Conducerea la sediu: justificată când nu se poate stabili identitatea pe loc, persoana are comportament violent/pune în pericol ordinea publică sau există indicii de infracțiune. Se consemnează obligatoriu ora sosirii și ora plecării în registrul unității!',
-        'BodyCam: informează persoana că intervenția este înregistrată audio-video și nu opri camera pe parcursul procedurii.'
+        'Controlul corporal și al bagajelor (art. 32^3): se efectuează de regulă de o persoană de același sex, strict pentru prevenirea riscului (arme/obiecte periculoase) sau descoperirea bunurilor provenite din fapte ilicite; dacă se ridică bunuri, se întocmește PV de ridicare.',
+        'Conducerea la sediu (art. 32^4–32^8 L. 218/2002): verificarea identității se face de îndată, iar persoana este eliberată imediat după încetarea motivului (fără prag generic de 8–12 ore); se aduc la cunoștință drepturile (art. 32^6 — avocat, anunțare persoană) și se întocmește PV cu copie înmânată persoanei (art. 32^8).',
+        'BodyCam: informează persoana când intervenția este înregistrată audio-video și nu opri camera pe parcursul procedurii.'
       ],
-      pitfalls: 'Greșeală frecventă: reținerea unei persoane peste termenul strict necesar stabilirii identității fără consemnarea orei exacte în registrul de conduceri la sediu.'
+      pitfalls: 'Greșeală frecventă: reținerea unei persoane peste durata strict necesară verificării imediate sau omiterea înmânării copiei PV de conducere la sediu (art. 32^8).'
     },
     {
-      id: 'guide-pv-fara-nulitati', icon: '📝', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr', 'igsu', 'general'],
-      title: 'Redactarea Procesului-Verbal fără vicii de nulitate (OG 2/2001 art. 16–28)',
-      legalRef: 'O.G. nr. 2/2001 art. 11, 13, 16, 17, 19, 25–28, 31',
-      summary: 'Cum eviți anularea PV în instanță: cele 5 mențiuni sub sancțiunea nulității absolute, regula martorului asistent, minorii și termenul de comunicare.',
+      id: 'guide-pv-fara-nulitati', icon: '📝', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr', 'igsu', 'anp', 'general'],
+      title: 'Redactarea Procesului-Verbal fără vicii de nulitate (OG 2/2001 art. 16–28 & derogări 2026)',
+      legalRef: 'O.G. nr. 2/2001 art. 11, 13, 16, 17, 19 (OUG 84/2024), 25–28, 31 · OUG 7/2026 · OUG 17/2026',
+      summary: 'Cum eviți anularea PV în instanță: mențiunile sub sancțiunea nulității absolute (incl. CNP), martorul asistent / dovada audio-video (art. 19 alin. 4), minorii și derogările de plată/avertisment din 2026.',
       keyPoints: [
-        'Nulitate absolută (art. 17 — instanța anulează chiar și din oficiu): 1) nume/prenume agent; 2) nume/prenume contravenient (sau denumire/sediu PJ); 3) fapta săvârșită (descriere concretă, nu doar numărul articolului!); 4) data comiterii faptei; 5) semnătura agentului constatator.',
+        'Nulitate absolută (art. 17 — instanța anulează chiar și din oficiu): numele/prenumele agentului; numele/prenumele contravenientului (sau denumire/sediu PJ) și CNP-ul atribuit; fapta săvârșită (descriere concretă!); data comiterii faptei; semnătura agentului constatator.',
         'Descrierea faptei: scrie concret CE a făcut, UNDE, CÂND și CUM — nu copia doar textul abstract al articolului (instanțele anulează PV-urile generice).',
-        'Martor asistent (art. 19): obligatoriu când contravenientul lipsește/refuză să semneze. Alt polițist/jandarm din echipaj NU poate fi martor! Dacă nu există martor, scrie motivul concret (ora, lipsa trecătorilor, refuzul persoanelor prezente).',
-        'Minori (art. 11): sub 14 ani = NU răspunde contravențional; 14–18 ani = limitele minime și maxime ale amenzii se reduc automat la ½.',
-        'Comunicarea (art. 25–27): dacă nu se înmânează pe loc, se comunică în max. 2 luni (altfel se prescrie executarea) — prin poștă cu aviz de primire, apoi prin afișare la domiciliu cu PV de afișare.'
+        'Martor asistent / dovadă audio-video (art. 19): alt polițist/jandarm din echipaj NU poate fi martor! Pentru refuzul sau imposibilitatea de a semna, înregistrarea audio-video a organului constatator (BodyCam) înlocuiește martorul (art. 19 alin. 4, OUG 84/2024).',
+        'Minori (art. 11) & Derogări 2026: sub 14 ani = NU răspunde; 14–18 ani = limite la ½. Atenție la derogările 2026: plată ½ în 48 ORE (Legea 4/2008 IGJR & art. 186 Legea 254/2013 ANP), FĂRĂ ½ (Legea 307/2006 art. 45 pct. V–VI — OUG 17/2026), FĂRĂ avertisment (suspendare permis OUG 7/2026 art. 95 alin. 1^1 & amenzi ISU >2.500 lei OUG 17/2026)!',
+        'Comunicarea (art. 25–27): refuzul primirii înregistrat audio-video (cu persoana prezentă) echivalează cu comunicare pe loc (art. 25 alin. 1^1); altfel comunicare în max. 2 luni.'
       ],
-      pitfalls: 'Greșeală frecventă: omiterea obiecțiunilor („Nu are obiecțiuni” sau exact ce declară persoana) sau indicarea unui coleg din echipaj drept martor.'
+      pitfalls: 'Greșeală frecventă: omiterea CNP-ului, omiterea obiecțiunilor („Nu are obiecțiuni” sau textul exact), aplicarea avertismentului unde legea îl interzice (OUG 7/2026 / OUG 17/2026) sau indicarea unui coleg drept martor.'
     },
     {
       id: 'guide-opp-217', icon: '🏠', branch: ['all', 'op', 'igjr'],
-      title: 'Intervenția la violență domestică & Ordinul de Protecție Provizoriu (5 zile)',
-      legalRef: 'Legea 217/2003 art. 28–34 & art. 47 · Ordin MAI 146/2018',
-      summary: 'Pașii obligatorii la sesizările de violență în familie: separarea părților, evaluarea riscului iminent, emiterea OPP și sesizarea procurorului.',
+      title: 'Intervenția la violență domestică (L. 217/2003 & L. 232/2025) & OPP extins (L. 26/2024)',
+      legalRef: 'Legea 217/2003 art. 28–35, 47 · Legea 232/2025 · Legea 26/2024 art. 18 · Ordin 146/2.578/2018',
+      summary: 'Pașii obligatorii la violența în familie și violența/hărțuirea în afara familiei: evaluarea riscului iminent (≥2 DA Q1–7 sau ≥6 DA Q8–21), emiterea OPP (5 zile + prelungire de drept L. 232/2025) și sesizarea procurorului.',
       keyPoints: [
-        'Siguranța la intrare: separă imediat agresorul de victimă, verifică prezența copiilor, a armelor albe sau de foc și necesitatea echipajului medical.',
-        'Formularul de evaluare a riscului: se completează OBLIGATORIU la fiecare intervenție de violență domestică. La ≥2 răspunsuri „DA” la întrebările 1–7 sau ≥4 răspunsuri „DA” în total → risc iminent!',
-        'Emiterea OPP (valabil 5 zile): poți dispune evacuarea temporară a agresorului (chiar dacă este proprietarul locuinței!), păstrarea unei distanțe minime, interzicerea contactului și predarea armelor.',
+        'Siguranța & delimitarea legii: separă agresorul de victimă; membru de familie → Legea 217/2003 (modif. L. 232/2025); persoană din afara familiei (vecin, coleg, hărțuitor) → Legea 26/2024 (OPP 5 zile)!',
+        'Formularul de evaluare a riscului (L. 217/2003): se completează OBLIGATORIU la fiecare intervenție. Risc iminent la minimum 2 răspunsuri „DA” la întrebările 1–7 sau minimum 6 răspunsuri „DA” la întrebările 8–21.',
+        'Emiterea OPP (durată inițială 5 zile / 120h): evacuare temporară agresor, reintegrare victimă, păstrare distanță minimă determinată, predare arme, monitorizare electronică SIME unde e aplicabil.',
         'Opoziția victimei: dacă victima refuză emiterea OPP deși există risc iminent, se consemnează expres sub semnătură în procesul-verbal.',
-        'Înaintarea către parchet: OPP + dovezile se transmit procurorului în max. 24 de ore (confirmare în 48 h). Încălcarea OPP de către agresor este INFRACȚIUNE (art. 47)!'
+        'Înaintarea către parchet & prelungirea de drept: OPP se transmite procurorului în max. 24h (confirmare în 48h); odată sesizată instanța, OPP se prelungește de drept până la soluționarea în primă instanță (L. 232/2025). Încălcarea = INFRACȚIUNE 6 luni–5 ani (art. 47 L. 217/2003 cu agravantă recidivă +½ alin. 3 / art. 18 L. 26/2024)!'
       ],
-      pitfalls: 'Greșeală frecventă: părăsirea locului fără completarea Formularului de evaluare a riscului pe motiv că „s-au împăcat”.'
+      pitfalls: 'Greșeală frecventă: folosirea vechiului prag „≥4 DA”, necompletarea formularului pe motiv că „s-au împăcat” sau ignorarea Legii 26/2024 când agresorul nu este membru de familie.'
     },
     {
-      id: 'guide-flagrant', icon: '🚨', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr'],
+      id: 'guide-flagrant', icon: '🚨', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr', 'anp'],
       title: 'Constatarea infracțiunii flagrante & conservarea probelor (art. 293 CPP)',
       legalRef: 'Codul de Procedură Penală art. 61 & art. 293',
       summary: 'Delimitarea contravenție vs. infracțiune, protejarea câmpului infracțional, ridicarea obiectelor și întocmirea PV de constatare a infracțiunii.',
       keyPoints: [
-        'Nu aplica PV contravențional când fapta este infracțiune! (ex.: alcoolemie >0,80 g/l sânge / >0,40 mg/l aer, conducere fără permis, ultraj art. 257 CP, armă albă art. 372 CP, pirotehnice F2–F4 art. 37 L. 126/1995).',
+        'Nu aplica PV contravențional când fapta este infracțiune! (ex.: alcoolemie >0,80 g/l sânge / >0,40 mg/l aer, conducere fără permis art. 335 CP, ultraj art. 257 CP, armă albă art. 372 CP, pirotehnice F2–F4/P1–P2 art. 37 alin. 2 L. 126/1995, telefon mobil penitenciar art. 185 L. 254/2013).',
         'Conservarea urmelor: izolează perimetrul, nu atinge cu mâna goală arme/cuțite/pachete suspecte, fotografiază poziția inițială a obiectelor înainte de ridicare.',
         'Conținutul PV de constatare (art. 61 CPP): data/ora/locul exact, descrierea detaliată a celor constatate nemijlocit, declarațiile sumare ale făptuitorului și martorilor oculari, obiectele ridicate și sigilate.',
         'Împrejurările flagrante: menționează clar că persoana a fost surprinsă în timpul săvârșirii faptei sau imediat după (cu obiecte/urme asupra sa).',
@@ -1124,17 +986,17 @@
     },
     {
       id: 'guide-rutier-alcool', icon: '🚔', branch: ['all', 'rutiera', 'op', 'igpf'],
-      title: 'Controlul rutier, testarea Etilotest / DrugTest și recoltarea mostrelor biologice',
-      legalRef: 'OUG 195/2002 art. 88, 102, 111 · Codul Penal art. 336–337',
-      summary: 'Pragurile contravenție vs. infracțiune la alcool, procedura de testare cu mijloace omologate și eliberarea dovezii înlocuitoare.',
+      title: 'Controlul rutier, testarea Etilotest / DrugTest & regulile OUG 7/2026',
+      legalRef: 'OUG 195/2002 art. 88, 95 alin. (1^1), 102, 111 · OUG 7/2026 · HG 530/2026 · Codul Penal art. 336–337',
+      summary: 'Pragurile contravenție vs. infracțiune la alcool, interdicția avertismentului la suspendare permis (OUG 7/2026), neplata în 90 zile și dovada înlocuitoare.',
       keyPoints: [
-        'Praguri alcoolemie (aer expirat): 0,01–0,40 mg/l alcool pur în aerul expirat → CONTRAVENȚIE (Cl. IV, 9–20 pct. + suspendare permis 90 zile, dovadă FĂRĂ drept de circulație). Peste 0,40 mg/l → recoltare obligatorie probe biologice pentru infracțiunea art. 336 CP (>0,80 g/l în sânge).',
-        'Dreptul la recoltare sânge: chiar între 0,01–0,40 mg/l, conducătorul auto poate solicita recoltarea de mostre biologice pentru stabilirea alcoolemiei în sânge.',
-        'Refuzul testării vs. refuzul recoltării: refuzul de a sufla în etilotest atrage conducerea la unitatea medicală pentru mostre biologice; refuzul/sustragerea de la mostre biologice este INFRACȚIUNE (art. 337 CP — 1–5 ani închisoare)!',
-        'Date obligatorii în PV: seria aparatului etilotest/radar, seria buletinului de verificare metrologică valabil, ora testării și valoarea afișată (păstrează bonul imprimat!).',
-        'Dovada înlocuitoare: la alcool / droguri / refuz recoltare se eliberează ÎNTOTDEAUNA dovadă FĂRĂ drept de circulație.'
+        'Praguri alcoolemie (aer expirat): 0,01–0,40 mg/l → CONTRAVENȚIE (Cl. IV, 9–20 pct. = 1.946,25–4.325 lei + suspendare 90 zile + dovadă FĂRĂ drept de circulație). ⛔ INTERZIS AVERTISMENTUL la orice faptă cu suspendare permis (art. 95 alin. 1^1 OUG 195/2002, OUG 7/2026)! Peste 0,40 mg/l → probe biologice obligatorii (art. 336 CP).',
+        'Dreptul la recoltare sânge: chiar între 0,01–0,40 mg/l, conducătorul auto poate solicita recoltarea de mostre biologice pentru stabilirea alcoolemiei în sânge (art. 88 alin. 3).',
+        'Refuzul recoltării mostrelor biologice = INFRACȚIUNE art. 337 CP (exclusiv închisoare 1–5 ani, fără alternativă amendă) + dovadă FĂRĂ drept de circulație!',
+        'Neplata amenzii rutiere (OUG 7/2026 & HG 530/2026): neachitarea în 90 de zile de la înmânare/comunicare atrage suspendarea automată a dreptului de a conduce (1 zi / 50 lei neachitați; plângerea suspendă termenul).',
+        'Date obligatorii în PV: seria aparatului etilotest/radar, seria buletinului de verificare metrologică valabil, ora testării și valoarea afișată (păstrează bonul imprimat!).'
       ],
-      pitfalls: 'Greșeală frecventă: eliberarea dovezii CU drept de circulație 15 zile la alcool (art. 111 prevede expres FĂRĂ drept de circulație!).'
+      pitfalls: 'Greșeală frecventă: acordarea avertismentului la o contravenție cu suspendare permis (interzis expres de art. 95 alin. 1^1) sau eliberarea dovezii CU drept de circulație 15 zile la alcool.'
     },
     {
       id: 'guide-frontiera-minori', icon: '🛂', branch: ['all', 'igpf'],
@@ -1142,10 +1004,10 @@
       legalRef: 'Legea 248/2005 · OUG 105/2001 · OUG 194/2002 · Codul Frontierelor Schengen',
       summary: 'Reguli esențiale de control în PTF și zona de frontieră: ieșirea minorilor români, verificarea elementelor de securitate și șederea străinilor.',
       keyPoints: [
-        'Ieșirea minorilor români (L. 248/2005 art. 30): cu ambii părinți; sau cu un părinte + declarația notarială a celuilalt (sau hotărâre definitivă / certificat deces); sau cu însoțitor major + declarația ambilor părinți + cazier judiciar însoțitor (excepție: minorul ≥16 ani care călătorește neînsoțit cu acordul părinților pentru studii/concurs/tratament sau domiciliu în străinătate, conform modificărilor în vigoare).',
+        'Ieșirea minorilor români (L. 248/2005 art. 30): cu ambii părinți; sau cu un părinte + declarația notarială a celuilalt (sau hotărâre definitivă / certificat deces); sau cu însoțitor major + declarația ambilor părinți + cazier judiciar însoțitor (excepție: minorul ≥16 ani care călătorește neînsoțit cu acordul părinților pentru studii/concurs/tratament sau domiciliu în străinătate).',
         'Control documente (PRADO / MRZ): verifică valabilitatea, integritatea fizică, fotografia (morfologie față), cifrele de control MRZ și elementele UV/microtext.',
-        'Cetățeni terți (OUG 194/2002): verifică regula 90 zile în orice interval de 180 zile (spațiul Schengen), viza/permisul de ședere și scopul călătoriei.',
-        'Zona de frontieră: accesul în fâșia de protecție și pescuitul în apele de frontieră necesită avizul șefului S.P.F. competent (OUG 105/2001).'
+        'Cetățeni terți (OUG 194/2002): verifică regula 90 zile în orice interval de 180 zile (spațiul Schengen), viza/permisul de ședere; depășirea șederii art. 135 lit. e): 400–700 / 600–1.000 / 800–1.200 lei.',
+        'Zona de frontieră (OUG 105/2001 art. 75–76): acces neautorizat 500–5.000 lei; refuz control frontieră 500–2.500 lei; pescuit fără aviz 300–1.500 lei (repetare 1.000–5.000 lei + retragere aviz).'
       ],
       pitfalls: 'Greșeală frecventă: neverificarea traducerii/apostilei declarațiilor emise în străinătate sau a expirării pașaportului cetățeanului terț (<3 luni după ieșire).'
     },
@@ -1156,7 +1018,7 @@
       summary: 'Verificarea documentelor și provenienței, delimitarea contravenției de infracțiune, cubajul tehnic și circuitul confiscării/custodiei.',
       sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocument/312599', 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248', 'https://mmediu.ro/transparenta/proiecte-acte-normative/ministerul-mediului-apelor-si-padurilor-supune-consultarii-publice-proiectul-de-hotarare-a-guvernului-privind-privind-aprobarea-normelor-metodologice-referitoare-la-provenienta-lemnului-trasabilita/'],
       keyPoints: [
-        'La data de 11.12.2026 sistemul aplicabil este SUMAL 2.0. Verifică avizul și datele disponibile pentru vehicul/ansamblu, emitent, stare, moment, origine, destinație, specie, sortiment și volum. Nu presupune un număr fix de fotografii sau existența permanentă a tuturor datelor GPS.',
+        'La data de 12.12.2026 sistemul aplicabil este SUMAL 2.0. Verifică avizul și datele disponibile pentru vehicul/ansamblu, emitent, stare, moment, origine, destinație, specie, sortiment și volum. Nu presupune un număr fix de fotografii sau existența permanentă a tuturor datelor GPS.',
         'Separă lipsa documentului specific de transport, lipsa provenienței legale și diferența dintre aviz și volumul/specia constatată. Verifică toleranțele, contragerile și excepțiile din normele aplicabile.',
         'Pentru transport fără document ori fără proveniență legală, ipotezele contravenționale din art. 19 alin. (2) L. 171/2010 acoperă, în condițiile textului, volume de 0,1–5,00 mc. Nu confunda lipsa documentului cu lipsa provenienței legale.',
         'Pragul penal al art. 151 alin. (2) L. 331/2024 începe la 5,01 mc: 5,01–10,00 mc (lit. a), 10,01–20,00 mc (lit. b), minimum 20,01 mc (lit. c).',
@@ -1177,22 +1039,22 @@
       q: 'Care dintre următoarele omisiuni atrage NULITATEA ABSOLUTĂ a Procesului-Verbal conform OG 2/2001 art. 17?',
       options: [
         'Lipsa ocupației contravenientului',
-        'Lipsa datei săvârșirii faptei sau a semnăturii agentului constatator',
+        'Lipsa CNP-ului atribuit, a datei săvârșirii faptei sau a semnăturii agentului constatator',
         'Lipsa numărului de telefon al contravenientului'
       ],
       correct: 1,
-      explain: 'Art. 17 OG 2/2001 sancționează cu nulitate absolută lipsa: numelui/prenumelui agentului, numelui/prenumelui contravenientului (sau PJ), faptei săvârșite, datei comiterii faptei și semnăturii agentului.'
+      explain: 'Art. 17 OG 2/2001 sancționează cu nulitate absolută lipsa: numelui/prenumelui agentului, numelui/prenumelui contravenientului (sau PJ), CNP-ului atribuit, faptei săvârșite, datei comiterii faptei și semnăturii agentului.'
     },
     {
       id: 'q2',
       q: 'Contravenientul refuză să semneze PV-ul. Poate semna colegul tău din patrulă ca martor asistent?',
       options: [
         'Da, dacă poartă uniformă și bodycam',
-        'Nu — art. 19 OG 2/2001 interzice ca martorul să fie un alt agent constatator',
+        'Nu — art. 19 OG 2/2001 interzice ca martorul să fie un alt agent constatator (dar BodyCam art. 19 alin. 4 înlocuiește martorul la refuz)',
         'Da, doar dacă amenda depășește 1.000 lei'
       ],
       correct: 1,
-      explain: 'Art. 19 alin. (2) OG 2/2001 prevede expres că nu poate avea calitatea de martor un alt agent constatator. În lipsa unui martor civil, se consemnează concret motivele obiective.'
+      explain: 'Art. 19 alin. (2) OG 2/2001 interzice ca martorul să fie un alt agent constatator; conform art. 19 alin. (4) (OUG 84/2024), înregistrarea audio-video a refuzului de a semna de către organul constatator suplinește martorul asistent.'
     },
     {
       id: 'q3',
@@ -1207,32 +1069,32 @@
     },
     {
       id: 'q4',
-      q: 'O persoană deține și aprinde fără autorizație petarde/baterii categoria F3 sau P1 în spațiul public (Legea 126/1995). Ce măsură iei?',
+      q: 'O persoană deține și aprinde fără autorizație petarde/baterii categoria F2, F3 sau P1 în spațiul public (Legea 126/1995 modif. L. 92/2025). Ce măsură iei?',
       options: [
         'Întocmești PV contravențional după Legea 61/1991',
-        'Verifici încadrarea ca INFRACȚIUNE (art. 37 Legea 126/1995) — PV constatare infracțiune & ridicare materiale',
+        'Verifici încadrarea ca INFRACȚIUNE (art. 37 alin. 2 Legea 126/1995: 1–5 ani) — PV constatare infracțiune & ridicare materiale',
         'Aplici doar avertisment verbal'
       ],
       correct: 1,
-      explain: 'Operațiunile fără drept cu articole pirotehnice din categoriile F2–F4, P1, T1/T2 destinate pirotehnicienilor intră sub incidența art. 37 din Legea 126/1995 (infracțiune!).'
+      explain: 'Conform Legii 126/1995 modificate prin Legea 92/2025 (în vigoare 09.08.2025), operațiunile fără drept cu articole pirotehnice din categoriile F2, F3, F4, T1, T2, P1, P2 constituie INFRACȚIUNE (art. 37 alin. 2 — închisoare 1–5 ani)!'
     },
     {
       id: 'q5',
       q: 'Ce tip de dovadă înlocuitoare eliberezi la reținerea permisului pentru alcoolemie contravențională (0,25 mg/l aer expirat)?',
       options: [
         'Dovadă CU drept de circulație 15 zile',
-        'Dovadă FĂRĂ drept de circulație',
+        'Dovadă FĂRĂ drept de circulație (și FĂRĂ posibilitate de avertisment — art. 95 alin. 1^1 OUG 7/2026)',
         'Nu se reține permisul sub 0,40 mg/l'
       ],
       correct: 1,
-      explain: 'Conform OUG 195/2002 art. 111 alin. (3), pentru conducerea sub influența alcoolului se eliberează întotdeauna dovadă înlocuitoare FĂRĂ drept de circulație.'
+      explain: 'Conform OUG 195/2002 art. 111 alin. (3), pentru conducerea sub influența alcoolului se eliberează întotdeauna dovadă FĂRĂ drept de circulație, iar art. 95 alin. (1^1) (OUG 7/2026) interzice aplicarea avertismentului la faptele cu suspendare permis.'
     },
     {
       id: 'q6',
       q: 'La oprirea unui camion încărcat cu bușteni fără aviz SUMAL 2.0 activ, ce procedură și ce model PV folosești?',
       options: [
         'Model PV Rutieră OUG 195/2002',
-        'Solicitarea personalului silvic pentru cubaj + verificare prag penal Cod Silvic / model dedicat PV Silvic (Legea 171/2010) cu confiscare & custode Ocol Silvic',
+        'Solicitarea personalului silvic pentru cubaj + verificare prag penal Cod Silvic (≥5,01 mc) / model dedicat PV Silvic (Legea 171/2010 Anexele 1–3)',
         'Model PV Ordine Publică Legea 61/1991'
       ],
       correct: 1,
@@ -1284,22 +1146,48 @@
     var lawL = String(o.law || '').toLowerCase();
     var cat = 'op';
     var actId = 'l61';
-    if (o.isCrimeAlert) { cat = 'penal'; actId = 'cp'; }
-    else if (/195\/2002/.test(lawL)) { cat = 'rutier'; actId = 'oug195'; }
+    if (/195\/2002/.test(lawL)) { cat = 'rutier'; actId = 'oug195'; }
     else if (/132\/2017/.test(lawL)) { cat = 'rutier'; actId = 'l132'; }
-    else if (/15\/2002/.test(lawL)) { cat = 'rutier'; actId = 'og15'; }
+    else if (/226\/2023/.test(lawL)) { cat = 'rutier'; actId = 'l226'; }
     else if (/105\/2001/.test(lawL)) { cat = 'frontiera'; actId = 'oug105'; }
     else if (/194\/2002/.test(lawL)) { cat = 'frontiera'; actId = 'oug194'; }
     else if (/248\/2005/.test(lawL)) { cat = 'frontiera'; actId = 'l248'; }
+    else if (/86\/2006/.test(lawL)) { cat = 'frontiera'; actId = 'l86'; }
     else if (/171\/2010/.test(lawL)) { cat = 'silvic'; actId = 'l171'; }
+    else if (/331\/2024/.test(lawL)) { cat = 'silvic'; actId = 'l331'; }
     else if (/92\/2021/.test(lawL)) { cat = 'silvic'; actId = 'oug92'; }
     else if (/50\/1991/.test(lawL)) { cat = 'silvic'; actId = 'l50'; }
-    else if (/295\/2004/.test(lawL)) { cat = 'altele'; actId = 'l295'; }
-    else if (/217\/2003/.test(lawL)) { cat = 'op'; actId = 'l217'; }
     else if (/307\/2006|537\/2007/.test(lawL)) { cat = 'isu'; actId = 'l307'; }
+    else if (/481\/2004/.test(lawL)) { cat = 'isu'; actId = 'l481'; }
+    else if (/254\/2013/.test(lawL)) { cat = 'anp'; actId = 'l254'; }
+    else if (/145\/2019/.test(lawL)) { cat = 'anp'; actId = 'l145'; }
     else if (/4\/2008/.test(lawL)) { cat = 'op'; actId = 'l4'; }
+    else if (/60\/1991/.test(lawL)) { cat = 'op'; actId = 'l60'; }
+    else if (/333\/2003/.test(lawL)) { cat = 'op'; actId = 'l333'; }
+    else if (/26\/2024/.test(lawL)) { cat = 'op'; actId = 'l26'; }
+    else if (/217\/2003/.test(lawL)) { cat = 'op'; actId = 'l217'; }
+    else if (/34\/2008/.test(lawL)) { cat = 'op'; actId = 'oug34'; }
+    else if (/218\/2002/.test(lawL)) { cat = 'op'; actId = 'l218'; }
+    else if (/295\/2004/.test(lawL)) { cat = 'altele'; actId = 'l295'; }
     else if (/126\/1995/.test(lawL)) { cat = 'altele'; actId = 'l126'; }
+    else if (/205\/2004/.test(lawL)) { cat = 'altele'; actId = 'l205'; }
+    else if (/21\/2020/.test(lawL)) { cat = 'altele'; actId = 'l21'; }
+    else if (/143\/2000/.test(lawL)) { cat = 'penal'; actId = 'l143'; }
+    else if (/194\/2011/.test(lawL)) { cat = 'penal'; actId = 'l194'; }
     else if (/2\/2001/.test(lawL)) { cat = 'procedura'; actId = 'og2'; }
+    else if (/286\/2009|codul penal|cod penal/.test(lawL)) {
+      actId = 'cp';
+      var oid = String(o.id || '');
+      if (/^rut-/.test(oid)) cat = 'rutier';
+      else if (/^igpf-/.test(oid)) cat = 'frontiera';
+      else if (/^anp-/.test(oid)) cat = 'anp';
+      else if (/^isu-/.test(oid)) cat = 'isu';
+      else if (/^(op|igjr)-/.test(oid)) cat = 'op';
+      else if (/^silv-/.test(oid)) cat = 'silvic';
+      else if (/^spec-/.test(oid)) cat = 'altele';
+      else cat = 'penal';
+    }
+    if (o.isCrimeAlert && actId === 'l61') actId = 'cp';
     return Object.assign({}, o, {
       cat: o.cat || cat,
       actId: o.actId || actId,

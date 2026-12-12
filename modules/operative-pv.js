@@ -101,6 +101,7 @@
         pvStep: opState.pvStep,
         catFilter: opState.catFilter,
         actFilter: opState.actFilter,
+        natureFilter: opState.natureFilter,
         showMarkers: opState.showMarkers
       }));
     } catch (e) {}
@@ -150,6 +151,7 @@
     favOnly: false,
     catFilter: _u0.catFilter || 'all',
     actFilter: _u0.actFilter || 'all',
+    natureFilter: _u0.natureFilter || 'all', // all | contraventie | penal | procedura
     pvStep: Number(_u0.pvStep) || 1,    // 1..5
     pvBlankMode: false,                 // false = completat, true = necompletat (alb)
     showMarkers: _u0.showMarkers !== false, // markere roșii pe câmpurile lipsă + benzi de predare pe PV
@@ -206,12 +208,26 @@
     }
   }
 
-  /* ---------- Termen special de plată (Legea 4/2008: 48h vs OG 2/2001: 15 zile) & Validare Silvic ---------- */
+  /* ---------- Termen special de plată (Legea 4/2008 & Legea 254/2013 art. 186: 48h vs OG 2/2001: 15 zile) & Validare Silvic ---------- */
   function getPaymentDeadlineInfo(p) {
     var pv = p || opState.pv || {};
-    var hasLaw4Item = (pv.items || []).some(function (it) {
-      return Number(it.paymentDeadlineHours) === 48 || /legea\s*(?:nr\.?\s*)?4\/2008/i.test(String(it.law || ''));
+    var items = pv.items || [];
+    var hasAnp48 = pv.model === 'anp' || items.some(function (it) {
+      return /254\/2013/i.test(String(it.law || ''));
     });
+    var hasLaw4Item = items.some(function (it) {
+      return /legea\s*(?:nr\.?\s*)?4\/2008/i.test(String(it.law || '')) || (Number(it.paymentDeadlineHours) === 48 && !/254\/2013/i.test(String(it.law || '')));
+    });
+    if (hasAnp48) {
+      return {
+        hours: 48,
+        days: 2,
+        isSpecial48h: true,
+        shortLabel: '48 de ore',
+        fullLabel: '48 de ore (termen special Legea nr. 254/2013 art. 186 alin. 4)',
+        lawRef: 'Legea nr. 254/2013 art. 186 alin. (4)'
+      };
+    }
     if (hasLaw4Item || pv.model === 'igjr') {
       return {
         hours: 48,
@@ -578,6 +594,8 @@
       amountLei: b.min,
       halfIn15Days: off.halfIn15Days !== false,
       paymentDeadlineHours: off.paymentDeadlineHours || 0,
+      noWarning: !!off.noWarning,
+      noWarningRef: off.noWarningRef || '',
       desc: off.pvDescTemplate || off.title
     };
     p.items.push(item);
@@ -1171,7 +1189,11 @@
       '<p><b>Deficiențe / Fapte P.S.I. constatate</b> la data de ' + fld(p.actDate, '................', blank, 'Data faptei', mk) + ', ora ' + fld(p.actTime, '......', blank, '', false) + ', locul ' + fld(p.actPlace, '..............................', blank, 'Adresă obiectiv', mk) + ': ' +
         fld(descList, '................................................................................................................................................', blank, 'Descrierea deficiențelor (Pas 3)', mk) + '</p>' +
       '<p>Prevăzute de ' + fld(prevList, '....................................', blank, 'Art. prevedere', mk) + ' și sancționate de ' + fld(sancList, '....................................', blank, 'Art. sancționare', mk) + '.</p>' +
-      '<p><b>Sancțiune aplicată:</b> <b>' + (blank ? 'AMENDĂ .................... lei / AVERTISMENT' : (sancSummary ? esc(sancSummary) : fld('', '.................. lei', false, 'Sancțiune (Pas 3)', mk))) + '</b> (½ din minim în 15 zile: <b>' + fld((tot.totalHalf15 > 0 && p.commitHalf15) ? (tot.totalHalf15 + ' lei') : '', '.......... lei', blank, '', false) + '</b>, cont ' + fld(p.treasuryAccount, '........................', blank, 'Cont Trezorerie', mk) + ').</p>' +
+      '<p><b>Sancțiune aplicată:</b> <b>' + (blank ? 'AMENDĂ .................... lei / AVERTISMENT' : (sancSummary ? esc(sancSummary) : fld('', '.................. lei', false, 'Sancțiune (Pas 3)', mk))) + '</b>' +
+        (!blank && tot.totalFine > 0 && tot.totalHalf15 === 0
+          ? ' (<b>⛔ FĂRĂ plata a ½ din minim în 15 zile</b> — exclusă prin OUG nr. 17/2026 / Legea nr. 307/2006 art. 45 pct. V–VI; cont ' + fld(p.treasuryAccount, '........................', blank, 'Cont Trezorerie', mk) + ').'
+          : ' (½ din minim în 15 zile: <b>' + fld((tot.totalHalf15 > 0 && p.commitHalf15) ? (tot.totalHalf15 + ' lei') : '', '.......... lei', blank, '', false) + '</b>, cont ' + fld(p.treasuryAccount, '........................', blank, 'Cont Trezorerie', mk) + ').') +
+      '</p>' +
       '<p><b>Obiecțiuni:</b> ' + fld(p.objections, '..................................................................', blank, 'Obiecțiuni', mk) + ' · Plângere în 15 zile la <b>' + fld(p.court, '..............................', blank, 'Judecătoria', mk) + '</b>.</p>' +
       '<div class="pv-signs">' +
         '<div><b>Inspector I.S.U. (Agent constatator)</b>' + (mk ? '<small class="pv-sign-note">(art. 17)</small>' : '') + '<br><br>_____________________</div>' +
@@ -1346,13 +1368,27 @@
     if (p.model === 'silvic') {
       validateSilvicRetention(p).forEach(function (e) { formRequirements.push(e); });
     }
+    var catalogOffs = allOffenses();
+    (p.items || []).forEach(function (it) {
+      var refOff = it.offenseId && it.offenseId !== 'custom'
+        ? catalogOffs.find(function (x) { return x.id === it.offenseId; })
+        : null;
+      var forbidWarn = !!(it.noWarning || (refOff && refOff.noWarning));
+      var forbidRef = it.noWarningRef || (refOff && refOff.noWarningRef) || 'lege specială în vigoare';
+      if (forbidWarn && it.mode === 'avertisment') {
+        formRequirements.push('⛔ Avertismentul este INTERZIS de lege pentru „' + (it.title || it.prevArt) + '” (' + forbidRef + ') — selectează „Amendă contravențională” în Pasul 3!');
+      }
+      if (it.mode !== 'avertisment' && (it.halfIn15Days === false || (refOff && refOff.halfIn15Days === false))) {
+        advisories.push('⛔ Fără plata a ½ din minim pentru „' + (it.title || it.prevArt) + '” — beneficiul este exclus expres de lege (ex. OUG nr. 17/2026, Legea 307/2006 art. 45 pct. V–VI).');
+      }
+    });
 
     // 3. Atenționări & verificări contextuale (neblocante)
     if (p.minorStatus === '14to18') {
       advisories.push('Minor 14–18 ani: limitele minime și maxime ale amenzii sunt reduse la jumătate (OG 2/2001 art. 11 alin. 2).');
     }
     if (payInfo.isSpecial48h) {
-      advisories.push('Derogare Legea nr. 4/2008: termenul de plată ½ din minim este de 48 de ore (nu 15 zile ca în OG 2/2001).');
+      advisories.push('Derogare ' + payInfo.lawRef + ': termenul de plată ½ din minim este de 48 de ore (nu 15 zile ca în OG 2/2001).');
     }
     if (tot.totalFine > 0 && !String(p.treasuryAccount || '').trim()) {
       advisories.push('Contul de plată (IBAN / Trezorerie) nu este completat — introdu-l numai după verificarea sursei oficiale (nu se deduce automat din localitate).');
@@ -1588,18 +1624,28 @@
     og2: 'ch-pv-og2-complet',
     oug195: 'ch-rutier-praguri',
     l132: 'ch-rutier-praguri',
+    l226: 'ch-rutier-praguri',
     l171: 'ch-silvic-sumal',
+    l331: 'ch-silvic-sumal',
     l217: 'ch-violenta-opp',
+    l26: 'ch-violenta-opp',
     l126: 'ch-arme-explozivi',
     l295: 'ch-arme-explozivi',
     oug105: 'ch-frontiera-schengen',
+    oug194: 'ch-frontiera-schengen',
     l248: 'ch-frontiera-schengen',
+    l86: 'ch-frontiera-schengen',
     l4: 'ch-jandarmerie-stadioane',
     l60: 'ch-jandarmerie-stadioane',
+    l550: 'ch-jandarmerie-stadioane',
     l307: 'ch-isu-psi',
+    l481: 'ch-isu-psi',
     hg537: 'ch-isu-psi',
+    l254: 'ch-anp-penitenciare',
+    l145: 'ch-anp-penitenciare',
     l61: 'ch-legitimare-forta',
-    l218: 'ch-legitimare-forta'
+    l218: 'ch-legitimare-forta',
+    l333: 'ch-legitimare-forta'
   };
 
   function openGuideChapter(chapterId) {
@@ -1783,13 +1829,29 @@
       ? all.filter(function (o) { return matchLawText(offenseHaystack(o), qRaw); })
       : all;
 
-    var list = textMatchedAll.filter(function (o) {
+    function matchesCat(o, catId) {
+      if (!catId || catId === 'all') return true;
+      if (catId === 'penal') return !!o.isCrimeAlert || o.cat === 'penal';
+      return o.cat === catId;
+    }
+
+    var baseFiltered = textMatchedAll.filter(function (o) {
       if (opState.branch !== 'all' && o.branch && o.branch.indexOf(opState.branch) < 0) return false;
-      if (opState.catFilter !== 'all' && o.cat !== opState.catFilter) return false;
+      if (!matchesCat(o, opState.catFilter)) return false;
       if (opState.actFilter !== 'all' && o.actId !== opState.actFilter) return false;
       if (opState.favOnly && !favs[o.id]) return false;
       return true;
     });
+
+    function matchesNature(o, nf) {
+      if (!nf || nf === 'all') return true;
+      if (nf === 'penal') return !!o.isCrimeAlert;
+      if (nf === 'procedura') return !!o.isGuideNote;
+      if (nf === 'contraventie') return !o.isCrimeAlert && !o.isGuideNote;
+      return true;
+    }
+
+    var list = baseFiltered.filter(function (o) { return matchesNature(o, opState.natureFilter); });
 
     var hiddenByFilterCount = hasQuery ? Math.max(0, textMatchedAll.length - list.length) : 0;
     var matchedActs = (hasQuery && window.OperativeLaws && OperativeLaws.searchActs)
@@ -1799,10 +1861,20 @@
     var cats = (window.OperativeLaws && OperativeLaws.CATEGORIES) ? OperativeLaws.CATEGORIES : [];
 
     var catChips = cats.length ? ('<div class="op-cat-chips">' + cats.map(function (c) {
-      var cnt = c.id === 'all' ? all.length : all.filter(function (o) { return o.cat === c.id; }).length;
+      var cnt = c.id === 'all' ? all.length : all.filter(function (o) { return matchesCat(o, c.id); }).length;
       return '<button type="button" class="op-cat-chip' + (opState.catFilter === c.id ? ' on' : '') + '" data-cat-f="' + c.id + '">' +
         c.icon + ' ' + esc(c.name) + ' <small>' + cnt + '</small></button>';
     }).join('') + '</div>') : '';
+
+    var cntContra = baseFiltered.filter(function (o) { return !o.isCrimeAlert && !o.isGuideNote; }).length;
+    var cntPenal = baseFiltered.filter(function (o) { return !!o.isCrimeAlert; }).length;
+    var cntProc = baseFiltered.filter(function (o) { return !!o.isGuideNote; }).length;
+    var natureBar = '<div class="op-nature-bar" role="group" aria-label="Filtrează după natura sancțiunii">' +
+      '<button type="button" class="op-nature-pill' + (opState.natureFilter === 'all' ? ' on' : '') + '" data-nature-f="all">📋 Toate <small>' + baseFiltered.length + '</small></button>' +
+      '<button type="button" class="op-nature-pill contra' + (opState.natureFilter === 'contraventie' ? ' on' : '') + '" data-nature-f="contraventie">⚖️ Contravenții <small>' + cntContra + '</small></button>' +
+      '<button type="button" class="op-nature-pill penal' + (opState.natureFilter === 'penal' ? ' on' : '') + '" data-nature-f="penal">⛔ Infracțiuni (Penal) <small>' + cntPenal + '</small></button>' +
+      '<button type="button" class="op-nature-pill proc' + (opState.natureFilter === 'procedura' ? ' on' : '') + '" data-nature-f="procedura">📖 Reguli procedură <small>' + cntProc + '</small></button>' +
+    '</div>';
 
     var actSel = acts.length ? (
       '<select id="op-act-filter" class="op-act-sel" aria-label="Filtrează după act normativ">' +
@@ -1851,22 +1923,29 @@
     var cards = list.length ? list.map(function (o) {
       var minL = o.pointsMin ? Math.round(o.pointsMin * pvVal) : (o.minLei || 0);
       var maxL = o.pointsMax ? Math.round(o.pointsMax * pvVal) : (o.maxLei || 0);
-      var halfLabel = Number(o.paymentDeadlineHours) === 48 ? '48 de ore' : '15 zile';
+      var is48h = Number(o.paymentDeadlineHours) === 48 || /legea\s*(?:nr\.?\s*)?4\/2008/i.test(String(o.law || '')) || (/254\/2013/i.test(String(o.law || '')) && !o.isCrimeAlert);
+      var halfLabel = is48h ? '48 de ore' : '15 zile';
+      var halfDisabled = o.halfIn15Days === false;
       var fineTxt = o.isCrimeAlert
         ? '⛔ INFRACȚIUNE (sesizare penală — NU PV contravențional)'
         : (o.isGuideNote
           ? '📖 GHID PROCEDURAL · OG 2/2001 / CONTROL'
           : (o.pointsMin ? (o.pointsMin + '–' + o.pointsMax + ' pct. (' + minL + '–' + maxL + ' lei)') : (minL + '–' + maxL + ' lei')) +
-            (o.halfIn15Days && minL > 0 ? (' · ½ în ' + halfLabel + ': ' + Math.round(minL / 2) + ' lei') : '') +
+            (halfDisabled ? ' · ⛔ Fără ½ în 15 zile' : (minL > 0 ? (' · ½ în ' + halfLabel + ': ' + Math.round(minL / 2) + ' lei') : '')) +
             (o.penalPoints ? (' · ' + o.penalPoints + ' pct. pen.') : ''));
       var inPv = opState.pv.items.some(function (x) { return x.offenseId === o.id; });
       var cardCls = o.isCrimeAlert ? ' crime' : (o.isGuideNote ? ' guide' : (inPv ? ' in-pv' : ''));
       var gid = o.actId ? ACT_TO_GUIDE[o.actId] : null;
+      var restrictionPills =
+        (o.noWarning ? ' <span class="op-st-pill op-pill-warn" title="' + esc(o.noWarningRef || 'Avertisment interzis de lege') + '">⛔ Fără avertisment</span>' : '') +
+        (!o.isCrimeAlert && !o.isGuideNote && halfDisabled ? ' <span class="op-st-pill op-pill-warn" title="Plata a ½ din minim este exclusă de lege">⛔ Fără ½</span>' : '') +
+        (!o.isCrimeAlert && !o.isGuideNote && is48h ? ' <span class="op-st-pill op-pill-48h" title="Termen special de plată 48 de ore">⏱️ 48 ore</span>' : '');
       return '<article class="op-off-card' + cardCls + '">' +
         '<div class="op-off-top">' +
           '<div class="op-off-click" data-open-art="' + esc(o.id) + '" title="Apasă pentru fișa completă a articolului și ghidul de teren">' +
             '<span class="op-law-tag">' + highlightText(o.law + ' · ' + o.prevArt, opState.query) + '</span>' +
             (inPv ? ' <span class="op-st-pill approved">✓ În PV</span>' : '') +
+            restrictionPills +
             '<h4>' + highlightText(o.title, opState.query) + '</h4>' +
             '<p class="op-off-excerpt">' + highlightText(smartExcerpt(o, opState.query), opState.query) + '</p>' +
           '</div>' +
@@ -1891,16 +1970,17 @@
     }).join('') : '<div class="op-wiz-card"><p class="hint" style="margin:0">Nicio faptă găsită pentru filtrul curent. Încearcă alt cuvânt-cheie sau apasă <b>Resetează filtrele</b>.</p><button type="button" class="mini-btn primary" id="op-reset-filters">↻ Resetează filtrele</button></div>';
 
     return '<div class="op-search-bar">' +
-      '<input type="search" id="op-search" value="' + esc(opState.query) + '" placeholder="🔎 Caută ORICE cuvânt din legi/articole (ex. exploziv, lemnos, SUMAL, arme, OPP, viteză, centură, art 17, 112, deșeuri)…" />' +
+      '<input type="search" id="op-search" value="' + esc(opState.query) + '" placeholder="🔎 Caută ORICE cuvânt din legi/articole (ex. exploziv, lemnos, SUMAL, arme, OPP, viteză, centură, art 17, 112, ANP, ISU)…" />' +
       actSel +
       '<button type="button" class="mini-btn' + (opState.favOnly ? ' primary' : '') + '" id="op-fav-toggle">★ Favorite</button>' +
       (opState.pv.items.length ? '<button type="button" class="mini-btn primary" id="op-go-pv">📝 PV în lucru (' + opState.pv.items.length + ') →</button>' : '') +
     '</div>' +
     catChips +
+    natureBar +
     actInfoBanner +
     matchedActsHtml +
     hiddenWarnHtml +
-    '<div class="op-leg-count">Afișate <b>' + list.length + '</b> din ' + all.length + ' articole (' + acts.length + ' acte normative) · apasă pe orice card pentru textul legii și ghidul de teren.</div>' +
+    '<div class="op-leg-count">Afișate <b>' + list.length + '</b> din ' + all.length + ' articole (' + acts.length + ' acte normative · ' + cntContra + ' contravenții, ' + cntPenal + ' infracțiuni) · apasă pe orice card pentru textul legii și ghidul de teren.</div>' +
     '<div class="op-off-list">' + cards + '</div>';
   }
 
@@ -2200,10 +2280,17 @@
         '</div>' +
       '</div>';
     } else if (opState.pvStep === 3) {
+      var step3Catalog = allOffenses();
       var itemsHtml = p.items.length ? p.items.map(function (it, idx) {
         var b = offenseBounds(it, p.minorStatus);
-        var half15 = it.halfIn15Days ? Math.round((b.min / 2) * 100) / 100 : 0;
-        var itemPayLbl = (Number(it.paymentDeadlineHours) === 48 || /legea\s*(?:nr\.?\s*)?4\/2008/i.test(String(it.law || ''))) ? '48 de ore' : payInfo.shortLabel;
+        var refOff = it.offenseId && it.offenseId !== 'custom'
+          ? step3Catalog.find(function (x) { return x.id === it.offenseId; })
+          : null;
+        var forbidWarn = !!(it.noWarning || (refOff && refOff.noWarning));
+        var forbidRef = it.noWarningRef || (refOff && refOff.noWarningRef) || 'lege specială în vigoare';
+        var halfDisabled = it.halfIn15Days === false || (refOff && refOff.halfIn15Days === false);
+        var half15 = !halfDisabled ? Math.round((b.min / 2) * 100) / 100 : 0;
+        var itemPayLbl = (Number(it.paymentDeadlineHours) === 48 || /legea\s*(?:nr\.?\s*)?4\/2008/i.test(String(it.law || '')) || /254\/2013/i.test(String(it.law || ''))) ? '48 de ore' : payInfo.shortLabel;
         var mid = Math.round((b.min + b.max) / 2);
         var stepVal = (b.max - b.min) > 2000 ? 100 : ((b.max - b.min) > 300 ? 50 : 10);
         return '<div class="op-pv-item" data-idx="' + idx + '">' +
@@ -2218,7 +2305,7 @@
             '<label>Sancțiune aplicată' +
               '<select data-it-idx="' + idx + '" data-it-k="mode">' +
                 '<option value="amenda"' + (it.mode === 'amenda' ? ' selected' : '') + '>Amendă contravențională</option>' +
-                '<option value="avertisment"' + (it.mode === 'avertisment' ? ' selected' : '') + '>Avertisment</option>' +
+                '<option value="avertisment"' + (it.mode === 'avertisment' ? ' selected' : '') + '>' + (forbidWarn ? '⛔ Avertisment (INTERZIS de lege!)' : 'Avertisment') + '</option>' +
               '</select>' +
             '</label>' +
           '</div>' +
@@ -2233,10 +2320,14 @@
                   '<button type="button" class="mini-btn" data-set-amt="' + idx + ':' + b.min + '">Minim (' + b.min + ' lei)</button>' +
                   '<button type="button" class="mini-btn" data-set-amt="' + idx + ':' + mid + '">Mediu (' + mid + ' lei)</button>' +
                   '<button type="button" class="mini-btn" data-set-amt="' + idx + ':' + b.max + '">Maxim (' + b.max + ' lei)</button>' +
-                  (half15 > 0 ? ('<span class="op-half-pill">½ în ' + esc(itemPayLbl) + ': <b>' + half15 + ' lei</b></span>') : '') +
+                  (halfDisabled
+                    ? '<span class="op-half-pill op-half-blocked">⛔ Fără plata ½ din minim (exclusă de lege — OUG 17/2026)</span>'
+                    : (half15 > 0 ? ('<span class="op-half-pill">½ în ' + esc(itemPayLbl) + ': <b>' + half15 + ' lei</b></span>') : '')) +
                 '</div>' +
               '</div>'
-            : '<div class="op-alert ok">✓ Sancțiune: <b>AVERTISMENT</b> (fără sumă de plată).</div>') +
+            : (forbidWarn
+              ? '<div class="op-alert err">⛔ <b>AVERTISMENTUL ESTE INTERZIS DE LEGE</b> pentru această faptă (' + esc(forbidRef) + ')! Selectează <b>Amendă contravențională</b> — altfel actul încalcă norma legală.</div>'
+              : '<div class="op-alert ok">✓ Sancțiune: <b>AVERTISMENT</b> (fără sumă de plată).</div>')) +
           '<label class="full" style="display:grid;gap:4px;margin-top:6px;font-size:12px;font-weight:700">Descrierea concretă a faptei (apare exact în PV)' +
             '<textarea rows="3" data-it-idx="' + idx + '" data-it-k="desc">' + esc(it.desc) + '</textarea>' +
           '</label>' +
@@ -3080,8 +3171,11 @@
     host.querySelectorAll('[data-cat-f]').forEach(function (b) {
       b.onclick = function () { opState.catFilter = b.dataset.catF; opState.actFilter = 'all'; renderOperative(); };
     });
+    host.querySelectorAll('[data-nature-f]').forEach(function (b) {
+      b.onclick = function () { opState.natureFilter = b.dataset.natureF || 'all'; saveUiSess(); renderOperative(); };
+    });
     host.querySelectorAll('[data-pick-act]').forEach(function (b) {
-      b.onclick = function () { opState.actFilter = b.dataset.pickAct; opState.catFilter = 'all'; opState.branch = 'all'; opState.query = ''; renderOperative(); };
+      b.onclick = function () { opState.actFilter = b.dataset.pickAct; opState.catFilter = 'all'; opState.branch = 'all'; opState.natureFilter = 'all'; opState.query = ''; renderOperative(); };
     });
     host.querySelectorAll('[data-open-guide]').forEach(function (b) {
       b.onclick = function () { openGuideChapter(b.dataset.openGuide); };
@@ -3096,11 +3190,11 @@
       b.onclick = function () { removeOffenseFromPv(b.dataset.rmPv); };
     });
     var showAllM = $('op-show-all-matches');
-    if (showAllM) showAllM.onclick = function () { opState.branch = 'all'; opState.catFilter = 'all'; opState.actFilter = 'all'; opState.favOnly = false; renderOperative(); };
+    if (showAllM) showAllM.onclick = function () { opState.branch = 'all'; opState.catFilter = 'all'; opState.actFilter = 'all'; opState.natureFilter = 'all'; opState.favOnly = false; renderOperative(); };
     var asel = $('op-act-filter');
     if (asel) asel.onchange = function () { opState.actFilter = asel.value; opState.catFilter = 'all'; renderOperative(); };
     var rfilt = $('op-reset-filters');
-    if (rfilt) rfilt.onclick = function () { opState.query = ''; opState.catFilter = 'all'; opState.actFilter = 'all'; opState.branch = 'all'; opState.favOnly = false; renderOperative(); };
+    if (rfilt) rfilt.onclick = function () { opState.query = ''; opState.catFilter = 'all'; opState.actFilter = 'all'; opState.branch = 'all'; opState.natureFilter = 'all'; opState.favOnly = false; renderOperative(); };
     host.querySelectorAll('[data-open-art]').forEach(function (el) {
       el.onclick = function () {
         var off = allOffenses().find(function (x) { return x.id === el.dataset.openArt; });
