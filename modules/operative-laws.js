@@ -782,18 +782,21 @@
   var TIPIZATE = [
     {
       id: 'tpl-pv-silvic', kind: 'pv', branch: 'op', icon: '🌲',
-      title: 'Exemplu fictiv de speță silvică (Legea 171/2010)',
-      subtitle: 'Speță demonstrativă; macheta nu este formular oficial verificat și nu trebuie folosită ca tipizat.',
+      title: 'Exemplu fictiv de speță silvică — Anexele 1, 2 și 3 (Legea 171/2010)',
+      subtitle: 'Speță demonstrativă contravențională (3,85 m³ < pragul penal de 5,01 m³); macheta nu este formular oficial verificat.',
       pvModel: 'silvic',
       samplePv: {
-        model: 'silvic', series: 'CS', number: '0048219', locality: 'Vatra Dornei', county: 'Suceava',
+        model: 'silvic', series: 'CCS', number: '0048219', locality: 'Vatra Dornei', county: 'Suceava',
         agentName: 'Ag. șef Matei Cristian', agentUnit: 'Poliția Municipiului Vatra Dornei', court: 'Judecătoria Vatra Dornei',
         fullName: 'Rusu Gheorghe (exemplu fictiv)', idType: 'C.I.', idSeries: 'SV', idNumber: '778899', idIssuedBy: 'SPCLEP Vatra Dornei',
         cnp: '1820714330121', domCity: 'Vatra Dornei', domStr: 'Str. Forestierului', domNr: '9', domCounty: 'Suceava',
-        citizenship: 'Română', nationality: 'Română', vehPlate: 'SV-44-LMN', vehMake: 'MAN TGA 26.440',
+        citizenship: 'Română', nationality: 'Română', plateNo: 'SV-44-LMN', carMake: 'Iveco Daily 35C15',
         silvicAviz: 'Lipsă aviz SUMAL 2.0 (verificat Inspectorul Pădurii)', silvicSpecies: 'Molid (Picea abies)', silvicSort: 'Lemn rotund buștean gater',
-        silvicVolume: '8,45 m³', silvicDamage: '5.915 lei (estimat Ocol Silvic)', silvicCustodian: 'Ocolul Silvic Vatra Dornei — Depozit Central',
-        hasConfiscation: true, confArt: 'art. 19 alin. (2) L. 171/2010', confLaw: 'Legea 171/2010', confItems: '8,45 m³ lemn rotund molid fără proveniență legală', confDeposit: 'Ocolul Silvic Vatra Dornei',
+        silvicVolume: '3,85 m³', silvicDamage: '2.695 lei (calcul Ocol Silvic)', silvicDamageBeneficiary: 'Ocolul Silvic Vatra Dornei',
+        silvicOwner: 'Rusu Gheorghe (exemplu fictiv)', silvicRetainedFrom: 'Rusu Gheorghe (conducător auto)',
+        silvicCustodian: 'Ocolul Silvic Vatra Dornei', silvicStoragePlace: 'Depozit Central Ocol Silvic Vatra Dornei',
+        silvicHasRetention: true,
+        silvicItems: [{ id: 'si_tpl_1', desc: '3,85 m³ lemn rotund molid fără proveniență legală', qty: '3,85', unit: 'm³', valueLei: '2695', category: '6.1' }],
         actPlace: 'DN17, km 156+400, comuna Iacobeni, jud. Suceava',
         offenseIds: ['silv-transport-fara-aviz'], objections: 'Nu am obiecțiuni, am încărcat fără a genera avizul.'
       }
@@ -807,36 +810,54 @@
         model: 'igpf', series: 'K', number: '0325451', locality: 'Nădlac', county: 'Arad',
         agentName: 'Ag. șef pr. Ionescu Mihai', agentUnit: 'S.P.F. Nădlac', court: 'Judecătoria Arad',
         fullName: 'Popescu Andrei (exemplu fictiv)', idType: 'C.I.', idSeries: 'TM', idNumber: '123456', idIssuedBy: 'SPCLEP Timișoara',
-        cnp: '1950412350129', domCity: 'Timișoara', domStr: 'Bd. Eroilor', domNr: '14', domBl: 'B2', domAp: '8', domCounty: 'Timiș',
+        cnp: '1950412350129', domCity: 'Timișoara', domStr: 'Bd. Eroilor', domNr: '14', domBl: 'B2', domApt: '8', domCounty: 'Timiș',
         citizenship: 'Română', nationality: 'Română', actPlace: 'Zona fâșiei de protecție frontieră, sector Nădlac, bornele B-14/B-15',
-        offenseIds: ['igpf-zona-frontiera'], objections: 'Recunosc fapta, nu am știut că este necesar aviz.', treasuryAccount: 'RO51TREZ02120A350102XXXX'
+        offenseIds: ['igpf-zona-frontiera'], objections: 'Recunosc fapta, nu am știut că este necesar aviz.'
       }
     },
     {
       id: 'tpl-pv-rutiera', kind: 'pv', branch: 'rutiera', icon: '🚗',
-      title: 'Exemplu fictiv PV rutier (OUG 195/2002)',
-      subtitle: 'Speță demonstrativă; macheta nu reproduce facsimilul anexelor 1/2 din Ordinul MAI nr. 125/2018.',
+      title: 'Exemplu fictiv PV rutier — Ordin MAI 125/2018 Anexa nr. 1 (constatare directă)',
+      subtitle: 'Speță demonstrativă Anexa 1; macheta nu reproduce facsimilul oficial.',
       pvModel: 'rutiera',
       samplePv: {
-        model: 'rutiera', series: 'PR', number: '1048291', locality: 'Cluj-Napoca', county: 'Cluj',
+        model: 'rutiera', rutieraAnnex: 'anexa1', series: 'PR', number: '1048291', locality: 'Cluj-Napoca', county: 'Cluj',
         agentName: 'Ag. pr. Marin Vlad', agentUnit: 'Biroul Rutier Cluj-Napoca', court: 'Judecătoria Cluj-Napoca',
         fullName: 'Vasile Radu (exemplu fictiv)', idType: 'C.I.', idSeries: 'CJ', idNumber: '654321', idIssuedBy: 'SPCLEP Cluj-Napoca',
         cnp: '1900515120013', domCity: 'Cluj-Napoca', domStr: 'Str. Memorandumului', domNr: '22', domCounty: 'Cluj',
-        citizenship: 'Română', nationality: 'Română', vehPlate: 'CJ-99-XYZ', vehMake: 'Dacia Logan',
+        citizenship: 'Română', nationality: 'Română', plateNo: 'CJ-99-XYZ', carMake: 'Dacia Logan',
         actPlace: 'DN1C, km 14+200, sensul de mers spre Gherla',
         offenseIds: ['rut-centura', 'rut-telefon'], objections: 'Nu am obiecțiuni.'
       }
     },
     {
+      id: 'tpl-pv-rutiera-anexa2', kind: 'pv', branch: 'rutiera', icon: '📸',
+      title: 'Exemplu fictiv PV rutier — Ordin MAI 125/2018 Anexa nr. 2 (exclusiv mijloace tehnice)',
+      subtitle: 'Speță demonstrativă Anexa 2 (radar / cameră fără oprire, confirmare conducător art. 39 OUG 195/2002).',
+      pvModel: 'rutiera',
+      samplePv: {
+        model: 'rutiera', rutieraAnnex: 'anexa2', series: 'PR', number: '2089140', locality: 'București', county: 'Sector 1',
+        agentName: 'Ag. șef Stanciu Bogdan', agentUnit: 'Brigada Rutieră București', court: 'Judecătoria Sector 1 București',
+        fullName: 'Dobre Mihai (exemplu fictiv)', idType: 'C.I.', idSeries: 'RX', idNumber: '456789', idIssuedBy: 'SPCEP S1',
+        cnp: '1870610410018', domCity: 'București', domStr: 'Bd. Aviatorilor', domNr: '18', domCounty: 'Sector 1',
+        citizenship: 'Română', nationality: 'Română', plateNo: 'B-123-EXM', carMake: 'Skoda Octavia',
+        radarDevice: 'TruCAM II #1042', radarCert: 'BVM BRML nr. 04215/2026', radarValue: '84 km/h (limită 50 km/h)',
+        techRecordRef: 'CLIP-2026-00412', techLocationKm: 'A1 km 42+300, sens Pitești → București',
+        driverConfirmedBy: 'Comunicare proprietar înregistrată nr. 14201 / 05.12.2026 (art. 39 OUG 195/2002)',
+        actPlace: 'Autostrada A1, km 42+300',
+        offenseIds: ['rut-viteza-31-40']
+      }
+    },
+    {
       id: 'tpl-pv-op-martor', kind: 'pv', branch: 'op', icon: '🛡️',
-      title: 'Exemplu fictiv de speță — Ordine Publică (Legea 61/1991)',
-      subtitle: 'Exemplu didactic pentru analiza art. 19 OG 2/2001; nu este formular oficial.',
+      title: 'Exemplu fictiv de speță — Ordine Publică (Legea 61/1991 modif. L. 92/2026)',
+      subtitle: 'Exemplu didactic pentru analiza art. 19 OG 2/2001 și cuantumurile 2026; nu este formular oficial.',
       pvModel: 'op',
       samplePv: {
         model: 'op', series: 'OP', number: '448120', locality: 'Brașov', county: 'Brașov',
         agentName: 'Ag. Dumitrescu Elena', agentUnit: 'Secția 2 Poliție Brașov', court: 'Judecătoria Brașov',
         fullName: 'Georgescu Dan (exemplu fictiv)', idType: 'C.I.', idSeries: 'BV', idNumber: '778899', idIssuedBy: 'SPCLEP Brașov',
-        cnp: '1880210080015', domCity: 'Brașov', domStr: 'Str. Republicii', domNr: '40', domBl: '12', domAp: '4', domCounty: 'Brașov',
+        cnp: '1880210080015', domCity: 'Brașov', domStr: 'Str. Republicii', domNr: '40', domBl: '12', domApt: '4', domCounty: 'Brașov',
         citizenship: 'Română', nationality: 'Română', actPlace: 'Imobilul din Brașov, Str. Republicii nr. 40, sc. A',
         offenseIds: ['op-liniste-noapte'], absentOrRefuses: true, absentReason: 'refuză să semneze',
         hasWitness: true, witName: 'Stan Maria (exemplu fictiv)', witCity: 'Brașov', witStr: 'Str. Republicii', witNr: '40', witCounty: 'Brașov',
@@ -859,8 +880,8 @@
     },
     {
       id: 'tpl-pv-igjr', kind: 'pv', branch: 'igjr', icon: '🔰',
-      title: 'Exemplu fictiv PV — Jandarmeria Română (IGJR)',
-      subtitle: 'Speță demonstrativă; structura formularului oficial curent nu a fost verificată.',
+      title: 'Exemplu fictiv PV — Jandarmeria Română (Legea 4/2008 · termen 48h)',
+      subtitle: 'Speță demonstrativă competiție sportivă (interdicție acces + termen special plată 48 de ore).',
       pvModel: 'igjr',
       samplePv: {
         model: 'igjr', series: 'JR', number: '209114', locality: 'București', county: 'București',
@@ -868,7 +889,8 @@
         fullName: 'Munteanu Alex (exemplu fictiv)', idType: 'C.I.', idSeries: 'RX', idNumber: '908070', idIssuedBy: 'SPCEP S2',
         cnp: '1930714420016', domCity: 'București', domStr: 'Șos. Pantelimon', domNr: '112', domCounty: 'București Sector 2',
         citizenship: 'Română', nationality: 'Română', actPlace: 'Zona de acces poarta B — Arena Națională',
-        offenseIds: ['op-refuz-legitimare'], objections: 'Nu am obiecțiuni.'
+        igjrMission: 'Meci fotbal Liga 1 — Arena Națională, Peluza Nord', igjrStadiumBan: '1 an (art. 22 Legea nr. 4/2008)',
+        offenseIds: ['igjr-stadion-pirotehnice'], objections: 'Nu am obiecțiuni.'
       }
     },
     {

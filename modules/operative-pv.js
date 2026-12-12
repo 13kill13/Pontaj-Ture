@@ -46,10 +46,34 @@
 
   var UI_SESS_KEY = 'pt-op-ui-v1';
   var CHK_KEY = 'pt-op-chk-v1';
-  function loadChkDone() {
-    try { return JSON.parse(localStorage.getItem(CHK_KEY) || '{}') || {}; } catch (e) { return {}; }
+  var PROC_PROG_KEY = 'pt-op-proc-prog-v1';
+  var VER_FAV_KEY = 'pt-op-ver-favs-v1';
+  function safeGet(k, fallback) {
+    if (window.LocalDataStore && typeof LocalDataStore.safeGetItem === 'function') {
+      var r = LocalDataStore.safeGetItem(k);
+      return r.ok ? r.value : fallback;
+    }
+    try { return localStorage.getItem(k); } catch (e) { return fallback; }
   }
-  function saveChkDone(m) { try { localStorage.setItem(CHK_KEY, JSON.stringify(m || {})); } catch (e) {} }
+  function safeSet(k, v) {
+    if (window.LocalDataStore && typeof LocalDataStore.safeSetItem === 'function') {
+      LocalDataStore.safeSetItem(k, v);
+      return;
+    }
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+  function loadChkDone() {
+    try { return JSON.parse(safeGet(CHK_KEY, '{}') || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveChkDone(m) { safeSet(CHK_KEY, JSON.stringify(m || {})); }
+  function loadProcDone() {
+    try { return JSON.parse(safeGet(PROC_PROG_KEY, '{}') || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveProcDone(m) { safeSet(PROC_PROG_KEY, JSON.stringify(m || {})); }
+  function loadVerFavs() {
+    try { return JSON.parse(safeGet(VER_FAV_KEY, '{}') || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveVerFavs(m) { safeSet(VER_FAV_KEY, JSON.stringify(m || {})); }
 
   function loadUiSess() {
     try { return JSON.parse(sessionStorage.getItem(UI_SESS_KEY) || '{}') || {}; } catch (e) { return {}; }
@@ -71,6 +95,7 @@
         guideCat: opState.guideCat,
         openGuideId: opState.openGuideId,
         verCat: opState.verCat,
+        verFavOnly: !!opState.verFavOnly,
         pvZoom: opState.pvZoom,
         branch: opState.branch,
         pvStep: opState.pvStep,
@@ -111,11 +136,14 @@
     guideCat: _u0.guideCat || 'all',
     openGuideId: _u0.openGuideId || null,
     chkDone: loadChkDone(),
+    procDone: loadProcDone(),
     quizCat: 'all',
     quizWrongOnly: false,
     quizAnswers: {},
     verQuery: '',
     verCat: _u0.verCat || 'all',
+    verFavs: loadVerFavs(),
+    verFavOnly: !!_u0.verFavOnly,
     pvZoom: Number(_u0.pvZoom) || Math.max(0.35, Math.min(1, ((window.innerWidth || 900) - 32) / 794)),
     branch: _u0.branch || 'all',        // implicit toate armele ca să nu pară lacune în legislație
     query: '',
@@ -289,14 +317,18 @@
     p.model = tpl.pvModel || '';
     var mdl = D().PV_MODELS[p.model];
     if (mdl) p.series = mdl.defaultSeries || p.series;
+    if (tpl.samplePv && tpl.samplePv.rutieraAnnex) {
+      p.rutieraAnnex = tpl.samplePv.rutieraAnnex;
+    }
     if (!isBlank && tpl.samplePv) {
       var sp = tpl.samplePv;
       Object.keys(sp).forEach(function (k) {
         if (k === 'offenseIds') return;
-        if (k === 'vehPlate') p.plateNo = sp[k];
-        else if (k === 'vehMake') p.carMake = sp[k];
-        else if (k === 'domAp') p.domApt = sp[k];
-        else p[k] = sp[k];
+        var val = (sp[k] && typeof sp[k] === 'object') ? JSON.parse(JSON.stringify(sp[k])) : sp[k];
+        if (k === 'vehPlate') p.plateNo = val;
+        else if (k === 'vehMake') p.carMake = val;
+        else if (k === 'domAp') p.domApt = val;
+        else p[k] = val;
       });
       if (p.cnp) applyCnpToPv(p.cnp);
       (sp.offenseIds || []).forEach(function (oid) { addOffenseToPv(oid, true); });
@@ -1281,26 +1313,87 @@
     return out;
   }
 
-  function validatePvNullities() {
-    var p = opState.pv, errs = [];
+  function validatePvStructured(targetPv) {
+    var p = targetPv || opState.pv;
+    var nullities = [];
+    var formRequirements = [];
+    var advisories = [];
     var isRutAnexa2 = p.model === 'rutiera' && p.rutieraAnnex === 'anexa2';
-    if (!p.agentName.trim()) errs.push('Lipsește numele/gradul agentului constatator (OG 2/2001 art. 17 — nulitate absolută!).');
-    if (p.personType === 'pf' && !p.fullName.trim()) errs.push('Lipsește numele și prenumele contravenientului (art. 17 — nulitate absolută!).');
-    if (p.personType === 'pj' && !p.companyName.trim()) errs.push('Lipsește denumirea persoanei juridice (art. 17 — nulitate absolută!).');
-    if (p.personType === 'pf' && p.citizenship === 'Română' && !p.cnp.trim()) errs.push('Lipsește CNP-ul contravenientului (art. 17 — nulitate absolută pentru persoanele cărora li s-a atribuit CNP).');
-    if (p.minorStatus === 'under14') errs.push('⛔ STOP: Contravenientul are SUB 14 ANI — nu răspunde contravențional (OG 2/2001 art. 11 alin. 2)!');
-    if (!p.items.length) errs.push('Nu ai adăugat nicio faptă contravențională în Pasul 3.');
-    if (!p.actDate.trim()) errs.push('Lipsește data săvârșirii faptei (art. 17 — nulitate absolută!).');
-    if (isRutAnexa2 && !String(p.radarDevice || '').trim()) {
-      errs.push('Rutieră Anexa nr. 2 (exclusiv mijloace tehnice): lipsește denumirea/seria mijlocului tehnic omologat.');
+    var payInfo = getPaymentDeadlineInfo(p);
+    var tot = computePvTotals();
+
+    // 1. Nulitate expresă (OG 2/2001 art. 17) și capacitate contravențională (art. 11)
+    if (!String(p.agentName || '').trim()) nullities.push('Lipsește numele/gradul agentului constatator (OG 2/2001 art. 17 — nulitate absolută).');
+    if (p.personType === 'pf' && !String(p.fullName || '').trim()) nullities.push('Lipsește numele și prenumele contravenientului (OG 2/2001 art. 17 — nulitate absolută).');
+    if (p.personType === 'pj' && !String(p.companyName || '').trim()) nullities.push('Lipsește denumirea persoanei juridice (OG 2/2001 art. 17 — nulitate absolută).');
+    if (p.personType === 'pf' && p.citizenship === 'Română' && !String(p.cnp || '').trim()) nullities.push('Lipsește CNP-ul contravenientului (OG 2/2001 art. 17 — nulitate absolută pentru persoanele cărora li s-a atribuit CNP).');
+    if (p.minorStatus === 'under14') nullities.push('STOP: Contravenientul are SUB 14 ANI — nu răspunde contravențional (OG 2/2001 art. 11 alin. 2).');
+    if (!Array.isArray(p.items) || !p.items.length) nullities.push('Nu ai adăugat nicio faptă contravențională în Pasul 3 (descrierea faptei este element esențial — art. 17).');
+    if (!String(p.actDate || '').trim()) nullities.push('Lipsește data săvârșirii faptei (OG 2/2001 art. 17 — nulitate absolută).');
+
+    // 2. Cerințe obligatorii de formă, comunicare & anexe speciale
+    if (!String(p.court || '').trim()) {
+      formRequirements.push('Lipsește denumirea exactă a judecătoriei competente pentru plângere (OG 2/2001 art. 16 & 31–32 / OUG 195/2002 art. 118).');
     }
-    if (!isRutAnexa2 && p.absentOrRefuses && !p.hasWitness && !(p.hasAudioVideoProof && p.absentReason !== 'nu este de față') && !p.noWitnessReason.trim()) {
-      errs.push('Contravenientul refuză / lipsește și nu ai martor: trebuie completat obligatoriu motivul lipsei martorului (art. 19)!');
+    if (isRutAnexa2) {
+      if (!String(p.radarDevice || '').trim()) formRequirements.push('Rutieră Anexa nr. 2 (exclusiv mijloace tehnice): lipsește denumirea/seria mijlocului tehnic omologat.');
+      if (!String(p.techRecordRef || '').trim()) formRequirements.push('Rutieră Anexa nr. 2: lipsește referința înregistrării tehnice (nr. imagine/clip).');
+      if (!String(p.driverConfirmedBy || '').trim()) formRequirements.push('Rutieră Anexa nr. 2: completează modalitatea de confirmare a identității conducătorului auto (OUG 195/2002 art. 39).');
+    }
+    if (!isRutAnexa2 && p.absentOrRefuses && !p.hasWitness && !(p.hasAudioVideoProof && p.absentReason !== 'nu este de față') && !String(p.noWitnessReason || '').trim()) {
+      formRequirements.push('Contravenientul refuză / lipsește și nu ai martor asistent: completează motivul obiectiv al lipsei martorului (OG 2/2001 art. 19 alin. 3).');
     }
     if (p.model === 'silvic') {
-      validateSilvicRetention(p).forEach(function (e) { errs.push(e); });
+      validateSilvicRetention(p).forEach(function (e) { formRequirements.push(e); });
     }
-    return errs;
+
+    // 3. Atenționări & verificări contextuale (neblocante)
+    if (p.minorStatus === '14to18') {
+      advisories.push('Minor 14–18 ani: limitele minime și maxime ale amenzii sunt reduse la jumătate (OG 2/2001 art. 11 alin. 2).');
+    }
+    if (payInfo.isSpecial48h) {
+      advisories.push('Derogare Legea nr. 4/2008: termenul de plată ½ din minim este de 48 de ore (nu 15 zile ca în OG 2/2001).');
+    }
+    if (tot.totalFine > 0 && !String(p.treasuryAccount || '').trim()) {
+      advisories.push('Contul de plată (IBAN / Trezorerie) nu este completat — introdu-l numai după verificarea sursei oficiale (nu se deduce automat din localitate).');
+    }
+    if (tot.totalFine > 0 && p.paymentChannel === 'not_set') {
+      advisories.push('Canalul de plată nu este selectat (ghidul de mai jos adaptează obligația predării copiei chitanței conform art. 28 alin. 2–3 OG 2/2001).');
+    }
+    if (p.model === 'silvic') {
+      advisories.push('Anexe silvice distincte (Legea nr. 171/2010 art. 42): pentru controlul fondului forestier/operatorilor economici se folosesc separat Anexa nr. 4 (document de control) și Anexa nr. 5 (calcul puncte de penalizare operatori economici).');
+    }
+
+    return { nullities: nullities, formRequirements: formRequirements, advisories: advisories };
+  }
+
+  function validatePvNullities() {
+    var v = validatePvStructured();
+    return v.nullities.concat(v.formRequirements);
+  }
+
+  function renderValidationPanels(val) {
+    var html = '';
+    if (!val.nullities.length && !val.formRequirements.length) {
+      html += '<div class="op-alert ok">✓ Toate elementele obligatorii verificate (art. 17/19 OG 2/2001 și cerințele anexei selectate) sunt completate!</div>';
+    } else {
+      if (val.nullities.length) {
+        html += '<div class="op-val-group nullity"><b>🔴 Risc de nulitate expresă / capacitate contravențională (OG 2/2001 art. 17 & art. 11)</b><ul>' +
+          val.nullities.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') +
+        '</ul></div>';
+      }
+      if (val.formRequirements.length) {
+        html += '<div class="op-val-group form"><b>🟠 Cerințe de formă, competență & anexe speciale</b><ul>' +
+          val.formRequirements.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') +
+        '</ul></div>';
+      }
+    }
+    if (val.advisories.length) {
+      html += '<div class="op-val-group advisory"><b>🔵 Atenționări & verificări contextuale</b><ul>' +
+        val.advisories.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') +
+      '</ul></div>';
+    }
+    return html;
   }
 
   /* ---------- Camera MRZ live + Scanare automată OCR-B locală ---------- */
@@ -1565,7 +1658,6 @@
       '<select id="op-branch-sel">' +
         D().BRANCHES.map(function (b) { return '<option value="' + b.id + '"' + (b.id === opState.branch ? ' selected' : '') + '>' + b.icon + ' ' + esc(b.name) + '</option>'; }).join('') +
       '</select></label>' +
-      '<span class="op-offline-pill" title="Conținut disponibil offline">✓ Offline · ' + allOffenses().length + ' articole · ' + (G().CHAPTERS.length || 12) + ' ghiduri</span>' +
     '</div>' : '';
 
     var currentSubtabName = ({ leg: 'Legislație', pv: 'Proces-Verbal', proc: 'Ghid & proceduri', verify: 'Verificări', access: 'Acces', admin: 'Administrare' })[opState.subtab] || 'Modul Operativ';
@@ -1573,7 +1665,7 @@
     var contextHtml = '<div class="op-context" aria-label="Poziția curentă în Modulul Operativ">' +
       '<div class="op-breadcrumb"><span>Operativ</span><span class="op-crumb-sep">›</span><strong>' + esc(currentSubtabName) + '</strong>' +
       (currentDetailName ? '<span class="op-crumb-sep">›</span><span aria-current="page">' + esc(currentDetailName) + '</span>' : '') + '</div>' +
-      '<div class="op-context-meta"><span class="op-offline-pill">✓ Conținut offline</span>' +
+      '<div class="op-context-meta"><span class="op-offline-pill" title="Conținut disponibil offline">✓ Offline · ' + allOffenses().length + ' articole · ' + (G().FIELD_PROCEDURES.length || 11) + ' proceduri</span>' +
       (guideHidden ? '<button type="button" class="mini-btn" id="op-qg-show">📖 Ajutor</button>' : '') + '</div>' +
     '</div>';
 
@@ -1596,7 +1688,7 @@
     else if (opState.subtab === 'admin' && isAdm) bodyHtml = OperativeAdmin.renderAdminTabHtml();
     else bodyHtml = renderAccessTab(acc);
 
-    host.innerHTML = contextHtml + branchHtml + guideHtml + subtabsHtml + '<div class="op-body">' + bodyHtml + '</div>';
+    host.innerHTML = contextHtml + subtabsHtml + branchHtml + guideHtml + '<div class="op-body">' + bodyHtml + '</div>';
     bindOperativeEvents(host);
     if (opState.subtab === 'admin' && isAdm && OperativeAdmin.loadAdminData) {
       OperativeAdmin.loadAdminData();
@@ -2179,12 +2271,10 @@
         '</div>' +
       '</div>';
     } else if (opState.pvStep === 4) {
-      var nullErrs = validatePvNullities();
+      var val4 = validatePvStructured();
       body = '<div class="op-wiz-card">' +
         '<h3>Pas 4 · „Înainte de semnare” — Checklist procedural & rubrici condiționale</h3>' +
-        (nullErrs.length
-          ? '<div class="op-alert err"><b>Verificare anti-nulitate & anexe (OG 2/2001 · legi speciale):</b><ul>' + nullErrs.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></div>'
-          : '<div class="op-alert ok">✓ Toate elementele obligatorii verificate (art. 17/19 OG 2/2001 și regulile anexei selectate) sunt completate!</div>') +
+        renderValidationPanels(val4) +
         '<div class="op-chk-stack">' +
           (isRutAnexa2
             ? '<div class="op-alert warn">ℹ️ <b>Rutieră Anexa nr. 2 (exclusiv mijloace tehnice):</b> rubricile de prezență/semnare pe loc, martor asistent pe loc și plată pe loc sunt ascunse deoarece nu apar în formularul constatării exclusiv tehnice.</div>'
@@ -2266,7 +2356,7 @@
         renderPvProcedureGuide(p, mdl) +
       '</div>';
     } else {
-      var nullErrs5 = validatePvNullities();
+      var val5 = validatePvStructured();
       var silvicTabsHtml = '';
       if (p.model === 'silvic') {
         var docSum5 = getSilvicDocumentSummary(p, tot);
@@ -2294,8 +2384,8 @@
               (mdl.formSourceUrl ? (' <a href="' + esc(mdl.formSourceUrl) + '" target="_blank" rel="noopener">' + esc(mdl.formSourceLabel || 'Sursă oficială') + ' ↗</a>' + (extraLinks5 ? (' · ' + extraLinks5) : '')) : '') + '</p>' +
             '</div>'
           : '') +
-        (!opState.pvBlankMode && nullErrs5.length
-          ? '<div class="op-alert warn"><b>Atenție — elemente lipsă sau neconforme (OG 2/2001 · legi speciale):</b><ul>' + nullErrs5.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></div>'
+        (!opState.pvBlankMode && (val5.nullities.length || val5.formRequirements.length || val5.advisories.length)
+          ? renderValidationPanels(val5)
           : '') +
         '<div class="op-p5-toolbar">' +
           '<button type="button" class="mini-btn" id="pv-print-clean"' + (!formVerifiedCurrent ? ' disabled title="Blocat: formularul oficial curent nu a fost verificat"' : ' title="Tipărește facsimilul oficial verificat"') + '>🖨️ Print oficial CURAT' + (!formVerifiedCurrent ? ' (blocat)' : '') + '</button>' +
@@ -2405,6 +2495,9 @@
     if (mode === 'procedures') {
       var pq = (opState.guideQuery || '').trim();
       var procedureBranch = opState.guideBranch || '';
+      var actsList = (window.OperativeLaws && OperativeLaws.ACTS) ? OperativeLaws.ACTS : [];
+      var actById = {};
+      actsList.forEach(function (a) { actById[a.id] = a; });
       var branchProcedures = procedureBranch ? fieldProcedures.filter(function (pr) {
         return !pr.branch || pr.branch.indexOf('all') >= 0 || pr.branch.indexOf(procedureBranch) >= 0;
       }) : [];
@@ -2412,7 +2505,9 @@
         if (!procedureBranch) return false;
         if (!pq) return true;
         var hay = [pr.title, pr.summary, pr.legalRef, pr.scope, pr.roles, pr.guardrails,
-          (pr.stages || []).map(function (st) { return [st.title, st.objective, (st.actions || []).join(' '), st.record, st.next].join(' '); }).join(' '),
+          (pr.stages || []).map(function (st) {
+            return [st.title, st.objective, (st.actions || []).join(' '), (st.documents || []).join(' '), st.alternatives || '', st.record, st.next].join(' ');
+          }).join(' '),
           (pr.closingChecks || []).join(' ')].join(' ');
         return matchLawText(hay, pq);
       });
@@ -2422,9 +2517,17 @@
       var procedureCards = procedureFiltered.length ? procedureFiltered.map(function (pr) {
         var openKey = 'procedure:' + pr.id;
         var isOpen = opState.openGuideId === openKey;
+        var stages = pr.stages || [];
+        var doneStages = 0;
+        stages.forEach(function (st, si) { if (opState.procDone[pr.id + ':' + si]) doneStages++; });
+        var pctStages = stages.length ? Math.round((doneStages / stages.length) * 100) : 0;
         var statusLabel = pr.reviewStatus === 'verified' ? 'Verificată integral' : (pr.reviewStatus === 'partial' ? 'Verificată parțial — audit în curs' : (pr.reviewStatus === 'draft' ? 'Schiță documentară — nevalidată' : 'În verificare legislativă'));
         var sourceLinks = (pr.sourceUrls || []).map(function (url, i) {
           return '<a class="mini-btn" href="' + esc(url) + '" target="_blank" rel="noopener">Sursă oficială ' + (i + 1) + ' ↗</a>';
+        }).join('');
+        var relatedActLinks = (pr.relatedActIds || []).map(function (actId) {
+          var act = actById[actId];
+          return act ? '<button type="button" class="mini-btn" data-procedure-act="' + esc(actId) + '">⚖️ ' + esc(act.code) + '</button>' : '';
         }).join('');
         var relatedGuideLinks = (pr.relatedGuideIds || []).map(function (guideId) {
           var guide = chapters.find(function (item) { return item.id === guideId; });
@@ -2437,20 +2540,37 @@
         var relatedPvLink = (pr.relatedPvModel && D().PV_MODELS[pr.relatedPvModel])
           ? '<button type="button" class="mini-btn primary" data-procedure-pv="' + esc(pr.relatedPvModel) + '">📝 Generator PV (' + esc(pr.relatedPvModel.toUpperCase()) + ')</button>'
           : '';
-        var relatedLinks = (relatedGuideLinks || relatedChecklistLinks || relatedPvLink) ? '<div class="row wrap-row op-field-related-links" style="gap:6px;margin:9px 13px">' + relatedGuideLinks + relatedChecklistLinks + relatedPvLink + '</div>' : '';
-        var stageHtml = (pr.stages || []).map(function (st, si) {
-          return '<section class="op-field-stage">' +
-            '<h5>' + esc(st.title) + '</h5>' +
+        var relatedLinks = (relatedActLinks || relatedGuideLinks || relatedChecklistLinks || relatedPvLink)
+          ? '<div class="row wrap-row op-field-related-links" style="gap:6px;margin:9px 13px">' + relatedActLinks + relatedGuideLinks + relatedChecklistLinks + relatedPvLink + '</div>'
+          : '';
+        var stageHtml = stages.map(function (st, si) {
+          var sKey = pr.id + ':' + si;
+          var sDone = !!opState.procDone[sKey];
+          var docsHtml = Array.isArray(st.documents) && st.documents.length
+            ? '<div class="op-stage-docs"><b>📄 Documente / acte implicate:</b> ' + st.documents.map(function (d) { return '<span class="op-doc-pill">' + esc(d) + '</span>'; }).join('') + '</div>'
+            : '';
+          var altHtml = st.alternatives
+            ? '<div class="op-stage-alt"><b>🔀 Situații alternative / escaladare:</b> ' + esc(st.alternatives) + '</div>'
+            : '';
+          return '<section class="op-field-stage' + (sDone ? ' is-done' : '') + '">' +
+            '<div class="op-field-stage-head">' +
+              '<label class="op-stage-chk"><input type="checkbox" data-proc-stage="' + esc(sKey) + '"' + (sDone ? ' checked' : '') + ' /><span>' + esc(st.title) + '</span></label>' +
+            '</div>' +
             '<p class="op-field-stage-objective"><b>Scop:</b> ' + esc(st.objective || '') + '</p>' +
             '<ol>' + (st.actions || []).map(function (action) { return '<li>' + esc(action) + '</li>'; }).join('') + '</ol>' +
+            docsHtml +
+            altHtml +
             (st.record ? '<p><b>Consemnezi:</b> ' + esc(st.record) + '</p>' : '') +
             (st.next ? '<p><b>Urmează:</b> ' + esc(st.next) + '</p>' : '') +
           '</section>';
         }).join('');
         return '<details id="op-procedure-' + esc(pr.id) + '" class="op-proc-card op-field-procedure-card"' + (isOpen ? ' open' : '') + ' data-field-procedure-id="' + esc(pr.id) + '">' +
-          '<summary><span><b>' + (pr.icon || '🧭') + ' ' + esc(pr.title) + '</b></span><small>' + esc(pr.legalRef || '') + '</small></summary>' +
+          '<summary><span><b>' + (pr.icon || '🧭') + ' ' + esc(pr.title) + '</b></span><span class="row" style="gap:8px;align-items:center"><span class="op-chk-cnt">' + doneStages + '/' + stages.length + ' etape</span><small>' + esc(pr.legalRef || '') + '</small></span></summary>' +
+          '<div class="op-chk-prog"><i style="width:' + pctStages + '%"></i></div>' +
           '<p class="op-guide-sum">' + esc(pr.summary || '') + '</p>' +
-          '<div class="op-guide-status"><span>' + esc(statusLabel) + '</span>' + (pr.lastVerifiedAt ? '<small>Ultima verificare: ' + esc(pr.lastVerifiedAt) + '</small>' : '') + '</div>' +
+          '<div class="op-guide-status"><span>' + esc(statusLabel) + '</span>' + (pr.lastVerifiedAt ? '<small>Ultima verificare: ' + esc(pr.lastVerifiedAt) + '</small>' : '') +
+            (doneStages > 0 ? '<button type="button" class="mini-btn" data-proc-prog-reset="' + esc(pr.id) + '">↻ Resetează etapele</button>' : '') +
+          '</div>' +
           '<div class="op-field-meta"><b>Domeniu:</b> ' + esc(pr.scope || '') + '</div>' +
           '<div class="op-field-meta"><b>Roluri și coordonare:</b> ' + esc(pr.roles || '') + '</div>' +
           relatedLinks +
@@ -2461,9 +2581,9 @@
         '</details>';
       }).join('') : '<div class="op-wiz-card"><p class="hint" style="margin:0">Nu există proceduri pentru structura sau căutarea selectată.</p></div>';
       return modeBar +
-        '<div class="op-guide-intro">🧭 <b>Proceduri operaționale cap-coadă</b> — de la sesizare/observare până la predare și închiderea intervenției. Pașii condiționali se aplică numai dacă există temei, competență și necesitate.</div>' +
+        '<div class="op-guide-intro">🧭 <b>Proceduri operaționale cap-coadă (' + fieldProcedures.length + ' spețe)</b> — de la sesizare/observare până la predare și închiderea intervenției. Poți bifa fiecare etapă pe măsură ce o parcurgi (local pe dispozitiv).</div>' +
         '<div class="op-wiz-card"><label><b>Arma / structura pentru proceduri</b><select id="op-procedure-branch"><option value="">— Selectează o structură —</option>' + procedureBranchOptions + '</select></label></div>' +
-        (procedureBranch ? '<div class="op-search-bar" style="margin-bottom:8px"><input type="search" id="op-procedure-search" value="' + esc(pq) + '" placeholder="🔎 Caută în procedurile cap-coadă…" /></div>' : '<div class="op-alert warn">Selectează mai întâi arma / structura. Procedurile comune apar în fiecare structură aplicabilă.</div>') +
+        (procedureBranch ? '<div class="op-search-bar" style="margin-bottom:8px"><input type="search" id="op-procedure-search" value="' + esc(pq) + '" placeholder="🔎 Caută în procedurile cap-coadă, documente sau alternative…" /></div>' : '<div class="op-alert warn">Selectează mai întâi arma / structura. Procedurile comune apar în fiecare structură aplicabilă.</div>') +
         '<div class="op-proc-list op-field-procedure-list">' + procedureCards + '</div>';
     }
 
@@ -2567,26 +2687,69 @@
       '</div>';
   }
 
-  /* ---------- Sub-fila 4: Hub Verificări (4 unelte OFFLINE + 26 Portaluri Oficiale inclusiv SUMAL 2.0) ---------- */
+  /* ---------- Sub-fila 4: Hub Verificări (4 unelte OFFLINE + Portaluri Oficiale Publice + Favorite) ---------- */
   function renderVerifyTab() {
     var vq = (opState.verQuery || '').trim();
     var allV = D().VERIFIERS || [];
-    var filteredV = allV.filter(function (v) { if (opState.verCat !== 'all' && v.cat !== opState.verCat) return false; return !vq || matchLawText([v.name, v.desc, v.cat, v.url].join(' '), vq); });
+    var favMap = opState.verFavs || {};
+    var favCount = allV.filter(function (v) { return !!favMap[v.id || v.url]; }).length;
+    var filteredV = allV.filter(function (v) {
+      if (opState.verFavOnly && !favMap[v.id || v.url]) return false;
+      if (opState.verCat !== 'all' && v.cat !== opState.verCat) return false;
+      return !vq || matchLawText([v.name, v.desc, v.cat, v.institution || '', v.url].join(' '), vq);
+    });
     var cats = {};
     filteredV.forEach(function (v) { (cats[v.cat] = cats[v.cat] || []).push(v); });
-    var categoryInfo = { '🌲 Silvic & Mediu (SUMAL 2.0)': 'Resurse publice pentru trasabilitatea materialului lemnos și protecția mediului.', '🚗 Auto, Rutier & Transport': 'Portaluri pentru identificarea vehiculelor și verificarea documentelor și operatorilor.', '🛂 Frontieră, Documente & Specimene': 'Surse publice pentru specimene de documente și informații de frontieră.', '🔍 Persoane & Alerte Polițienești': 'Surse publice; nu înlocuiesc bazele operative cu acces restricționat.', '⚖️ Firme, Justiție & Plată Amenzi': 'Portaluri legislative, judiciare și administrative publice.', '🇪🇺 Resurse UE & Registre Publice': 'Instrumente europene publice pentru registre de societăți, TVA, alerte alimentare și produse periculoase.' };
+    var catInfoMap = Object.assign({
+      '🌲 Silvic & Mediu (SUMAL 2.0)': 'Resurse publice pentru trasabilitatea materialului lemnos și protecția mediului.',
+      '🚗 Auto, Rutier & Transport': 'Portaluri publice pentru identificarea vehiculelor și verificarea documentelor și operatorilor.',
+      '🛂 Frontieră, Documente & Specimene': 'Surse publice pentru specimene de documente și informații de frontieră.',
+      '🔍 Persoane & Alerte Polițienești': 'Surse publice sumare; NU înlocuiesc bazele operative cu acces restricționat (eDAC/DEPABD/SIS/Interpol).',
+      '⚖️ Firme, Justiție & Plată Amenzi': 'Portaluri legislative, judiciare și administrative publice.',
+      '🇪🇺 Resurse UE & Registre Publice': 'Instrumente europene publice pentru registre de societăți, TVA, alerte alimentare și produse periculoase.'
+    }, D().VERIFIER_CAT_INFO || {});
     var categories = Array.from(new Set(allV.map(function (v) { return v.cat; })));
-    var categoryBar = '<div class="op-cat-chips"><button type="button" class="op-cat-chip' + (opState.verCat === 'all' ? ' on' : '') + '" data-ver-cat="all">Toate categoriile <small>' + allV.length + '</small></button>' + categories.map(function (c) { return '<button type="button" class="op-cat-chip' + (opState.verCat === c ? ' on' : '') + '" data-ver-cat="' + esc(c) + '">' + esc(c) + ' <small>' + allV.filter(function (v) { return v.cat === c; }).length + '</small></button>'; }).join('') + '</div>';
-    var portalsHtml = Object.keys(cats).length ? Object.keys(cats).map(function (cat) {
-      return '<div class="op-ver-cat"><h4>' + esc(cat) + '</h4><p class="hint">' + esc(categoryInfo[cat] || 'Resurse publice relevante pentru verificări.') + '</p><div class="op-ver-grid">' +
-        cats[cat].map(function (v) {
-          return '<a class="op-ver-card" href="' + esc(v.url) + '" target="_blank" rel="noopener">' +
-            '<span class="op-ver-ico">' + v.icon + '</span>' +
-            '<div><b>' + highlightText(v.name, vq) + '&nbsp;↗</b><small>' + highlightText(v.desc, vq) + '</small></div>' +
-          '</a>';
+    var categoryBar =
+      '<div class="op-cat-chips">' +
+        '<button type="button" class="op-cat-chip' + (!opState.verFavOnly && opState.verCat === 'all' ? ' on' : '') + '" data-ver-cat="all">Toate categoriile <small>' + allV.length + '</small></button>' +
+        '<button type="button" class="op-cat-chip' + (opState.verFavOnly ? ' on' : '') + '" data-ver-fav-only="1">⭐ Favorite <small>' + favCount + '</small></button>' +
+        categories.map(function (c) {
+          return '<button type="button" class="op-cat-chip' + (!opState.verFavOnly && opState.verCat === c ? ' on' : '') + '" data-ver-cat="' + esc(c) + '">' + esc(c) + ' <small>' + allV.filter(function (v) { return v.cat === c; }).length + '</small></button>';
         }).join('') +
-      '</div></div>';
-    }).join('') : '<div class="op-wiz-card"><p class="hint" style="margin:0">Niciun portal găsit pentru „' + esc(vq) + '”.</p></div>';
+      '</div>';
+    var selectedCatAbout = (!opState.verFavOnly && opState.verCat !== 'all' && catInfoMap[opState.verCat])
+      ? '<div class="op-ver-cat-about"><b>ℹ️ Despre categoria selectată:</b> ' + esc(catInfoMap[opState.verCat]) + '</div>'
+      : '';
+    var portalsHtml = Object.keys(cats).length ? Object.keys(cats).map(function (cat) {
+      return '<div class="op-ver-cat">' +
+        '<div class="op-ver-cat-head"><h4>' + esc(cat) + '</h4><small>' + cats[cat].length + ' ' + (cats[cat].length === 1 ? 'sursă' : 'surse') + '</small></div>' +
+        ((opState.verCat === 'all' || opState.verFavOnly) ? ('<p class="op-ver-cat-desc">' + esc(catInfoMap[cat] || 'Resurse publice relevante pentru verificări.') + '</p>') : '') +
+        '<div class="op-ver-grid">' +
+          cats[cat].map(function (v) {
+            var vid = v.id || v.url;
+            var isFav = !!favMap[vid];
+            var isSummary = v.accessType === 'summary';
+            var badgeHtml = isSummary
+              ? '<span class="op-ver-badge summary" title="Portal public cu informații sumare — nu înlocuiește bazele operative MAI / eDAC / SIS">ℹ️ Date publice sumare · nu înlocuiește eDAC/SIS</span>'
+              : '<span class="op-ver-badge public" title="Registru sau portal oficial public">🌐 Sursă publică</span>';
+            return '<div class="op-ver-card-wrap">' +
+              '<a class="op-ver-card" href="' + esc(v.url) + '" target="_blank" rel="noopener">' +
+                '<span class="op-ver-ico">' + v.icon + '</span>' +
+                '<div class="op-ver-body">' +
+                  '<b>' + highlightText(v.name, vq) + '&nbsp;↗</b>' +
+                  '<div class="op-ver-meta">' +
+                    (v.institution ? '<span class="op-ver-inst">' + highlightText(v.institution, vq) + '</span>' : '') +
+                    badgeHtml +
+                  '</div>' +
+                  '<small>' + highlightText(v.desc, vq) + '</small>' +
+                '</div>' +
+              '</a>' +
+              '<button type="button" class="op-ver-fav-btn' + (isFav ? ' on' : '') + '" data-ver-fav="' + esc(vid) + '" title="' + (isFav ? 'Scoate din favorite' : 'Salvează la favorite (acces rapid)') + '" aria-label="Favorite">' + (isFav ? '★' : '☆') + '</button>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+      '</div>';
+    }).join('') : '<div class="op-wiz-card"><p class="hint" style="margin:0">' + (opState.verFavOnly ? 'Nu ai marcat încă niciun portal ca favorit. Apasă pe steaua ☆ de pe orice sursă pentru acces rapid.' : ('Niciun portal găsit pentru „' + esc(vq) + '”.')) + '</p></div>';
 
     return '<div class="op-verify-offline">' +
       '<h3>⚡ Verificatoare & Calculatoare 100% OFFLINE (fără internet)</h3>' +
@@ -2622,9 +2785,10 @@
       '<div class="row wrap-row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">' +
         '<h3 style="margin:0">🌐 Resurse de verificare (' + allV.length + ' portaluri și registre publice — SUMAL 2.0, RAR, AIDA, PRADO, ANAF, UE)</h3>' +
       '</div>' +
+      '<div class="op-alert warn" style="margin-bottom:8px">ℹ️ <b>Delimitare surse:</b> Portalurile de mai jos sunt <b>surse publice oficiale</b>. Unele afișează doar date sumare și <b>NU înlocuiesc bazele operative cu acces restricționat</b> (eDAC, DEPABD, SIS, Interpol, SNRI).</div>' +
       '<div class="op-search-bar" style="margin-bottom:10px">' +
-        '<input type="search" id="v-portal-search" value="' + esc(vq) + '" placeholder="🔎 Caută după denumire, categorie sau subiect…" />' +
-      '</div>' + categoryBar + portalsHtml +
+        '<input type="search" id="v-portal-search" value="' + esc(vq) + '" placeholder="🔎 Caută după denumire, instituție, categorie sau subiect…" />' +
+      '</div>' + categoryBar + selectedCatAbout + portalsHtml +
     '</div>';
   }
 
@@ -2634,7 +2798,7 @@
       '<h3>🔐 Statut Acces Operativ</h3>' +
       '<div class="op-alert ok">✓ <b>Acces activ și salvat offline pe acest dispozitiv</b><br>Metodă: ' + esc(acc.method === 'supabase' ? 'Cont aprobat manual' : 'Cod de acces verificat') + ' · ' + esc(acc.label || '') + '<br>Ultima actualizare bază legislativă offline: <b>' + esc(D().UPDATED_AT) + '</b></div>' +
       '<p class="hint">Legislația României (<code>legislatie.just.ro</code>) nu oferă un API public automat pentru browsere; baza offline din aplicație este actualizată periodic și include link direct către textul consolidat oficial la fiecare articol pentru verificare live.</p>' +
-      '<p class="hint"><b>Confidențialitate & GDPR:</b> Datele personale ale contravenienților introduse în Wizard PV rămân strict în memoria temporară a sesiunii și NU se salvează în cloud sau <code>localStorage</code>.</p>' +
+      '<p class="hint"><b>Confidențialitate & GDPR:</b> Datele personale ale contravenienților din Wizard PV și din ciornele locale rămân strict pe acest dispozitiv (nu se sincronizează niciodată în cloud / Supabase) și pot fi șterse oricând prin butonul „🗑️ Curăță date”.</p>' +
       '<div class="row wrap-row" style="gap:8px;margin-top:10px">' +
         '<button type="button" class="mini-btn danger" id="op-revoke-local">🔒 Dezactivează Modul Operativ pe acest dispozitiv</button>' +
       '</div>' +
@@ -2736,6 +2900,34 @@
     if (gbranch) gbranch.onchange = function () { opState.guideBranch = gbranch.value; opState.guideCat = 'all'; opState.guideQuery = ''; opState.openGuideId = null; saveUiSess(); pushOperativeHistory(); renderOperative(); };
     var grst = $('op-g-reset');
     if (grst) grst.onclick = function () { opState.guideCat = 'all'; opState.guideQuery = ''; opState.openGuideId = null; saveUiSess(); pushOperativeHistory(); renderOperative(); };
+    host.querySelectorAll('[data-procedure-act]').forEach(function (b) {
+      b.onclick = function () {
+        opState.subtab = 'leg';
+        opState.actFilter = b.dataset.procedureAct || 'all';
+        opState.catFilter = 'all';
+        opState.branch = 'all';
+        opState.query = '';
+        saveUiSess();
+        pushOperativeHistory();
+        renderOperative();
+      };
+    });
+    host.querySelectorAll('[data-proc-stage]').forEach(function (el) {
+      el.onchange = function () {
+        if (el.checked) opState.procDone[el.dataset.procStage] = 1;
+        else delete opState.procDone[el.dataset.procStage];
+        saveProcDone(opState.procDone);
+        renderOperative();
+      };
+    });
+    host.querySelectorAll('[data-proc-prog-reset]').forEach(function (b) {
+      b.onclick = function () {
+        var prefix = b.dataset.procProgReset + ':';
+        Object.keys(opState.procDone).forEach(function (k) { if (k.indexOf(prefix) === 0) delete opState.procDone[k]; });
+        saveProcDone(opState.procDone);
+        renderOperative();
+      };
+    });
     host.querySelectorAll('[data-procedure-guide]').forEach(function (b) {
       b.onclick = function () { openGuideChapter(b.dataset.procedureGuide); };
     });
@@ -3198,8 +3390,33 @@
       }
     };
 
-    // Hub Verificări offline + Căutare portaluri
-    host.querySelectorAll('[data-ver-cat]').forEach(function (b) { b.onclick = function () { opState.verCat = b.dataset.verCat; renderOperative(); }; });
+    // Hub Verificări offline + Căutare portaluri + Favorite
+    host.querySelectorAll('[data-ver-cat]').forEach(function (b) {
+      b.onclick = function () {
+        opState.verCat = b.dataset.verCat;
+        opState.verFavOnly = false;
+        saveUiSess();
+        renderOperative();
+      };
+    });
+    host.querySelectorAll('[data-ver-fav-only]').forEach(function (b) {
+      b.onclick = function () {
+        opState.verFavOnly = !opState.verFavOnly;
+        if (opState.verFavOnly) opState.verCat = 'all';
+        saveUiSess();
+        renderOperative();
+      };
+    });
+    host.querySelectorAll('[data-ver-fav]').forEach(function (b) {
+      b.onclick = function () {
+        var vid = b.dataset.verFav;
+        if (!vid) return;
+        if (opState.verFavs[vid]) delete opState.verFavs[vid];
+        else opState.verFavs[vid] = 1;
+        saveVerFavs(opState.verFavs);
+        renderOperative();
+      };
+    });
     host.querySelectorAll('[data-pv-zoom]').forEach(function (b) { b.onclick = function () { var a = b.dataset.pvZoom; if (a === 'fit') opState.pvZoom = Math.max(0.35, Math.min(1, ((window.innerWidth || 900) - 32) / 794)); else if (a === 'out') opState.pvZoom = Math.max(0.3, Math.round((opState.pvZoom - 0.1) * 100) / 100); else if (a === 'in') opState.pvZoom = Math.min(1.6, Math.round((opState.pvZoom + 0.1) * 100) / 100); else opState.pvZoom = 1; saveUiSess(); renderOperative(); }; });
     var vpsrch = $('v-portal-search');
     if (vpsrch) vpsrch.oninput = function () {
@@ -3357,6 +3574,7 @@
     buildSilvicRetentionHtml: buildSilvicRetentionHtml,
     validateSilvicRetention: validateSilvicRetention,
     validatePvNullities: validatePvNullities,
+    validatePvStructured: validatePvStructured,
     getPaymentDeadlineInfo: getPaymentDeadlineInfo,
     getSilvicDocumentSummary: getSilvicDocumentSummary,
     flushPvAutosave: flushPvAutosave,

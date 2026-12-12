@@ -585,19 +585,35 @@
     },
     {
       id: 'op-liniste-noapte', branch: ['op', 'igjr', 'general'], defaultModel: 'op',
-      law: 'Legea 61/1991 (rep.)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/125824',
-      prevArt: 'art. 2 pct. 26', sancArt: 'art. 3 alin. (1) lit. c) / alin. (2) repetare 24h',
-      title: 'Tulburarea liniștii locatarilor între 22:00–08:00 și 13:00–14:00',
-      classification: 'Contravenție · Ordine publică (repetare în 24h: 2.000–3.000 lei!)',
+      law: 'Legea 61/1991 (rep., modif. L. 92/2026)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/125824',
+      prevArt: 'art. 2 pct. 26', sancArt: 'art. 3 alin. (1) lit. c) / alin. (2) repetare 72h',
+      title: 'Tulburarea liniștii locatarilor între 22:00–08:00 și 13:00–14:00 (actualizat L. 92/2026)',
+      classification: 'Contravenție · Ordine publică · 1.000–2.000 lei (repetare în 72h: 4.000–6.000 lei!)',
       competenceConst: 'Poliția Română, Jandarmeria, Poliția Locală',
       competenceApply: 'Agentul constatator',
-      minLei: 500, maxLei: 1500, halfIn15Days: true,
-      minorRule: '14–18 ani: limitele la jumătate (250–750 lei).',
-      complementary: 'ATENȚIE: Repetarea faptei în interval de 24 de ore se sancționează cu 2.000–3.000 lei sau 70–120 ore muncă în folosul comunității (art. 3 alin. 2)!',
+      minLei: 1000, maxLei: 2000, halfIn15Days: true,
+      minorRule: '14–18 ani: limitele la jumătate (500–1.000 lei).',
+      complementary: 'ACTUALIZAT Legea nr. 92/2026 (în vigoare din 13.06.2026): intervalul de repetare s-a extins de la 24h la 72 de ore; repetarea în 72h atrage 4.000–6.000 lei sau 70–120 ore muncă în folosul comunității! Aplicabil și la case/vile în mediul urban și rural.',
       retainsDoc: 'Nu.',
       pvDescTemplate: 'A tulburat liniștea locatarilor imobilului situat în ___ în intervalul orar de liniște (___), prin producerea de zgomote puternice / muzică la volum ridicat / larmă.',
-      source: 'Legea nr. 61/1991 republicată art. 2 pct. 26, art. 3',
-      keywords: 'liniste zgomot muzica noapte 22 08 13 14 vecini 61/1991'
+      source: 'Legea nr. 61/1991 republicată, modificată prin Legea nr. 92/2026 (M.Of. nr. 482/10.06.2026)',
+      keywords: 'liniste zgomot muzica noapte 22 08 13 14 vecini 61/1991 92/2026 72 ore'
+    },
+    {
+      id: 'op-petrecere-privata', branch: ['op', 'igjr', 'general'], defaultModel: 'op',
+      law: 'Legea 61/1991 (rep., modif. L. 92/2026)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/125824',
+      prevArt: 'art. 2 pct. 27', sancArt: 'art. 3 alin. (1) lit. f) / alin. (2) repetare 72h',
+      title: 'Organizarea de petreceri private cu muzică la intensitate care tulbură liniștea (urban și rural)',
+      classification: 'Contravenție · Ordine publică · 4.000–6.000 lei (repetare în 72h: 6.000–12.000 lei!)',
+      competenceConst: 'Poliția Română, Jandarmeria, Poliția Locală',
+      competenceApply: 'Agentul constatator',
+      minLei: 4000, maxLei: 6000, halfIn15Days: true,
+      minorRule: '14–18 ani: limitele la jumătate (2.000–3.000 lei).',
+      complementary: 'ACTUALIZAT Legea nr. 92/2026 (în vigoare 13.06.2026): aplicabil în mediul urban și rural (corturi, curți, grădini, spații deschise lângă locuințe). Repetarea în 72 de ore: 6.000–12.000 lei sau 100–150 ore muncă în folosul comunității.',
+      retainsDoc: 'Nu.',
+      pvDescTemplate: 'A organizat o petrecere cu caracter privat și a utilizat aparatură muzicală la intensitate de natură a tulbura liniștea locuitorilor, în cort / curte / spațiu deschis situat în apropierea locuințelor de pe str. ___.',
+      source: 'Legea nr. 61/1991 art. 2 pct. 27, modificată prin Legea nr. 92/2026 (M.Of. nr. 482/10.06.2026)',
+      keywords: 'petrecere privata muzica cort curte rural urban 61/1991 92/2026 72 ore'
     },
     {
       id: 'op-alcool-public', branch: ['op', 'igjr', 'general'], defaultModel: 'op',
@@ -625,11 +641,11 @@
       competenceApply: 'Agentul constatator',
       minLei: 500, maxLei: 1500, halfIn15Days: true,
       minorRule: '14–18 ani: 250–750 lei.',
-      complementary: 'Conducerea la sediul poliției/jandarmeriei pentru stabilirea identității (max. 8 ore, Legea 218/2002 art. 36).',
+      complementary: 'Conducerea la sediul poliției (Poliția Română: Legea nr. 218/2002 rep. art. 32^4–32^8 — verificare imediată a identității și eliberare imediat după încetarea motivului; proces-verbal cu copie înmânată persoanei). Pentru Jandarmerie/alte structuri se aplică legea organică proprie.',
       retainsDoc: 'Nu.',
       pvDescTemplate: 'La solicitarea motivată a organelor de ordine publică aflate în exercitarea atribuțiilor de serviciu, a refuzat să prezinte actul de identitate și să dea relații pentru stabilirea identității sale.',
-      source: 'Legea nr. 61/1991 art. 2 pct. 31 & Legea 218/2002 art. 31–36',
-      keywords: 'refuz legitimare identitate buletin 61/1991 conducere sediu'
+      source: 'Legea nr. 61/1991 art. 2 pct. 31 & Legea nr. 218/2002 republicată art. 32^2, 32^4–32^8',
+      keywords: 'refuz legitimare identitate buletin 61/1991 conducere sediu 32^4'
     },
     {
       id: 'op-apel-112', branch: ['op', 'igjr', 'igsu'], defaultModel: 'op',
@@ -804,43 +820,44 @@
       ]
     },
     {
-      id: 'proc-op-legitimare', branch: ['op', 'igjr', 'igpf'], title: 'Legitimare și conducere la sediu (Legea 218/2002)',
-      ref: 'Legea 218/2002 art. 31–36 · Legea 550/2004',
+      id: 'proc-op-legitimare', branch: ['op'], title: 'Legitimare și conducere la sediu (Legea 218/2002 rep. art. 32^1–32^8)',
+      ref: 'Legea 218/2002 republicată art. 32^2, 32^4–32^8',
       steps: [
         'Declină-ți calitatea (grad, nume, unitate) și prezintă legitimația de serviciu dacă nu ești în uniformă (sau la cerere).',
-        'Comunică motivul legitimării și solicită actul de identitate.',
-        'Dacă refuză sau nu poate face dovada identității și există suspiciuni rezonabile → aplică măsura conducerii la sediu (max. 8 ore, cu posibilitate prelungire motivată până la 12 ore conform art. 36).',
-        'Consemnează obligatoriu în procesul-verbal de conducere ora începerii, ora încetării, starea persoanei și verificările efectuate.'
+        'Comunică motivul legitimării și solicită datele/actul de identitate (art. 32^2).',
+        'Dacă persoana nu poate fi identificată sau sunt îndeplinite condițiile art. 32^4 → conducere la sediul poliției strict pe durata necesară verificării imediate; eliberare imediată la încetarea motivului (fără prag generic de 8/12 ore).',
+        'Informează persoana asupra drepturilor (art. 32^6 — avocat, anunțare persoană desemnată) și întocmește procesul-verbal de conducere la sediu cu copie înmânată (art. 32^8).'
       ]
     },
     {
-      id: 'proc-op-opp', branch: ['op'], title: 'Ordin de Protecție Provizoriu (violență domestică)',
-      ref: 'Legea 217/2003 (modificată) · MAI',
+      id: 'proc-op-opp', branch: ['op'], title: 'Ordin de Protecție Provizoriu (violență domestică — L. 217/2003 & L. 232/2025)',
+      ref: 'Legea 217/2003 (art. 28–35, 47) · Legea 232/2025 · Ordinul 146/2.578/2018',
       steps: [
-        'Evaluează riscul iminent completând Formularul de evaluare a riscului (anexa legală).',
-        'Dacă rezultă risc iminent → emiți Ordin de Protecție Provizoriu (valabil 5 zile): evacuare temporară agresor, păstrare distanță minimă, interzicere contact, predare arme.',
-        'Înmânezi copia agresorului și victimei, informezi despre sancțiunea încălcării (INFRACȚIUNE — art. 47 Legea 217/2003!).',
-        'Transmiți OPP-ul parchetului în termen de 24 ore pentru confirmare.'
+        'Evaluează riscul iminent completând Formularul de evaluare a riscului (≥2 DA la întrebările 1–7 sau ≥6 DA la întrebările 8–21).',
+        'Dacă rezultă risc iminent → emiți Ordin de Protecție Provizoriu (durată inițială 5 zile / 120h) cu măsurile prevăzute de art. 31 L. 217/2003 (evacuare temporară, reintegrare victimă, obligare păstrare distanță minimă determinată, predare arme etc.).',
+        'Înmânezi/comunici copia agresorului și victimei, informezi despre sancțiunea încălcării (INFRACȚIUNE — art. 47 L. 217/2003, cu agravarea de la alin. 3 introdusă prin L. 232/2025).',
+        'Transmiți OPP-ul parchetului în termen de 24 ore (procurorul decide în 48h); dacă procurorul confirmă și sesizează instanța, OPP se prelungește de drept până la soluționarea în primă instanță (L. 232/2025).'
       ]
     },
     {
       id: 'proc-pv-nulitati', branch: ['all', 'igpf', 'rutiera', 'op', 'igjr', 'igsu', 'general'], title: 'Checklist anti-nulitate PV (OG 2/2001 art. 16–19)',
       ref: 'OG nr. 2/2001 art. 16, 17, 19, 25–28',
       steps: [
-        'NULITATE ABSOLUTĂ (art. 17) — lipsa oricăruia anulează PV-ul din oficiu: numele/prenumele și calitatea agentului; numele/prenumele (sau denumirea/sediul PJ) și CNP-ul contravenientului; fapta săvârșită + data comiterii; semnătura agentului constatator!',
+        'NULITATE EXPRESĂ (art. 17) — lipsa oricăruia anulează PV-ul din oficiu: numele/prenumele și calitatea agentului; numele/prenumele (sau denumirea/sediul PJ) și CNP-ul atribuit al contravenientului; fapta săvârșită + data comiterii; semnătura agentului constatator!',
         'OBIECȚIUNI (art. 16 alin. 7): întreabă obligatoriu contravenientul dacă are obiecțiuni și consemnează-le exact („Nu are obiecțiuni” sau textul lui).',
-        'LIPSĂ / REFUZ SEMNARE (art. 19): menționează expres și confirmă cu cel puțin un MARTOR asistent (altul decât un alt agent constatator!). Dacă nu există niciun martor, scrie concret motivul obiectiv („ora înaintată / zonă izolată / persoanele prezente au refuzat”).',
-        'COMUNICARE (art. 25–27): dacă nu a fost înmânat pe loc, comunicarea se face în max. 2 luni de la aplicarea sancțiunii (altfel executarea se prescrie!).',
+        'LIPSĂ / REFUZ SEMNARE (art. 19): confirmă cu cel puțin un MARTOR asistent (altul decât un alt agent constatator), sau consemnează motivul obiectiv al lipsei martorului; pentru refuzul/imposibilitatea de a semna, înregistrarea audio-video a organului constatator înlocuiește martorul (art. 19 alin. 4, OUG 84/2024).',
+        'COMUNICARE (art. 25–27): refuzul de primire înregistrat audio-video (cu persoana prezentă) echivalează cu comunicare pe loc (art. 25 alin. 1^1); altfel comunicarea se face în max. 2 luni de la încheiere (art. 25 alin. 1^2).',
         'MINOR (art. 11): sub 14 ani NU răspunde contravențional; între 14 și 18 ani limitele amenzii se reduc automat la JUMĂTATE!'
       ]
     },
     {
       id: 'proc-isu-control', branch: ['igsu'], title: 'Control prevenire PSI & constatare',
-      ref: 'Legea 307/2006 · HG 537/2007 · HG 915/2015',
+      ref: 'Legea 307/2006 · HG 537/2007 · HG 915/2015 · Legea 270/2017',
       steps: [
-        'Verifică autorizația de securitate la incendiu (sau încadrarea în HG 571/2016) și scenariul de securitate la incendiu.',
+        'Verifică autorizația de securitate la incendiu (HG 571/2016, OMAI 180/2022) și scenariul de securitate la incendiu.',
         'Verifică gabaritul și deblocarea căilor de evacuare, iluminatul de siguranță, hidranții și verificarea periodică a stingătoarelor.',
-        'Întocmește nota de control și, pentru abaterile constatate, procesul-verbal de contravenție cu datele corecte ale operatorului economic (CUI, J, reprezentant legal).'
+        'Verifică dacă abaterea intră sub incidența Legii prevenirii nr. 270/2017 (avertisment + plan de remediere până la 90 de zile, o dată la 3 ani) sau a criteriilor de oprire a funcționării din HG 915/2015.',
+        'Întocmește nota de control și, pentru abaterile constatate, procesul-verbal de contravenție cu datele reale ale operatorului economic (CUI, J, reprezentant legal).'
       ]
     },
     {
@@ -855,48 +872,63 @@
     }
   ];
 
-  /* ---------- Hub Verificări Oficiale (SUMAL 2.0, Auto/RAR/AIDA, Frontieră/PRADO, Persoane, Firme/Justiție) ---------- */
+  /* ---------- Descrieri „Despre categorie” pentru Hub Verificări (resurse publice oficiale vs sisteme interne) ---------- */
+  var VERIFIER_CAT_INFO = {
+    '🌲 Silvic & Mediu (SUMAL 2.0)': 'Surse publice pentru verificarea transporturilor de material lemnos (SUMAL 2.0), a avizelor și a sesizărilor de mediu. Portalul public afișează informații publice sumare; verificările complete se fac prin SUMAL Control/Agent cu acces autorizat.',
+    '🚗 Auto, Rutier & Transport': 'Portaluri publice oficiale RAR, AIDA/BAAR, CNAIR, DGPCI, ARR și IGPR pentru ITP, RCA, rovinietă, licențe și vehicule semnalate public. Nu înlocuiesc verificările din bazele operative MAI/eDAC.',
+    '🛂 Frontieră, Documente & Specimene': 'Cataloage oficiale europene (PRADO, EdisonTD) cu specimene publice de acte de identitate/călătorie și timpi de așteptare PTF. Nu oferă acces la SIS II, Interpol operativ sau eDAC.',
+    '🔍 Persoane & Alerte Polițienești': 'Liste publice oficiale (IGPR, Interpol Red Notices, Europol) care cuprind doar cazurile publicate oficial — absența dintr-o listă publică NU înseamnă lipsa unei semnalări operative!',
+    '⚖️ Firme, Justiție & Plată Amenzi': 'Portaluri publice oficiale ale statului român pentru legislație consolidată, dosare în instanță, jurisprudență CSM, identificare firme (CUI/ONRC) și plată online.',
+    '🇪🇺 Resurse UE & Registre Publice': 'Registre și sisteme europene de alertă publică (firme UE, TVA intracomunitar, alerte produse/alimente, protecția consumatorilor, zone geografice drone UAS).'
+  };
+
+  /* ---------- Hub Verificări Oficiale (SUMAL 2.0, Auto/RAR/AIDA, Frontieră/PRADO, Persoane, Firme/Justiție, UE) ---------- */
   var VERIFIERS = [
     // 1. Silvic & Mediu (SUMAL 2.0!)
-    { cat: '🌲 Silvic & Mediu (SUMAL 2.0)', icon: '🌲', name: 'Inspectorul Pădurii — SUMAL 2.0', url: 'https://inspectorulpadurii.ro/', desc: 'Verificare LIVE avize de transport lemn după nr. înmatriculare, cod unic aviz, APV, 3 fotografii și traseu GPS.' },
-    { cat: '🌲 Silvic & Mediu (SUMAL 2.0)', icon: '🪵', name: 'Portal Oficial SUMAL 2.0 (MMAP)', url: 'https://mmediu.ro/domenii/paduri/sumal/', desc: 'Ministerul Mediului — informații, ghiduri și module SUMAL Control / Agent / Marcare.' },
-    { cat: '🌲 Silvic & Mediu (SUMAL 2.0)', icon: '♻️', name: 'Garda Națională de Mediu', url: 'https://gnm.ro/', desc: 'Regimul deșeurilor (OUG 92/2021), transporturi deșeuri și sesizări de mediu.' },
+    { id: 'v-sumal-insp', cat: '🌲 Silvic & Mediu (SUMAL 2.0)', icon: '🌲', accessType: 'summary', institution: 'MMAP / SUMAL 2.0', name: 'Inspectorul Pădurii — SUMAL 2.0', url: 'https://inspectorulpadurii.ro/', desc: 'Verificare publică avize de transport lemn după nr. înmatriculare/cod aviz și traseu raportat. Pentru control operativ complet folosește aplicația autorizată SUMAL Control.' },
+    { id: 'v-sumal-mmap', cat: '🌲 Silvic & Mediu (SUMAL 2.0)', icon: '🪵', accessType: 'public', institution: 'Ministerul Mediului', name: 'Portal Oficial SUMAL 2.0 (MMAP)', url: 'https://mmediu.ro/domenii/paduri/sumal/', desc: 'Ministerul Mediului — informații oficiale, ghiduri și module SUMAL Control / Agent / Marcare.' },
+    { id: 'v-gnm', cat: '🌲 Silvic & Mediu (SUMAL 2.0)', icon: '♻️', accessType: 'public', institution: 'Garda Națională de Mediu', name: 'Garda Națională de Mediu', url: 'https://gnm.ro/', desc: 'Regimul deșeurilor (OUG 92/2021), transporturi deșeuri și date de contact comisariate județene.' },
 
     // 2. Auto, Rutier & Transport
-    { cat: '🚗 Auto, Rutier & Transport', icon: '🔧', name: 'Verificare ITP (RAR — gratuit)', url: 'https://prog.rarom.ro/rarpol/rarpol.asp', desc: 'Registrul Auto Român — valabilitate ITP după serie CIV sau VIN.' },
-    { cat: '🚗 Auto, Rutier & Transport', icon: '📋', name: 'RAR Auto-Pass & Istoric Vehicul', url: 'https://www.rarom.ro/', desc: 'Istoric oficial kilometraj ITP, reparații critice și rechemări producător (Legea 142/2023).' },
-    { cat: '🚗 Auto, Rutier & Transport', icon: '🛡️', name: 'Verificare RCA (AIDA / BAAR)', url: 'https://www.aida.info.ro/polite-rca', desc: 'Verificare poliță RCA valabilă în România după nr. înmatriculare sau VIN.' },
-    { cat: '🚗 Auto, Rutier & Transport', icon: '🛣️', name: 'Verificare Rovinietă (CNAIR TollRo)', url: 'https://portal.etoll.ro/verificare-rovinieta', desc: 'Portalul oficial CNAIR TollRo — valabilitate rovinietă / taxă pod.' },
-    { cat: '🚗 Auto, Rutier & Transport', icon: '🚨', name: 'Autovehicule Furate (IGPR)', url: 'https://politiaromana.ro/ro/auto-furate', desc: 'Baza publică a Poliției Române — verificare autoturisme/vehicule semnalate furate.' },
-    { cat: '🚗 Auto, Rutier & Transport', icon: '🪪', name: 'DGPCI / DRPCIV (Permise & Înmatriculări)', url: 'https://dgpci.mai.gov.ro/', desc: 'Verificare stare emitere permis, certificat de înmatriculare și disponibilitate numere.' },
-    { cat: '🚗 Auto, Rutier & Transport', icon: '🚛', name: 'ARR (Licențe Transport & Operatori)', url: 'https://www.arr.ro/', desc: 'Autoritatea Rutieră Română — verificare licențe transport marfă/persoane, taxi, atestate.' },
+    { id: 'v-rar-itp', cat: '🚗 Auto, Rutier & Transport', icon: '🔧', accessType: 'public', institution: 'RAR', name: 'Verificare ITP (RAR — gratuit)', url: 'https://prog.rarom.ro/rarpol/rarpol.asp', desc: 'Registrul Auto Român — valabilitate ITP după serie CIV sau VIN.' },
+    { id: 'v-rar-pass', cat: '🚗 Auto, Rutier & Transport', icon: '📋', accessType: 'public', institution: 'RAR', name: 'RAR Auto-Pass & Istoric Vehicul', url: 'https://www.rarom.ro/', desc: 'Istoric oficial kilometraj ITP, reparații critice și rechemări producător (Legea 142/2023).' },
+    { id: 'v-aida-rca', cat: '🚗 Auto, Rutier & Transport', icon: '🛡️', accessType: 'public', institution: 'BAAR / AIDA', name: 'Verificare RCA (AIDA / BAAR)', url: 'https://www.aida.info.ro/polite-rca', desc: 'Verificare poliță RCA valabilă în România după nr. înmatriculare sau VIN.' },
+    { id: 'v-cnair-rov', cat: '🚗 Auto, Rutier & Transport', icon: '🛣️', accessType: 'public', institution: 'CNAIR', name: 'Verificare Rovinietă (CNAIR TollRo)', url: 'https://portal.etoll.ro/verificare-rovinieta', desc: 'Portalul oficial CNAIR TollRo — valabilitate rovinietă / taxă pod.' },
+    { id: 'v-igpr-auto', cat: '🚗 Auto, Rutier & Transport', icon: '🚨', accessType: 'summary', institution: 'Poliția Română', name: 'Autovehicule Furate (IGPR — public)', url: 'https://politiaromana.ro/ro/auto-furate', desc: 'Baza publică a Poliției Române — verificare sumară vehicule semnalate furate (nu înlocuiește interogarea operativă SIS/eDAC).' },
+    { id: 'v-dgpci', cat: '🚗 Auto, Rutier & Transport', icon: '🪪', accessType: 'public', institution: 'DGPCI / MAI', name: 'DGPCI / DRPCIV (Permise & Înmatriculări)', url: 'https://dgpci.mai.gov.ro/', desc: 'Verificare stare emitere permis, certificat de înmatriculare și disponibilitate numere.' },
+    { id: 'v-arr', cat: '🚗 Auto, Rutier & Transport', icon: '🚛', accessType: 'public', institution: 'ARR', name: 'ARR (Licențe Transport & Operatori)', url: 'https://www.arr.ro/', desc: 'Autoritatea Rutieră Română — verificare licențe transport marfă/persoane, taxi, atestate.' },
 
     // 3. Frontieră, Documente & Specimene
-    { cat: '🛂 Frontieră, Documente & Specimene', icon: '🚦', name: 'Trafic Online PTF (Poliția de Frontieră)', url: 'https://www.politiadefrontiera.ro/ro/traficonline/', desc: 'Timpi de așteptare LIVE în punctele de trecere a frontierei (autoturisme & camioane).' },
-    { cat: '🛂 Frontieră, Documente & Specimene', icon: '🪪', name: 'Specimene Documente UE (PRADO)', url: 'https://www.consilium.europa.eu/prado/ro/search-by-document-country.html', desc: 'Registrul oficial al Consiliului UE — specimene CI, pașapoarte, permise de ședere.' },
-    { cat: '🛂 Frontieră, Documente & Specimene', icon: '🇷🇴', name: 'Specimene Documente România (PRADO)', url: 'https://www.consilium.europa.eu/prado/ro/prado-documents/rou/index.html', desc: 'Toate modelele oficiale de pașapoarte, CI și CEI emise de România.' },
-    { cat: '🛂 Frontieră, Documente & Specimene', icon: '🌍', name: 'EdisonTD (Specimene Globale)', url: 'https://www.edisontd.nl/', desc: 'Bază internațională de specimene documente de călătorie (elemente UV/OVI/MRZ).' },
-    { cat: '🛂 Frontieră, Documente & Specimene', icon: '✅', name: 'PRADO — Verificare numere documente UE', url: 'https://www.consilium.europa.eu/prado/ro/check-document-numbers/check-document-numbers.pdf', desc: 'Portalurile naționale UE pentru verificare documente furate/pierdute/invalidate (EUVID).' },
+    { id: 'v-ptf-trafic', cat: '🛂 Frontieră, Documente & Specimene', icon: '🚦', accessType: 'public', institution: 'IGPF', name: 'Trafic Online PTF (Poliția de Frontieră)', url: 'https://www.politiadefrontiera.ro/ro/traficonline/', desc: 'Timpi de așteptare LIVE în punctele de trecere a frontierei externe (autoturisme & camioane).' },
+    { id: 'v-igpf-schengen', cat: '🛂 Frontieră, Documente & Specimene', icon: '🇪🇺', accessType: 'public', institution: 'IGPF', name: 'Informații Spațiul Schengen (IGPF)', url: 'https://www.politiadefrontiera.ro/ro/main/n-spatiul-schengen-240/', desc: 'Reguli oficiale privind trecerea frontierelor interne (Schengen terestru 01.01.2025) și condițiile pentru minori.' },
+    { id: 'v-prado-eu', cat: '🛂 Frontieră, Documente & Specimene', icon: '🪪', accessType: 'public', institution: 'Consiliul UE', name: 'Specimene Documente UE (PRADO)', url: 'https://www.consilium.europa.eu/prado/ro/search-by-document-country.html', desc: 'Registrul oficial al Consiliului UE — specimene CI, pașapoarte, permise de ședere.' },
+    { id: 'v-prado-ro', cat: '🛂 Frontieră, Documente & Specimene', icon: '🇷🇴', accessType: 'public', institution: 'Consiliul UE', name: 'Specimene Documente România (PRADO)', url: 'https://www.consilium.europa.eu/prado/ro/prado-documents/rou/index.html', desc: 'Modelele oficiale de pașapoarte, CI și CEI emise de România.' },
+    { id: 'v-edisontd', cat: '🛂 Frontieră, Documente & Specimene', icon: '🌍', accessType: 'public', institution: 'EdisonTD', name: 'EdisonTD (Specimene Globale)', url: 'https://www.edisontd.nl/', desc: 'Bază internațională publică de specimene documente de călătorie (elemente UV/OVI/MRZ).' },
+    { id: 'v-prado-chk', cat: '🛂 Frontieră, Documente & Specimene', icon: '✅', accessType: 'summary', institution: 'Consiliul UE', name: 'PRADO — Verificare numere documente UE', url: 'https://www.consilium.europa.eu/prado/ro/check-document-numbers/check-document-numbers.pdf', desc: 'Lista portalurilor naționale UE publice pentru verificarea documentelor furate/pierdute/invalidate (EUVID).' },
 
     // 4. Persoane & Alerte Polițienești
-    { cat: '🔍 Persoane & Alerte Polițienești', icon: '🔍', name: 'Persoane Urmărite (IGPR)', url: 'https://politiaromana.ro/ro/persoane-urmarite', desc: 'Registrul public de persoane urmărite național al Poliției Române.' },
-    { cat: '🔍 Persoane & Alerte Polițienești', icon: '⚠️', name: 'Persoane Dispărute (IGPR)', url: 'https://politiaromana.ro/ro/persoane-disparute', desc: 'Semnalări persoane dispărute / minori dispăruți.' },
-    { cat: '🔍 Persoane & Alerte Polițienești', icon: '🎯', name: 'Most Wanted (Poliția Română)', url: 'https://politiaromana.ro/ro/most-wanted', desc: 'Lista Most Wanted a Poliției Române.' },
-    { cat: '🔍 Persoane & Alerte Polițienești', icon: '🌐', name: 'INTERPOL Red Notices', url: 'https://www.interpol.int/How-we-work/Notices/Red-Notices/View-Red-Notices', desc: 'Căutare publică mandate internaționale Interpol.' },
-    { cat: '🔍 Persoane & Alerte Polițienești', icon: '🇪🇺', name: 'EUROPOL Europe’s Most Wanted', url: 'https://eumostwanted.eu/', desc: 'Lista oficială Europol cu persoane căutate la nivel european.' },
+    { id: 'v-igpr-urm', cat: '🔍 Persoane & Alerte Polițienești', icon: '🔍', accessType: 'summary', institution: 'Poliția Română', name: 'Persoane Urmărite (IGPR — public)', url: 'https://politiaromana.ro/ro/persoane-urmarite', desc: 'Registrul public de persoane urmărite național; nu conține toate semnalările operative confidențiale.' },
+    { id: 'v-igpr-disp', cat: '🔍 Persoane & Alerte Polițienești', icon: '⚠️', accessType: 'summary', institution: 'Poliția Română', name: 'Persoane & Copii Dispăruți (IGPR)', url: 'https://politiaromana.ro/ro/persoane-disparute', desc: 'Semnalări publice persoane dispărute și minori dispăruți.' },
+    { id: 'v-igpr-mw', cat: '🔍 Persoane & Alerte Polițienești', icon: '🎯', accessType: 'summary', institution: 'Poliția Română', name: 'Most Wanted (Poliția Română)', url: 'https://politiaromana.ro/ro/most-wanted', desc: 'Lista publică Most Wanted a Poliției Române.' },
+    { id: 'v-interpol', cat: '🔍 Persoane & Alerte Polițienești', icon: '🌐', accessType: 'summary', institution: 'INTERPOL', name: 'INTERPOL Red Notices (public)', url: 'https://www.interpol.int/How-we-work/Notices/Red-Notices/View-Red-Notices', desc: 'Căutare publică mandate internaționale Interpol (doar extrasele făcute publice).' },
+    { id: 'v-europol', cat: '🔍 Persoane & Alerte Polițienești', icon: '🇪🇺', accessType: 'summary', institution: 'EUROPOL', name: 'EUROPOL Europe’s Most Wanted', url: 'https://eumostwanted.eu/', desc: 'Lista publică oficială Europol cu persoane căutate la nivel european.' },
 
     // 5. Firme, Justiție & Plată Amenzi
-    { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '⚖️', name: 'Portal Legislativ Oficial (legislatie.just.ro)', url: 'https://legislatie.just.ro/', desc: 'Textul consolidat oficial al legilor României (Ministerul Justiției).' },
-    { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '🏛️', name: 'Portalul Instanțelor (portal.just.ro)', url: 'https://portal.just.ro/', desc: 'Verificare dosare, termene, plângeri contravenționale și instanțe competente.' },
-    { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '📚', name: 'ReJust — Jurisprudență Oficială CSM', url: 'https://www.rejust.ro/', desc: 'Hotărâri judecătorești anonimizate (practică judiciară pe plângeri PV, penal, silvic).' },
-    { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '🏢', name: 'Verificare Firmă / CUI (ANAF)', url: 'https://www.anaf.ro/RegistruTVA/', desc: 'Verificare CUI, denumire, sediu social și stare activă/inactivă persoană juridică.' },
-    { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '📑', name: 'ONRC / Portal Recom (Registrul Comerțului)', url: 'https://portal.onrc.ro/', desc: 'Verificare firmă, nr. Registrul Comerțului (J), administratori și puncte de lucru.' },
-    { cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '💳', name: 'Ghișeul.ro — Plată Amenzi Online', url: 'https://www.ghiseul.ro/', desc: 'Platforma națională oficială pentru achitarea amenzilor; verifică termenul și suma aplicabilă în actul normativ.' },
-    // Resurse UE și registre publice
-    { cat: '🇪🇺 Resurse UE & Registre Publice', icon: '🏢', name: 'BRIS — Căutare societăți în UE (e-Justice)', url: 'https://e-justice.europa.eu/topics/registers-business-insolvency-land/business-registers-search-company-eu/general-information-find-company_en', desc: 'Portal european pentru căutarea societăților din registrele naționale interconectate; disponibilitatea detaliilor diferă între state.' },
-    { cat: '🇪🇺 Resurse UE & Registre Publice', icon: '🧾', name: 'VIES — Validare cod TVA intracomunitar', url: 'https://ec.europa.eu/taxation_customs/vies/', desc: 'Comisia Europeană — verifică validitatea unui cod TVA pentru operațiuni intracomunitare; nu este un registru complet de identificare a firmei.' },
-    { cat: '🇪🇺 Resurse UE & Registre Publice', icon: '🍎', name: 'RASFF Window — Alerte alimentare și furaje', url: 'https://webgate.ec.europa.eu/rasff-window/screen/search', desc: 'Bază publică de sinteze privind notificări de alertă, informare și respingere la frontieră; detaliile operaționale sunt restricționate.' },
-    { cat: '🇪🇺 Resurse UE & Registre Publice', icon: '🛡️', name: 'Safety Gate — Alerte produse nealimentare', url: 'https://ec.europa.eu/safety-gate-alerts/screen/webReport', desc: 'Sistemul UE de alertă rapidă pentru produse nealimentare periculoase și măsuri luate de autorități.' }
+    { id: 'v-just-leg', cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '⚖️', accessType: 'public', institution: 'Ministerul Justiției', name: 'Portal Legislativ Oficial (legislatie.just.ro)', url: 'https://legislatie.just.ro/', desc: 'Textul consolidat oficial al legilor României — sursa primară de verificare normativă.' },
+    { id: 'v-just-port', cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '🏛️', accessType: 'public', institution: 'Ministerul Justiției', name: 'Portalul Instanțelor (portal.just.ro)', url: 'https://portal.just.ro/', desc: 'Verificare dosare, termene, plângeri contravenționale și instanțe competente.' },
+    { id: 'v-rejust', cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '📚', accessType: 'public', institution: 'CSM', name: 'ReJust — Jurisprudență Oficială CSM', url: 'https://www.rejust.ro/', desc: 'Hotărâri judecătorești anonimizate (practică judiciară pe plângeri PV, penal, silvic).' },
+    { id: 'v-anaf-cui', cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '🏢', accessType: 'public', institution: 'ANAF', name: 'Verificare Firmă / CUI (ANAF)', url: 'https://www.anaf.ro/RegistruTVA/', desc: 'Verificare CUI, denumire, sediu social și stare activă/inactivă persoană juridică.' },
+    { id: 'v-onrc', cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '📑', accessType: 'public', institution: 'ONRC', name: 'ONRC / Portal Recom (Registrul Comerțului)', url: 'https://portal.onrc.ro/', desc: 'Verificare firmă, nr. Registrul Comerțului (J), administratori și puncte de lucru.' },
+    { id: 'v-ghiseul', cat: '⚖️ Firme, Justiție & Plată Amenzi', icon: '💳', accessType: 'public', institution: 'ADR / SNEP', name: 'Ghișeul.ro — Plată Amenzi Online', url: 'https://www.ghiseul.ro/', desc: 'Platforma națională oficială pentru achitarea amenzilor; plata electronică intră sub art. 28 alin. (3) OG 2/2001.' },
+
+    // 6. Resurse UE, Consumatori, Alimentar & Drone UAS
+    { id: 'v-bris', cat: '🇪🇺 Resurse UE & Registre Publice', icon: '🏢', accessType: 'public', institution: 'Comisia Europeană', name: 'BRIS — Căutare societăți în UE (e-Justice)', url: 'https://e-justice.europa.eu/topics/registers-business-insolvency-land/business-registers-search-company-eu/general-information-find-company_en', desc: 'Portal european pentru căutarea societăților din registrele naționale interconectate.' },
+    { id: 'v-vies', cat: '🇪🇺 Resurse UE & Registre Publice', icon: '🧾', accessType: 'public', institution: 'Comisia Europeană', name: 'VIES — Validare cod TVA intracomunitar', url: 'https://ec.europa.eu/taxation_customs/vies/', desc: 'Verifică validitatea unui cod TVA pentru operațiuni intracomunitare.' },
+    { id: 'v-rasff', cat: '🇪🇺 Resurse UE & Registre Publice', icon: '🍎', accessType: 'summary', institution: 'Comisia Europeană', name: 'RASFF Window — Alerte alimentare și furaje', url: 'https://webgate.ec.europa.eu/rasff-window/screen/search', desc: 'Bază publică de sinteze privind notificări de alertă alimentară și respingeri la frontieră.' },
+    { id: 'v-ansvsa', cat: '🇪🇺 Resurse UE & Registre Publice', icon: '🥩', accessType: 'public', institution: 'ANSVSA', name: 'ANSVSA — Rechemări & Alerte Alimentare RO', url: 'https://www.ansvsa.ro/informatii-pentru-public/produse-rechemate-si-retrase/', desc: 'Lista oficială a produselor alimentare rechemate/retrase în România și contact DSVSA.' },
+    { id: 'v-safetygate', cat: '🇪🇺 Resurse UE & Registre Publice', icon: '🛡️', accessType: 'public', institution: 'Comisia Europeană', name: 'Safety Gate — Alerte produse nealimentare', url: 'https://ec.europa.eu/safety-gate-alerts/screen/webReport', desc: 'Sistemul UE de alertă rapidă pentru produse nealimentare periculoase și măsuri dispuse.' },
+    { id: 'v-anpc', cat: '🇪🇺 Resurse UE & Registre Publice', icon: '🛒', accessType: 'public', institution: 'ANPC', name: 'ANPC — Protecția Consumatorilor', url: 'https://anpc.ro/', desc: 'Autoritatea Națională pentru Protecția Consumatorilor — informări, comisariate și siguranța produselor.' },
+    { id: 'v-uas-romatsa', cat: '🇪🇺 Resurse UE & Registre Publice', icon: '🛸', accessType: 'public', institution: 'ROMATSA / AACR', name: 'Hartă Zone Geografice Drone / UAS (ROMATSA)', url: 'https://flightplan.romatsa.ro/init/drones', desc: 'Harta oficială a zonelor restricționate pentru zborul aeronavelor fără pilot (UAS/drone) în România.' }
   ];
 
   return {
@@ -906,6 +938,7 @@
     PV_MODELS: PV_MODELS,
     OFFENSES: OFFENSES,
     PROCEDURES: PROCEDURES,
+    VERIFIER_CAT_INFO: VERIFIER_CAT_INFO,
     VERIFIERS: VERIFIERS
   };
 });

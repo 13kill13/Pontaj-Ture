@@ -115,10 +115,14 @@ La data auditului, SUMAL 3.0 este proiect în consultare publică, nu sistem în
 
 Nu trata toate faptele asupra arborilor ca aceeași contravenție. Tăierea fără drept de arbori din FFN este infracțiune potrivit art. 143 L. 331/2024; valoarea prejudiciului stabilește varianta de pedeapsă. Art. 8 alin. (1) lit. a) L. 171/2010 privește ruperea/distrugerea/degradarea/scoaterea din rădăcini din FFN în condițiile sale, iar lit. b) privește faptele asupra vegetației forestiere din afara FFN, sancționate pe tranșe de volum. Confirmă statutul terenului și natura exactă a acțiunii înainte de alegerea actului și a documentului.
 
-## 12. Catalogul curent (7 proceduri / 47 etape) și legăturile directe
+## 12. Catalogul curent (11 proceduri / 71 etape) și legăturile directe
 
-Catalogul `FIELD_PROCEDURES` (`modules/operative-guides.js`) conține 7 proceduri cap-coadă (47 etape totale), fiecare legată direct la ghiduri de reinstruire, checklist-uri și (unde există competență contravențională) generatorul PV:
-- `proc-public-order-intervention` (7 etape) · `proc-domestic-violence` (7 etape, strict `op`) · `proc-road-accident-victim` (7 etape) · `proc-suspicious-object` (6 etape, `draft`)
+Catalogul `FIELD_PROCEDURES` (`modules/operative-guides.js`) conține **11 proceduri cap-coadă (71 etape totale)**, fiecare legată direct la acte normative (`relatedActIds[]` → salt direct în Legislație), ghiduri de reinstruire (`relatedGuideIds[]`), checklist-uri (`relatedChecklistIds[]`) și (unde există competență contravențională) generatorul PV (`relatedPvModel`), plus progres interactiv local pe etape (`pt-op-proc-prog-v1`), documente implicate (`documents[]`) și ramificații alternative (`alternatives`):
+- `proc-public-order-intervention` (7 etape) · `proc-domestic-violence` (7 etape, strict `op`, L. 217/2003 + L. 232/2025) · `proc-road-accident-victim` (7 etape) · `proc-suspicious-object` (6 etape, `draft`)
 - `proc-transport-lemnos` (7 etape — verificare competență, aviz SUMAL 2.0, cubaj/prag 5,01 mc, Anexele 1–3 L. 171/2010, custodie, închidere)
 - `proc-control-rutier-alcool` (7 etape — OUG 195/2002 & Ordin MAI 125/2018 Anexa 1/2)
 - `proc-competitie-sportiva` (6 etape — Legea nr. 4/2008 `DetaliiDocument/311788`, termen plată 48h, interdicție acces)
+- `proc-conducere-sediu` (6 etape, strict `op` — Legea nr. 218/2002 rep. art. 32^1–32^13, fără praguri depășite de 8h/12h)
+- `proc-taiere-arbori-ffn` (6 etape — delimitare infracțiune art. 143 L. 331/2024 vs contravenție art. 8 L. 171/2010 în/în afara FFN)
+- `proc-control-frontiera-doc` (6 etape, `igpf` — Schengen terestru din 01.01.2025, Decizia (UE) 2024/3212, art. 30 alin. (8) L. 248/2005, FEEL-LOOK-TILT)
+- `proc-control-isu-psi` (6 etape, `igsu` — Legea 307/2006, HG 571/2016, Legea prevenirii 270/2017 plan ≤90 zile, HG 915/2015 oprire + notificare ONRC/Prefect 48h, OMAI 180/2022)

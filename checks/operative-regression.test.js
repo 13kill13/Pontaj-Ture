@@ -207,10 +207,11 @@ Guides.FIELD_PROCEDURES.forEach(function (procedure) {
     assert.ok(stage.record && stage.next, 'Procedure stage must specify record and next step: ' + procedure.id + ':' + index);
   });
   assert.ok(Array.isArray(procedure.closingChecks) && procedure.closingChecks.length, 'Procedure must have closure checks: ' + procedure.id);
+  (procedure.relatedActIds || []).forEach(function (actId) { assert.ok(Laws.ACTS.some(function (act) { return act.id === actId; }), 'Related act must exist: ' + procedure.id + ' -> ' + actId); });
   (procedure.relatedGuideIds || []).forEach(function (guideId) { assert.ok(Guides.CHAPTERS.some(function (guide) { return guide.id === guideId; }), 'Related guide must exist: ' + procedure.id + ' -> ' + guideId); });
   (procedure.relatedChecklistIds || []).forEach(function (checkId) { assert.ok(Guides.CHECKLISTS.some(function (checklist) { return checklist.id === checkId; }), 'Related checklist must exist: ' + procedure.id + ' -> ' + checkId); });
   (procedure.sourceUrls || []).forEach(function (url) {
-    assert.ok(/^https:\/\/(legislatie\.just\.ro|anes\.gov\.ro|politiaromana\.ro)\//.test(url), 'Procedure sources must be official government/legal URLs: ' + procedure.id);
+    assert.ok(/^https:\/\/(legislatie\.just\.ro|anes\.gov\.ro|politiaromana\.ro|www\.politiadefrontiera\.ro|isucv\.igsu\.ro|isudj\.igsu\.ro)\//.test(url), 'Procedure sources must be official government/legal URLs: ' + procedure.id + ' -> ' + url);
   });
 });
 
@@ -318,4 +319,42 @@ assert.ok(pvUiSource.includes('data-procedure-pv'), 'End-to-end procedures must 
 assert.ok(pvUiSource.includes('silvicDamageAccount'), 'Silvic Anexa 2 must keep damages account distinct and non-generic');
 assert.ok(pvUiSource.includes("category: ''"), 'Silvic Anexa 3 item category (6.1/6.2) must never auto-select');
 
-console.log('✓ operative-regression.test.js: suite trecute (CNP, MRZ, OCR, VIN, 7 Modele PV + Silvic Anexe 1-3 + Rutieră Anexe 1-2 + IGJR 48h, ' + Guides.CHAPTERS.length + ' Ghiduri, ' + Guides.FIELD_PROCEDURES.length + ' Proceduri cap-coadă / ' + Guides.FIELD_PROCEDURES.reduce(function (n, p) { return n + p.stages.length; }, 0) + ' etape, ' + Guides.CHECKLISTS.length + ' Checklist-uri, ' + Guides.QUIZ.length + ' Quiz, ' + Data.VERIFIERS.length + ' Verificări + SUMAL 2.0).');
+// 14. Audit Round 2: Legea 92/2026, Schengen terestru 2025, ISU L. 270/2017 & HG 915/2015, 11 proceduri / 71 etape, validare stratificată, Verificări Hub & Activity fixes
+const opLiniste = Data.OFFENSES.find(function (o) { return o.id === 'op-liniste-noapte'; });
+const opPetrecere = Data.OFFENSES.find(function (o) { return o.id === 'op-petrecere-privata'; });
+assert.ok(opLiniste && opLiniste.minLei === 1000 && opLiniste.maxLei === 2000 && /72\s*h|72 de ore/i.test((opLiniste.classification || '') + ' ' + (opLiniste.complementary || '')), 'Legea 61/1991 art. 2 pct. 26 must reflect Legea 92/2026 (1.000-2.000 lei, 72h repeat)');
+assert.ok(opPetrecere && opPetrecere.minLei === 4000 && opPetrecere.maxLei === 6000, 'Legea 61/1991 art. 2 pct. 27 (petreceri private) must reflect Legea 92/2026 (4.000-6.000 lei)');
+
+const dataSrc = JSON.stringify(Data);
+const guidesSrc = JSON.stringify(Guides);
+assert.ok(!/PDF oficial|TOATE cele 3 exemplare|3 fotografii/i.test(dataSrc + guidesSrc), 'No stale PDF oficial / 3 exemplare / 3 fotografii claims in operative-data or operative-guides');
+assert.ok(!/max\.?\s*8\s*ore|art\.\s*31–36/i.test(dataSrc), 'No obsolete Legea 218/2002 8h or art. 31-36 references in operative-data.js');
+
+const chFrontiera = Guides.CHAPTERS.find(function (c) { return c.id === 'ch-frontiera-schengen'; });
+const chIsu = Guides.CHAPTERS.find(function (c) { return c.id === 'ch-isu-psi'; });
+assert.ok(chFrontiera && chFrontiera.reviewStatus === 'partial' && /2024\/3212/.test(JSON.stringify(chFrontiera)), 'Frontieră guide must reflect 01.01.2025 land Schengen (Decision 2024/3212)');
+assert.ok(chIsu && chIsu.reviewStatus === 'partial' && /270\/2017/.test(JSON.stringify(chIsu)) && /915\/2015/.test(JSON.stringify(chIsu)), 'ISU guide must include Legea prevenirii 270/2017 and HG 915/2015');
+
+['proc-conducere-sediu', 'proc-taiere-arbori-ffn', 'proc-control-frontiera-doc', 'proc-control-isu-psi'].forEach(function (pid) {
+  assert.ok(Guides.FIELD_PROCEDURES.some(function (p) { return p.id === pid && p.stages.length >= 6; }), 'Round 2 end-to-end procedure must exist with >=6 stages: ' + pid);
+});
+assert.ok(Guides.FIELD_PROCEDURES.length >= 11, 'At least 11 end-to-end field procedures');
+assert.ok(Guides.FIELD_PROCEDURES.reduce(function (n, p) { return n + p.stages.length; }, 0) >= 70, 'At least 70 total stages across end-to-end procedures');
+
+const tplSilvic = Laws.TIPIZATE.find(function (t) { return t.id === 'tpl-pv-silvic'; });
+const tplRutA2 = Laws.TIPIZATE.find(function (t) { return t.id === 'tpl-pv-rutiera-anexa2'; });
+assert.ok(tplSilvic && tplSilvic.samplePv && /3,85|3\.85/.test(tplSilvic.samplePv.silvicVolume), 'Silvic contravention sample must use a valid volume under 5.01 mc');
+assert.ok(tplRutA2 && tplRutA2.pvModel === 'rutiera' && tplRutA2.samplePv && tplRutA2.samplePv.rutieraAnnex === 'anexa2', 'Rutiera Anexa 2 sample must exist');
+assert.ok(!JSON.stringify(Laws.TIPIZATE).includes('RO51TREZ'), 'Sample templates must not contain invented dummy IBANs');
+
+assert.ok(Data.VERIFIER_CAT_INFO && Object.keys(Data.VERIFIER_CAT_INFO).length >= 6, 'VERIFIER_CAT_INFO must describe all verifier categories');
+Data.VERIFIERS.forEach(function (v) {
+  assert.ok(v.id && (v.accessType === 'public' || v.accessType === 'summary') && v.institution, 'Every verifier must declare id, accessType (public/summary) and institution: ' + v.name);
+});
+
+assert.ok(pvUiSource.includes('validatePvStructured') && pvUiSource.includes('op-val-group nullity'), 'PV Wizard must expose stratified validation (nullities vs formRequirements vs advisories)');
+assert.ok(pvUiSource.includes('data-procedure-act') && pvUiSource.includes('data-proc-stage'), 'Procedures UI must support direct legislation links and interactive stage progress');
+assert.ok(pvUiSource.includes('data-ver-fav') && pvUiSource.includes('data-ver-fav-only') && pvUiSource.includes('op-ver-badge'), 'Verifier hub must expose favorites and public/summary access badges');
+assert.ok(activityUiSource.includes("x.mode === 'avertisment'") && activityUiSource.includes('48 de ore') && !activityUiSource.includes("|| 'igpf'"), 'operative-activity.js must fix hasWarning mode check, 48h modal, and remove silent igpf fallback');
+
+console.log('✓ operative-regression.test.js: suite trecute (CNP, MRZ, OCR, VIN, 7 Modele PV + Silvic Anexe 1-3 + Rutieră Anexe 1-2 + IGJR 48h + Validare stratificată, ' + Guides.CHAPTERS.length + ' Ghiduri, ' + Guides.FIELD_PROCEDURES.length + ' Proceduri cap-coadă / ' + Guides.FIELD_PROCEDURES.reduce(function (n, p) { return n + p.stages.length; }, 0) + ' etape, ' + Guides.CHECKLISTS.length + ' Checklist-uri, ' + Guides.QUIZ.length + ' Quiz, ' + Data.VERIFIERS.length + ' Verificări + SUMAL 2.0).');

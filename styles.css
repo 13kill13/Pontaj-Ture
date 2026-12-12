@@ -2545,3 +2545,54 @@ mark.op-hl { background:#fef08a; color:#111827; padding:0 2px; border-radius:3px
   .op-step-btn { padding:6px 9px; font-size:11.5px; }
   .op-p5-toolbar { gap:6px; }
 }
+
+/* Round 2: Validare PV stratificată, Proceduri interactive cap-coadă & Hub Verificări redesenat */
+.op-val-group { padding:10px 13px; border-radius:12px; font-size:12.5px; line-height:1.48; border:1px solid var(--border); display:grid; gap:6px; }
+.op-val-group b { font-size:12.8px; line-height:1.35; }
+.op-val-group ul { margin:0; padding-left:18px; display:grid; gap:4px; }
+.op-val-group.nullity { background:rgba(217,56,56,.11); border-color:rgba(217,56,56,.46); border-left:4px solid #dc2626; color:#991b1b; }
+.op-val-group.form { background:rgba(217,119,6,.11); border-color:rgba(217,119,6,.44); border-left:4px solid #d97706; color:#92400e; }
+.op-val-group.advisory { background:rgba(37,99,235,.09); border-color:rgba(37,99,235,.36); border-left:4px solid #2563eb; color:#1e40af; }
+[data-theme="dark"] .op-val-group.nullity { background:rgba(248,113,113,.13); color:#fecaca; border-left-color:#f87171; }
+[data-theme="dark"] .op-val-group.form { background:rgba(251,191,36,.12); color:#fde68a; border-left-color:#fbbf24; }
+[data-theme="dark"] .op-val-group.advisory { background:rgba(96,165,250,.12); color:#bfdbfe; border-left-color:#60a5fa; }
+
+.op-field-procedure-card > .op-chk-prog { margin:0 13px 8px; }
+.op-field-stage { transition:border-color .15s, background .15s; }
+.op-field-stage.is-done { border-color:color-mix(in srgb, #1D9E75 45%, var(--border)); background:color-mix(in srgb, #1D9E75 5%, var(--bg-main, transparent)); }
+.op-field-stage-head { margin-bottom:6px; }
+.op-stage-chk { display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-size:13.2px; font-weight:800; color:var(--text-main); line-height:1.38; }
+.op-stage-chk input[type="checkbox"] { width:17px; height:17px; margin:2px 0 0; accent-color:#1D9E75; flex:none; cursor:pointer; }
+.op-field-stage.is-done .op-stage-chk span { text-decoration:line-through; opacity:.72; }
+.op-stage-docs { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:7px 0; font-size:11.6px; color:var(--text-main); }
+.op-doc-pill { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; background:var(--bg-stat); border:1px solid var(--border); font-size:11px; font-weight:700; color:var(--text-main); }
+.op-stage-alt { margin:7px 0; padding:8px 10px; border-radius:9px; background:color-mix(in srgb, #d97706 9%, var(--bg-stat)); border:1px solid color-mix(in srgb, #d97706 32%, var(--border)); border-left:3px solid #d97706; font-size:11.8px; line-height:1.45; color:var(--text-main); }
+
+/* Hub Verificări — categorii clare, etichete Sursă publică vs Date sumare & Favorite */
+.op-verify-offline, .op-verify-online { display:grid; gap:10px; }
+.op-verify-online { margin-top:14px; }
+.op-vtool.full { grid-column:1 / -1; }
+.op-ver-cat { text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:inherit; color:var(--text-main); margin-top:12px; display:grid; gap:8px; }
+.op-ver-cat-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:5px; }
+.op-ver-cat-head h4 { margin:0; font-size:14.5px; font-weight:850; color:var(--text-main); }
+.op-ver-cat-head small { font-size:11.5px; font-weight:700; color:var(--text-muted); }
+.op-ver-cat-desc { margin:0; font-size:12.2px; color:var(--text-muted); line-height:1.45; }
+.op-ver-cat-about { padding:9px 12px; border-radius:11px; background:color-mix(in srgb, var(--accent) 8%, var(--bg-stat)); border:1px solid color-mix(in srgb, var(--accent) 34%, var(--border)); font-size:12.3px; line-height:1.45; color:var(--text-main); margin-top:4px; }
+.op-ver-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:10px; }
+@media (max-width:600px) { .op-ver-grid { grid-template-columns:1fr; } }
+.op-ver-card-wrap { position:relative; display:flex; align-items:stretch; }
+.op-ver-card-wrap .op-ver-card { flex:1; padding-right:40px; min-width:0; }
+.op-ver-body { display:grid; gap:4px; min-width:0; }
+.op-ver-body b { font-size:13.2px; line-height:1.3; margin:0; color:var(--text-main); overflow-wrap:anywhere; }
+.op-ver-body small { font-size:11.8px; line-height:1.42; color:var(--text-muted); overflow-wrap:anywhere; }
+.op-ver-meta { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:1px 0; }
+.op-ver-inst { font-size:10.5px; font-weight:750; color:var(--text-muted); background:var(--bg-stat); border:1px solid var(--border); padding:1px 7px; border-radius:999px; }
+.op-ver-badge { display:inline-flex; align-items:center; padding:1px 7px; border-radius:999px; font-size:10.3px; font-weight:800; line-height:1.35; }
+.op-ver-badge.public { background:color-mix(in srgb, #1D9E75 15%, var(--bg-stat)); color:#136b4f; border:1px solid color-mix(in srgb, #1D9E75 35%, var(--border)); }
+.op-ver-badge.summary { background:rgba(217,119,6,.13); color:#92400e; border:1px solid rgba(217,119,6,.38); }
+[data-theme="dark"] .op-ver-badge.public { color:#6ee7b7; }
+[data-theme="dark"] .op-ver-badge.summary { color:#fcd34d; }
+.op-ver-fav-btn { position:absolute; top:8px; right:8px; width:28px; height:28px; border-radius:8px; border:1px solid var(--border); background:var(--bg-stat); color:var(--text-muted); font-size:14px; line-height:1; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:all .15s; z-index:2; }
+.op-ver-fav-btn:hover { border-color:var(--accent); color:var(--accent-dk); }
+.op-ver-fav-btn.on { background:rgba(234,179,8,.18); border-color:#ca8a04; color:#ca8a04; }
+[data-theme="dark"] .op-ver-fav-btn.on { color:#facc15; border-color:#facc15; }
