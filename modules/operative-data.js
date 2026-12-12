@@ -29,9 +29,14 @@
     igpf: {
       id: 'igpf',
       formVerifiedCurrent: false,
-      formStatus: 'Sursă PDF existentă în arhiva proiectului; emitentul, versiunea și concordanța cu formularul aflat în vigoare nu sunt confirmate.',
-      name: '🛂 Poliția de Frontieră (IGPF) — sursă PDF arhivată, neverificată',
-      distinctNote: 'Include rubricile specifice IGPF: părinți, reședință/punct de lucru, cetățenie/naționalitate, traducător, confiscare, despăgubiri civile, Înștiințare + Dovadă poștală.',
+      formStatus: 'Fișierul „PV Contraventie.pdf” din arhiva proiectului este o scanare istorică și nu este confirmat ca formular oficial în vigoare. Consultă paginile oficiale IGPF pentru formularele și procedura curentă; tipărirea ca formular oficial rămâne blocată.',
+      formSourceUrl: 'https://www.politiadefrontiera.ro/ro/main/pg-formulare-249.html',
+      formSourceLabel: 'Poliția de Frontieră — Formulare publice oficiale',
+      extraSourceUrls: [
+        { url: 'https://www.politiadefrontiera.ro/ro/main/pg-formular-pentru-transmiterea-dovezii-de-achitare-a-amenzii-aplicate-de-catre-politia-de-frontiera-256.html', label: 'Poliția de Frontieră — Transmitere dovadă achitare amendă' }
+      ],
+      name: '🛂 Poliția de Frontieră (IGPF) — model orientativ (scanare istorică neconfirmată)',
+      distinctNote: 'Include rubricile orientative IGPF: părinți, reședință/punct de lucru, cetățenie/naționalitate, traducător, confiscare, despăgubiri civile. Termenul general de plată a ½ din minim este 15 zile de la înmânare/comunicare (OG 2/2001 art. 28); dovada plății se poate transmite și prin formularul oficial IGPF.',
       headerTop: 'ROMÂNIA\nMINISTERUL AFACERILOR INTERNE\nINSPECTORATUL GENERAL AL POLIȚIEI DE FRONTIERĂ',
       title: 'PROCES-VERBAL',
       defaultSeries: 'K',
@@ -48,25 +53,40 @@
       hasDovadaInlocuitoare: false,
       exemplars: null,
       handoverAgent: [
-        'Exemplarul nr. 1 semnat de agent, contravenient (sau martor asistent) — rămâne la dosarul unității / se înaintează spre evidență și executare.',
-        'DOVADA de primire (detașabilă de jos, de pe Exemplarul nr. 2), semnată de contravenient că a primit PV-ul și Înștiințarea de plată (sau se comunică prin poștă cu confirmare de primire / afișare în max. 2 luni — OG 2/2001 art. 25–27).',
-        'Exemplarul nr. 3 — rămâne la cotorul carnetului / evidența structurii.',
-        'Dacă s-au confiscat bunuri: Procesul-verbal anexat de ridicare/confiscare + bunurile predate la camera de corpuri delicte.'
+        'Exemplarul original semnat de agent, contravenient (sau martor asistent / dovadă audio-video art. 19 alin. 4) — rămâne la unitate pentru evidență și executare.',
+        'Dovada de înmânare/comunicare (sau comunicare în cel mult 2 luni prin poștă/afișare — OG 2/2001 art. 25–27).',
+        'Dacă s-au confiscat bunuri: proces-verbal distinct de ridicare/confiscare și predare conform procedurii interne.'
       ],
       handoverOffender: [
-        'Exemplarul nr. 2 al Procesului-Verbal (fără talonul detașabil „DOVADĂ” de jos, care rămâne la agent dacă se înmânează pe loc).',
-        'ÎNȘTIINȚAREA DE PLATĂ (talonul detașabil de jos, de pe Exemplarul nr. 1) cu suma, contul de trezorerie și termenul de plată (15 zile pentru ½ din minimul legal, OG 2/2001 art. 28).',
+        'Copia Procesului-Verbal destinată contravenientului.',
+        'Înștiințarea de plată cu suma, contul oficial verificat și termenul de plată (15 zile de la înmânare/comunicare pentru ½ din minimul legal, OG 2/2001 art. 28; dovada se poate transmite și prin portalul IGPF).',
         'Copia procesului-verbal de confiscare (dacă s-au ridicat/confiscat bunuri).'
       ]
     },
     rutiera: {
       id: 'rutiera',
       formVerifiedCurrent: false,
-      formStatus: 'Ordinul MAI nr. 125/2018 indică anexele oficiale 1 și 2; previzualizarea aplicației nu reproduce încă facsimilul anexei.',
-      name: '🚔 Poliția Rutieră — referință Ordin MAI 125/2018 (facsimil neintegrat)',
-      distinctNote: 'Referința legală pentru formular este Ordinul MAI nr. 125/2018: Anexa 1 pentru constatare directă sau cu mijloace tehnice și Anexa 2 pentru constatare exclusiv prin mijloace tehnice. Previzualizarea aplicației nu este încă un facsimil oficial.',
+      formStatus: 'Ordinul MAI nr. 125/2018 separă expres Anexa nr. 1 (constatare directă sau cu mijloace tehnice) de Anexa nr. 2 (constatare exclusiv cu mijloace tehnice). Nu există încă un facsimil oficial primar verificat grafic 1:1; tipărirea oficială rămâne blocată.',
+      formSourceUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/207918',
+      formSourceLabel: 'Portalul Legislativ — Ordinul MAI nr. 125/2018 (Anexa nr. 1 și Anexa nr. 2)',
+      name: '🚔 Poliția Rutieră — Ordin MAI 125/2018 (Anexa 1 & Anexa 2 · ciornă)',
+      distinctNote: 'Separă explicit Anexa nr. 1 (constatare directă / cu mijloace tehnice) de Anexa nr. 2 (constatare exclusiv cu mijloace tehnice, fără rubrici de prezență/semnare pe loc, dar cu date înregistrare tehnică și confirmare conducător art. 39 OUG 195/2002). Include date RCA/asigurător, CIF nerezident și tabel sancțiuni.',
+      annexes: {
+        anexa1: {
+          id: 'anexa1',
+          label: 'Anexa nr. 1 — Constatare directă sau cu mijloace tehnice',
+          shortLabel: 'Anexa 1 (directă / mijloace tehnice)',
+          note: 'Se utilizează când agentul constată direct fapta (cu sau fără mijloc tehnic omologat) în prezența sau absența conducătorului auto.'
+        },
+        anexa2: {
+          id: 'anexa2',
+          label: 'Anexa nr. 2 — Constatare exclusiv cu mijloace tehnice',
+          shortLabel: 'Anexa 2 (exclusiv mijloace tehnice)',
+          note: 'Structură distinctă pentru fapte constatate exclusiv cu mijloace tehnice certificate/omologate: cuprinde referința înregistrării tehnice, datele de confirmare a identității conducătorului (art. 39 OUG 195/2002) și omite rubricile de prezență/semnare pe loc sau chitanță pe loc.'
+        }
+      },
       headerTop: 'ROMÂNIA\nMINISTERUL AFACERILOR INTERNE\nINSPECTORATUL GENERAL AL POLIȚIEI ROMÂNE · DIRECȚIA RUTIERĂ',
-      title: 'PROCES-VERBAL DE CONSTATARE A CONTRAVENȚIEI (RUTIERĂ)',
+      title: 'PROCES-VERBAL DE CONSTATARE A CONTRAVENȚIEI (ORDIN MAI 125/2018)',
       defaultSeries: 'PR',
       hasAutoBlock: true,
       hasRadarBlock: true,
@@ -81,27 +101,28 @@
       hasDovadaInlocuitoare: true,
       exemplars: null,
       handoverAgent: [
-        'Exemplarul nr. 1 (original) — rămâne la agent / serviciul rutier pentru implementare în evidență.',
-        'DOVADA de înmânare semnată (sau comunicare în max. 2 luni prin poștă/afișare).',
-        'Exemplarul nr. 3 — la cotor.',
-        'Documentele reținute (permis de conducere / certificat de înmatriculare / plăcuțe) — se predau la serviciul rutier cu dovada înlocuitoare eliberată.'
+        'Originalul PV semnat — rămâne la serviciul rutier pentru implementare în evidență.',
+        'Dovada de înmânare semnată (Anexa 1) sau confirmarea de comunicare în max. 2 luni (Anexa 1 / Anexa 2).',
+        'Documentele reținute (permis / certificat înmatriculare / plăcuțe, în situațiile Anexei 1) — se predau serviciului rutier cu evidența dovezii înlocuitoare.'
       ],
       handoverOffender: [
-        'Exemplarul nr. 2 (copia procesului-verbal) + ÎNȘTIINȚAREA DE PLATĂ (plata ½ din minim în 15 zile — ghișeul.ro / trezorerie).',
-        'DOVADA ÎNLOCUITOARE (cu drept de circulație 15 zile sau FĂRĂ drept de circulație, după caz), dacă s-a reținut permisul sau certificatul de înmatriculare.'
+        'Copia procesului-verbal + înștiințarea de plată (½ din minim în 15 zile de la înmânare/comunicare — ghișeul.ro / Trezorerie).',
+        'Dovada înlocuitoare (CU drept de circulație 15 zile sau FĂRĂ drept de circulație, după caz), exclusiv când s-au reținut documente pe loc (Anexa 1).'
       ]
     },
     silvic: {
       id: 'silvic',
       formVerifiedCurrent: false,
-      formStatus: 'Modelul legal este identificat în Legea nr. 171/2010, art. 42 alin. (1)-(2), Anexa nr. 1; forma consolidată afișată de Portalul Legislativ este valabilă din 12.01.2025. Art. 42 alin. (1) prevede 3 exemplare. Facsimilul tipizat folosit efectiv și identitatea vizuală nu au fost încă comparate; tipărirea rămâne blocată.',
-      formSourceUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/293248',
-      formSourceLabel: 'Portalul Legislativ — Legea nr. 171/2010, art. 42 și Anexa nr. 1',
-      name: '🌲 Silvic — model legal Anexa 1 (facsimil neintegrat)',
-      distinctNote: 'Anexa nr. 1 prevede rubrici pentru agenți, făptuitor PF/PJ, loc, fapte și împrejurări, pagubă, bunuri confiscate, custodie, despăgubiri, sancțiuni, obiecțiuni, semnături și martor. Înștiințarea de plată este formular separat (Anexa nr. 2), iar reținerea/confiscarea/darea în custodie are formular separat (Anexa nr. 3).',
+      formStatus: 'Structura textuală este verificată în Legea nr. 171/2010 (formă consolidată valabilă din 12.01.2025, ID 293248): Anexa nr. 1 (PV principal — 3 exemplare, art. 42 alin. 1), Anexa nr. 2 (Înștiințare de plată distinctă) și Anexa nr. 3 (PV reținere/custodie/confiscare — 4 exemplare). Facsimilele grafice oficiale nu sunt încă verificate 1:1; tipărirea oficială rămâne blocată.',
+      formSourceUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248',
+      formSourceLabel: 'Portalul Legislativ — Legea nr. 171/2010 (formă consolidată, Anexele 1–5)',
+      name: '🌲 Silvic — Legea 171/2010 Anexele 1, 2 & 3 (facsimil grafic neintegrat)',
+      distinctNote: 'Anexa nr. 1 este PV-ul principal (3 exemplare, FĂRĂ tabel de inventar inline). Înștiințarea de plată este formular distinct (Anexa nr. 2, cu conturi separate pentru amendă și despăgubiri), iar reținerea/custodia/confiscarea bunurilor (6.1 vs 6.2, termen probare max. 3 zile) se întocmește separat în Anexa nr. 3 (4 exemplare).',
       relatedForms: [
-        { annex: 2, title: 'Înștiințare de plată', copies: null, relation: 'Se înmânează/comunică împreună cu PV când se aplică amendă sau se stabilesc despăgubiri.' },
-        { annex: 3, title: 'PV de reținere/confiscare/dare în custodie', copies: 4, relation: 'Formular distinct; Anexa nr. 3 prevede 4 exemplare.' }
+        { annex: 2, title: 'Anexa nr. 2 — Înștiințare de plată', copies: null, relation: 'Formular distinct: identificare debitor PF/PJ, amendă + cont amendă, despăgubiri + cont distinct despăgubiri (fără precompletare generică), martor și semnături.' },
+        { annex: 3, title: 'Anexa nr. 3 — PV de reținere / dare în custodie / confiscare', copies: 4, relation: 'Formular distinct în 4 exemplare: persoana de la care se rețin bunurile, proprietarul, custodele, locul depozitării, bunuri 6.1 / 6.2 și termen de probare de cel mult 3 zile calendaristice.' },
+        { annex: 4, title: 'Anexa nr. 4 — Document de control', copies: null, relation: 'Act de constatare/control silvic prevăzut de lege.' },
+        { annex: 5, title: 'Anexa nr. 5 — Calculul punctelor de penalizare', copies: null, relation: 'Fișă separată pentru punctele de penalizare ale operatorilor economici.' }
       ],
       headerTop: 'ANTET — denumirea și adresa instituției din care face parte agentul constatator',
       title: 'PROCES-VERBAL DE CONSTATARE ȘI SANCȚIONARE A CONTRAVENȚIILOR SILVICE',
@@ -119,14 +140,15 @@
       hasDovadaInlocuitoare: false,
       exemplars: 3,
       handoverAgent: [
-        'Exemplarul nr. 1 rămâne la instituția agentului; dacă amenda nu este achitată în termenul legal, instituția îl transmite organului fiscal central competent (Legea 171/2010 art. 42 alin. 1).',
-        'Exemplarul nr. 3 rămâne la instituția din care face parte agentul constatator (Legea 171/2010 art. 42 alin. 1).',
-        'Înștiințarea de plată este formular distinct, Anexa nr. 2, și se comunică împreună cu PV în cazurile prevăzute de art. 27 alin. 3.'
+        'Anexa nr. 1 — Exemplarul nr. 1 rămâne la instituția agentului; în caz de neplată se transmite organului fiscal competent (Legea 171/2010 art. 42 alin. 1).',
+        'Anexa nr. 1 — Exemplarul nr. 3 rămâne la instituția din care face parte agentul constatator (art. 42 alin. 1).',
+        'Anexa nr. 2 (Înștiințare de plată) este document separat, comunicat împreună cu PV când se aplică amendă sau se stabilesc despăgubiri.',
+        'Anexa nr. 3 (Reținere / custodie / confiscare — 4 exemplare) se întocmește separat ori de câte ori se rețin, dau în custodie ori confiscă bunuri (categorii 6.1 și 6.2).'
       ],
       handoverOffender: [
-        'Exemplarul nr. 2 al PV silvic se înmânează contravenientului (Legea 171/2010 art. 42 alin. 1).',
-        'Înștiințarea de plată — formular distinct, Anexa nr. 2, dacă se aplică amendă sau se stabilesc despăgubiri (art. 27 alin. 3).',
-        'Dacă se rețin/confiscă bunuri sau se dau în custodie, se întocmește separat formularul din Anexa nr. 3.'
+        'Anexa nr. 1 — Exemplarul nr. 2 al PV silvic (Legea 171/2010 art. 42 alin. 1).',
+        'Anexa nr. 2 — Înștiințarea de plată separată (cu sumele și conturile distincte pentru amendă și, după caz, despăgubiri).',
+        'Anexa nr. 3 — Exemplarul destinat persoanei de la care s-au reținut bunurile / proprietarului (dacă se dispune reținere/custodie/confiscare; termen de probare max. 3 zile calendaristice).'
       ]
     },
     op: {
@@ -151,21 +173,25 @@
       hasDovadaInlocuitoare: false,
       exemplars: null,
       handoverAgent: [
-        'Exemplarul nr. 1 semnat — rămâne la unitatea de poliție.',
-        'Talonul DOVADĂ semnat de primire (sau confirmare comunicare poștală / afișare).',
-        'Exemplarul nr. 3 — la cotor.'
+        'Exemplarul original semnat — rămâne la unitatea de poliție.',
+        'Dovada de înmânare semnată (sau confirmare comunicare poștală / afișare în max. 2 luni).',
+        'Exemplarul de arhivă / evidență la unitate.'
       ],
       handoverOffender: [
-        'Exemplarul nr. 2 al procesului-verbal.',
-        'ÎNȘTIINȚAREA DE PLATĂ (termen 15 zile pentru plata a ½ din minimul legal, OG 2/2001 art. 28).'
+        'Copia procesului-verbal destinată contravenientului.',
+        'Înștiințarea de plată (termen general 15 zile pentru ½ din minimul legal, OG 2/2001 art. 28).'
       ]
     },
     igjr: {
       id: 'igjr',
       formVerifiedCurrent: false,
-      formStatus: 'Nu a fost identificat și verificat facsimilul formularului oficial curent pentru tipul de faptă și competența agentului.',
-      name: '⚔️ Jandarmerie — machetă orientativă (neoficială)',
-      distinctNote: 'Include rubrici Jandarmerie: detașament/misiune, manifestare/competiție sportivă și sancțiune complementară interdicție acces stadioane (Legea 4/2008).',
+      formStatus: 'Facsimilul formularului oficial curent nu este verificat 1:1; tipărirea oficială rămâne blocată. Pentru contravențiile din Legea nr. 4/2008 (formă consolidată ID 311788) se aplică termenul special de 48 de ore pentru plata a jumătate din minimul amenzii.',
+      formSourceUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/311788',
+      formSourceLabel: 'Portalul Legislativ — Legea nr. 4/2008 (formă consolidată)',
+      specialPaymentDeadlineHours: 48,
+      specialPaymentLaw: 'Legea 4/2008',
+      name: '⚔️ Jandarmerie (IGJR) — Legea 4/2008 (termen special 48h · ciornă)',
+      distinctNote: 'Include rubrici Jandarmerie: detașament/misiune, manifestare/competiție sportivă și sancțiune complementară interdicție acces stadioane (Legea 4/2008). ATENȚIE: pentru contravențiile din Legea nr. 4/2008 termenul special de plată a ½ din minim este 48 de ore (nu 15 zile)!',
       headerTop: 'ROMÂNIA\nMINISTERUL AFACERILOR INTERNE\nINSPECTORATUL GENERAL AL JANDARMERIEI ROMÂNE',
       title: 'PROCES-VERBAL DE CONSTATARE ȘI SANCȚIONARE A CONTRAVENȚIEI',
       defaultSeries: 'JR',
@@ -182,20 +208,25 @@
       hasDovadaInlocuitoare: false,
       exemplars: null,
       handoverAgent: [
-        'Exemplarul nr. 1 semnat — rămâne la unitatea de jandarmi.',
-        'Talonul DOVADĂ semnat de contravenient (sau comunicare în max. 2 luni).',
-        'Exemplarul nr. 3 — la cotor.'
+        'Exemplarul original semnat — rămâne la unitatea de jandarmi.',
+        'Dovada de înmânare semnată de contravenient (sau comunicare în max. 2 luni).',
+        'Evidența interdicției de acces la competiții sportive (când se aplică Legea 4/2008).'
       ],
       handoverOffender: [
-        'Exemplarul nr. 2 + ÎNȘTIINȚAREA DE PLATĂ (½ din minim în 15 zile).'
+        'Copia PV + Înștiințarea de plată: ⚠️ termen special 48 de ore pentru ½ din minim la contravențiile din Legea nr. 4/2008 (respectiv 15 zile pentru alte acte normative supuse regulii generale OG 2/2001).'
       ]
     },
     igsu: {
       id: 'igsu',
       formVerifiedCurrent: false,
-      formStatus: 'Există formulare utilizate în practică, dar nu a fost verificată versiunea oficială curentă și anexa aplicabilă.',
-      name: '🚒 ISU — machetă orientativă (neoficială)',
-      distinctNote: 'Include rubrici Control P.S.I.: obiectiv controlat, destinație/categorie construcție, deficiențe P.S.I. constatate, termen de remediere și măsura opririi funcționării.',
+      formStatus: 'Paginile oficiale IGSU publică formulare tipizate și informații privind Legea prevenirii, dar nu a fost identificat un facsimil public actual al PV-ului contravențional; tipărirea oficială rămâne blocată.',
+      formSourceUrl: 'https://isucv.igsu.ro/formularetipizate',
+      formSourceLabel: 'IGSU — Formulare tipizate oficiale',
+      extraSourceUrls: [
+        { url: 'https://isudj.igsu.ro/avizare-autorizare/legea-prevenirii-32', label: 'IGSU — Legea prevenirii (plan de remediere)' }
+      ],
+      name: '🚒 ISU / IGSU — control P.S.I. (facsimil public neidentificat)',
+      distinctNote: 'Include rubrici Control P.S.I.: obiectiv controlat, destinație/categorie construcție, deficiențe P.S.I. constatate, termen de remediere (inclusiv Legea prevenirii, unde este aplicabilă) și măsura opririi funcționării.',
       headerTop: 'ROMÂNIA\nMINISTERUL AFACERILOR INTERNE\nINSPECTORATUL GENERAL PENTRU SITUAȚII DE URGENȚĂ · INSPECȚIA DE PREVENIRE',
       title: 'PROCES-VERBAL DE CONSTATARE ȘI SANCȚIONARE A CONTRAVENȚIILOR (P.S.I.)',
       defaultSeries: 'SU',
@@ -212,12 +243,12 @@
       hasDovadaInlocuitoare: false,
       exemplars: null,
       handoverAgent: [
-        'Exemplarul nr. 1 semnat — rămâne la Inspecția de Prevenire / ISU.',
-        'DOVADA de primire semnată de reprezentantul legal / contravenient.',
-        'Exemplarul nr. 3 — la cotor.'
+        'Originalul semnat — rămâne la Inspecția de Prevenire / ISU.',
+        'Dovada de primire semnată de reprezentantul legal / contravenient.',
+        'Nota de control / planul de remediere (dacă sunt aplicabile).'
       ],
       handoverOffender: [
-        'Exemplarul nr. 2 + ÎNȘTIINȚAREA DE PLATĂ (½ din minim în 15 zile, dacă actul normativ nu prevede altfel).'
+        'Copia PV + Înștiințarea de plată (½ din minim în 15 zile, dacă actul normativ nu prevede altfel) și, după caz, planul de remediere.'
       ]
     },
     general: {
@@ -618,19 +649,19 @@
     },
     {
       id: 'igjr-stadion-pirotehnice', branch: ['igjr', 'op'], defaultModel: 'igjr',
-      law: 'Legea 4/2008', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/88719',
+      law: 'Legea 4/2008', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/311788',
       prevArt: 'art. 20 lit. i) / art. 22', sancArt: 'art. 22 lit. c)',
       title: 'Introducerea sau folosirea de materiale pirotehnice / comportament violent pe stadion',
-      classification: 'Contravenție + INTERZICERE ACCES STADION (⚠️ verificare și Legea 126/1995!)',
+      classification: 'Contravenție + INTERZICERE ACCES STADION · ⚠️ Plată ½ din minim în 48 de ore (nu 15 zile!)',
       competenceConst: 'Jandarmeria Română, Poliția Română',
       competenceApply: 'Agentul constatator',
-      minLei: 500, maxLei: 1500, halfIn15Days: true,
+      minLei: 500, maxLei: 1500, halfIn15Days: true, paymentDeadlineHours: 48,
       minorRule: '14–18 ani: limitele amenzii la jumătate.',
-      complementary: 'Interzicerea accesului la competițiile sportive pe o perioadă de 6 luni – 1 an (sau 1–3 ani pentru art. 22 lit. d). Dacă sunt materiale pirotehnice interzise (cat. F2/F3/F4/P1/T1 fără drept) → verificare INFRACȚIUNE Legea 126/1995 art. 37!',
+      complementary: 'Interzicerea accesului la competițiile sportive pe o perioadă de 6 luni – 1 an (sau 1–3 ani pentru art. 22 lit. d). Termen special de plată a ½ din minim: 48 de ore conform Legii nr. 4/2008. Dacă sunt materiale pirotehnice interzise (cat. F2/F3/F4/P1/T1 fără drept) → verificare INFRACȚIUNE Legea 126/1995 art. 37!',
       retainsDoc: 'Confiscare materiale interzise pe bază de PV.',
       pvDescTemplate: 'Cu ocazia desfășurării competiției sportive ___ pe stadionul ___, a aruncat obiecte / a proferat injurii / a pătruns pe suprafața de joc contrar prevederilor Legii 4/2008.',
-      source: 'Legea nr. 4/2008 privind prevenirea și combaterea violenței la competiții sportive',
-      keywords: 'stadion jandarmerie meci pirotehnice torte violenta 4/2008'
+      source: 'Legea nr. 4/2008 (formă consolidată, legislatie.just.ro ID 311788) — termen special plată 48 de ore',
+      keywords: 'stadion jandarmerie meci pirotehnice torte violenta 4/2008 48 ore'
     },
 
     // === ISU / POMPIERI (Legea 307/2006 & HG 537/2007) ===

@@ -286,4 +286,36 @@ assert.ok(Data.VERIFIERS.length >= 25, 'At least 25 official verification portal
 assert.ok(Data.VERIFIERS.some(v => v.url.includes('inspectorulpadurii.ro')), 'SUMAL 2.0 / Inspectorul Pădurii must be in VERIFIERS');
 assert.ok(Data.VERIFIERS.some(v => /sumal/i.test(v.name)), 'SUMAL portal must be in VERIFIERS');
 
-console.log('✓ operative-regression.test.js: suite trecute (CNP, MRZ, OCR, VIN, 7 Modele PV + Silvic, ' + Guides.CHAPTERS.length + ' Ghiduri, ' + Guides.FIELD_PROCEDURES.length + ' Proceduri cap-coadă / ' + Guides.FIELD_PROCEDURES.reduce(function (n, p) { return n + p.stages.length; }, 0) + ' etape, ' + Guides.CHECKLISTS.length + ' Checklist-uri, ' + Guides.QUIZ.length + ' Quiz, ' + Data.VERIFIERS.length + ' Verificări + SUMAL 2.0).');
+// 13. Verificări predare tehnică: Legea 171/2010 (293248), Legea 4/2008 (311788 · 48h), Rutieră Ord. MAI 125/2018 Anexa 1/2, IGPF & IGSU, Silvic Anexe 1–3, proc-transport-lemnos
+assert.strictEqual(Data.PV_MODELS.silvic.formSourceUrl, 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248', 'Silvic model must reference consolidated Legea 171/2010 (DetaliiDocumentAfis/293248)');
+assert.ok(!JSON.stringify(Data).includes('268316') && !JSON.stringify(Laws).includes('268316') && !JSON.stringify(Guides).includes('268316'), 'Old Legea 171/2010 ID 268316 must not be used anywhere');
+assert.ok(Data.PV_MODELS.silvic.relatedForms && Data.PV_MODELS.silvic.relatedForms.length >= 4, 'Silvic model must declare separate Anexele 2–5');
+assert.strictEqual(Data.PV_MODELS.igjr.specialPaymentDeadlineHours, 48, 'IGJR model must carry 48h payment deadline for Legea 4/2008');
+assert.strictEqual(Data.PV_MODELS.igjr.formSourceUrl, 'https://legislatie.just.ro/Public/DetaliiDocument/311788', 'IGJR model must reference consolidated Legea 4/2008 (311788)');
+assert.ok(Laws.ACTS.some(function (a) { return a.id === 'l4' && a.url === 'https://legislatie.just.ro/Public/DetaliiDocument/311788'; }), 'Legea 4/2008 in ACTS must point to 311788');
+assert.ok(Data.OFFENSES.some(function (o) { return o.id === 'igjr-stadion-pirotehnice' && o.lawUrl === 'https://legislatie.just.ro/Public/DetaliiDocument/311788' && o.paymentDeadlineHours === 48; }), 'IGJR Legea 4/2008 offense must have 48h deadline and 311788 URL');
+assert.ok(Data.PV_MODELS.rutiera.annexes && Data.PV_MODELS.rutiera.annexes.anexa1 && Data.PV_MODELS.rutiera.annexes.anexa2, 'Rutiera model must separate Anexa 1 and Anexa 2 (Ordin MAI 125/2018)');
+assert.ok(Data.PV_MODELS.igpf.formSourceUrl && Data.PV_MODELS.igpf.formSourceUrl.includes('politiadefrontiera.ro/ro/main/pg-formulare-249.html'), 'IGPF model must cite official Border Police forms page');
+assert.ok((Data.PV_MODELS.igpf.extraSourceUrls || []).some(function (u) { return u.url.includes('pg-formular-pentru-transmiterea-dovezii-de-achitare'); }), 'IGPF model must cite official payment-proof submission page');
+assert.ok(Data.PV_MODELS.igsu.formSourceUrl && Data.PV_MODELS.igsu.formSourceUrl.includes('isucv.igsu.ro/formularetipizate'), 'IGSU model must cite official IGSU forms page');
+assert.ok((Data.PV_MODELS.igsu.extraSourceUrls || []).some(function (u) { return u.url.includes('isudj.igsu.ro/avizare-autorizare/legea-prevenirii-32'); }), 'IGSU model must cite official Legea prevenirii page');
+
+const procLemnos = Guides.FIELD_PROCEDURES.find(function (p) { return p.id === 'proc-transport-lemnos'; });
+assert.ok(procLemnos && procLemnos.stages.length === 7, 'proc-transport-lemnos must exist with 7 end-to-end stages');
+assert.ok(procLemnos.relatedGuideIds.includes('ch-silvic-sumal') && procLemnos.relatedChecklistIds.includes('chk-silvic-sumal') && procLemnos.relatedPvModel === 'silvic', 'proc-transport-lemnos must link to Silvic guide, checklist and PV model');
+const procSuspect = Guides.FIELD_PROCEDURES.find(function (p) { return p.id === 'proc-suspicious-object'; });
+assert.ok(procSuspect && procSuspect.reviewStatus === 'draft', 'proc-suspicious-object must remain in draft status');
+assert.ok(Guides.FIELD_PROCEDURES.length >= 7, 'At least 7 end-to-end field procedures');
+
+// Verificare surse operative-pv.js pentru separare Rutieră Anexa 2, Silvic Anexe 1/2/3, 48h, breadcrumb procedures, autosalvare
+assert.ok(pvUiSource.includes('buildSilvicNoticeHtml'), 'Silvic Anexa 2 must have dedicated buildSilvicNoticeHtml renderer');
+assert.ok(pvUiSource.includes('buildSilvicRetentionHtml'), 'Silvic Anexa 3 must have dedicated buildSilvicRetentionHtml renderer');
+assert.ok(pvUiSource.includes('validateSilvicRetention'), 'Silvic Anexa 3 must validate custodian, 6.1/6.2 category, and <=3 calendar days proof deadline');
+assert.ok(pvUiSource.includes('data-rut-annex="anexa2"'), 'Rutiera Wizard must expose Anexa 2 (exclusiv mijloace tehnice)');
+assert.ok(pvUiSource.includes('48 de ore'), 'IGJR / Legea 4/2008 48-hour payment deadline must be reflected in PV module');
+assert.ok(pvUiSource.includes("procedures: 'Proceduri cap-coadă'"), 'Breadcrumb must label procedures mode accurately');
+assert.ok(pvUiSource.includes('data-procedure-pv'), 'End-to-end procedures must link to PV Wizard when applicable');
+assert.ok(pvUiSource.includes('silvicDamageAccount'), 'Silvic Anexa 2 must keep damages account distinct and non-generic');
+assert.ok(pvUiSource.includes("category: ''"), 'Silvic Anexa 3 item category (6.1/6.2) must never auto-select');
+
+console.log('✓ operative-regression.test.js: suite trecute (CNP, MRZ, OCR, VIN, 7 Modele PV + Silvic Anexe 1-3 + Rutieră Anexe 1-2 + IGJR 48h, ' + Guides.CHAPTERS.length + ' Ghiduri, ' + Guides.FIELD_PROCEDURES.length + ' Proceduri cap-coadă / ' + Guides.FIELD_PROCEDURES.reduce(function (n, p) { return n + p.stages.length; }, 0) + ' etape, ' + Guides.CHECKLISTS.length + ' Checklist-uri, ' + Guides.QUIZ.length + ' Quiz, ' + Data.VERIFIERS.length + ' Verificări + SUMAL 2.0).');

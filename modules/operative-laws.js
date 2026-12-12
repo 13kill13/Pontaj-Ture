@@ -37,7 +37,7 @@
     { id: 'l205', cat: 'altele', icon: '🐾', code: 'Legea 205/2004', title: 'Protecția animalelor', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/157840', summary: 'Obligațiile deținătorilor, protecția animalelor, intervenția în situații de pericol și sancțiuni; se corelează cu OUG 55/2002 pentru câinii periculoși sau agresivi.' },
     { id: 'l295', cat: 'altele', icon: '🎯', code: 'Legea 295/2004', title: 'Regimul armelor și al munițiilor', url: 'https://legislatie.just.ro/Public/DetaliiDocument/53517', summary: 'Deținerea, portul, păstrarea, viza permisului de armă letală/neletală și distincția față de infracțiunea de nerespectare a regimului armelor (art. 342 CP).' },
     { id: 'l217', cat: 'op', icon: '🏠', code: 'Legea 217/2003 (r)', title: 'Prevenirea și combaterea violenței domestice (Ordin protecție provizoriu)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/44014', summary: 'Formularul de evaluare a riscului, emiterea Ordinului de Protecție Provizoriu (5 zile) de către polițist și sancționarea încălcării acestuia (infracțiune art. 47).' },
-    { id: 'l4', cat: 'op', icon: '🏟️', code: 'Legea 4/2008', title: 'Prevenirea violenței cu ocazia competițiilor sportive', url: 'https://legislatie.just.ro/Public/DetaliiDocument/88766', summary: 'Interdicții pe stadioane, acces cu pirotehnice/alcool, pătrundere pe suprafața de joc, sancțiune complementară interdicție acces.' },
+    { id: 'l4', cat: 'op', icon: '🏟️', code: 'Legea 4/2008', title: 'Prevenirea violenței cu ocazia competițiilor sportive', url: 'https://legislatie.just.ro/Public/DetaliiDocument/311788', summary: 'Interdicții pe stadioane, acces cu pirotehnice/alcool, pătrundere pe suprafața de joc, sancțiune complementară interdicție acces și termen special de plată a ½ din minim în 48 de ore.' },
     { id: 'l307', cat: 'isu', icon: '🔥', code: 'Legea 307/2006 & HG 537/2007', title: 'Apărarea împotriva incendiilor (PSI / ISU)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/73657', summary: 'Ardere vegetație/miriști, blocare căi de evacuare, lipsă autorizație PSI, fumat în zone cu risc.' },
     { id: 'oug92', cat: 'silvic', icon: '♻️', code: 'OUG 92/2021', title: 'Regimul deșeurilor (abandonare, incendiere, îngropare)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/245846', summary: 'Abandonarea, aruncarea sau eliminarea deșeurilor în afara spațiilor autorizate, precum și infracțiunea de incendiere/îngropare deșeuri (art. 66).' },
     { id: 'l50', cat: 'silvic', icon: '🏗️', code: 'Legea 50/1991', title: 'Autorizarea executării lucrărilor de construcții', url: 'https://legislatie.just.ro/Public/DetaliiDocument/1573', summary: 'Executarea ori desființarea lucrărilor de construcții fără autorizație sau cu nerespectarea acesteia.' },
@@ -613,21 +613,21 @@
     // === LEGEA 4/2008 — STADIOANE & COMPETIȚII SPORTIVE ===
     {
       id: 'l4-stadion-alcool-pirotehnice', cat: 'op', actId: 'l4', branch: ['igjr', 'op'], defaultModel: 'igjr',
-      law: 'Legea 4/2008', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/88766',
+      law: 'Legea 4/2008', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/311788',
       prevArt: 'art. 20 lit. c), g), h)', sancArt: 'art. 22 lit. b)–c)',
       title: 'Acces pe stadion în stare de ebrietate, introducere băuturi alcoolice sau obiecte interzise / pătrundere pe teren',
-      classification: 'Contravenție la competiții și jocuri sportive (cu interdicție acces stadioane)',
-      legalSummary: 'Încercarea sau pătrunderea în arena sportivă sub influența alcoolului, introducerea de băuturi alcoolice ori obiecte interzise, aruncarea cu obiecte spre teren/spectatori sau pătrunderea pe suprafața de joc.',
-      fieldGuide: 'Consemnează în modelul „⚔️ PV Jandarmerie” competiția, arena, sectorul/tribuna și sancțiunea complementară de interzicere a accesului la competiții sportive (6 luni–1 an sau 1–3 ani, după gravitate). Dacă folosește/deține materiale pirotehnice interzise (torțe, fumigene, petarde F2–F4/P1) → verifică infracțiunea art. 37 L. 126/1995!',
+      classification: 'Contravenție la competiții și jocuri sportive (interdicție acces + plată ½ din minim în 48 de ore)',
+      legalSummary: 'Încercarea sau pătrunderea în arena sportivă sub influența alcoolului, introducerea de băuturi alcoolice ori obiecte interzise, aruncarea cu obiecte spre teren/spectatori sau pătrunderea pe suprafața de joc. Termenul special pentru plata a jumătate din minimul amenzii este de 48 de ore conform formei consolidate a Legii nr. 4/2008.',
+      fieldGuide: 'Consemnează în modelul „⚔️ PV Jandarmerie” competiția, arena, sectorul/tribuna, termenul special de 48 de ore pentru plata a ½ din minim și sancțiunea complementară de interzicere a accesului la competiții sportive (6 luni–1 an sau 1–3 ani, după gravitate). Dacă folosește/deține materiale pirotehnice interzise (torțe, fumigene, petarde F2–F4/P1) → verifică infracțiunea art. 37 L. 126/1995!',
       competenceConst: 'Jandarmeria Română, Poliția Română',
       competenceApply: 'Agentul constatator',
-      minLei: 500, maxLei: 1500, halfIn15Days: true,
+      minLei: 500, maxLei: 1500, halfIn15Days: true, paymentDeadlineHours: 48,
       minorRule: '14–18 ani: limite reduse la ½.',
-      complementary: 'Interzicerea accesului la competițiile sportive de genul celei la care a săvârșit fapta (6 luni–1 an / 1–3 ani).',
+      complementary: 'Interzicerea accesului la competițiile sportive de genul celei la care a săvârșit fapta (6 luni–1 an / 1–3 ani). Plată ½ din minim în 48 de ore (derogare Legea 4/2008).',
       retainsDoc: 'Evacuare din arena sportivă; confiscare obiecte interzise.',
       pvDescTemplate: 'Cu ocazia desfășurării competiției sportive ___ pe stadionul ___, a pătruns/încercat să pătrundă în arena sportivă având asupra sa ___ / în stare vădită de ebrietate / a pătruns pe suprafața de joc.',
-      source: 'legislatie.just.ro — Legea 4/2008 art. 20–22',
-      keywords: 'stadion meci competitie sportiva jandarmerie suporteri galerie alcool torte fumigene interdictie acces teren 4/2008'
+      source: 'legislatie.just.ro — Legea 4/2008 (formă consolidată ID 311788) art. 20–22',
+      keywords: 'stadion meci competitie sportiva jandarmerie suporteri galerie alcool torte fumigene interdictie acces teren 4/2008 48 ore'
     },
 
     // === OUG 92/2021 — DEȘEURI & LEGEA 50/1991 — CONSTRUCȚII ===

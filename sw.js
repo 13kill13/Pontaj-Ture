@@ -9,7 +9,7 @@ const ASSETS = [
   './holidays-data.js', './holidays-data.json',
   './mechanics-data.js', './mechanics-data.json',
   './guides-data.js', './guides-data.json', './guides.js',
-  './modules/day-details.js', './modules/dialogs.js',
+  './modules/day-details.js', './modules/dialogs.js', './modules/local-storage.js',
   './modules/calc-engine.js', './modules/calc-ui.js',
   './modules/salary.js', './modules/sectors.js', './modules/professions.js',
   './modules/ux.js', './modules/ux2.js',

@@ -220,3 +220,9 @@ Aplicația nu va genera sau inventa instrucțiuni tactice detaliate privind pozi
 
 ### Separarea de ghidul PV
 Ghidul PV rămâne un modul/document subordonat: explică întocmirea și circuitul procesului-verbal. Procedura operațională cap-coadă explică gestionarea întregii spețe. Ele se conectează, dar nu se confundă.
+
+### Separarea anexelor și regulilor speciale implementate în Wizard
+- **Rutieră (Ordinul MAI nr. 125/2018)**: Anexa nr. 1 (constatare directă / mijloace tehnice) este separată de Anexa nr. 2 (exclusiv mijloace tehnice — include referință înregistrare, poziție kilometrică, confirmare identitate art. 39 OUG 195/2002, RCA, NIF nerezident, zile suspendare și omite rubricile neaplicabile de prezență/martor/plată pe loc).
+- **Silvic (Legea nr. 171/2010, `DetaliiDocumentAfis/293248`)**: Anexa 1 (PV principal în 3 exemplare, fără tabel de inventar inline), Anexa 2 (`buildSilvicNoticeHtml` — înștiințare de plată separată cu cont distinct și confirmat separat pentru despăgubiri) și Anexa 3 (`buildSilvicRetentionHtml` — PV separat în 4 exemplare pentru reținere/custodie/confiscare, cu selecție explicită 6.1 vs 6.2 și validare termen probare `>= data reținerii` și `<= +3 zile calendaristice`).
+- **Jandarmerie (Legea nr. 4/2008, `DetaliiDocument/311788`)**: termen special de plată 48 de ore pentru jumătate din minim, distinct de regula generală de 15 zile.
+- **Statut verificare facsimil**: toate modelele păstrează `formVerifiedCurrent: false`, cu tipărirea oficială blocată; Pasul 5 permite salvarea locală în „PV în lucru”, copierea textului, markere roșii și previzualizarea ciornei structurate (inclusiv filele Anexa 1 / Anexa 2 / Anexa 3 pentru Silvic).

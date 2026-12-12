@@ -301,22 +301,24 @@
       ]
     },
     {
-      id: 'ch-jandarmerie-stadioane', reviewStatus: 'in-review', lastVerifiedAt: null, sourceUrls: [], cat: 'arme', icon: '⚔️', branch: ['all', 'igjr', 'op'],
+      id: 'ch-jandarmerie-stadioane', reviewStatus: 'partial', lastVerifiedAt: '2026-12-11', sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocument/311788'], cat: 'arme', icon: '⚔️', branch: ['all', 'igjr', 'op'],
       title: '10. Jandarmeria Română — Adunări Publice, Stadioane (L. 4/2008) & Somații Legale',
-      legalRef: 'Legea 550/2004 · Legea 60/1991 (adunări publice) · Legea 4/2008 (competiții sportive)',
-      summary: 'Procedura somațiilor legale 1-2-3 înaintea intervenției în forță, sancțiunile pe stadioane cu interdicție de acces și protejarea ordinii la manifestări publice.',
+      legalRef: 'Legea 550/2004 · Legea 60/1991 (adunări publice) · Legea 4/2008 (formă consolidată — termen 48h)',
+      summary: 'Procedura somațiilor legale 1-2-3 înaintea intervenției în forță, sancțiunile pe stadioane cu interdicție de acces, termenul special de plată de 48 de ore din Legea 4/2008 și protejarea ordinii la manifestări publice.',
       rules: [
         'Somațiile legale obligatorii (L. 60/1991 art. 20–22): înainte de folosirea forței pentru dispersarea unei adunări ilegale/violente se dau 3 somații clare prin portavoce/amplificator (Prima somație: „Atențiune, vă rugăm să părăsiți...”; A doua: „Vă somăm să părăsiți..., se va folosi forța!”; Ultima somație + semnal luminos/acustic).',
         'Competiții sportive (Legea 4/2008): interzise accesul în stare vădită de ebrietate, introducerea băuturilor alcoolice, obiectelor contondente, bannerelor rasiste/xenofobe, aruncarea cu obiecte și pătrunderea pe suprafața de joc.',
+        'Termen special de plată (Legea 4/2008): pentru contravențiile prevăzute de Legea nr. 4/2008, termenul de plată a jumătate din minimul amenzii este de 48 de ore (nu termenul general de 15 zile din OG 2/2001). Consemnează exact termenul în PV și înștiințarea de plată!',
         'Sancțiune complementară specifică IGJR: pe lângă amendă (art. 22 L. 4/2008), se dispune obligatoriu INTERZICEREA ACCESULUI la competițiile sportive (6 luni–1 an sau 1–3 ani) — menționeaz-o expres în PV-ul de Jandarmerie!',
         'Torțe, fumigene și petarde pe stadion: NU sunt simple contravenții — folosirea/deținerea fără drept a articolelor pirotehnice F2–F4 / P1 / T1 constituie INFRACȚIUNE (art. 37 L. 126/1995)!',
         'Documentare video: orice identificare din tribune și orice sancțiune cu interdicție se corelează cu imaginile camerelor stadionului / camerei operative.'
       ],
       script: 'Somație standard (Legea 60/1991): „Atențiune! Aici Jandarmeria Română! Adunarea este neautorizată / degenerează în violențe. Vă somăm să încetați acțiunile și să părăsiți imediat zona. În caz contrar vom folosi forța conform legii!”',
-      pitfalls: 'Omisiunea consemnării duratei exacte a interdicției de acces și a tipului de competiție (ex. fotbal) în PV-ul IGJR duce la imposibilitatea implementării în baza națională!',
+      pitfalls: 'Nu trece termenul general de 15 zile la contravențiile din Legea 4/2008 (termenul special este 48 de ore)! De asemenea, omisiunea duratei exacte a interdicției de acces și a tipului de competiție duce la imposibilitatea implementării.',
       actions: [
         { label: '⚔️ Deschide PV Jandarmerie (IGJR)', type: 'pv', model: 'igjr' },
-        { label: '⚖️ Articole Legea 4/2008', type: 'leg', actId: 'l4' }
+        { label: '⚖️ Articole Legea 4/2008', type: 'leg', actId: 'l4' },
+        { label: '📖 Legea 4/2008 consolidată (just.ro)', type: 'url', url: 'https://legislatie.just.ro/Public/DetaliiDocument/311788' }
       ]
     },
     {
@@ -533,6 +535,89 @@
       ],
       closingChecks: ['Obiectul/materialul nu a fost manipulat de personal neautorizat.', 'Dispeceratul și structura specializată au fost informate.', 'Persoanele expuse au fost identificate și sprijinite.', 'Predarea și instrucțiunile primite sunt consemnate.'],
       guardrails: 'Nu include identificare tehnică, neutralizare, distanțe de siguranță sau metode de intervenție specializată. Acestea aparțin exclusiv echipelor competente.'
+    },
+    {
+      id: 'proc-transport-lemnos',
+      relatedGuideIds: ['ch-silvic-sumal', 'ch-pv-og2-complet'],
+      relatedChecklistIds: ['chk-silvic-sumal'],
+      relatedPvModel: 'silvic',
+      icon: '🌲',
+      category: 'silvic',
+      branch: ['op', 'rutiera', 'igjr', 'igpf', 'general'],
+      title: 'Controlul transportului de materiale lemnoase — de la oprire și SUMAL 2.0 la custodie și anexe',
+      summary: 'Flux complet pentru verificarea unui transport de materiale lemnoase: competență, documente și SUMAL 2.0, cubaj, pragul contravențional vs penal (5,01 mc), stabilirea răspunderii/proprietarului, custodie și întocmirea separată a Anexelor 1, 2 și 3 (Legea 171/2010).',
+      legalRef: 'Legea nr. 171/2010 (formă consolidată 293248, art. 19, 27, 42, Anexele 1–3) · Legea nr. 331/2024 (art. 108, 151–152) · OUG nr. 63/2025 · HG nr. 497/2020',
+      reviewStatus: 'partial',
+      lastVerifiedAt: '2026-12-11',
+      sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocumentAfis/293248', 'https://legislatie.just.ro/Public/DetaliiDocument/312599'],
+      scope: 'Se aplică la verificarea transportului rutier de materiale lemnoase de către structurile cu atribuții de control. Separă strict regimul contravențional (0,1–5,00 mc fără document/proveniență) de cel penal (de la 5,01 mc, diferență ≥20% și ≥5,01 mc, ori transport repetat).',
+      roles: 'Agentul constatator coordonează verificarea legală și documentarea, solicită sprijinul personalului silvic competent pentru inventariere/cubaj tehnic și ține legătura cu dispeceratul/ocolul silvic pentru preluarea în custodie.',
+      stages: [
+        { title: '1. Verificarea competenței și oprirea în siguranță', objective: 'Confirmă temeiul legal al controlului și asigură oprirea vehiculului fără riscuri.', actions: ['Verifică competența materială și teritorială de control conform Legii nr. 171/2010 art. 24 și procedurii structurii.', 'Oprește ansamblul rutier într-un loc sigur, comunică calitatea și motivul controlului.', 'Identifică conducătorul auto, operatorul de transport și datele vehiculului (cap tractor + remorcă/semiremorcă).'], record: 'Ora, locul exact (drum, km/localitate), identitatea conducătorului și numerele de înmatriculare.', next: 'Solicitarea documentelor și verificarea în SUMAL 2.0.' },
+        { title: '2. Verificarea documentelor și a datelor SUMAL 2.0', objective: 'Confirmă existența, valabilitatea și corespondența avizului de însoțire.', actions: ['Solicită avizul de însoțire (cod SUMAL 2.0) și documentele de transport/identitate.', 'Verifică în SUMAL 2.0 / Inspectorul Pădurii: starea avizului, emitentul, vehiculul, originea, destinația, data/ora, speciile, sortimentele și volumul.', 'Consemnează fidel ce afișează sistemul; nu aplica norme neadoptate (SUMAL 3.0 rămâne proiect în consultare până la intrarea în vigoare).'], record: 'Codul avizului SUMAL 2.0, ora interogării și neconcordanțele exacte identificate.', next: 'Confruntarea faptică a încărcăturii și cubajul tehnic.' },
+        { title: '3. Constatări faptice, cubaj și toleranțe', objective: 'Stabilește volumul, speciile și sortimentele reale prin determinare verificabilă.', actions: ['Compară încărcătura cu datele din aviz (specie, sortiment, volum, dimensiuni).', 'Dacă există suspiciuni de surplus sau lipsă de proveniență, solicită personal silvic / specialist competent pentru inventariere și cubaj tehnic.', 'Separă clar lipsa totală a avizului, lipsa provenienței legale și diferența cantitativă peste toleranțele legale.'], record: 'Proces-verbal/fișă de inventariere/cubaj, metoda aplicată, speciile, volumul exact (m³) și persoanele participante.', next: 'Încadrarea juridică: contravenție vs infracțiune.' },
+        { title: '4. Încadrare juridică (contravenție vs infracțiune)', objective: 'Aplică pragurile legale actuale fără a confunda regimul contravențional cu cel penal.', actions: ['Pentru transport fără aviz ori fără proveniență legală: 0,1–5,00 mc se analizează în regim contravențional (art. 19 alin. 2 Legea nr. 171/2010); de la 5,01 mc intră pragul de infracțiune (art. 151 alin. 2 Legea nr. 331/2024).', 'Pentru diferențe între aviz și încărcătură: verifică cumulativ pragul de minimum 20% și minimum 5,01 mc (art. 151 alin. 3), precum și transportul repetat de cel puțin două ori în termenul legal (art. 151 alin. 4, OUG 63/2025).', 'Dacă sunt întrunite elementele infracțiunii, NU întocmești PV contravențional: treci imediat la procedura penală și sesizarea organelor competente!'], record: 'Temeiul exact reținut (contravențional sau penal), calculul pragului și justificarea încadrării.', next: 'Stabilirea răspunderii, bunurilor și proprietarului.' },
+        { title: '5. Persoana răspunzătoare, proprietarul și clasificarea bunurilor (6.1 vs 6.2)', objective: 'Identifică distinct contravenientul, persoana de la care se rețin bunurile și proprietarul.', actions: ['În regim contravențional, stabilește persoana răspunzătoare conform art. 19 alin. (10) (nu sancționa automat conducătorul auto fără verificarea calității).', 'Identifică obligatoriu proprietarul materialelor lemnoase (art. 19 alin. 10¹) și separă-l de persoana de la care sunt reținute bunurile.', 'Pentru reținere/confiscare, clasifică manual fiecare bun în Anexa nr. 3: pct. 6.1 (bunuri dobândite prin săvârșirea faptei) sau pct. 6.2 (bunuri folosite la săvârșirea faptei) — măsura asupra mijlocului de transport se verifică strict pe temeiul aplicabil.'], record: 'Datele contravenientului, persoanei de la care se rețin bunurile, proprietarului și lista bunurilor clasificate 6.1 / 6.2.', next: 'Predarea în custodie și stabilirea termenului de probare.' },
+        { title: '6. Predarea în custodie și termenul de probare (max. 3 zile)', objective: 'Asigură trasabilitatea bunurilor reținute/confiscate până la soluționare.', actions: ['Predă materialele lemnoase reținute/confiscate în natură în custodia ocolului silvic cel mai apropiat (art. 152 alin. 1 Legea nr. 331/2024) și consemnează locul exact al depozitării.', 'Dacă bunurile se rețin în vederea stabilirii provenienței, fixează data-limită de probare: aceasta nu poate fi anterioară datei reținerii și nu poate depăși 3 zile calendaristice.', 'Consemnează distinct condițiile de restituire sau de confiscare finală la expirarea termenului.'], record: 'Custodele (Ocolul Silvic), locul depozitării, data reținerii, data-limită de probare și confirmarea de primire în custodie.', next: 'Întocmirea separată a documentelor (Anexele 1, 2 și 3) și închiderea speței.' },
+        { title: '7. Documente rezultate (Anexele 1, 2 și 3) și închiderea speței', objective: 'Emite separat fiecare document legal fără a amesteca formularele sau conturile.', actions: ['Întocmește Anexa nr. 1 — PV principal (3 exemplare, art. 42 alin. 1), fără tabel de inventar inline; consemnează obiecțiunile, despăgubirile, martorul și semnăturile.', 'Întocmește separat Anexa nr. 2 — Înștiințarea de plată, cu conturi distincte pentru amendă și pentru despăgubiri (nu precompleta contul de despăgubiri cu un cont generic!).', 'Întocmește separat Anexa nr. 3 — PV de reținere/custodie/confiscare (4 exemplare), verifică predarea exemplarelor și transmite evidențele către structura competentă / ocolul silvic.'], record: 'Seria/nr. Anexa 1, Anexa 2, Anexa 3, confirmările de înmânare/comunicare și urmărirea termenului de probare.', next: 'Urmărirea expirării termenului de probare (restituire/confiscare finală) și arhivarea.' }
+      ],
+      closingChecks: ['Verificarea SUMAL 2.0 și cubajul tehnic sunt consemnate complet.', 'Pragul de 5,01 mc și criteriile penale (art. 151 L. 331/2024) au fost verificate înainte de încadrarea contravențională.', 'Proprietarul bunurilor (art. 19 alin. 10¹) și persoana de la care s-au reținut bunurile sunt consemnați distinct.', 'În Anexa nr. 2 contul pentru despăgubiri este confirmat separat de contul amenzii.', 'În Anexa nr. 3 fiecare bun este clasificat explicit (6.1 sau 6.2), custodele și locul depozitării sunt trecute, iar termenul de probare nu depășește 3 zile calendaristice.'],
+      guardrails: 'Nu presupune automat confiscarea mijlocului de transport la orice contravenție; verifică expres condițiile art. 19 L. 171/2010 și art. 151 alin. (5) L. 331/2024. Facsimilele grafice ale Anexelor 1–3 nu sunt încă verificate 1:1 pentru tipărire oficială.'
+    },
+    {
+      id: 'proc-control-rutier-alcool',
+      relatedGuideIds: ['ch-rutier-praguri', 'ch-pv-og2-complet'],
+      relatedChecklistIds: ['chk-rutier-oprire', 'chk-rutier-alcool'],
+      relatedPvModel: 'rutiera',
+      icon: '🚔',
+      category: 'rutier',
+      branch: ['rutiera', 'op'],
+      title: 'Control rutier cu testare alcool / substanțe psihoactive — de la oprire la PV sau sesizare penală',
+      summary: 'Gestionarea integrală a opririi în trafic cu testare etilotest/drugtest: verificare documente și baze, metrologie, diferențierea pragului 0,40 mg/l, dreptul la probe biologice (art. 88 alin. 3), măsuri tehnico-administrative și documente finale (Ordin MAI 125/2018 Anexa 1 sau dosar penal).',
+      legalRef: 'OUG nr. 195/2002 (art. 88, 102, 111, 118) · Ordinul MAI nr. 125/2018 (Anexa 1 și Anexa 2) · Codul Penal art. 336–337',
+      reviewStatus: 'partial',
+      lastVerifiedAt: '2026-12-11',
+      sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocument/74028', 'https://legislatie.just.ro/Public/DetaliiDocument/207918'],
+      scope: 'Se aplică în controlul rutier direct (Anexa 1). Pentru fapte constatate exclusiv prin mijloace tehnice fără oprire se folosește structura distinctă din Anexa 2 a Ordinului MAI nr. 125/2018.',
+      roles: 'Polițistul rutier/de ordine publică cu competență rutieră conduce verificarea, asigură integritatea testării metrologice, documentează rezultatul și coordonează conducerea la unitatea medicală când legea o impune.',
+      stages: [
+        { title: '1. Oprirea în siguranță și declinarea calității', objective: 'Stabilizează perimetrul rutier și inițiază interacțiunea legală.', actions: ['Selectează un loc sigur pentru oprire și semnalizează regulamentar autospeciala.', 'Declină calitatea, unitatea și motivul opririi conform procedurii.', 'Observă starea conducătorului auto și eventualii factori de risc imediat din trafic.'], record: 'Locul (drum/stradă/km), sensul de deplasare, ora și identitatea preliminară.', next: 'Verificarea documentelor și a bazelor de date.' },
+        { title: '2. Verificarea documentelor, RCA/ITP și stării permisului', objective: 'Confirmă dreptul de a conduce și situația legală a vehiculului.', actions: ['Verifică actul de identitate, permisul de conducere (categorii, valabilitate), certificatul de înmatriculare (ITP) și asigurarea RCA (AIDA/BAAR).', 'Verifică în bazele operative dacă permisul este suspendat/anulat (posibilă infracțiune art. 335 CP) ori dacă vehiculul este radiat/furat.', 'Verifică situația conducătorilor nerezidenți (CIF/identificare fiscală și documente de ședere, după caz).'], record: 'Datele conducătorului, vehiculului, proprietarului, asigurătorului RCA și rezultatul verificărilor.', next: 'Pregătirea și efectuarea testării cu mijloc tehnic.' },
+        { title: '3. Testarea cu etilotest / drugtest verificat metrologic', objective: 'Obține o determinare validă și verificabilă probator.', actions: ['Verifică valabilitatea verificării metrologice (BVM) a aparatului și desigilează muștiucul de unică folosință în fața conducătorului auto.', 'Dacă conducătorul invocă ingestie recentă (apă de gură, alimente, fumat), respectă intervalul de așteptare prevăzut de instrucțiunile aparatului.', 'Păstrează bonul imprimat și consemnează seria aparatului, BVM, ora și valoarea exactă.'], record: 'Tipul și seria aparatului, seria BVM, ora testării, numărul bonului și valoarea înregistrată.', next: 'Decizia pe pragul legal: contravenție vs probe biologice / infracțiune.' },
+        { title: '4. Evaluarea pragului legal și dreptul la mostre biologice', objective: 'Separă riguros contravenția de infracțiune și respectă art. 88 OUG 195/2002.', actions: ['0,01–0,40 mg/l alcool pur în aerul expirat: regim contravențional (art. 102 alin. 3 lit. a), DAR informează șoferul despre dreptul de a solicita recoltarea de mostre biologice (art. 88 alin. 3); dacă solicită, îl conduci la unitatea medicală.', 'Peste 0,40 mg/l alcool pur în aerul expirat sau rezultat pozitiv la substanțe psihoactive: NU întocmești PV contravențional — conduci obligatoriu la unitatea medicală pentru recoltare mostre biologice (posibilă infracțiune art. 336 CP).', 'Refuzul testării impune conducerea la unitatea medicală; refuzul prelevării mostrelor biologice constituie infracțiunea art. 337 CP.'], record: 'Opțiunea conducătorului privind probele biologice, ora deplasării la unitatea medicală și trusa/sigiliul folosit.', next: 'Stabilirea încadrării și a măsurilor tehnico-administrative.' },
+        { title: '5. Măsuri tehnico-administrative și dovada înlocuitoare', objective: 'Aplică corect reținerea documentelor și regimul dreptului de circulație.', actions: ['Reține permisul de conducere (și certificatul/plăcuțele dacă se constată lipsă ITP/RCA sau alte motive art. 112).', 'Pentru conducere sub influența alcoolului sau refuz/suspiciune art. 336–337 CP, eliberează ÎNTOTDEAUNA dovadă înlocuitoare FĂRĂ drept de circulație (art. 111 alin. 3)!', 'Verifică separat durata de suspendare aplicabilă faptei concrete (ex. 90 zile la 0,01–0,40 mg/l) fără a o presupune.'], record: 'Documentele reținute, seria/nr. dovezii înlocuitoare și mențiunea FĂRĂ drept de circulație.', next: 'Întocmirea actului final (Anexa 1 Ord. MAI 125/2018 sau dosar penal).' },
+        { title: '6. Întocmirea documentelor și informarea privind calea de atac', objective: 'Finalizează documentația fără vicii de nulitate absolută.', actions: ['În regim contravențional (când nu se recoltează probe biologice): completează datele pentru Anexa nr. 1 Ordin MAI 125/2018, inclusiv tabelul sancțiunilor, obiecțiunile și semnăturile/martorul/înregistrarea audio-video (art. 19 alin. 4 OG 2/2001).', 'Informează conducătorul că plângerea contravențională (15 zile) se poate depune la judecătoria locului faptei SAU a domiciliului/sediului (art. 118 alin. 1 OUG 195/2002).', 'În regim penal: întocmește actele de constatare, atașează bonul și procesul-verbal de recoltare și informează unitatea de parchet competentă.'], record: 'Seria/nr. PV sau numărul lucrării penale, obiecțiunile și confirmarea înmânării/comunicării.', next: 'Predarea documentelor reținute și închiderea turei.' },
+        { title: '7. Predarea documentelor, implementare și închidere', objective: 'Asigură implementarea corectă a măsurilor și trasabilitatea probelor.', actions: ['Predă permisul/documentele reținute, bonul aparatului și originalul actelor la serviciul rutier conform procedurii.', 'Verifică dacă vehiculul rămâne în siguranță / preluat de o persoană autorizată cu permis valabil.', 'Înregistrează evenimentul în evidențele unității (și, opțional, anonimizat în jurnalul local de activitate).'], record: 'Confirmarea predării documentelor reținute, a probelor și ora închiderii intervenției.', next: 'Urmărirea rezultatului IML (dacă s-au prelevat probe) sau implementarea sancțiunii.' }
+      ],
+      closingChecks: ['Verificarea metrologică (BVM) și bonul aparatului sunt consemnate.', 'Pragul de 0,40 mg/l și dreptul la probe biologice (art. 88 alin. 3) au fost respectate.', 'Dovada înlocuitoare pentru alcool este emisă FĂRĂ drept de circulație (art. 111 alin. 3).', 'Nu s-a întocmit PV contravențional pentru fapta cu încadrare penală.', 'Documentele reținute au fost predate trasabil către serviciul rutier.'],
+      guardrails: 'Nu înlocui verificarea în bazele operative oficiale cu estimări. Facsimilul grafic 1:1 al Anexelor 1 și 2 din Ordinul MAI nr. 125/2018 rămâne neintegrat pentru tipărire oficială.'
+    },
+    {
+      id: 'proc-competitie-sportiva',
+      relatedGuideIds: ['ch-jandarmerie-stadioane', 'ch-arme-explozivi'],
+      relatedChecklistIds: ['chk-stadion-igjr'],
+      relatedPvModel: 'igjr',
+      icon: '⚔️',
+      category: 'op',
+      branch: ['igjr', 'op'],
+      title: 'Intervenție la competiție sportivă (Legea 4/2008) — de la constatare la interdicție și termen 48h',
+      summary: 'Flux cap-coadă pentru abaterile în arenele sportive: verificare competență și imaginile video, delimitarea contravenției (Legea 4/2008) de infracțiune (Legea 126/1995 / CP), interdicția de acces și termenul special de 48 de ore.',
+      legalRef: 'Legea nr. 4/2008 (formă consolidată 311788) · Legea nr. 550/2004 · Legea nr. 126/1995 art. 37 · Legea nr. 60/1991',
+      reviewStatus: 'partial',
+      lastVerifiedAt: '2026-12-11',
+      sourceUrls: ['https://legislatie.just.ro/Public/DetaliiDocument/311788'],
+      scope: 'Se aplică la prevenirea și combaterea violenței cu ocazia competițiilor și jocurilor sportive. Nu include tactici de dispersare; acestea aparțin instruirii și dispozițiilor de misiune.',
+      roles: 'Șeful de dispozitiv coordonează identificarea, documentarea video, evacuarea din arenă și legătura cu punctul de comandă și organele de cercetare penală când apar fapte penale.',
+      stages: [
+        { title: '1. Constatarea faptei și conservarea imaginilor', objective: 'Documentează clar conduita în arenă fără confuzii de identitate.', actions: ['Notează competiția, stadionul/sala, sectorul/tribuna, ora exactă și acțiunea concretă observată.', 'Solicită păstrarea înregistrărilor de pe camerele arenei / camerei operative pentru corelarea persoanei.', 'Anunță punctul de comandă despre evoluție și sprijinul necesar.'], record: 'Evenimentul, sectorul, ora, descrierea faptei și referința înregistrării video.', next: 'Extracția în siguranță și stabilirea identității.' },
+        { title: '2. Identificarea persoanei și verificarea obiectelor', objective: 'Stabilește identitatea și delimitează obiectele interzise.', actions: ['Legitimează persoana conform competenței și consemnează eventualii martori și agenți implicați.', 'Dacă există suspiciuni privind obiecte interzise sau pirotehnice, efectuează verificările strict în limitele legii și documentează obiectele identificate.', 'Asigură asistență medicală dacă există persoane rănite.'], record: 'Datele persoanei, martorilor și inventarul obiectelor identificate.', next: 'Delimitarea contravenției (Legea 4/2008) de infracțiune.' },
+        { title: '3. Delimitare contravenție vs infracțiune', objective: 'Evită sancționarea contravențională a faptelor penale.', actions: ['Verifică dacă fapta constituie contravenție conform Legii nr. 4/2008 (acces în ebrietate, introducere alcool/obiecte interzise, aruncare obiecte, pătrundere pe suprafața de joc).', 'Dacă sunt implicate articole pirotehnice fără drept (cat. F2–F4/P1/T1 — art. 37 Legea nr. 126/1995), violențe/loviri, ultraj ori port obiecte periculoase (art. 372 CP), NU întocmești PV contravențional pentru acea faptă, ci sesizezi organele penale.', 'Distinge între contravenient major și minor (14–18 ani: limite amendă reduse la ½).'], record: 'Încadrarea exactă și temeiul legal (contravențional sau penal).', next: 'Stabilirea sancțiunii principale și a interdicției de acces.' },
+        { title: '4. Sancțiunea principală, interdicția de acces și termenul de 48 de ore', objective: 'Aplică corect sancțiunea complementară și termenul special de plată.', actions: ['Consemnează exact sancțiunea complementară de interzicere a accesului la competițiile sportive (durata: 6 luni–1 an sau 1–3 ani, și tipul competiției, potrivit art. 22 L. 4/2008).', 'Aplică termenul special de plată de 48 de ore pentru ½ din minimul amenzii (derogare Legea nr. 4/2008 — NU termenul general de 15 zile!).', 'Dacă se ridică/confiscă bunuri, întocmește dovada/procesul-verbal corespunzător.'], record: 'Cuantumul amenzii, ½ în 48 de ore, durata și tipul interdicției de acces, bunurile confiscate.', next: 'Înmânarea/comunicarea și obiecțiunile.' },
+        { title: '5. Consemnarea obiecțiunilor și comunicarea', objective: 'Respectă garanțiile OG 2/2001 și ale legii speciale.', actions: ['Consemnează obiecțiunile contravenientului; în caz de refuz de semnare aplică art. 19 OG 2/2001 (martor civil sau înregistrare audio-video alin. 4 / motiv obiectiv).', 'Informează persoana despre termenul special de 48 de ore pentru plata redusă și calea de atac în 15 zile.', 'Înmânează copia PV și înștiințarea de plată (sau pregătește comunicarea legală).'], record: 'Obiecțiunile, semnăturile / martorul / dovada audio-video și modul comunicării.', next: 'Implementarea interdicției și raportarea de misiune.' },
+        { title: '6. Implementare în evidențe și închiderea misiunii', objective: 'Asigură implementarea interdicției de acces și predarea probelor.', actions: ['Transmite PV-ul, înregistrările video și datele interdicției către structura responsabilă cu implementarea în evidența națională.', 'Predă eventualele bunuri confiscate sau dosare penale pe bază de dovadă.', 'Completează raportul de misiune și verifică închiderea tuturor sesizărilor.'], record: 'Confirmarea transmiterii către evidențe, predarea probelor și raportul final.', next: 'Arhivarea și urmărirea implementării interdicției.' }
+      ],
+      closingChecks: ['Înregistrările video ale arenei au fost solicitate și corelate cu fapta.', 'Faptele pirotehnice/violente de natură penală au fost separate de contravenții.', 'Durata și tipul interdicției de acces la competiții sportive sunt consemnate explicit.', 'Termenul special de plată de 48 de ore (Legea 4/2008) este menționat corect (nu 15 zile).', 'Actele au fost transmise pentru implementarea interdicției.'],
+      guardrails: 'Nu conține proceduri tactice de dispersare sau folosire a forței; respectă strict somațiile legale și instruirea instituțională.'
     }
   ];
 
@@ -554,14 +639,14 @@
     },
     {
       id: 'chk-rutier-oprire', icon: '🚔', branch: ['all', 'rutiera', 'op'],
-      title: '2. Oprire în trafic, Control Documente & Sancționare Rutieră', ref: 'OUG 195/2002 · HG 1391/2006 Anexa 1A', pvModel: 'rutiera',
+      title: '2. Oprire în trafic, Control Documente & Sancționare Rutieră', ref: 'OUG 195/2002 · Ordin MAI 125/2018 (Anexa 1 & Anexa 2)', pvModel: 'rutiera',
       steps: [
         { critical: true, text: 'Alege un loc sigur de oprire (fără curbe fără vizibilitate / poduri), activează luminile și pornește BodyCam.' },
         { critical: false, text: 'Apropie-te defensiv, salută regulamentar, declină-ți calitatea și comunică motivul opririi.' },
         { critical: true, text: 'Solicită și verifică: CI, Permis conducere (categorii + valabilitate), Certificat înmatriculare (ITP!), Poliță RCA (AIDA).' },
         { critical: false, text: 'Verifică în baze: stare permis (suspendat/anulat = infracțiune art. 335 CP!), auto furat, rovinietă (TollRo).' },
         { critical: true, text: 'Pentru abatere cu mijloc tehnic: notează tipul/seria radarului/etilotestului și seria buletinului metrologic!' },
-        { critical: true, text: 'Completează PV-ul de Brigada Rutieră (inclusiv puncte-amendă, puncte penalizare și tabel măsuri tehnico-administrative).' },
+        { critical: true, text: 'Completează datele pentru Ordinul MAI 125/2018 (Anexa 1 pentru constatare directă / cu mijloace tehnice; Anexa 2 exclusiv cu mijloace tehnice), inclusiv puncte-amendă, puncte penalizare și măsuri tehnico-administrative.' },
         { critical: true, text: 'Dacă reții permis/talon: eliberează Dovada înlocuitoare (verifică exact dacă e CU 15 zile sau FĂRĂ drept de circulație!).' }
       ]
     },
@@ -669,11 +754,11 @@
     },
     {
       id: 'chk-stadion-igjr', icon: '⚔️', branch: ['all', 'igjr', 'op'],
-      title: '11. Misiune Competiție Sportivă / Adunare Publică', ref: 'Legea 4/2008 · Legea 60/1991 · Legea 550/2004', pvModel: 'igjr',
+      title: '11. Misiune Competiție Sportivă / Adunare Publică', ref: 'Legea 4/2008 (48h) · Legea 60/1991 · Legea 550/2004', pvModel: 'igjr',
       steps: [
         { critical: true, text: 'Verifică perimetrul de acces: interzis alcool, sticle, obiecte contondente, materiale pirotehnice, bannere interzise.' },
         { critical: true, text: 'Pentru pirotehnice F2–F4 / P1 / torțe: sesizare penală art. 37 L. 126/1995 + predare probe video.' },
-        { critical: true, text: 'La contravenții pe stadion (L. 4/2008): consemnează în „⚔️ PV Jandarmerie” sancțiunea complementară de interdicție acces (6 luni–3 ani)!' },
+        { critical: true, text: 'La contravenții pe stadion (L. 4/2008): consemnează în „⚔️ PV Jandarmerie” sancțiunea complementară de interdicție acces (6 luni–3 ani) și termenul special de plată de 48 de ore (nu 15 zile)!' },
         { critical: true, text: 'În caz de violențe colective la adunări publice: efectuează cele 3 somații legale clare înainte de intervenția în forță!' }
       ]
     },

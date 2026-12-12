@@ -2504,3 +2504,44 @@ mark.op-hl { background:#fef08a; color:#111827; padding:0 2px; border-radius:3px
 .op-field-close{margin-top:10px;margin-bottom:12px;padding:11px 12px;border:1px solid var(--border);border-radius:11px}
 .op-field-close ul{margin:7px 0 0;padding-left:18px;display:grid;gap:5px;font-size:12px;line-height:1.45}
 @media(max-width:600px){.op-field-procedure-card>summary{display:grid}.op-field-procedure-card>summary small{max-width:none;text-align:left}.op-field-stage{padding:10px}}
+
+/* Modul Operativ — finisare vizuală, autosalvare, anexe Silvic/Rutieră & accesibilitate */
+.op-alert.danger { background:rgba(217,56,56,.12); border-color:rgba(217,56,56,.48); color:#a82020; }
+.op-alert.danger p { margin:5px 0 0; }
+.op-alert.danger a { color:inherit; font-weight:800; text-decoration:underline; }
+[data-theme="dark"] .op-alert.danger { background:rgba(248,113,113,.14); border-color:rgba(248,113,113,.45); color:#fecaca; }
+
+.op-autosave-pill { margin-left:auto; display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; background:color-mix(in srgb, #1D9E75 11%, var(--bg-stat)); border:1px solid color-mix(in srgb, #1D9E75 36%, var(--border)); color:#147a5a; font-size:11px; font-weight:750; white-space:nowrap; }
+[data-theme="dark"] .op-autosave-pill { color:#6ee7b7; }
+@media (max-width:760px) { .op-autosave-pill { margin-left:0; } }
+
+.op-silvic-tabs { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:9px 12px; border-radius:12px; background:color-mix(in srgb, #16a34a 8%, var(--bg-stat)); border:1px solid color-mix(in srgb, #16a34a 34%, var(--border)); }
+.op-silvic-tabs .seg { flex-wrap:wrap; }
+
+.op-silv-item-row { display:grid; grid-template-columns:minmax(180px, 1.8fr) 74px 68px 92px minmax(190px, 1.3fr) auto; gap:6px; align-items:center; padding:7px 8px; border-radius:10px; background:var(--bg-card); border:1px solid var(--border); margin-top:6px; }
+.op-silv-item-row input, .op-silv-item-row select { min-height:36px; border:1px solid var(--border); border-radius:8px; background:var(--bg-input); color:var(--text-main); padding:4px 8px; font-size:12.5px; width:100%; }
+.op-req-select { border-color:#d97706 !important; background:color-mix(in srgb, #f59e0b 10%, var(--bg-input)) !important; font-weight:700; }
+[data-theme="dark"] .op-req-select { border-color:#fbbf24 !important; }
+@media (max-width:840px) {
+  .op-silv-item-row { grid-template-columns:1fr 1fr 1fr; }
+  .op-silv-item-row input:first-child { grid-column:1 / -1; }
+  .op-silv-item-row select { grid-column:1 / span 2; }
+}
+@media (max-width:520px) {
+  .op-silv-item-row { grid-template-columns:1fr 1fr; }
+  .op-silv-item-row select { grid-column:1 / -1; }
+}
+
+.op-field-related-links { padding:8px 10px; border-radius:10px; background:color-mix(in srgb, var(--accent) 6%, var(--bg-stat)); border:1px dashed color-mix(in srgb, var(--accent) 32%, var(--border)); }
+.op-field-procedure-card > .row:last-child { margin-bottom:13px; }
+
+.op-p5-toolbar button:disabled { opacity:.52; cursor:not-allowed; filter:grayscale(.35); }
+.op-section :is(button, a, input, select, textarea, summary):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.op-wiz-card { box-shadow:var(--shadow-sm); }
+.op-context { box-shadow:var(--shadow-sm); }
+@media (max-width:768px) {
+  .op-wiz-card { padding:13px; gap:10px; }
+  .op-wiz-steps { padding:7px 8px; gap:5px; }
+  .op-step-btn { padding:6px 9px; font-size:11.5px; }
+  .op-p5-toolbar { gap:6px; }
+}

@@ -114,3 +114,11 @@ La data auditului, SUMAL 3.0 este proiect în consultare publică, nu sistem în
 ## 11. Procedura pentru fapte asupra arborilor
 
 Nu trata toate faptele asupra arborilor ca aceeași contravenție. Tăierea fără drept de arbori din FFN este infracțiune potrivit art. 143 L. 331/2024; valoarea prejudiciului stabilește varianta de pedeapsă. Art. 8 alin. (1) lit. a) L. 171/2010 privește ruperea/distrugerea/degradarea/scoaterea din rădăcini din FFN în condițiile sale, iar lit. b) privește faptele asupra vegetației forestiere din afara FFN, sancționate pe tranșe de volum. Confirmă statutul terenului și natura exactă a acțiunii înainte de alegerea actului și a documentului.
+
+## 12. Catalogul curent (7 proceduri / 47 etape) și legăturile directe
+
+Catalogul `FIELD_PROCEDURES` (`modules/operative-guides.js`) conține 7 proceduri cap-coadă (47 etape totale), fiecare legată direct la ghiduri de reinstruire, checklist-uri și (unde există competență contravențională) generatorul PV:
+- `proc-public-order-intervention` (7 etape) · `proc-domestic-violence` (7 etape, strict `op`) · `proc-road-accident-victim` (7 etape) · `proc-suspicious-object` (6 etape, `draft`)
+- `proc-transport-lemnos` (7 etape — verificare competență, aviz SUMAL 2.0, cubaj/prag 5,01 mc, Anexele 1–3 L. 171/2010, custodie, închidere)
+- `proc-control-rutier-alcool` (7 etape — OUG 195/2002 & Ordin MAI 125/2018 Anexa 1/2)
+- `proc-competitie-sportiva` (6 etape — Legea nr. 4/2008 `DetaliiDocument/311788`, termen plată 48h, interdicție acces)

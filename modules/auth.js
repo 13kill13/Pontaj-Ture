@@ -210,25 +210,57 @@
     cooldownTimer = setInterval(function () { if (left <= 0) { clearInterval(cooldownTimer); btn.disabled = false; btn.textContent = 'Retrimite e-mailul'; } else { btn.textContent = 'Retrimite e-mailul (' + left + ' s)'; left--; } }, 1000);
   }
 
-  // După autentificare: dacă există date și local, și în cont, întrebăm care se păstrează.
+  // După autentificare: partiționare locală user:<id> + import explicit Guest fără suprascriere silențioasă.
   async function onSignedIn(user, okText) {
+    var guestSnapshot = null;
+    try { guestSnapshot = JSON.parse(JSON.stringify(state)); } catch (e) {}
+    if (window.LocalDataStore && guestSnapshot) {
+      LocalDataStore.savePartitionedState('guest', guestSnapshot);
+    }
     currentUser = user; renderAccountButton();
-    var hasLocal = (state.calendars || []).some(function (c) { return Object.keys(c.assignments || {}).length > 0; });
+    var userScope = window.LocalDataStore ? LocalDataStore.scopeForUser(user.id) : ('user:' + user.id);
+    if (window.LocalDataStore) LocalDataStore.setActiveScope(userScope);
+
     var cloud = null;
     try { var q = await supabaseClient.from('user_data').select('config_json').eq('user_id', user.id).maybeSingle(); cloud = q && q.data && q.data.config_json; } catch (e) {}
-    if (cloud && cloud.calendars && hasLocal && JSON.stringify(cloud.calendars) !== JSON.stringify(state.calendars)) {
+
+    var cand = window.LocalDataStore
+      ? LocalDataStore.detectGuestImportCandidate(guestSnapshot, cloud)
+      : { hasCandidate: (state.calendars || []).some(function (c) { return Object.keys(c.assignments || {}).length > 0; }), sameAsCloud: false };
+
+    if (cloud && cloud.calendars && cand.hasCandidate && !cand.sameAsCloud) {
       var pick = await uiChoice(
-        'Există două versiuni diferite. Alege explicit versiunea care trebuie păstrată; cealaltă va fi înlocuită.',
-        ['Folosește versiunea din Supabase (înlocuiește datele acestui dispozitiv)', 'Păstrează versiunea acestui dispozitiv (înlocuiește datele din Supabase)']
+        'Există date locale (Guest) diferite de cele din contul Supabase. Alege explicit cum continui:',
+        [
+          'Folosește doar versiunea din Supabase (păstrează datele Guest separat local)',
+          'Importă calendarele locale în cont (îmbinare fără să șteargă datele din Supabase)',
+          'Înlocuiește versiunea din Supabase cu datele locale de pe acest dispozitiv'
+        ]
       );
       if (pick === null || pick === undefined) {
         setAccountStatus('Autentificare reușită, dar conflictul a rămas nerezolvat. Nu am înlocuit nicio versiune.', 'err');
         return;
       }
-      if (pick === 1) { localCloudDirty = true; await pushToSupabase(true, true); }
-      else { await loadDataFromSupabase(user.id, true); }
-    } else if (cloud) { await loadDataFromSupabase(user.id, true); }
-    else { await pushToSupabase(false, true); }
+      if (pick === 1 && window.LocalDataStore) {
+        var merged = LocalDataStore.resolveGuestImport('merge', guestSnapshot, cloud);
+        if (merged && merged.state && Array.isArray(merged.state.calendars)) {
+          merged.state.calendars.forEach(function (c) { if (typeof normalizeCalendar === 'function') normalizeCalendar(c); });
+          state = merged.state;
+          saveStateLocalOnly();
+          if (typeof render === 'function') render();
+          if (merged.shouldPush) { localCloudDirty = true; await pushToSupabase(true, true); }
+        }
+      } else if (pick === 2) {
+        localCloudDirty = true;
+        await pushToSupabase(true, true);
+      } else {
+        await loadDataFromSupabase(user.id, true);
+      }
+    } else if (cloud) {
+      await loadDataFromSupabase(user.id, true);
+    } else {
+      await pushToSupabase(false, true);
+    }
     if (window.OperativeModule && OperativeModule.syncSupabaseApproval) OperativeModule.syncSupabaseApproval(true);
     if (window.OperativeAdmin && OperativeAdmin.refreshStatus) OperativeAdmin.refreshStatus(false);
     view = 'account'; render(); uiToast(okText, 'ok'); close();
