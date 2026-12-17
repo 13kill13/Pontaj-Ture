@@ -19,32 +19,13 @@
       <button class="brand" id="brand-home" title="Acasă — calendarul lunii curente" aria-label="Pontaj Ture — acasă"><img src="icon.svg" alt="" width="30" height="30" /><span>Pontaj Ture</span></button>
       <button type="button" id="prof-badge" class="prof-badge" style="display:none" title="Profil profesional activ"></button>
     </div>
-    <div class="header-actions">
-      <button id="account-btn" class="account-btn" title="Cont și sincronizare">👤 <span class="lbl">Cont</span></button>
-      <button id="calc-studio-btn" class="icon-btn" title="Studio de calcul (formule și normă lângă calendar)" aria-label="Studio de calcul" onclick="if(window.CalcUI&&CalcUI.toggle)CalcUI.toggle()">🧮</button>
-      <button id="notify-btn" class="icon-btn" title="Notificări pentru ture" aria-label="Notificări" onclick="openNotifyModal()">🔔</button>
-      <button id="theme-toggle" class="icon-btn theme-btn" title="Schimbă tema" aria-label="Schimbă tema">🌙</button>
-      <button id="settings-btn" class="icon-btn" title="Setări" aria-label="Setări">⚙️</button>
-    </div>
+    <button id="manage-cal" class="hub-btn" aria-label="Calendare, meserie și comparație"><span id="current-cal"></span> ▾</button>
+    <button id="hub-open" title="Caută funcții (Ctrl + K)" class="hub-btn" aria-label="Caută funcții și deschide meniul"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
   </header>
-  <nav class="section-nav" id="section-nav" aria-label="Categorii pagină">
-    <button class="nav-arrow left" aria-label="Derulează stânga" hidden>‹</button>
-    <div class="nav-track" id="nav-track">
-      <a href="#sec-calendar" data-target="sec-calendar" data-view="calendar" class="active"><span class="nav-ico" aria-hidden="true">▦</span><span>Calendar</span></a>
-      <a href="#sec-generator" data-target="sec-generator" data-view="program" data-open="gen,tip"><span class="nav-ico" aria-hidden="true">↻</span><span>Program</span></a>
-      <a href="#calc-section" data-target="calc-section" data-view="calcule" data-open="calc"><span class="nav-ico" aria-hidden="true">ƒ</span><span>Calcule</span></a>
-      <a href="#sec-zile" data-target="sec-zile" data-view="resurse" data-open="holidays"><span class="nav-ico" aria-hidden="true">⌕</span><span>Resurse</span></a>
-      <a href="#sec-operativ" id="nav-operativ" data-target="sec-operativ" data-view="operativ"><span class="nav-ico" aria-hidden="true">◈</span><span>Operativ <span class="op-nav-lock" aria-hidden="true">🔒</span></span></a>
-      <a href="#sec-export" data-target="sec-export" data-view="mai-mult"><span class="nav-ico" aria-hidden="true">···</span><span>Mai mult</span></a>
-    </div>
-    <button class="nav-arrow right" aria-label="Derulează dreapta" hidden>›</button>
-  </nav>
-  <div class="wrap">
-
-    <section class="workbench view-active" id="sec-calendar" data-view="calendar">
-      <div class="wb-head">
-        <div class="calendar-heading"><div class="calendar-kicker">Pontaj personal</div><h1>Calendarul tău</h1><p>Ture, concedii și ore, într-un singur calendar.</p></div>
-        <div class="wb-head-row">
+  <dialog id="hub"><div class="hub-title"><strong>Toate funcțiile</strong><button class="hub-btn" aria-label="Închide">✕</button></div>
+    <input id="hub-search" type="search" placeholder="Caută salariu, concedii, PDF…" aria-label="Caută funcții">
+    <div id="hub-links"></div>
+    <section id="hub-profile"><h3>Calendar și meserie</h3>        <div class="wb-head-row">
           <div class="row wb-cal-pick">
             <select id="calendar-select" class="grow" aria-label="Calendar activ"></select>
             <button class="mini-btn" id="cal-new" title="Creează calendar nou">+ Nou</button>
@@ -59,12 +40,37 @@
             <button type="button" class="mini-btn cmp-io-btn" id="btn-compare-io" title="Importă sau exportă calendarul unui coleg / partener pentru comparație">⇄</button>
           </div>
         </div>
-      </div>
-      <div class="wb-tools" id="wb-tools">
+      </section>
+    <h3>Cont și preferințe</h3>    <div class="header-actions">
+      <button id="account-btn" class="account-btn" title="Cont și sincronizare">👤 <span class="lbl">Cont</span></button>
+      <button id="calc-studio-btn" class="icon-btn" title="Studio de calcul (formule și normă lângă calendar)" aria-label="Studio de calcul" onclick="if(window.CalcUI&&CalcUI.toggle)CalcUI.toggle()">🧮</button>
+      <button id="notify-btn" class="icon-btn" title="Notificări pentru ture" aria-label="Notificări" onclick="openNotifyModal()">🔔</button>
+      <button id="theme-toggle" class="icon-btn theme-btn" title="Schimbă tema" aria-label="Schimbă tema">🌙</button>
+      <button id="settings-btn" class="icon-btn" title="Setări" aria-label="Setări">⚙️</button>
+    </div>
+</dialog>
+
+  <nav class="section-nav" id="section-nav" aria-label="Categorii pagină">
+    <button class="nav-arrow left" aria-label="Derulează stânga" hidden>‹</button>
+    <div class="nav-track" id="nav-track">
+      <a href="#sec-calendar" data-target="sec-calendar" data-view="calendar" class="active"><span class="nav-ico" aria-hidden="true">▦</span><span>Calendar</span></a>
+      <a href="#sec-generator" data-target="sec-generator" data-view="program" data-open="gen,tip,per"><span class="nav-ico" aria-hidden="true">↻</span><span>Program</span></a>
+      <a href="#calc-section" data-target="calc-section" data-view="calcule" data-open="calc"><span class="nav-ico" aria-hidden="true">ƒ</span><span>Calcule</span></a>
+      <a href="#sec-zile" data-target="sec-zile" data-view="resurse" data-open="holidays"><span class="nav-ico" aria-hidden="true">⌕</span><span>Resurse</span></a>
+      <a href="#sec-operativ" id="nav-operativ" data-target="sec-operativ" data-view="operativ"><span class="nav-ico" aria-hidden="true">◈</span><span>Operativ <span class="op-nav-lock" aria-hidden="true">🔒</span></span></a>
+      <a href="#sec-export" data-target="sec-export" data-view="mai-mult"><span class="nav-ico" aria-hidden="true">···</span><span>Mai mult</span></a>
+    </div>
+    <button class="nav-arrow right" aria-label="Derulează dreapta" hidden>›</button>
+  </nav>
+  <button id="paint-fab" aria-controls="wb-tools" type="button">＋ Tură</button>
+  <div class="wrap">
+
+    <section class="workbench view-active" id="sec-calendar" data-view="calendar">
+      <div class="wb-tools" id="wb-tools"><button type="button" class="hub-btn close-tools" aria-label="Închide" onclick="this.parentNode.classList.remove('editing')">✕</button>
         <button type="button" class="tools-disclosure" id="tools-disclosure" aria-expanded="false" aria-controls="tools-controls"><span class="caret">▶</span> <span class="tools-label">Marchează ture și concedii</span></button>
         <div class="tools-controls" id="tools-controls">
-        <div class="tools-title">Alege tura, apoi apasă zilele</div>
-        <div id="shift-palette" class="palette"></div>
+        <div class="tools-title">Alege o tură sau un concediu</div>
+        <input id="find-shift" type="search" aria-label="Caută o tură" placeholder="Caută după cod sau denumire"><div id="shift-palette" class="palette"></div>
         <div class="tools-apply-row">
           <button class="co-cm-btn apply-tura-btn" id="btn-apply">📅 Aplică pe zile</button>
           <button type="button" class="mini-btn range-btn" id="btn-range-paint" title="Marchează rapid un interval de zile (ex. 5 zile CO)">📆 Interval</button>
@@ -87,7 +93,7 @@
       <div class="wb-cal">
       <div class="cal-card">
       <div class="row cal-toprow" style="justify-content:space-between; margin-bottom:8px">
-        <span class="sub-label" style="margin:0">Vizualizare calendar</span>
+        <button class="mini-btn" id="direct-edit">Bilanț</button>
         <div class="row" style="gap:6px">
           <div class="view-toggle">
             <button class="view-btn active" id="view-month">Lună</button>
@@ -107,11 +113,12 @@
       <div id="year-summary" class="year-summary" style="display:none"></div>
       <div class="year-grid" id="cal-year" style="display:none"></div>
       <p class="hint" id="year-hint" style="display:none">Apasă o zi într-o lună ca să o deschizi și să o editezi. Culorile arată tura principală a zilei.</p>
+      <details class="hol-det" id="hol-det"><summary>Filtre și zile libere</summary>
       <div class="hol-bar">
         <div class="filters" id="holiday-filters-main" aria-label="Ce zile libere arăți în calendar"></div>
         <button class="chip-icon" id="btn-update-holidays-quick" title="Actualizează zilele libere" aria-label="Actualizează zilele libere">↻</button>
       </div>
-      <details class="hol-det" id="hol-det"><summary>Detalii: zile libere, sărbători, vacanțe și punți</summary>
+
         <p class="hint hol-month-note" id="hol-month-note"></p>
         <div class="hol-list" id="hol-list"></div>
       </details>
@@ -906,6 +913,7 @@
   <script src="modules/operative-pv.js"></script>
   <script src="modules/operative-admin.js"></script>
   <script src="modules/auth.js"></script>
+  <script src="modules/hub.js"></script>
   <script src="modules/i18n.js"></script>
 <script>
   // Plasă de siguranță: dacă aplicația nu pornește (ex. date salvate incompatibile), oferă salvarea datelor și resetarea.

@@ -20,7 +20,7 @@ const staticFiles = [
   'index.html', 'calculator-salariu.html', 'instalare.html', 'iphone.html',
   'styles.css', 'theme.js', 'app.js', 'guides.js',
   'mechanics-data.json', 'holidays-data.json', 'guides-data.json',
-  'manifest.json', 'icon.svg', 'sw.js'
+  'manifest.json', 'icon.svg', 'sw.js', 'PV Contraventie.pdf'
 ].concat(moduleFiles);
 
 for (const file of staticFiles) {

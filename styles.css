@@ -2507,3 +2507,144 @@ html[data-motion="off"] .section-nav .nav-track a, html[data-motion="off"] .quic
 .calc-formula-details { margin:8px 0 2px; border-top:1px solid var(--border); padding-top:7px; color:var(--text-muted); font-size:12px; }
 .calc-formula-details summary { cursor:pointer; font-weight:700; color:var(--accent-dk); }
 .calc-formula-details .line { overflow-wrap:anywhere; }
+
+/* Calendarul are prioritate la orice dimensiune. */
+#hub { margin:auto; width:min(94vw,490px); max-height:86dvh; padding:20px; border:1px solid var(--border); border-radius:24px; color:var(--text-main); background:var(--bg-card); }
+#hub::backdrop {background:#081b2a66;backdrop-filter:blur(5px)}
+.hub-title,.hub-btn {display:flex;align-items:center;justify-content:space-between}
+.hub-btn,#hub-links button {font:inherit;color:var(--text-main);background:transparent;border:0;cursor:pointer;min-height:40px;padding:8px}
+#manage-cal {margin-left:auto;max-width:45%;gap:5px;color:var(--accent-dk);font-size:13px;font-weight:650}
+#current-cal {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hub-search {width:100%;margin:12px 0;padding:13px;border-radius:12px}
+#hub-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#hub-links button {text-align:left;background:var(--bg-stat);border-radius:12px;font-size:14px;padding:12px}
+#hub h3 {font-size:14px;margin:18px 0 8px}
+#hub .wb-head-row>* {flex:1 1 100%;min-width:0}
+#hub .wb-cal-pick {flex-wrap:wrap}
+#hub .header-actions {flex-wrap:wrap!important}
+#hub.profile-only :is(#hub-search,#hub-links,#hub-profile h3) {display:none}
+#hub.profile-only #hub-profile {margin-top:12px}
+#hub .header-actions button {width:auto;padding:8px}
+#hub .account-btn .lbl {display:inline}
+#hub .header-actions button.icon-btn {display:flex;gap:6px;align-items:center}
+#hub .icon-btn:after {content:attr(aria-label);font-size:12px}
+#sec-calendar.workbench {grid-template-areas:none;grid-template-rows:auto;gap:16px}
+#sec-calendar .wb-cal,#sec-calendar .wb-right {grid-area:auto;min-width:0;align-self:start}
+#sec-calendar .wb-right:empty {display:none}
+#sec-calendar #wb-tools {display:none}
+#sec-calendar #wb-tools.editing {display:block;position:fixed;inset:auto max(12px,calc((100vw - 760px)/2)) calc(83px + env(safe-area-inset-bottom));z-index:110;max-height:55dvh;overflow:auto;box-shadow:0 12px 80px #081b2a40}
+body.view-tabs .wrap>#sec-calendar.view-active {animation:none}
+#tools-disclosure {display:none}
+#wb-tools .close-tools {float:right}
+#wb-tools .tools-title {padding:10px 0}
+#wb-tools .palette {display:grid!important;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));max-height:26dvh!important;overflow:auto!important}
+#paint-fab {position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));right:20px;z-index:85;background:color-mix(in srgb,var(--accent),black 22%);color:white;border:0;padding:14px 20px;font-weight:750;border-radius:30px;box-shadow:0 5px 16px #07162230;cursor:pointer}
+#bilant-panel {scroll-margin-top:calc(var(--topbar-h) + var(--nav-h) + 10px)}
+#sec-calendar .cal-card {box-shadow:none;background:transparent;padding:0;border:0}
+#sec-calendar .cal-header span {font-size:21px;letter-spacing:-.03em}
+#sec-calendar .cal-header button {background:transparent;color:var(--accent-dk);border:0}
+#sec-calendar .day {aspect-ratio:auto;min-height:clamp(52px,8dvh,84px)}
+#sec-calendar .cal-grid {gap:5px}
+#sec-calendar .day.today:before {animation:none!important;opacity:.1}
+#sec-calendar .day.today {box-shadow:inset 0 0 0 1px var(--accent)}
+#sec-calendar .cal-toprow {flex-wrap:wrap}
+#sec-calendar .wb-cal {border:0;box-shadow:none;border-radius:22px}
+#sec-calendar .wb-right {border:0;box-shadow:none}
+#sec-calendar .hol-bar {margin-top:14px}
+#sec-calendar .hol-bar .filters {gap:7px}
+#sec-calendar .filter-btn {padding:5px 9px}
+#sec-calendar .wb-cal .day .dnum {font-size:13px}
+#sec-calendar .cal-header {margin:8px 0}
+#sec-calendar .wb-cal .day:not(.today) {border-color:color-mix(in srgb,var(--border),transparent 40%)}
+#sec-calendar .wb-cal .day.legal-holiday {border-color:var(--danger)}
+#sec-calendar .wb-cal .day.blank-cell {border:0}
+#sec-calendar .cal-header button:hover,#hub-links button:hover {background:var(--accent-soft)}
+#sec-operativ .op-options {margin:8px 0;font-size:13px}
+#sec-operativ summary {cursor:pointer;color:var(--accent-dk);padding:8px 0}
+#sec-operativ .op-off-excerpt {display:none}
+#sec-operativ .op-off-list {gap:0}
+#sec-operativ .op-off-card {border:0;border-bottom:1px solid var(--border);border-radius:0;padding:14px;box-shadow:none}
+#sec-operativ .op-off-card h4 {font-size:15px;line-height:1.35}
+#sec-operativ .op-off-actions {flex-wrap:wrap}
+#sec-operativ .op-subtabs {display:flex;flex-wrap:wrap;gap:6px}
+#sec-operativ .op-subtabs button {flex:auto;min-height:42px}
+#sec-operativ .op-offline-pill {white-space:normal}
+#sec-operativ .op-search-bar input {min-width:0;flex:1 1 100%;font-size:16px}
+#hub[open],#wb-tools.editing {animation:sheetIn .2s ease-out}
+@keyframes sheetIn {from {opacity:0;transform:translateY(12px)}}
+html[data-motion=off] :is(#hub,#wb-tools.editing) {animation:none}
+@media(min-width:1000px){
+  body:not(.calc-studio-open) #sec-calendar.workbench {grid-template-columns:minmax(0,1fr) minmax(305px,32%)}
+  body.view-tabs.view-with-cal:not(.calc-studio-open) .wrap>#sec-calendar {grid-template-columns:minmax(0,1fr);grid-template-areas:none}
+  #direct-edit {display:none}
+}
+@media(max-width:999px){
+ #sec-calendar .wb-cal {order:1}
+ #sec-calendar .wb-right {order:2}
+ #sec-calendar .wb-cal .day {min-height:clamp(42px,6.6dvh,60px)}
+ #sec-calendar .view-btn {padding:0 10px}
+ #sec-calendar .wb-cal {padding:10px}
+}
+@media(max-width:760px){
+ #paint-fab {bottom:calc(68px + env(safe-area-inset-bottom));right:12px}
+ #sec-calendar #wb-tools.editing {bottom:calc(124px + env(safe-area-inset-bottom))}
+ #btn-scroll-top {left:12px;right:auto}
+ body.view-tabs .wrap {padding:8px 8px calc(135px + env(safe-area-inset-bottom))!important}
+ #hub {margin:auto auto 0;width:100%;max-width:none;border-radius:24px 24px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+ #sec-calendar .cal-grid {gap:3px}
+ #topbar .brand span {font-size:14px}
+}
+@media print {#paint-fab,#hub,#direct-edit {display:none!important}}
+
+.ledger-more summary,.ledger-actions summary,.copy-help summary {font-size:13px;font-weight:650;color:var(--accent-dk);cursor:pointer;padding:9px 0}
+.ledger-more,.ledger-actions {width:100%}
+.copy-help li {margin:10px 0 10px 18px;line-height:1.55}
+.copy-help a {display:block;margin:10px 0;color:var(--accent-dk)}
+#find-shift {width:100%;margin-bottom:10px;padding:10px;font-size:16px}
+#wb-tools .pal-btn[hidden] {display:none!important}
+#wb-tools .pal-btn .pal-name {font-size:11px;opacity:1}
+#wb-tools .pal-btn .pal-code {font-size:14px}
+#wb-tools .pal-btn[data-cls=liber] {color:var(--text-main);background:var(--bg-stat)}
+#sec-calendar .bl-title {font-size:15px}
+#sec-calendar .bl-actions {flex-wrap:wrap}
+#sec-calendar .hol-det {margin-top:14px}
+#sec-calendar .hol-det summary {font-size:13px}
+#sec-calendar .cal-toprow {justify-content:flex-end!important}
+#direct-edit {margin-right:auto}
+#hub-links:empty {display:none}
+#hub:not(.profile-only) #hub-profile {display:none}
+#hub.profile-only .header-actions,#hub.profile-only>h3 {display:none}
+#hub .hub-title {margin-bottom:8px}
+#hub .wb-head-row {gap:16px}
+#hub .wb-cal-pick select {flex-basis:100%}
+#hub .wb-head-row select {min-height:44px}
+#hub .header-actions .icon-btn {font-size:0}
+#hub .header-actions .icon-btn:after {font-size:13px}
+#sec-calendar #wb-tools .palette {padding:4px}
+#sec-calendar #wb-tools .pal-btn {min-height:65px}
+
+#pv-preview-wrap .pv-page[hidden] {display:none!important}
+#pv-copies button {flex:1;min-width:80px}
+#hub-links button {min-height:48px}
+#sec-operativ .op-hero-lock {padding:16px}
+#sec-operativ .op-hero-lock h2 {margin-top:0}
+#sec-operativ .op-hero-lock p {margin-bottom:0}
+@media(min-width:1000px){#paint-fab {right:calc(32vw + 48px)}}
+@media(prefers-reduced-motion:reduce){#hub[open],#wb-tools.editing {animation:none}}
+
+#sec-operativ .op-path {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:start;gap:4px}
+#sec-operativ .op-path details[open] {flex-basis:100%}
+#sec-operativ .op-path details:first-child summary {font-size:16px;font-weight:750}
+#sec-operativ .op-options {margin:0}
+#sec-operativ .op-options>summary {min-height:38px}
+#sec-operativ .op-options[open]>summary {border-bottom:1px solid var(--border);margin-bottom:8px}
+#sec-operativ .op-subtabs button.on {background:var(--accent-soft);color:var(--accent-dk)}
+#sec-operativ .op-wiz-card {box-shadow:none;padding:14px}
+#sec-operativ .op-body {gap:6px}
+#sec-operativ .copy-help {margin-top:12px}
+#sec-operativ .copy-help p {font-size:13px;line-height:1.55}
+#sec-operativ .pv-preview-wrap {overflow:auto}
+details:is(.op-options,.ledger-more,.ledger-actions,.copy-help) summary {list-style:none}
+details:is(.op-options,.ledger-more,.ledger-actions,.copy-help) summary::-webkit-details-marker {display:none}
+details:is(.op-options,.ledger-more,.ledger-actions,.copy-help) summary:before {content:'▶';font-size:10px;margin-right:6px}
+details:is(.op-options,.ledger-more,.ledger-actions,.copy-help)[open]>summary:before,.copy-help details[open]>summary:before {content:'▾'}

@@ -108,7 +108,7 @@
       return '<div class="lv-row"><div class="lv-name">' + name + '<span class="muted"> din ' + l.ent + '</span></div>' +
         '<div class="lv-nums"><span>luate <b>' + l.taken + '</b></span><span>planificate <b>' + l.planned + '</b></span><span>' + left + '</span>' + (l.skipped ? '<span class="muted">(' + l.skipped + ' în weekend/sărbători, nu se scad)</span>' : '') + '</div></div>';
     };
-    return '<details class="fw-leave" data-k="leave"' + (fwOpen.leave !== false ? ' open' : '') + '><summary class="fw-leave-t">🏖 Concedii ' + c.year + (c.year === n.getFullYear() ? ' · azi ' + n.getDate() + '.' + (n.getMonth() + 1) : '') + '</summary>' +
+    return '<details class="fw-leave" data-k="leave"' + (fwOpen.leave === true ? ' open' : '') + '><summary class="fw-leave-t">🏖 Concedii ' + c.year + (c.year === n.getFullYear() ? ' · azi ' + n.getDate() + '.' + (n.getMonth() + 1) : '') + '</summary>' +
       row('CO · concediu de odihnă', co) + (cos.ent || cos.taken || cos.planned ? row('COS · odihnă suplimentar', cos) : '') + (cs.taken || cs.planned ? '<div class="lv-row"><div class="lv-name">CS · concediu de studii</div><div class="lv-nums"><span>luate <b>' + cs.taken + '</b></span><span>planificate <b>' + cs.planned + '</b></span></div></div>' : '') +
       '<div class="lv-row"><div class="lv-name">CM · concediu medical<span class="muted"> limită orientativă ' + cm.ent + '</span></div><div class="lv-nums"><span>luate <b>' + cm.taken + '</b></span><span>planificate <b>' + cm.planned + '</b></span></div></div>' +
       '<details class="lv-help" data-k="help"' + (fwOpen.help ? ' open' : '') + '><summary>Cum modifici zilele anuale de concediu (în funcție de angajator)</summary>' +
@@ -126,7 +126,7 @@
   function renderFreeWidget() {
     var w = $('free-widget'); if (!w) return;
     var c = cal(), p = ui.lastPlan; syncLeaveFields(c);
-    var leave = leaveHtml(c), open = fwOpen.fw !== false ? ' open' : '';
+    var leave = leaveHtml(c), open = fwOpen.fw === true ? ' open' : '';
     if (!p) { w.innerHTML = '<details class="fw-det" data-k="fw"' + open + '><summary><span class="fw-title">Ture libere</span></summary><p class="fw-empty">Nu rezultă ore în plus în luna asta. Dacă adaugi ture sau scrii „ore din luna anterioară”, vezi aici ce variante de recuperare și ture libere ies.</p></details>' + leave; return; }
     var recMarked = countMarked(c, function (t) { return String(t.code).toUpperCase() === 'R' || t.role === 'recup' || t.cls === 'rec'; });
     // Recuperările marcate în calendar consumă întâi recuperările variantei (zi apoi noapte), apoi turele libere.

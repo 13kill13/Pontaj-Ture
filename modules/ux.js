@@ -124,6 +124,7 @@
     var prevView = activeView;
     activeView = viewId;
     document.body.dataset.activeView = viewId;
+    if (viewId === 'operativ' && window.OperativeAdmin) OperativeAdmin.refreshStatus(true);
     try { sessionStorage.setItem('pt-active-view', viewId); } catch (e) {}
     var isTabs = document.body.classList.contains('view-tabs');
     document.body.classList.toggle('view-with-cal', isTabs && !!CAL_VIEWS[viewId]);
@@ -197,7 +198,7 @@
     if (document.body.classList.contains('view-tabs')) {
       var hostView = el.closest('[data-view]');
       if (hostView) setView(hostView.dataset.view, { skipScroll: true, openIds: openIds });
-      if (!hostView || el === hostView) {
+      if (!hostView || (el === hostView && !['calcule','resurse','mai-mult'].includes(hostView.dataset.view))) {
         window.scrollTo({ top: 0, behavior: 'auto' });
       } else {
         var ySub = el.getBoundingClientRect().top + window.pageYOffset - stickyH() - 10;
@@ -231,7 +232,7 @@
             } else if (targetView === 'calendar') {
               var calCard = document.querySelector('#sec-calendar .cal-card');
               window.scrollTo({ top: 0, behavior: prefs.motion && !reduce ? 'smooth' : 'auto' });
-              if (calCard) calCard.scrollIntoView({ block: 'start', behavior: 'smooth' });
+
             } else {
               if (opens.length && typeof applyMenuOpen === 'function') applyMenuOpen(opens[0], true);
               window.scrollTo({ top: 0, behavior: prefs.motion && !reduce ? 'smooth' : 'auto' });

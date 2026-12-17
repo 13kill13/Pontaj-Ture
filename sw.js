@@ -2,7 +2,7 @@
    Fișierele statice sunt cache-uite pe URL-ul propriu; rețeaua se încearcă prima dată,
    iar offline se servește copia exactă a paginii sau resursei cerute.
    __BUILD_VERSION__ este înlocuit de build cu un hash nou la fiecare reconstrucție. */
-const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui3';
+const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui4';
 const ASSETS = [
   './', './index.html', './calculator-salariu.html', './instalare.html', './iphone.html',
   './styles.css', './theme.js', './app.js', './supabase.js',
@@ -12,12 +12,12 @@ const ASSETS = [
   './modules/day-details.js', './modules/dialogs.js',
   './modules/calc-engine.js', './modules/calc-ui.js',
   './modules/salary.js', './modules/sectors.js', './modules/professions.js',
-  './modules/ux.js', './modules/ux2.js',
+  './modules/hub.js', './modules/ux.js', './modules/ux2.js',
   './modules/calendar-extras.js', './modules/compare-qr.js',
   './vendor/qr/qrcode.js', './vendor/qr/jsQR.js',
   './modules/operative-scanners.js', './modules/operative-data.js', './modules/operative-laws.js', './modules/operative-guides.js', './modules/operative-activity.js', './modules/operative-pv.js', './modules/operative-admin.js',
   './modules/auth.js', './modules/i18n.js',
-  './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'
+  './PV%20Contraventie.pdf', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'
 ];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

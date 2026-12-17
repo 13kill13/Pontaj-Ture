@@ -23,7 +23,7 @@
   var ACTS = [
     { id: 'og2', cat: 'procedura', icon: '⚖️', code: 'OG 2/2001', title: 'Regimul juridic al contravențiilor', url: 'https://legislatie.just.ro/Public/DetaliiDocument/29779', summary: 'Actul-cadru pentru întocmirea PV, nulitate absolută (art. 17), martor asistent (art. 19), minori (art. 11), ½ în 15 zile (art. 28) și plângere (art. 31).' },
     { id: 'l61', cat: 'op', icon: '🛡️', code: 'Legea 61/1991 (r)', title: 'Norme de conviețuire socială, ordine și liniște publică', url: 'https://legislatie.just.ro/Public/DetaliiDocument/131838', summary: 'Tulburarea liniștii publice, refuz de legitimare, injurii, consum alcool în spații publice, apelare abuzivă, petreceri zgomotoase.' },
-    { id: 'oug195', cat: 'rutier', icon: '🚗', code: 'OUG 195/2002', title: 'Circulația pe drumurile publice (Codul Rutier)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/41076', summary: 'Clasele de sancțiuni I–V, viteză, oprire/staționare, anvelope iarnă, folii, pietoni, puncte penalizare, reținere permis/certificat, alcoolemie contravențională.' },
+    { id: 'oug195', cat: 'rutier', icon: '🚗', code: 'OUG 195/2002', title: 'Circulația pe drumurile publice (Codul Rutier)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/74028', summary: 'Clasele de sancțiuni I–V, viteză, oprire/staționare, anvelope iarnă, folii, pietoni, puncte penalizare, reținere permis/certificat, alcoolemie contravențională.' },
     { id: 'l132', cat: 'rutier', icon: '📄', code: 'Legea 132/2017', title: 'Asigurarea obligatorie RCA', url: 'https://legislatie.just.ro/Public/DetaliiDocument/190032', summary: 'Circulația fără poliță RCA valabilă — amendă fixă + reținere certificat de înmatriculare și plăcuțe.' },
     { id: 'og15', cat: 'rutier', icon: '🛣️', code: 'OG 15/2002', title: 'Tariful de utilizare a rețelei de drumuri (Rovinietă)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/33757', summary: 'Circulația fără rovinietă / TollRo valabilă pe drumurile naționale și autostrăzi.' },
     { id: 'oug105', cat: 'frontiera', icon: '🛂', code: 'OUG 105/2001', title: 'Frontiera de stat a României', url: 'https://legislatie.just.ro/Public/DetaliiDocument/29674', summary: 'Regimul zonei de frontieră, fâșiei de protecție, PTF, avize de activitate, documente și control la trecerea frontierei.' },
@@ -65,16 +65,16 @@
     {
       id: 'og2-art19', cat: 'procedura', actId: 'og2', branch: ['igpf', 'rutiera', 'op', 'igjr', 'igsu', 'general'], defaultModel: 'general',
       law: 'OG 2/2001', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/29779',
-      prevArt: 'art. 19 alin. (1)–(3)', sancArt: 'Procedură semnare & martor',
+      prevArt: 'art. 19 alin. (1)–(4)', sancArt: 'Procedură semnare & martor',
       title: 'Refuzul semnării, lipsa contravenientului și martorul asistent',
       classification: 'Regulă procedurală obligatorie la încheierea PV',
-      legalSummary: 'Dacă contravenientul nu este de față, refuză sau nu poate să semneze, agentul constatator consemnează împrejurarea și o confirmă cu cel puțin un martor (care nu poate fi un alt agent constatator). În lipsa unui martor, se precizează concret motivele obiective.',
+      legalSummary: 'Dacă contravenientul nu este de față, refuză sau nu poate să semneze, agentul constatator consemnează împrejurarea și o confirmă cu cel puțin un martor (care nu poate fi un alt agent constatator). În lipsa martorului, consemnează motivele. Pentru refuzul sau imposibilitatea semnării înregistrate cu mijloace audio-video ale instituției, alin. (4) permite consemnarea fără confirmarea martorului.',
       fieldGuide: 'Nu scrie formule vagi precum „nu a fost nimeni”. Precizează concret: „ora 02:30, zonă extravilană fără circulație pietonală” sau „persoanele aflate în zonă au refuzat să se legitimeze ca martori”.',
       competenceConst: 'Toți agenții constatatori', competenceApply: 'Obligație la redactare PV',
       minLei: 0, maxLei: 0, halfIn15Days: false, isGuideNote: true,
       minorRule: 'La minori, PV se comunică și părinților / reprezentantului legal dacă nu sunt prezenți.',
-      complementary: 'Alt polițist / jandarm / coleg din echipaj NU are calitatea legală de martor asistent!',
-      retainsDoc: 'Exemplarul 2 se comunică prin poștă cu aviz de primire / afișare în max. 2 luni (art. 25–27).',
+      complementary: 'Art. 19 alin. (2) exclude un alt agent constatator.',
+      retainsDoc: 'Verifică separat primirea copiei. Refuzul primirii înregistrat în condițiile art. 25 alin. (1¹) valorează comunicare pe loc. Vezi și art. 25–27.',
       pvDescTemplate: '',
       source: 'legislatie.just.ro — OG 2/2001 art. 19',
       keywords: 'martor asistent refuz semnare lipsa contravenient motiv obiectiv comunicare posta afisare art 19'
@@ -89,7 +89,7 @@
       fieldGuide: 'Wizard-ul Pontaj Ture reduce automat limitele la ½ când introduci un CNP de minor 14–18 ani și calculează suma de plată în 15 zile.',
       competenceConst: 'Toți agenții constatatori', competenceApply: 'Aplicare generală',
       minLei: 0, maxLei: 0, halfIn15Days: true, isGuideNote: true,
-      minorRule: 'Sub 14 ani = fără răspundere; 14–18 ani = limite amendă la ½ (art. 11 alin. 2).',
+      minorRule: 'Sub 14 ani = fără răspundere; 14–18 ani = limite amendă la ½ (art. 11 alin. (2) și (3)).',
       complementary: 'Prescripția aplicării sancțiunii: 6 luni de la data săvârșirii faptei (art. 13).',
       retainsDoc: 'Menționează clar termenul de 15 zile pentru plata ½ și instanța competentă.',
       pvDescTemplate: '',
@@ -172,7 +172,7 @@
     // OUG 195/2002 — Completări esențiale Cod Rutier
     {
       id: 'rut-telefon', cat: 'rutier', actId: 'oug195', branch: ['rutiera', 'op'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
+      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/74028',
       prevArt: 'art. 36 alin. (3)', sancArt: 'art. 101 alin. (1) pct. 18 (Clasa III)',
       title: 'Folosirea telefonului mobil ținut în mână în timpul conducerii',
       classification: 'Contravenție rutieră — Clasa III (6–8 pct. amendă) + 4 pct. penalizare',
@@ -189,7 +189,7 @@
     },
     {
       id: 'rut-prioritate-pietoni', cat: 'rutier', actId: 'oug195', branch: ['rutiera'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
+      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/74028',
       prevArt: 'art. 135 lit. h) RA-OUG 195/2002', sancArt: 'art. 101 alin. (3) lit. e) (Clasa III)',
       title: 'Neacordarea priorității de trecere pietonilor angajați regulamentar pe trecere',
       classification: 'Contravenție rutieră — Clasa III (6–8 pct. amendă) + suspendare 60 zile',
@@ -207,8 +207,8 @@
     },
     {
       id: 'rut-depasire', cat: 'rutier', actId: 'oug195', branch: ['rutiera'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
-      prevArt: 'art. 120 RA-OUG 195/2002', sancArt: 'art. 101 alin. (3) lit. a) (Clasa III)',
+      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/74028',
+      prevArt: 'art. 120 RA-OUG 195/2002', sancArt: 'art. 101 alin. (3) lit. g) (Clasa III)',
       title: 'Depășirea neregulamentară (linie continuă / trecere pietoni / vizibilitate redusă)',
       classification: 'Contravenție rutieră — Clasa III (6–8 pct. amendă) + suspendare 60 zile',
       legalSummary: 'Nerespectarea regulilor privind depășirea (încălcarea marcajului longitudinal continuu, în zona indicatorului „Depășirea interzisă”, pe treceri de pietoni, în intersecții nedirijate sau curbe fără vizibilitate).',
@@ -220,12 +220,12 @@
       retainsDoc: 'Reținere permis de conducere + eliberare DOVADĂ cu drept de circulație 15 zile.',
       dovada: 'Dovadă CU drept de circulație — 15 zile',
       pvDescTemplate: 'A condus autovehiculul marca ___ cu nr. ___ pe DN/str. ___, efectuând manevra de depășire neregulamentară prin încălcarea marcajului longitudinal continuu / în zona indicatorului „Depășirea interzisă”.',
-      source: 'legislatie.just.ro — OUG 195/2002 art. 101 alin. (3) lit. a)',
+      source: 'legislatie.just.ro — OUG 195/2002 art. 101 alin. (3) lit. g)',
       keywords: 'depasire neregulamentara linie continua suspendare 60 zile permis rutiera'
     },
     {
       id: 'rut-itp-expirat', cat: 'rutier', actId: 'oug195', branch: ['rutiera', 'igpf'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
+      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/74028',
       prevArt: 'art. 10 alin. (1)', sancArt: 'art. 102 alin. (1) pct. 1 (Clasa IV)',
       title: 'Conducerea unui vehicul cu ITP expirat (inclusiv verificare suspendare înmatriculare)',
       classification: 'Contravenție rutieră — Clasa IV (9–20 pct. amendă) + reținere certificat',
@@ -243,7 +243,7 @@
     },
     {
       id: 'rut-trotineta-bici', cat: 'rutier', actId: 'oug195', branch: ['rutiera', 'op'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
+      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/74028',
       prevArt: 'art. 70 & art. 161 RA-OUG 195/2002', sancArt: 'art. 101 alin. (1) pct. 8 (Clasa III)',
       title: 'Nerespectarea normelor de circulație de către conducătorii de biciclete sau trotinete electrice',
       classification: 'Contravenție rutieră — Clasa III (6–8 pct. amendă)',
@@ -631,7 +631,7 @@
     // === OUG 195/2002 — COMPLETĂRI RUTIERE ESENȚIALE (VITEZĂ, STAȚIONARE, ANVELOPE, FOLII, PIETONI) ===
     {
       id: 'rut-viteza-10-30', cat: 'rutier', actId: 'oug195', branch: ['rutiera', 'op'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
+      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/74028',
       prevArt: 'art. 108 alin. (1) lit. a) pct. 4 / lit. b) pct. 2', sancArt: 'art. 99 alin. (2) / art. 100 alin. (2)',
       title: 'Depășirea limitei maxime de viteză cu 10–20 km/h (Cl. I) sau 21–30 km/h (Cl. II)',
       classification: 'Contravenție rutieră (2–3 pct. Cl. I · 4–5 pct. Cl. II)',
@@ -648,7 +648,7 @@
     },
     {
       id: 'rut-viteza-peste-50', cat: 'rutier', actId: 'oug195', branch: ['rutiera'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
+      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/74028',
       prevArt: 'art. 102 alin. (3) lit. e) / alin. (4)', sancArt: 'art. 102 alin. (3) / (4)',
       title: 'Depășirea vitezei maxime admise cu peste 50 km/h (90 zile) sau peste 70 km/h (120 zile suspendare)',
       classification: 'Contravenție rutieră Clasa IV (9–20 pct. amendă + suspendare permis 90/120 zile)',
@@ -666,7 +666,7 @@
     },
     {
       id: 'rut-oprire-stationare', cat: 'rutier', actId: 'oug195', branch: ['rutiera', 'op', 'general'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002 & HG 1391/2006', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
+      law: 'OUG 195/2002 & HG 1391/2006', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/74028',
       prevArt: 'art. 142–143 RA-OUG 195/2002', sancArt: 'art. 99 alin. (2) / art. 100 alin. (2)',
       title: 'Oprirea sau staționarea neregulamentară (trotuar, trecere pietoni, intersecție, zonă indicator)',
       classification: 'Contravenție rutieră (Oprire: 2–3 pct. · Staționare: 4–5 pct.)',
@@ -684,7 +684,7 @@
     },
     {
       id: 'rut-anvelope-iarna', cat: 'rutier', actId: 'oug195', branch: ['rutiera'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
+      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/74028',
       prevArt: 'art. 102 alin. (1) pct. 28', sancArt: 'art. 102 alin. (1)',
       title: 'Circulația fără anvelope de iarnă pe drumuri acoperite cu zăpadă, gheață sau polei',
       classification: 'Contravenție rutieră Clasa IV (9–20 pct. amendă + reținere certificat înmatriculare)',
@@ -702,7 +702,7 @@
     },
     {
       id: 'rut-folii-geamuri', cat: 'rutier', actId: 'oug195', branch: ['rutiera'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
+      law: 'OUG 195/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/74028',
       prevArt: 'art. 102 alin. (1) pct. 35', sancArt: 'art. 102 alin. (1)',
       title: 'Aplicarea de folii neomologate / tratamente chimice pe parbriz, lunetă ori geamuri laterale',
       classification: 'Contravenție rutieră Clasa IV (9–20 pct. amendă + reținere certificat înmatriculare)',
@@ -720,7 +720,7 @@
     },
     {
       id: 'rut-pietoni-traversare', cat: 'rutier', actId: 'oug195', branch: ['rutiera', 'op', 'general'], defaultModel: 'rutiera',
-      law: 'OUG 195/2002 & HG 1391/2006', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/41076',
+      law: 'OUG 195/2002 & HG 1391/2006', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/74028',
       prevArt: 'art. 72 alin. (3)–(4) OUG 195/2002', sancArt: 'art. 99 alin. (1) pct. 3',
       title: 'Traversarea drumului public de către pietoni prin loc nepermis sau pe culoarea roșie a semaforului',
       classification: 'Contravenție rutieră Clasa I (2–3 puncte-amendă)',
@@ -1134,7 +1134,7 @@
         'Se aplică limitele întregi, plătite de părinți'
       ],
       correct: 1,
-      explain: 'Conform OG 2/2001 art. 11 alin. (2), minorul sub 14 ani nu răspunde, iar pentru minorul între 14 și 18 ani minimul și maximul amenzii se reduc la jumătate.'
+      explain: 'Conform OG 2/2001 art. 11 alin. (2) și (3), minorul sub 14 ani nu răspunde, iar pentru minorul între 14 și 18 ani minimul și maximul amenzii se reduc la jumătate.'
     },
     {
       id: 'q4',

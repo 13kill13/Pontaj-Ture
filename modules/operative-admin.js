@@ -88,8 +88,10 @@
       return;
     }
     try {
+      if (window.OperativeModule && OperativeModule.isVerified() && $('operativ-root')?.querySelector('.op-showcase')) OperativeModule.render();
       var r = await sb.rpc('get_operative_my_status');
       if (r.error) throw r.error;
+      if (!getUser() || getUser().id !== u.id) return;
       var d = r.data || {};
       var prevAlerts = state.adminAlerts;
       var prevIsAdmin = state.isAdmin;
@@ -100,6 +102,9 @@
       state.unreadUser = (d.access && Number(d.access.unread_user)) || 0;
 
       var grantedNow = false;
+      if (!state.isAdmin && state.myAccess && state.myAccess.approved === false && window.OperativeModule) {
+        OperativeModule.grantVerified(null);
+      }
       if ((state.isAdmin || (state.myAccess && state.myAccess.approved)) && window.OperativeModule) {
         if (!OperativeModule.isVerified()) {
           grantedNow = true;
@@ -131,7 +136,7 @@
 
       // Nu re-randăm tot #sec-operativ dacă suntem deja în #op-admin-root (evită sacadarea!)
       var adminMounted = !!$('op-admin-root');
-      if (document.body.dataset.activeView === 'operativ' && window.OperativeModule && (grantedNow || (prevIsAdmin !== state.isAdmin) || (changed && !adminMounted))) {
+      if (window.OperativeModule && (grantedNow || (prevIsAdmin !== state.isAdmin) || (changed && !adminMounted))) {
         OperativeModule.render();
       } else if (adminMounted && changed) {
         var admTabBtn = document.querySelector('.op-subtabs [data-st="admin"]');
@@ -297,15 +302,11 @@
 
     host.innerHTML =
       '<div class="op-showcase">' +
-        '<div class="op-hero-lock">' +
-          '<div class="op-hero-badge">🛡️ Acces restricționat · Personal verificat (MAI / ANP / Structuri)</div>' +
-          '<h2>Modul Operativ — Legislație Offline, Wizard PV & Verificări</h2>' +
-          '<p>Uneltele operative de mai jos sunt vizibile ca prezentare, însă <b>conținutul real este protejat și accesibil doar personalului verificat</b>. După activare prin cod sau aprobare de la administrator, totul funcționează <b>100% offline</b> direct pe telefon sau PC.</p>' +
-        '</div>' +
-        '<div class="op-teaser-grid">' + featureCards + '</div>' +
+        '<div class="op-hero-lock"><h2>Acces Operativ</h2><p>' + (u ? 'Accesul se activează după aprobarea contului sau validarea unui cod.' : 'Conectează-te pentru a verifica aprobarea contului sau folosește un cod de acces.') + '</p></div>' +
+        '<details><summary>Ce conține modulul</summary><div class="op-teaser-grid">' + featureCards + '</div></details>' +
         '<div class="op-unlock-grid">' +
           '<div class="op-wiz-card">' +
-            '<h3>🔑 1. Ai deja un cod de acces?</h3>' +
+            '<h3>Cod de acces</h3>' +
             '<p class="hint" style="margin:0">Introdu codul primit de la administrator (se validează securizat în Supabase, apoi rămâne activ offline pe acest dispozitiv).</p>' +
             '<div class="row wrap-row" style="gap:8px">' +
               '<input type="text" id="op-inline-code" class="grow" placeholder="ex. MAI-XXXX-2026" autocomplete="off" style="min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-main);font-weight:700;text-transform:uppercase" />' +
@@ -314,7 +315,7 @@
             '<div id="op-inline-msg" class="hint" style="margin:0"></div>' +
           '</div>' +
           '<div class="op-wiz-card">' +
-            '<h3>💬 2. Solicită verificare & Chat privat</h3>' +
+            '<h3>💬 Verificare cont și mesaje</h3>' +
             verifyRightHtml +
           '</div>' +
         '</div>' +
@@ -708,7 +709,7 @@
     var sb = getSb();
     if (sb && sb.auth && typeof sb.auth.onAuthStateChange === 'function') {
       sb.auth.onAuthStateChange(function (ev) {
-        if (ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED') setTimeout(function () { refreshStatus(false); }, 400);
+        if (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED') setTimeout(function () { refreshStatus(false); }, 400);
         if (ev === 'SIGNED_OUT') {
           state.isAdmin = false; state.myAccess = null; state.adminAlerts = 0; state.unreadUser = 0;
           stopRealtime(); updateNavBadge();

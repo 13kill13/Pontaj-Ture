@@ -484,6 +484,10 @@ let cloudPollTimer = null;
 let lastCloudUpdatedAt = null;
 let pendingCloudRow = null;
 let cloudConflictPrompt = false;
+let deferredConflict = '';
+function conflictKey(row) {
+  return JSON.stringify([currentUser && currentUser.id, row.updated_at, row.config_json && row.config_json._rev]);
+}
 let ui = { selected:'Z', paint:false, formMode:null, editing:null, selectedPoss:null, selectedFree:null, overtimeClosed:false };
 
 /* =========================================================
@@ -1999,22 +2003,26 @@ function renderConfiguredLedger(precomputed) {
       ? '<p class="hint" style="margin:0">Trage orice card oriunde (inclusiv între secțiuni) sau apasă <b>↑ / ↓</b> ca să îl muți cu un pas.</p>'
       : '';
 
+    const ledgerOpen = reorderOn || host.querySelector('.ledger-more[open]');
+    const actionsOpen = reorderOn || host.querySelector('.ledger-actions[open]');
     const sectionsHtml = allCards.length
       ? (hero.length ? `<div class="bl-hero-grid${reorderOn ? ' bl-re-grid' : ''}">${hero.map(x => cardHtml(x, 'hero')).join('')}</div>` : '') +
+        (hero.length && (normal.length || compact.length) ? `<details class="ledger-more" ${ledgerOpen ? "open" : ""}><summary>Ore, concedii și sporuri</summary>` : "") +
         (normal.length ? `<div class="bl-norm-grid${reorderOn ? ' bl-re-grid' : ''}">${normal.map(x => cardHtml(x, 'normal')).join('')}</div>` : '') +
-        (compact.length ? `<div class="bl-sec-lbl">Detalii, concedii & sporuri</div><div class="bl-comp-grid${reorderOn ? ' bl-re-grid' : ''}">${compact.map(x => cardHtml(x, 'compact')).join('')}</div>` : '')
+        (compact.length ? `<div class="bl-comp-grid${reorderOn ? ' bl-re-grid' : ''}">${compact.map(x => cardHtml(x, 'compact')).join('')}</div>` : '')
+        + (hero.length && (normal.length || compact.length) ? '</details>' : '')
       : emptyHtml;
 
     host.innerHTML =
       `<div class="bl-head">` +
         `<div class="bl-title-wrap"><b class="bl-title">Bilanț · ${escapeHtml(p.name || 'Profil')}</b><span class="bl-month">${escapeHtml(MONTHS_RO[c.month])} ${c.year}</span></div>` +
-        `<div class="bl-actions">` +
+        `<details class="ledger-actions" ${actionsOpen ? "open" : ""}><summary>Opțiuni bilanț</summary><div class="bl-actions">` +
           `<button type="button" class="mini-btn${reorderOn ? ' primary' : ''}" onclick="toggleBilantReorder()" title="Schimbă ordinea și mărimea cardurilor direct aici">${reorderOn ? '✓ Gata' : '⇅ Ordine'}</button>` +
           `<button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')" title="Adaugă sau editează cardurile">+ Card</button>` +
           `<button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('profil')" title="Configurează norma și formulele">⚙ Normă</button>` +
-          `<button type="button" class="mini-btn" onclick="if(window.Professions)Professions.openTimesheetPrint()" title="Fișă de pontaj lunar (PDF / Excel)">📋</button>` +
-          `<button type="button" class="mini-btn" onclick="if(window.CalendarExtras)CalendarExtras.openRequestsModal()" title="Generator Cereri CO / Recuperare / Centralizator Ore">📄</button>` +
-        `</div>` +
+          `<button type="button" class="mini-btn" onclick="if(window.Professions)Professions.openTimesheetPrint()" title="Fișă de pontaj lunar (PDF / Excel)">Fișă PDF</button>` +
+          `<button type="button" class="mini-btn" onclick="if(window.CalendarExtras)CalendarExtras.openRequestsModal()" title="Generator Cereri CO / Recuperare / Centralizator Ore">Cereri</button>` +
+        `</div></details>` +
       `</div>` +
       reorderHint +
       progressHtml +
@@ -2131,7 +2139,7 @@ function renderCalc() {
       `<div class="line neg"><span>Rezultat</span><span>${total} ore (sub normă / datorie)</span></div>`;
     poss.innerHTML = '<div class="possibility">Nu rezultă ore plus, deci nu ies ture libere. Orele (sau datoria) se reportează în luna viitoare.</div>';
     const nextVal = (bind.carryOut != null) ? bind.carryOut : total;
-    if (!rec.manual && rec.v !== nextVal) { rec.v = nextVal; saveState(); }
+    if (!rec.manual && rec.v !== nextVal) { rec.v = nextVal; saveStateLocalOnly(); }
     if (nextField && document.activeElement !== nextField) nextField.value = rec.v;
     return;
   }
@@ -2206,7 +2214,7 @@ function renderCalc() {
 
   if (!rec.manual && selected >= 0 && splits[selected]) {
     const reportValue = (bind.carryOut != null) ? bind.carryOut : splits[selected].reportNext;
-    if (rec.v !== reportValue) { rec.v = reportValue; saveState(); nextField.value = rec.v; }
+    if (rec.v !== reportValue) { rec.v = reportValue; saveStateLocalOnly(); nextField.value = rec.v; }
   }
 }
 
@@ -2848,7 +2856,13 @@ function canonicalStateJson(obj) {
   const copy = Object.assign({}, obj);
   delete copy.pendingSync;
   delete copy._rev;
-  return JSON.stringify(copy);
+  delete copy.holidaysData;
+  return JSON.stringify(copy, (key, value) => {
+    if (key === 'holidaysUpdated') return undefined;
+    if (key === 'carry' && value) return Object.fromEntries(Object.entries(value).filter(([,v]) => v && (v.manual || v.pinned || v.selected || v.choice)).sort(([a],[b])=>a.localeCompare(b)));
+    if (value && typeof value === 'object' && !Array.isArray(value)) return Object.fromEntries(Object.keys(value).sort().map(k => [k,value[k]]));
+    return value;
+  });
 }
 
 async function checkSupabaseSession() {
@@ -2861,7 +2875,7 @@ async function checkSupabaseSession() {
     if (!lastCloudUpdatedAt) lastCloudUpdatedAt = readSavedCloudTs(currentUser.id);
     renderAccountButton();
     updateAccountExtras();
-    if (navigator.onLine === false) markCloudPending();
+    if (navigator.onLine === false) { if (localCloudDirty) markCloudPending(); }
     else await loadDataFromSupabase(currentUser.id);
   }
   supabaseClient.auth.onAuthStateChange(async (event, session) => {
@@ -2897,9 +2911,17 @@ async function checkSupabaseSession() {
   });
 }
 
+function hasLocalRecords(calendars) {
+  return calendars.length > 1 || calendars.some(c =>
+    [c.assignments, c.dayDetails, c.blankDays, c.monthNormOverrides].some(map => Object.keys(map || {}).length) ||
+    Object.values(c.carry || {}).some(v => v && (v.manual || v.pinned || v.selected || v.choice))
+  );
+}
+
 async function loadDataFromSupabase(userId, force) {
+  if (!lastCloudUpdatedAt && hasLocalRecords(state.calendars || [])) localCloudDirty = true;
   if (!supabaseClient) return false;
-  if (navigator.onLine === false) { markCloudPending(); return false; }
+  if (navigator.onLine === false) { if (localCloudDirty) markCloudPending(); return false; }
   try {
     const { data, error } = await supabaseClient
       .from('user_data')
@@ -2907,6 +2929,7 @@ async function loadDataFromSupabase(userId, force) {
       .eq('user_id', userId)
       .maybeSingle();
     if (error) throw error;
+    if (!currentUser || currentUser.id !== userId) return false;
     if (data && data.config_json) {
       const localSnapshot = canonicalStateJson(state);
       const remoteSnapshot = canonicalStateJson(data.config_json);
@@ -2918,11 +2941,16 @@ async function loadDataFromSupabase(userId, force) {
           subscribeCloudChanges(userId);
           return true;
         }
-        const pick = await uiChoice(
+        if (cloudConflictPrompt || deferredConflict === conflictKey(data)) return false;
+        cloudConflictPrompt = true;
+        let pick;
+        try { pick = await uiChoice(
           'Există două versiuni diferite (modificări offline pe acest dispozitiv față de Supabase). Alege explicit versiunea care trebuie păstrată.',
           ['Încarcă versiunea din Supabase (înlocuiește datele acestui dispozitiv)', 'Păstrează versiunea acestui dispozitiv (înlocuiește datele din Supabase)']
-        );
+        ); } finally { cloudConflictPrompt = false; }
+        if (!currentUser || currentUser.id !== userId) return false;
         if (pick === null || pick === undefined) {
+          deferredConflict = conflictKey(data);
           setAccountStatus('Conflict nehotărât. Nu am înlocuit nicio versiune; datele locale au fost păstrate.', 'err');
           subscribeCloudChanges(userId);
           return false;
@@ -2960,7 +2988,7 @@ async function loadDataFromSupabase(userId, force) {
     subscribeCloudChanges(userId);
     return true;
   } catch (e) {
-    if (navigator.onLine === false) markCloudPending();
+    if (navigator.onLine === false && localCloudDirty) markCloudPending();
     else setAccountStatus('⚠ Nu am putut citi datele din cloud. Datele locale au fost păstrate.', 'err');
     return false;
   }
@@ -2985,17 +3013,19 @@ async function applyIncomingCloudRow(row, forceApply) {
   // Ignorăm rânduri mai vechi decât ultima versiune sincronizată deja pe acest dispozitiv
   if (!forceApply && incomingAt && lastCloudUpdatedAt && (Date.parse(incomingAt) + 1500 < Date.parse(lastCloudUpdatedAt))) return false;
   if ((localCloudDirty || cloudPending) && !forceApply) {
+    if (deferredConflict === conflictKey(row)) return false;
     pendingCloudRow = row;
     setAccountStatus('⚠ Alt dispozitiv a modificat datele. Alege explicit versiunea care trebuie păstrată.', 'err');
     if (!cloudConflictPrompt) {
       cloudConflictPrompt = true;
+      const promptKey = conflictKey(row);
       Promise.resolve(uiChoice(
         'Un alt dispozitiv a modificat datele. Alege explicit ce versiune păstrezi; cealaltă va fi înlocuită.',
         ['Încarcă versiunea din Supabase (înlocuiește datele locale)', 'Păstrează versiunea acestui dispozitiv (înlocuiește datele din Supabase)']
       )).then(async pick => {
         cloudConflictPrompt = false;
         const pending = pendingCloudRow; pendingCloudRow = null;
-        if (!pending) return;
+        if (!pending || conflictKey(pending) !== promptKey) return;
         if (pick === 0) await applyIncomingCloudRow(pending, true);
         else if (pick === 1) {
           localCloudDirty = true;
@@ -3003,6 +3033,7 @@ async function applyIncomingCloudRow(row, forceApply) {
           if (currentUser) saveCloudTs(currentUser.id, lastCloudUpdatedAt);
           await pushToSupabase(true, true);
         } else {
+          deferredConflict = promptKey;
           setAccountStatus('Conflict nehotărât. Nu am înlocuit nicio versiune; datele locale au fost păstrate.', 'err');
         }
       }).catch(() => { cloudConflictPrompt = false; });
@@ -3037,7 +3068,7 @@ async function pollCloudState(userId, forceNow) {
   try {
     const { data, error } = await supabaseClient.from('user_data')
       .select('config_json, updated_at').eq('user_id', userId).maybeSingle();
-    if (!error && data) {
+    if (!error && data && currentUser && currentUser.id === userId) {
       await applyIncomingCloudRow(data);
     }
   } catch (e) { /* polling-ul este fallback pentru Realtime */ }
@@ -3055,7 +3086,7 @@ function subscribeCloudChanges(userId) {
         event: '*', schema: 'public', table: 'user_data', filter: 'user_id=eq.' + userId
       }, payload => {
         const row = payload && payload.new;
-        if (row && row.user_id === userId) applyIncomingCloudRow(row);
+        if (row && row.user_id === userId && currentUser && currentUser.id === userId) applyIncomingCloudRow(row);
       })
       .subscribe();
   }
@@ -3107,12 +3138,21 @@ async function pushToSupabase(announce, forceOverwrite) {
   if (!supabaseClient || !currentUser || currentUser._p) return false;
   if (navigator.onLine === false) { markCloudPending(); return false; }
   if (cloudPushInFlight) { cloudPushQueued = true; return false; }
+  const userId = currentUser.id;
   cloudPushInFlight = true;
   try {
+    if (!forceOverwrite && !lastCloudUpdatedAt) {
+      const existing = await supabaseClient.from("user_data").select("config_json, updated_at").eq("user_id", currentUser.id).maybeSingle();
+      if (currentUser?.id !== userId) return false;
+      if (existing.error) throw existing.error;
+      if (existing.data) return applyIncomingCloudRow(existing.data, false);
+    }
     if (!forceOverwrite && lastCloudUpdatedAt) {
       const check = await supabaseClient.from('user_data')
         .select('config_json, updated_at').eq('user_id', currentUser.id).maybeSingle();
-      if (!check.error && check.data && check.data.updated_at && !sameCloudTs(check.data.updated_at, lastCloudUpdatedAt) &&
+      if (currentUser?.id !== userId) return false;
+      if (check.error) throw check.error;
+      if (check.data && check.data.updated_at && !sameCloudTs(check.data.updated_at, lastCloudUpdatedAt) &&
           Date.parse(check.data.updated_at) > Date.parse(lastCloudUpdatedAt) + 1500 &&
           canonicalStateJson(check.data.config_json) !== canonicalStateJson(state)) {
         await applyIncomingCloudRow(check.data, false);
@@ -3128,6 +3168,7 @@ async function pushToSupabase(announce, forceOverwrite) {
       config_json: snapshot,
       updated_at: updatedAt
     }, { onConflict: 'user_id' }).select('updated_at').maybeSingle();
+    if (currentUser?.id !== userId) return false;
     if (error) throw error;
     lastCloudUpdatedAt = (data && data.updated_at) || updatedAt;
     saveCloudTs(currentUser.id, lastCloudUpdatedAt);
@@ -3142,7 +3183,7 @@ async function pushToSupabase(announce, forceOverwrite) {
     if (announce) setAccountStatus(`✓ Sincronizat cu Supabase la ${new Date().toLocaleTimeString('ro-RO')}.`, 'ok');
     return true;
   } catch (e) {
-    markCloudPending();
+    if (currentUser?.id === userId) markCloudPending();
     return false;
   } finally {
     cloudPushInFlight = false;
@@ -3210,6 +3251,7 @@ function updateAccountExtras() {}
 function showAccountRecovery() {}
 function hideAccountRecovery() {}
 async function doAccountSync() {
+  deferredConflict = "";
   if (!currentUser) { uiAlert('Conectează-te mai întâi.'); return; }
   if (navigator.onLine === false) { markCloudPending(); return; }
   setAccountStatus('↻ Se sincronizează cu Supabase…');

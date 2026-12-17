@@ -465,14 +465,7 @@
     }
     applyVisuals();
 
-    // Onboarding rapid o singură dată pentru utilizatorii noi (calendar gol, fără meserie aleasă)
-    try {
-      var c0 = typeof cal === 'function' ? cal() : null;
-      var hasShifts = c0 && c0.assignments && Object.keys(c0.assignments).length > 0;
-      if (c0 && !c0.domain && !hasShifts && !localStorage.getItem('pt-onboarded-v1')) {
-        setTimeout(openOnboarding, 350);
-      }
-    } catch (e) {}
+
   }
 
   /* ---------- Fișă de pontaj lunar printabilă / PDF (modal previzualizare + Print / Descărcare / Excel CSV) ---------- */

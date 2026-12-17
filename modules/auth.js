@@ -110,6 +110,7 @@
   function syncText() {
     if (!currentUser) return '';
     if (navigator.onLine === false) return 'Ești offline — modificările se trimit când revine internetul.';
+    if (typeof deferredConflict !== 'undefined' && deferredConflict) return 'Două versiuni în așteptare. Apasă Sincronizează pentru a alege.';
     return (typeof cloudPending !== 'undefined' && cloudPending) ? 'Modificări în așteptare — se trimit automat.' : '✓ Datele se sincronizează automat în cont.';
   }
 
@@ -121,7 +122,7 @@
     if (p1 && meter) p1.oninput = function () { var s = strength(p1.value); meter.dataset.s = s; };
     var form = $('auth-form'); if (form) form.onsubmit = function (e) { e.preventDefault(); submit(form.querySelector('button[type=submit]')); };
     var rs = $('auth-resend'); if (rs) { rs.onclick = resend; startCooldown(rs, 0); }
-    var sy = $('acc-sync-btn'); if (sy) sy.onclick = async function () { busy(sy, true, 'Se sincronizează…'); try { await doAccountSync(); } catch (e) {} busy(sy, false); var t = $('acc-sync'); if (t) t.textContent = syncText(); msg('ok', 'Sincronizat.'); };
+    var sy = $('acc-sync-btn'); if (sy) sy.onclick = async function () { busy(sy, true, 'Se sincronizează…'); try { await doAccountSync(); } catch (e) {} busy(sy, false); var t = $('acc-sync'); if (t) t.textContent = syncText(); if (!cloudPending && !localCloudDirty && navigator.onLine && !cloudConflictPrompt) msg('ok', 'Sincronizat.'); };
     var lo = $('acc-logout'); if (lo) lo.onclick = async function () { await doAccountLogout(); view = 'login'; pendingEmail = ''; render(); uiToast('Te-ai deconectat. Datele rămân pe acest dispozitiv.', 'ok'); };
     var ex = $('acc-export'); if (ex) ex.onclick = function () { exportBackup(); };
     var im = $('acc-import'); if (im) im.onclick = function () { close(); openImportModal(); };
@@ -213,24 +214,9 @@
   // După autentificare: dacă există date și local, și în cont, întrebăm care se păstrează.
   async function onSignedIn(user, okText) {
     currentUser = user; renderAccountButton();
-    var hasLocal = (state.calendars || []).some(function (c) { return Object.keys(c.assignments || {}).length > 0; });
-    var cloud = null;
-    try { var q = await supabaseClient.from('user_data').select('config_json').eq('user_id', user.id).maybeSingle(); cloud = q && q.data && q.data.config_json; } catch (e) {}
-    if (cloud && cloud.calendars && hasLocal && JSON.stringify(cloud.calendars) !== JSON.stringify(state.calendars)) {
-      var pick = await uiChoice(
-        'Există două versiuni diferite. Alege explicit versiunea care trebuie păstrată; cealaltă va fi înlocuită.',
-        ['Folosește versiunea din Supabase (înlocuiește datele acestui dispozitiv)', 'Păstrează versiunea acestui dispozitiv (înlocuiește datele din Supabase)']
-      );
-      if (pick === null || pick === undefined) {
-        setAccountStatus('Autentificare reușită, dar conflictul a rămas nerezolvat. Nu am înlocuit nicio versiune.', 'err');
-        return;
-      }
-      if (pick === 1) { localCloudDirty = true; await pushToSupabase(true, true); }
-      else { await loadDataFromSupabase(user.id, true); }
-    } else if (cloud) { await loadDataFromSupabase(user.id, true); }
-    else { await pushToSupabase(false, true); }
-    if (window.OperativeModule && OperativeModule.syncSupabaseApproval) OperativeModule.syncSupabaseApproval(true);
-    if (window.OperativeAdmin && OperativeAdmin.refreshStatus) OperativeAdmin.refreshStatus(false);
+    if (window.OperativeAdmin) OperativeAdmin.refreshStatus(true);
+    lastCloudUpdatedAt = readSavedCloudTs(user.id);
+    await loadDataFromSupabase(user.id);
     view = 'account'; render(); uiToast(okText, 'ok'); close();
   }
 

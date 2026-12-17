@@ -496,7 +496,7 @@
       explain: 'Art. 19 alin. (2) OG 2/2001 interzice expres ca un alt agent constatator să aibă calitatea de martor. Dacă nu există martor civil, se consemnează concret motivele obiective.' },
     { id: 'q3', cat: 'pv', q: 'Un minor de 15 ani comite o contravenție cu amendă legală 1.000–2.000 lei. Cât este minimul legal și cât poate plăti în 15 zile?',
       options: ['Nu răspunde contravențional sub 16 ani', 'Minim 500 lei (limitele la ½), iar ½ din minim în 15 zile = 250 lei', 'Minim 1.000 lei, plătit de părinți'], correct: 1,
-      explain: 'Conform OG 2/2001 art. 11 alin. (2), între 14 și 18 ani limitele se reduc la jumătate (500–1.000 lei), deci ½ din minim în 15 zile este 250 lei.' },
+      explain: 'Conform OG 2/2001 art. 11 alin. (2) și (3), între 14 și 18 ani limitele se reduc la jumătate (500–1.000 lei), deci ½ din minim în 15 zile este 250 lei.' },
     { id: 'q4', cat: 'pv', q: 'În ce termen maxim trebuie comunicat un PV neînmânat pe loc pentru a nu se prescrie executarea sancțiunii?',
       options: ['15 zile', '2 luni de la data aplicării sancțiunii (art. 14 / 25 OG 2/2001)', '6 luni'], correct: 1,
       explain: 'Aplicarea sancțiunii se prescrie în 6 luni de la faptă (art. 13), dar executarea se prescrie dacă PV-ul nu a fost comunicat în cel mult 2 luni de la aplicare (art. 14 alin. 1).' },
