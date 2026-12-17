@@ -1,0 +1,42 @@
+name: Verificare surse legislative
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 5 * * 1'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Descarcă ultima referință disponibilă
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --workflow legal-sources.yml --branch "$GITHUB_REF_NAME" --status completed --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --name legal-baseline --dir previous || true
+          fi
+      - name: Verifică paginile oficiale
+        env:
+          LEGAL_BASELINE: previous/baseline.json
+        run: node scripts/check-legal-sources.mjs
+      - name: Publică raportul verificării
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: legal-report
+          path: legal-report/report.json
+          if-no-files-found: warn
+      - name: Păstrează referința pentru următoarea verificare
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: legal-baseline
+          path: legal-report/baseline.json
+          if-no-files-found: warn

@@ -140,24 +140,24 @@
       '<ul>' +
       '<li><strong>12/24, 12/48:</strong> Foarte comun în spitale și jandarmerie. O tură de zi de 12 ore urmată de 24h repaus, o tură de noapte de 12 ore urmată de 48h repaus.</li>' +
       '<li><strong>Schimburi succesive (8 ore):</strong> Des întâlnite în porturi — Schimbul 1 (06:00–14:00), Schimbul 2 (14:00–22:00), Schimbul 3 (22:00–06:00).</li>' +
-      '<li><strong>Ture de 24 ore:</strong> Posibile prin statute speciale (MAI), urmate obligatoriu de 72 de ore de repaus.</li>' +
+      '<li><strong>Ture de 24 ore:</strong> Verifică statutul și regulile de repaus aplicabile unității tale.</li>' +
       '</ul>' +
       '<h3>Drepturi și obligații</h3>' +
-      '<p><strong>Important:</strong> Repausul săptămânal trebuie să fie de minimum 48 de ore consecutive. Munca în weekend dă dreptul la spor și zile libere compensatorii în cursul săptămânii.</p>' +
-      '<p>Un angajat nu poate lucra două ture consecutive fără acordul său scris sau fără o situație de forță majoră reglementată.</p>'
+      '<p><strong>Important:</strong> Repausul săptămânal trebuie să fie de minimum 48 de ore consecutive. Dacă repausul săptămânal se acordă în alte zile, se aplică regulile privind sporul stabilit prin contractul aplicabil.</p>' +
+      '<p>La planificarea schimburilor verifică repausul zilnic și săptămânal, inclusiv regulile speciale aplicabile.</p>'
     },
 
     'concediu-ture': {
       title: 'Concediu de odihnă în ture — câte zile ai dreptul și cum se calculează',
       html:
       '<p>Planificarea concediului poate deveni o bătaie de cap când nu lucrezi clasic luni–vineri. Iată regulile clare pentru 2026.</p>' +
-      '<h3>Baza legală (21 zile minim)</h3>' +
-      '<p>Conform legislației din România, durata minimă a concediului de odihnă este de 21 de zile lucrătoare pe an. Această bază se aplică egal angajaților de la birou și celor care lucrează în ture de noapte sau în weekend.</p>' +
+      '<h3>Baza legală pentru salariații cu contract de muncă</h3>' +
+      '<p>Art. 145 din Codul muncii stabilește un minim de 20 de zile lucrătoare pe an. Durata efectivă se stabilește prin contract, cu respectarea legii și a contractului colectiv aplicabil. Pentru statute speciale, verifică actele proprii. <a href="https://reges.inspectiamuncii.ro/informatii-utile/codul-muncii/" target="_blank" rel="noopener noreferrer">Sursa oficială, Inspecția Muncii</a>.</p>' +
       '<h3>Cum se numără zilele de CO când lucrezi în schimburi</h3>' +
-      '<p><strong>Regula de aur din Codul Muncii:</strong> concediul se calculează exclusiv în zile lucrătoare (luni–vineri), nu în funcție de numărul de ture programate.</p>' +
-      '<p><strong>Exemplu:</strong> Dacă îți iei o săptămână de concediu (luni–duminică), ți se deduc 5 zile de CO, chiar dacă în acea săptămână aveai programate doar 3 ture de 12 ore. Graficul de ture se „îngheață” pe perioada concediului.</p>' +
+      '<p><strong>În cazul muncii în schimburi:</strong> verifică programul de lucru și regulile aplicabile înainte de a stabili zilele de concediu. Sărbătorile legale în care nu se lucrează și zilele libere plătite prevăzute de contractul colectiv nu se includ în concediul anual.</p>' +
+      '<p><strong>Exemplu:</strong> Pentru un program obișnuit de luni până vineri, o săptămână fără sărbători legale poate însemna 5 zile de CO. Pentru ture, verifică evidența și regulile aplicabile programului tău.</p>' +
       '<h3>Ce se întâmplă cu CO nemarcate</h3>' +
-      '<p>Zilele de CO neefectuate pot fi reportate și luate în termen de 180 de zile de la finalul anului 2026. Compensarea în bani a zilelor neefectuate este strict interzisă prin lege, cu excepția încetării contractului de muncă.</p>'
+      '<p>În condițiile art. 146 din Codul muncii, angajatorul acordă concediul neefectuat într-o perioadă de 18 luni începând cu anul următor celui în care s-a născut dreptul. Compensarea în bani a zilelor neefectuate este strict interzisă prin lege, cu excepția încetării contractului de muncă.</p>'
     },
 
     'concedii-co-cos-cm-mai': {
@@ -177,7 +177,7 @@
       '<h3>1. Concediul de odihnă (CO) și concediul suplimentar (COS)</h3>' +
       '<ul>' +
       '<li><strong>Baza de calcul:</strong> CO se acordă în zile lucrătoare, iar <strong>COS</strong> adaugă zile peste durata de bază acolo unde legea, contractul colectiv sau statutul profesional prevăd acest drept.</li>' +
-      '<li><strong>Repere orientative MAI / ANP:</strong> 32 zile CO (38 zile CO cu peste 10 ani vechime in campul muncii) + 5 zile COS, în funcție de încadrare, vechime și reglementările aplicabile.</li>' +
+      '<li><strong>Profiluri MAI / ANP:</strong> valorile din aplicație sunt exemple editabile. Confirmă drepturile după statut, vechime și actul aplicabil.</li>' +
       '<li><strong>În ture:</strong> Dacă ești în concediu pe o perioadă care cuprinde zile lucrătoare, nu mai contorizezi turele din grafic ca muncă obișnuită; la final de lună, norma efectivă de lucru se ajustează corespunzător.</li>' +
       '<li><strong>Reportare și compensare:</strong> Zilele de CO/COS neefectuate se reportează în termenele legale și nu se compensează în bani decât la încetarea raporturilor de muncă/serviciu.</li>' +
       '</ul>' +
@@ -202,7 +202,7 @@
       html:
       '<p>La finalul lunii, mulți angajați se întreabă dacă au ore în plus sau sunt pe minus față de norma legală. Iată cum funcționează calculul în 2026.</p>' +
       '<h3>Ce sunt orele suplimentare conform Codului Muncii</h3>' +
-      '<p>Munca suplimentară este munca prestată dincolo de durata normală — 8 ore/zi și 40 ore/săptămână. La ture, orele suplimentare se calculează prin raportare la norma totală a lunii. Orice oră prestată peste normă este oră suplimentară. Legea plafonează munca suplimentară la maximum 32 de ore peste program într-o săptămână.</p>' +
+      '<p>Munca suplimentară este munca prestată dincolo de durata normală — 8 ore/zi și 40 ore/săptămână. Diferența față de norma lunară este un indicator de pontaj. Stabilirea muncii suplimentare depinde de programul aplicabil și de perioada de referință. Art. 114 stabilește limita generală de 48 de ore pe săptămână, inclusiv orele suplimentare, cu regulile legale privind media și excepțiile.</p>' +
       '<h3>Cum se compensează (timp liber sau spor 75%)</h3>' +
       '<ul>' +
       '<li><strong>Timp liber plătit:</strong> Orele suplimentare se compensează cu ore libere plătite în următoarele 90 de zile calendaristice.</li>' +

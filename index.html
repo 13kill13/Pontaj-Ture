@@ -30,16 +30,12 @@
   <nav class="section-nav" id="section-nav" aria-label="Categorii pagină">
     <button class="nav-arrow left" aria-label="Derulează stânga" hidden>‹</button>
     <div class="nav-track" id="nav-track">
-      <a href="#sec-calendar" data-target="sec-calendar" data-view="calendar" class="active">Calendar</a>
-      <a href="#sec-generator" data-target="sec-generator" data-view="program" data-open="gen,tip">Program</a>
-      <a href="#sec-calc" data-target="sec-calc" data-view="ture" data-open="nextbox,calc">Ture libere</a>
-      <a href="#sdsl-section" data-target="sdsl-section" data-view="sdsl" data-open="sdsl">SDSL</a>
-      <a href="#sec-salariu" data-target="sec-salariu" data-view="salariu" data-open="salariu">Salariu</a>
-      <a href="#sec-zile" data-target="sec-zile" data-view="zile" data-open="holidays">Zile libere</a>
-      <a href="#sec-info" data-target="sec-info" data-view="legislatie" data-open="sectors,overtime,articole">Legislație</a>
-      <a href="#sec-operativ" id="nav-operativ" data-target="sec-operativ" data-view="operativ">🛡️ Operativ <span class="op-nav-lock" aria-hidden="true">🔒</span></a>
-      <a href="#sec-export" data-target="sec-export" data-view="export">Export și instalare</a>
-      <a href="#sec-despre" data-target="sec-despre" data-view="despre" data-open="despre">Despre</a>
+      <a href="#sec-calendar" data-target="sec-calendar" data-view="calendar" class="active"><span class="nav-ico" aria-hidden="true">▦</span><span>Calendar</span></a>
+      <a href="#sec-generator" data-target="sec-generator" data-view="program" data-open="gen,tip"><span class="nav-ico" aria-hidden="true">↻</span><span>Program</span></a>
+      <a href="#calc-section" data-target="calc-section" data-view="calcule" data-open="calc"><span class="nav-ico" aria-hidden="true">ƒ</span><span>Calcule</span></a>
+      <a href="#sec-zile" data-target="sec-zile" data-view="resurse" data-open="holidays"><span class="nav-ico" aria-hidden="true">⌕</span><span>Resurse</span></a>
+      <a href="#sec-operativ" id="nav-operativ" data-target="sec-operativ" data-view="operativ"><span class="nav-ico" aria-hidden="true">◈</span><span>Operativ <span class="op-nav-lock" aria-hidden="true">🔒</span></span></a>
+      <a href="#sec-export" data-target="sec-export" data-view="mai-mult"><span class="nav-ico" aria-hidden="true">···</span><span>Mai mult</span></a>
     </div>
     <button class="nav-arrow right" aria-label="Derulează dreapta" hidden>›</button>
   </nav>
@@ -47,6 +43,7 @@
 
     <section class="workbench view-active" id="sec-calendar" data-view="calendar">
       <div class="wb-head">
+        <div class="calendar-heading"><div class="calendar-kicker">Pontaj personal</div><h1>Calendarul tău</h1><p>Ture, concedii și ore, într-un singur calendar.</p></div>
         <div class="wb-head-row">
           <div class="row wb-cal-pick">
             <select id="calendar-select" class="grow" aria-label="Calendar activ"></select>
@@ -64,6 +61,8 @@
         </div>
       </div>
       <div class="wb-tools" id="wb-tools">
+        <button type="button" class="tools-disclosure" id="tools-disclosure" aria-expanded="false" aria-controls="tools-controls"><span class="caret">▶</span> <span class="tools-label">Marchează ture și concedii</span></button>
+        <div class="tools-controls" id="tools-controls">
         <div class="tools-title">Alege tura, apoi apasă zilele</div>
         <div id="shift-palette" class="palette"></div>
         <div class="tools-apply-row">
@@ -83,6 +82,7 @@
         </div>
         <div class="tools-row"><button type="button" class="mini-btn" id="btn-undo" disabled title="Anulează (Ctrl+Z)">↶ Anulează</button><button type="button" class="mini-btn wb-newshift" id="wb-new-shift">+ Tură nouă</button></div>
         <p class="hint" id="paint-hint">Modul rămâne activ până apeși din nou butonul. Apasă o zi ca s-o adaugi, încă o dată ca s-o ștergi.</p>
+        </div>
       </div>
       <div class="wb-cal">
       <div class="cal-card">
@@ -292,7 +292,20 @@
     </div>
 
     <!-- Ore suplimentare pentru luna viitoare (editabil + revenire la calculul automat) -->
-    <div class="section next-box" id="sec-calc" data-view="ture">
+    <div class="view-intro" data-view="calcule"><h1>Calcule pentru luna selectată</h1><nav class="quick-links" aria-label="Secțiuni"><a href="#sec-calc" data-jump="sec-calc" data-open="nextbox">Report ore</a><a href="#calc-section" data-jump="calc-section" data-open="calc">Ture libere</a><a href="#sdsl-section" data-jump="sdsl-section" data-open="sdsl">SDSL</a><a href="#sec-salariu" data-jump="sec-salariu" data-open="salariu">Salariu</a></nav></div>
+    <!-- Calcul ture libere -->
+    <div class="section calc-section" id="calc-section" data-view="calcule">
+      <div class="menu">
+        <button class="menu-head" data-menu-id="calc" data-menu-body="menu-calc-body" aria-expanded="true"><span class="caret">▾</span> Câte ture libere ies pe luna curentă</button>
+        <div class="menu-body" id="menu-calc-body">
+          <div id="calc-summary" class="calc-summary"></div>
+          <div id="calc-possibilities" class="possibilities"></div>
+          <div id="calc-legend" class="calc-legend"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section next-box" id="sec-calc" data-view="calcule">
       <div class="menu">
         <button class="menu-head" data-menu-id="nextbox" data-menu-body="menu-nextbox-body" aria-expanded="true"><span class="caret">▾</span> Ore din luna anterioară și pentru luna viitoare</button>
         <div class="menu-body" id="menu-nextbox-body">
@@ -318,20 +331,8 @@
     </div>
     </div>
 
-    <!-- Calcul ture libere -->
-    <div class="section calc-section" id="calc-section" data-view="ture">
-      <div class="menu">
-        <button class="menu-head" data-menu-id="calc" data-menu-body="menu-calc-body" aria-expanded="true"><span class="caret">▾</span> Câte ture libere ies pe luna curentă</button>
-        <div class="menu-body" id="menu-calc-body">
-          <div id="calc-summary" class="calc-summary"></div>
-          <div id="calc-possibilities" class="possibilities"></div>
-          <div id="calc-legend" class="calc-legend"></div>
-        </div>
-      </div>
-    </div>
-
     <!-- Calcul SDSL — mereu vizibil, cu regula zilei 23:59 / 00:00 -->
-    <div class="section sdsl-section" id="sdsl-section" data-view="sdsl">
+    <div class="section sdsl-section" id="sdsl-section" data-view="calcule">
       <div class="menu">
         <button class="menu-head" data-menu-id="sdsl" data-menu-body="menu-sdsl-body" aria-expanded="true"><span class="caret">▾</span> Calcul SDSL · orele lucrate în weekend și zile libere legale</button>
         <div class="menu-body" id="menu-sdsl-body">
@@ -362,7 +363,7 @@
     </div>
 
     <!-- Salariu pe ture -->
-    <div class="section salariu-section" id="sec-salariu" data-view="salariu">
+    <div class="section salariu-section" id="sec-salariu" data-view="calcule">
       <div class="menu">
         <button class="menu-head" data-menu-id="salariu" data-menu-body="menu-salariu-body" aria-expanded="true"><span class="caret">▾</span> Salariu (estimare și plată pe tură)</button>
         <div class="menu-body" id="menu-salariu-body">
@@ -425,20 +426,21 @@
     </div>
 
     <!-- Zile libere și vacanțe — pe pagina principală, sub calendar -->
-    <div class="section holidays-main" id="sec-zile" data-view="zile">
+    <div class="section holidays-main" id="sec-zile" data-view="resurse">
+      <div class="view-intro"><h1>Resurse pentru pontaj</h1><nav class="quick-links" aria-label="Secțiuni"><a href="#sec-zile" data-jump="sec-zile" data-open="holidays">Zile libere</a><a href="#sec-info" data-jump="sec-info" data-open="sectors">Legislație</a><a href="#sec-legi" data-jump="sec-legi" data-open="overtime">Ore suplimentare</a><a href="#sec-articole" data-jump="sec-articole" data-open="articole">Articole</a></nav><p class="source-note">Consultă actele în forma aplicabilă perioadei tale. <a href="https://legislatie.just.ro/" target="_blank" rel="noopener noreferrer">Portalul Legislativ ↗</a> · <a href="https://reges.inspectiamuncii.ro/informatii-utile/codul-muncii/" target="_blank" rel="noopener noreferrer">Inspecția Muncii ↗</a></p></div>
       <div class="menu">
         <button class="menu-head" data-menu-id="holidays" data-menu-body="menu-holidays-body" aria-expanded="true"><span class="caret">▾</span> Zile libere și vacanțe</button>
         <div class="menu-body" id="menu-holidays-body">
           <div class="row" style="justify-content:space-between; align-items:center">
-            <p class="hint" id="holiday-status-main" style="margin:0">Sursă: zilelibere.com și Codul Muncii. Se actualizează automat la deschidere sau manual oricând.</p>
+            <p class="hint" id="holiday-status-main" style="margin:0">Zilele legale sunt calculate din regulile locale ale Codului muncii. Sursele auxiliare se pot actualiza online.</p>
             <button class="mini-btn primary" id="btn-update-holidays-main">↻ Actualizează acum</button>
           </div>
-          <p class="hint">Bifează categoriile vizibile chiar sub calendar. Doar <b>Zilele libere legale</b> (Codul Muncii, art. 139) primesc eticheta <b>ZL</b> și reduc norma lunară de lucru; vacanțele, punțile și sărbătorile religioase au etichetele lor (VAC / P / SĂR).</p>
+          <p class="hint">Bifează categoriile vizibile chiar sub calendar. Calendarul folosește datele ortodoxe pentru sărbătorile mobile. Pentru alte culte, verifică datele aplicabile conform art. 139. Doar <b>Zilele libere legale</b> primesc eticheta <b>ZL</b> și reduc norma lunară de lucru; vacanțele, punțile și sărbătorile religioase au etichetele lor (VAC / P / SĂR).</p>
         </div>
       </div>
     </div>
 
-    <div class="section" id="sec-info" data-view="legislatie">
+    <div class="section" id="sec-info" data-view="resurse">
       <div class="menu">
         <button class="menu-head" data-menu-id="sectors" data-menu-body="menu-sectors-body" aria-expanded="false"><span class="caret">▶</span> Baza de calcul pe domenii (legislație)</button>
         <div class="menu-body closed" id="menu-sectors-body"><div id="sector-poll"></div></div>
@@ -446,7 +448,7 @@
     </div>
 
     <!-- Secțiunea „Ce legi se aplică pentru orele suplimentare?” -->
-    <div class="section" id="sec-legi" data-view="legislatie">
+    <div class="section" id="sec-legi" data-view="resurse">
       <div class="menu">
         <button class="menu-head" data-menu-id="overtime" data-menu-body="menu-overtime-body" aria-expanded="true"><span class="caret">▾</span> Ce legi se aplică pentru orele suplimentare?</button>
         <div class="menu-body" id="menu-overtime-body"><div id="overtime-laws-section"></div></div>
@@ -454,7 +456,7 @@
     </div>
 
     <!-- Secțiunea „Articole utile” -->
-    <div class="section" id="sec-articole" data-view="legislatie">
+    <div class="section" id="sec-articole" data-view="resurse">
       <div class="menu">
         <button class="menu-head" data-menu-id="articole" data-menu-body="menu-articole-body" aria-expanded="true"><span class="caret">▾</span> Articole utile</button>
         <div class="menu-body" id="menu-articole-body">
@@ -463,7 +465,8 @@
       </div>
     </div>
 
-    <div class="section export-group" id="sec-export" data-view="export">
+    <div class="section export-group" id="sec-export" data-view="mai-mult">
+      <div class="view-intro"><h1>Export și informații</h1><nav class="quick-links" aria-label="Secțiuni"><a href="#sec-export" data-jump="sec-export" data-open="">Export și instalare</a><a href="#sec-despre" data-jump="sec-despre" data-open="despre">Despre</a></nav></div>
 <h3 class="grp-title">Exportă și instalează</h3>
     <div class="action-bar">
       <button class="action-btn" onclick="if(window.Professions)Professions.openTimesheetPrint();else doPrint()" title="Fișă de pontaj lunar (A4, PDF / Print)">📋 Fișă pontaj (PDF)</button>
@@ -520,7 +523,7 @@
     </section>
 
     <!-- Informatii -->
-    <div class="info-block" id="sec-despre" data-view="despre">
+    <div class="info-block" id="sec-despre" data-view="mai-mult">
       <div class="menu">
         <button class="menu-head" data-menu-id="despre" data-menu-body="menu-despre-body" aria-expanded="true"><span class="caret">▾</span> Despre aplicație</button>
         <div class="menu-body" id="menu-despre-body">
@@ -700,7 +703,7 @@
             <div class="field"><span>Limită CM (zile)</span><input type="number" id="set-cm-days" class="ore-input" value="183" min="0" max="365" /></div>
           </div>
           <label class="chk"><input type="checkbox" id="set-co-all" /> Numără și weekendurile / sărbătorile marcate ca CO</label>
-          <p class="hint">Alegând domeniul se completează valori orientative (MAI / ANP: 32 zile CO implicit, 38 zile cu peste 10 ani vechime + 5 zile COS; privat și bugetar: 21). Le poți ajusta oricând după contractul și vechimea ta. Pentru concediul medical, limita orientativă este 183 de zile/an pentru aceeași afecțiune (OUG 158/2005).</p>
+          <p class="hint">Alegerea domeniului completează valori de exemplu. Verifică și ajustează zilele de concediu după contract, statut și vechime. Pentru concediul medical, limita orientativă este 183 de zile/an pentru aceeași afecțiune (OUG 158/2005).</p>
           <label class="sub-label" style="margin-top:14px">Report ore suplimentare</label>
           <p class="hint">Orele rămase din luna trecută se preiau automat din luna anterioară, iar ce lași în „Ore suplimentare pentru luna viitoare” devine automat „rămase” în luna următoare. O poți edita oricând în căsuța de pe pagină; „↻ Auto” revine la calcul.</p>
         </div>

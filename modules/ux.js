@@ -94,17 +94,25 @@
   function setBars() {
     var t = $('topbar'), n = $('section-nav');
     if (t) root.style.setProperty('--topbar-h', t.offsetHeight + 'px');
-    if (n) root.style.setProperty('--nav-h', n.offsetHeight + 'px');
+    if (n) root.style.setProperty('--nav-h', window.innerWidth <= 760 ? '0px' : n.offsetHeight + 'px');
   }
   setBars(); window.addEventListener('resize', setBars); window.addEventListener('load', setBars);
   var _rps = window.renderPaintState;
-  window.renderPaintState = function () { _rps.apply(this, arguments); var w = $('wb-tools'); if (w) w.classList.toggle('painting', !!ui.paint); };
+  window.renderPaintState = function () {
+    _rps.apply(this, arguments);
+    var w = $('wb-tools'), button = $('tools-disclosure');
+    if (w) w.classList.toggle('painting', !!ui.paint);
+    if (button) {
+      var label = button.querySelector('.tools-label');
+      if (label) label.textContent = ui.paint ? 'Marcare activă · modifică' : 'Marchează ture și concedii';
+    }
+  };
 
   /* ---------- Navigare pe categorii (File separate sau Tot pe o pagină) ---------- */
   var track = $('nav-track'), nav = $('section-nav'), topbar = $('topbar');
-  function stickyH() { return (topbar ? topbar.offsetHeight : 0) + (nav ? nav.offsetHeight : 0); }
+  function stickyH() { return (topbar ? topbar.offsetHeight : 0) + (nav && window.innerWidth > 760 ? nav.offsetHeight : 0); }
 
-  var CAL_VIEWS = { program: 1, ture: 1, sdsl: 1, salariu: 1, zile: 1 };
+  var CAL_VIEWS = { program: 1, calcule: 1 };
 
   function setView(viewId, opts) {
     opts = opts || {};
@@ -127,6 +135,7 @@
       track.querySelectorAll('a').forEach(function (a) {
         var on = (a.dataset.view || 'calendar') === viewId;
         a.classList.toggle('active', on);
+        if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
         if (on) activeLink = a;
       });
       if (activeLink) {
@@ -142,7 +151,7 @@
             }
           } catch (e) {}
         }
-        var openList = (activeLink.dataset.open || '').split(',').filter(Boolean).concat(opts.openIds || []);
+        var openList = (prevView !== viewId && !opts.skipScroll ? (activeLink.dataset.open || '').split(',').filter(Boolean) : []).concat(opts.openIds || []);
         openList.forEach(function (m) { if (typeof menuOpen === 'function' && menuOpen(m) === false) applyMenuOpen(m, true); });
         var center = activeLink.offsetLeft - (track.clientWidth - activeLink.offsetWidth) / 2;
         if (Math.abs(track.scrollLeft - center) > 40) track.scrollTo({ left: Math.max(0, center), behavior: 'smooth' });
@@ -200,6 +209,13 @@
     window.scrollTo({ top: Math.max(0, y), behavior: prefs.motion && !reduce ? 'smooth' : 'auto' });
   }
   window.goToSection = goTo;
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('[data-jump]');
+    if (!link) return;
+    e.preventDefault();
+    goTo(link.dataset.jump, (link.dataset.open || '').split(',').filter(Boolean));
+  });
+
 
   if (track) {
     track.querySelectorAll('a').forEach(function (a) {
@@ -284,13 +300,6 @@
   /* ---------- Acasă (numele aplicației) — aduce mereu Calendarul în prim-plan ---------- */
   function focusCalendarForeground(smooth) {
     window.scrollTo({ top: 0, behavior: smooth && prefs.motion && !reduce ? 'smooth' : 'auto' });
-    setTimeout(function () {
-      var calCard = document.querySelector('#sec-calendar .cal-card');
-      if (calCard && window.innerWidth < 1000) {
-        var topY = calCard.getBoundingClientRect().top + window.pageYOffset - stickyH() - 6;
-        if (topY > 24) window.scrollTo({ top: Math.max(0, topY), behavior: smooth && prefs.motion && !reduce ? 'smooth' : 'auto' });
-      }
-    }, 60);
   }
   var brand = $('brand-home');
   if (brand) brand.onclick = function () {
@@ -336,7 +345,7 @@
     }
   };
   var q = $('btn-update-holidays-quick');
-  if (q) q.onclick = function () { q.classList.add('spin'); Promise.resolve(updateHolidays()).finally(function () { q.classList.remove('spin'); uiToast('Zilele libere au fost verificate.', 'ok'); }); };
+  if (q) q.onclick = function () { q.classList.add('spin'); Promise.resolve(updateHolidays()).finally(function () { q.classList.remove('spin'); }); };
 
   /* ---------- Calendar: apariție treptată la schimbarea lunii + vibrație ---------- */
   var lastKey = null, _rc = window.renderCalendar;
@@ -372,6 +381,26 @@
     var back = $('seq-back'); if (back) back.onclick = function () { var p = seq.value.trim().split(/\s+/); p.pop(); seq.value = p.join(' '); };
   }
 
+  /* Pe telefon, instrumentele de marcare se deschid la cerere. */
+  (function () {
+    var button = $('tools-disclosure'), controls = $('tools-controls'), apply = $('btn-apply');
+    if (!button || !controls) return;
+    function expand(open) {
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      button.querySelector('.caret').textContent = open ? '▾' : '▶';
+      controls.classList.toggle('collapsed', !open);
+    }
+    expand(false);
+    button.addEventListener('click', function () { expand(button.getAttribute('aria-expanded') !== 'true'); });
+    if (apply) apply.addEventListener('click', function () {
+      if (window.innerWidth <= 760 && ui.paint) {
+        expand(false);
+        var calendar = document.querySelector('.wb-cal');
+        if (calendar) window.scrollTo({ top: Math.max(0, calendar.getBoundingClientRect().top + window.pageYOffset - stickyH() - 8), behavior: prefs.motion && !reduce ? 'smooth' : 'auto' });
+      }
+    });
+  })();
+
   /* ---------- Pe PC: Stânga = Alege tura + Ture libere/Concedii · Centru = Calendar (sticky) · Dreapta = Bilanț ---------- */
   var wide = window.matchMedia('(min-width:1000px)');
   function placeStats() {
@@ -379,7 +408,7 @@
     if (!tools || !calw || !bp) return;
     if (wide.matches && right) {
       right.appendChild(bp);
-      if (fw) tools.appendChild(fw);
+      if (fw) right.appendChild(fw);
     } else {
       var anchor = $('hol-det') || $('holiday-filters-main');
       if (anchor) { anchor.after(bp); if (fw) bp.after(fw); }

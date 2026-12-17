@@ -60,9 +60,10 @@
     if (!link) return;
     var verified = window.OperativeModule && OperativeModule.isVerified();
     var badgeCount = state.isAdmin ? state.adminAlerts : (state.unreadUser || 0);
-    var html = '🛡️ Operativ';
+    var html = '<span class="nav-ico" aria-hidden="true">◈</span><span>Operativ';
     if (!verified) html += ' <span class="op-nav-lock" aria-hidden="true">🔒</span>';
     if (badgeCount > 0) html += ' <span class="op-nav-alert" title="Cereri sau mesaje necitite">' + badgeCount + '</span>';
+    html += '</span>';
     link.innerHTML = html;
     link.style.display = '';
     var sec = $('sec-operativ');

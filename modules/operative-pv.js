@@ -425,7 +425,7 @@
     if (link) {
       link.style.display = '';
       if (window.OperativeAdmin && OperativeAdmin.updateNavBadge) OperativeAdmin.updateNavBadge();
-      else link.innerHTML = verified ? '🛡️ Operativ' : '🛡️ Operativ <span class="op-nav-lock" aria-hidden="true">🔒</span>';
+      else link.innerHTML = '<span class="nav-ico" aria-hidden="true">◈</span><span>Operativ' + (verified ? '' : ' <span class="op-nav-lock" aria-hidden="true">🔒</span>') + '</span>';
     }
     if (sec) sec.classList.remove('op-locked');
     var statusBadge = $('set-op-status');

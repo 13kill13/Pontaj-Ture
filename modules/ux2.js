@@ -114,7 +114,7 @@
       '<details class="lv-help" data-k="help"' + (fwOpen.help ? ' open' : '') + '><summary>Cum modifici zilele anuale de concediu (în funcție de angajator)</summary>' +
       '<p>Zilele de concediu diferă de la un angajator la altul. Apasă <button type="button" class="lv-link" data-act="set-calc">Setări → Calcul</button> și acolo:</p>' +
       '<ol><li>alegi <b>Domeniul</b> tău: se completează valori orientative;</li><li>sau scrii direct <b>Zile CO</b>, <b>Zile COS</b> și <b>Limita CM</b>;</li><li>bifezi „Numără și weekendurile” dacă angajatorul scade și zilele nelucrătoare.</li></ol>' +
-      '<ul><li>Privat: minimum 20 de zile lucrătoare CO pe an (Codul Muncii), de regulă 21 în contract.</li><li>Bugetar: după vechime și actul de salarizare; întreabă la resurse umane.</li><li>MAI / ANP: 32 zile CO implicit (38 zile CO cu peste 10 ani vechime în câmpul muncii) + 5 zile COS.</li><li>Medici și asistenți: conform contractului colectiv din unitate.</li></ul>' +
+      '<ul><li>Privat: minimum 20 de zile lucrătoare CO pe an (Codul Muncii), de regulă 21 în contract.</li><li>Bugetar: după vechime și actul de salarizare; întreabă la resurse umane.</li><li>MAI / ANP: verifică drepturile după statut și vechime; valorile profilului sunt editabile.</li><li>Medici și asistenți: conform contractului colectiv din unitate.</li></ul>' +
       '<p class="muted">Valorile sunt orientative: contractul și vechimea ta contează.</p></details></details>';
   }
   function syncLeaveFields(c) {
@@ -368,12 +368,12 @@
     function save() { try { var open = []; document.querySelectorAll('[data-menu-id]').forEach(function (h) { if (h.getAttribute('aria-expanded') === 'true') open.push(h.dataset.menuId); }); sessionStorage.setItem(KEY, JSON.stringify({ y: window.pageYOffset, open: open })); } catch (e) {} }
     var t = null; window.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(save, 150); }, { passive: true });
     window.addEventListener('pagehide', save); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') save(); });
-    function toCalendar() { var el = document.querySelector('.wb-cal'); if (!el) return; var bars = (($('topbar') || {}).offsetHeight || 0) + (($('section-nav') || {}).offsetHeight || 0); window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - bars - 8)); }
+    function toCalendar() { var el = document.querySelector('.wb-cal'); if (!el) return; var bars = (($('topbar') || {}).offsetHeight || 0) + (window.innerWidth > 760 ? (($('section-nav') || {}).offsetHeight || 0) : 0); window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - bars - 8)); }
     var saved = null; try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
     if ((navType === 'back_forward' || navType === 'reload') && saved) {
       (saved.open || []).forEach(function (id) { if (menuOpen(id) === false) applyMenuOpen(id, true); });
       setTimeout(function () { window.scrollTo(0, saved.y || 0); }, 60); setTimeout(function () { window.scrollTo(0, saved.y || 0); }, 400);
-    } else { setTimeout(toCalendar, 30); setTimeout(toCalendar, 350); }
+    } else if (window.getAppView && getAppView() === 'calendar') { window.scrollTo(0, 0); }
     window.addEventListener('pageshow', function (e) { if (e.persisted) { /* bfcache: pagina revine singură unde era */ } });
   })();
 

@@ -1,5 +1,5 @@
 {
-  "source": "zilelibere.com (calendarul zilelor libere și vacanțele școlare) + Codul Muncii (Legea 53/2003, art. 139)",
+  "source": "Codul muncii, art. 139 (reguli locale) + date auxiliare pentru vacanțe și sărbători",
   "updated": "18.11.2026",
   "note": "Doar zilele din 'legalRules' primesc eticheta ZL în calendar. Vacanțele școlare, punțile și sărbătorile religioase rămân în categoriile lor, chiar dacă o sursă live le colorează ca legale. Butonul „Actualizare” încearcă o sincronizare live; dacă browserul blochează cererea, folosește această copie și o spune explicit în status.",
   "categories": [

@@ -1,8 +1,8 @@
 {
-  "source": "Codul Muncii (Legea 53/2003, art. 120–123), Legea-cadru 153/2017, HG 146/2026, OUG 89/2025, OMS 1.077/2026 și actele MAI — verificat decembrie 2026",
+  "source": "Codul muncii și reglementările sectoriale aplicabile",
   "updated": "2026-12-10",
   "title": "Ce legi se aplică pentru orele suplimentare?",
-  "intro": "În sectorul privat (Codul Muncii), munca suplimentară se compensează prin ore libere plătite în următoarele 90 de zile calendaristice sau, dacă nu este posibil, printr-un spor de minimum 75% din salariul de bază. În sectorul bugetar (Legea 153/2017) compensarea cu timp liber se face de regulă în 60 de zile, iar în MAI orele ce nu se compensează în 90 de zile se plătesc, cu plafon anual de 180 de ore. Alege domeniul tău în „Legislație”.",
+  "intro": "Pentru salariații cărora li se aplică Codul muncii, orele suplimentare se compensează în condițiile art. 122–123. Pentru personalul cu statut special și sectorul bugetar verifică actele în vigoare pentru categoria și perioada ta.",
   "articles": [
     {
       "title": "Ture de lucru: tipuri de ture și cum îți calculezi orele",
@@ -36,7 +36,7 @@
     },
     {
       "title": "Concediu de odihnă în ture — câte zile ai dreptul și cum se calculează",
-      "desc": "Baza legală de 21 de zile lucrătoare, numărarea CO în schimburi și reportarea.",
+      "desc": "Minimul legal general, evidența concediului în schimburi și reportarea.",
       "target": "internal",
       "articleId": "concediu-ture"
     },

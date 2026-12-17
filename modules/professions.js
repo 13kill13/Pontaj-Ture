@@ -13,25 +13,25 @@
       id: 'pol-8h', icon: '🚔', short: 'MAI – Poliție (3×8h)', label: 'MAI – Poliție (3 schimburi × 8h)',
       template: 'mai-3x8', sector: 'pol', pattern: '8/3-rotativ', dayH: 8, nightH: 8, co: 32, cos: 5,
       accent: '#1d5fa7', accentDk: '#15477e',
-      desc: 'Cel mai frecvent program la Poliția Română: 3 schimburi × 8h (06–14 / 14–22 / 22–06) · 32 zile CO + 5 COS.'
+      desc: 'Cel mai frecvent program la Poliția Română: 3 schimburi × 8h (06–14 / 14–22 / 22–06) · exemplu editabil: 32 zile CO și 5 COS.'
     },
     {
       id: 'pol', icon: '🛡️', short: 'MAI – Poliție / Jand. (12h)', label: 'MAI – Poliție / Jandarmerie (12/24–12/48)',
       template: 'mai-24-48', sector: 'pol', pattern: '12/24-12/48', dayH: 12, nightH: 12, syncZN: true, co: 32, cos: 5,
       accent: '#1d5fa7', accentDk: '#15477e',
-      desc: 'Ture 12/24–12/48 · implicit 12h zi / 12h noapte (editabile dacă unitatea pontează 14h/13h) · 32 CO + 5 COS.'
+      desc: 'Ture 12/24–12/48 · implicit 12h zi / 12h noapte (editabile dacă unitatea pontează 14h/13h) · exemplu editabil: 32 CO și 5 COS.'
     },
     {
       id: 'isu', icon: '🚒', short: 'MAI – Pompieri / ISU', label: 'MAI – Pompieri / ISU (24/48)',
       template: 'mai-isu', sector: 'isu', pattern: '24/48', dayH: 12, nightH: 12, syncZN: true, co: 32, cos: 5,
       accent: '#c8432b', accentDk: '#9e321e',
-      desc: 'Ture 24/48 · implicit 12h/12h (editabile după ordinul inspectoratului, ex. 14h/13h sau 24h) · 32 CO + 5 COS.'
+      desc: 'Ture 24/48 · implicit 12h/12h (editabile după ordinul inspectoratului, ex. 14h/13h sau 24h) · exemplu editabil: 32 CO și 5 COS.'
     },
     {
       id: 'anp', icon: '⚖️', short: 'ANP – Penitenciare', label: 'ANP – Penitenciare (12/24–12/48)',
       template: 'mai-24-48', sector: 'anp', pattern: '12/24-12/48', dayH: 12, nightH: 12, syncZN: true, co: 32, cos: 5,
       accent: '#2b547e', accentDk: '#1e3d5c',
-      desc: 'Ture 12/24–12/48 · implicit 12h zi / 12h noapte (editabile) · 32 zile CO + 5 COS.'
+      desc: 'Ture 12/24–12/48 · implicit 12h zi / 12h noapte (editabile) · exemplu editabil: 32 zile CO și 5 COS.'
     },
     {
       id: 'med', icon: '🩺', short: 'Medic (7h + gărzi)', label: 'Sănătate – Medic (7h/zi + gărzi)',

@@ -70,7 +70,7 @@ function normalizeHoliday(key, entry) {
 
 // ---------- Zile libere legale calculate (Codul Muncii art. 139 + Paștele ortodox) ----------
 // Funcționează pentru ORICE an, offline, ca să nu rămână niciodată un an gol (ex. 2027).
-// Datele din Nager.Date / setul înglobat au prioritate: se adaugă doar zilele care lipsesc.
+// Marcajele legale din 2026 sunt reconstruite din regulile locale ale Codului muncii.
 function orthodoxEaster(y) {
   const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
   const month = Math.floor((d + e + 114) / 31), day = ((d + e + 114) % 31) + 1;
@@ -115,14 +115,38 @@ function computedReligiousDays(y) {
   return out;
 }
 function addComputedLegal(map) {
+  // Începând cu 2026, numai regulile locale din art. 139 stabilesc marcajul ZL.
+  // Datele externe pot furniza etichete religioase și școlare.
   const now = new Date().getFullYear();
-  for (let y = now - 2; y <= now + 5; y++) {
+  const years = new Set();
+  for (let y = now - 2; y <= now + 5; y++) years.add(y);
+  Object.keys(map).forEach(k => {
+    const y = Number(k.split('-')[0]);
+    if (y >= 2026 && y <= 2099) {
+      years.add(y);
+      map[k] = map[k].filter(h => h.cat !== 'legal');
+    }
+  });
+  years.forEach(y => {
+    if (y < 2026 || y > 2099) return;
     const days = computedLegalDays(y);
+    Object.keys(days).forEach(k => {
+      const arr = map[k] || (map[k] = []);
+      arr.push({ name: days[k], cat: 'legal' });
+    });
+    const rel = computedReligiousDays(y);
+    Object.keys(rel).forEach(k => {
+      const arr = map[k] || (map[k] = []);
+      if (!arr.some(x => x.cat === 'legal' || x.cat === 'religios')) arr.push({ name: rel[k], cat: 'religios' });
+    });
+  });
+  // Păstrăm completările religioase pentru anii anteriori.
+  for (let y = now - 2; y < 2026; y++) {
+    const days = computedLegalDays(y), rel = computedReligiousDays(y);
     Object.keys(days).forEach(k => {
       const arr = map[k] || (map[k] = []);
       if (!arr.some(x => x.cat === 'legal')) arr.push({ name: days[k], cat: 'legal' });
     });
-    const rel = computedReligiousDays(y);
     Object.keys(rel).forEach(k => {
       const arr = map[k] || (map[k] = []);
       if (!arr.some(x => x.cat === 'legal' || x.cat === 'religios')) arr.push({ name: rel[k], cat: 'religios' });
@@ -2092,9 +2116,15 @@ function renderCalc() {
   const legendEl = document.getElementById('calc-legend');
   if (legendEl) legendEl.innerHTML =
     `<p class="calc-legend-text"><b>Legenda:</b> pentru ${dayH} ore/zi și ${nightH} ore/noapte variantele arată de forma „X ture zi + Y ture noapte + Z ore supl.”. „Liber” = ture din baza lunii; „recuperare” = ture din orele aduse din luna trecută; orele rămase intră în „Ore suplimentare pentru luna viitoare”.</p>`;
-  const formula = (engineRes && engineRes.formulas.length)
-    ? engineRes.formulas.map(f => `<div class="line"><span>${escapeHtml(f.id)} = ${escapeHtml(f.expr)}</span><span>${f.error ? escapeHtml(f.error) : f.value}</span></div>`).join('') + `<div class="line big"><span>Sold disponibil pentru ture libere</span><span>${total}</span></div>`
-    : `<div class="line"><span>Ore pontate + extra zile − normă</span><span>${m.total} + ${m.dayExtra} − ${norma} = ${baza}</span></div>` + `<div class="line"><span>+ Ore rămase din luna trecută</span><span>${prev}</span></div>` + `<div class="line big"><span>Total ore plus</span><span>${total}</span></div>`;
+  const formulaDetails = (engineRes && engineRes.formulas.length)
+    ? '<details class="calc-formula-details"><summary>Vezi formulele de calcul</summary>' +
+      engineRes.formulas.map(f => `<div class="line"><span>${escapeHtml(f.id)} = ${escapeHtml(f.expr)}</span><span>${f.error ? escapeHtml(f.error) : f.value}</span></div>`).join('') + '</details>'
+    : '';
+  const formula = `<div class="line"><span>Norma lunară</span><span>${norma} h</span></div>` +
+    `<div class="line"><span>Ore pontate</span><span>${bind.worked != null ? bind.worked : m.total} h</span></div>` +
+    `<div class="line"><span>Report din luna trecută</span><span>${prev} h</span></div>` +
+    `<div class="line big"><span>Sold disponibil pentru ture libere</span><span>${total} h</span></div>` +
+    (engineRes && engineRes.formulas.some(f => f.error) ? '<p class="error-text">O formulă are erori. Verifică profilul de calcul.</p>' : '') + formulaDetails;
 
   if (total <= 0) {
     summary.innerHTML = formula +
@@ -2576,7 +2606,7 @@ function setHolidayStatus(text, kind) {
   });
 }
 
-// ----- Sărbători legale și religioase: API-ul public gratuit Nager.Date -----
+// ----- Sărbători religioase auxiliare: Nager.Date -----
 const NAGER_HOLIDAYS_URL = year => `https://date.nager.at/api/v3/PublicHolidays/${year}/RO`;
 function nagerDaysFromJson(list) {
   const days = {};
@@ -2587,7 +2617,7 @@ function nagerDaysFromJson(list) {
     const types = Array.isArray(h.types) ? h.types : [];
     let cat = types.indexOf('Public') !== -1 ? 'legal'
             : (types.indexOf('Observance') !== -1 || types.indexOf('Bank') !== -1) ? 'religios' : null;
-    if (!cat) return;
+    if (!cat || cat === 'legal') return;
     // O zi de vacanță / punte nu devine ZL nici dacă API-ul o etichetează altfel.
     if (cat === 'legal' && LEGAL_NOT_RE.test(h.localName)) cat = 'religios';
     const k = `${p[0]}-${p[1]}-${p[2]}`;
@@ -2641,8 +2671,8 @@ function mergeHolidaySources(base, nagerDays, live) {
   const ranges = [].concat((base && base.ranges) || [], (live && live.ranges) || [])
     .filter((r, i, all) => all.findIndex(x => x.from === r.from && x.to === r.to && x.name === r.name) === i);
   return {
-    source: live ? 'Nager.Date + zilelibere.com + Codul Muncii'
-                 : ((nagerDays && Object.keys(nagerDays).length) ? 'Nager.Date + Codul Muncii' : ((base && base.source) || 'zilelibere.com + Codul Muncii')),
+    source: live ? 'Codul muncii (reguli locale) + surse auxiliare pentru vacanțe și sărbători'
+                 : 'Codul muncii (reguli locale) + surse auxiliare pentru sărbători',
     updated: new Date().toLocaleDateString('ro-RO'),
     days, ranges,
     lastHybridSync: new Date().toISOString()
@@ -2696,7 +2726,7 @@ async function syncHolidaysHybrid(opts) {
   renderFilterButtons(); renderCalendar(); renderLegend(); renderSDSL();
   if (!options.quiet) {
     const bits = [
-      nager.ok ? `✓ ${nager.ok} an(i) de sărbători de la Nager.Date` : '⚠ API-ul de sărbători nu a răspuns',
+      nager.ok ? `✓ Etichete religioase auxiliare pentru ${nager.ok} an(i)` : 'ℹ Sursa auxiliară de sărbători nu a răspuns',
       live ? `vacanțe de pe zilelibere.com (${via})` : 'vacanțele rămân din copia locală'
     ];
     setHolidayStatus(bits.join(' · ') + ` · ${merged.updated}.`, nager.ok ? 'ok' : null);
