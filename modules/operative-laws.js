@@ -1603,7 +1603,7 @@
   profile('rut-depasire','Vehicul depășit|Indicator, marcaj și poziția manevrei|Traiectorii și probe',
     'Verifică elementele depășirii din art. 45. Distinge circulația mai rapidă pe altă bandă. Dacă manevra a produs pagube schimbă fișa.');
   profile('rut-depasire-pagube','Marcaj și indicator de trecere|Vehicul depășit și dinamica impactului|Pagube materiale și legătura de cauzalitate',
-    'Verifică lipsa victimelor. Art. 111 alin. (1) lit. c) prevede reținerea permisului. Ediția consultată nu enumeră lit. g) în alin. (3) sau (5). Confirmă regimul dovezii înainte de emitere.',{damageOnly:true,verifyProof:true});
+    'Confirmă că depășirea a cauzat numai pagube materiale. Dacă există victime, oprește această încadrare. Identifică asigurătorul și descrie avariile. Pentru această faptă se eliberează dovadă cu drept de circulație 15 zile, art. 190 alin. (1¹) din regulament.',{damageOnly:true});
   profile('rut-alcool-contraventie','Vehicul și împrejurările conducerii|Orele și rezultatele testelor în mg/l|Solicitări, mostre și rezultate relevante|Elementele care exclud infracțiunea',
     'Până la 0,10 mg/l inclusiv se poate solicita retestarea în 15–20 minute. Contează valoarea mai mică. La 0,11–0,40 mg/l inclusiv se pot solicita mostre (art. 88 alin. (5) și (5¹)). Peste 0,40 mg/l sau în cazurile de la art. 38 alin. (3)–(4) verifică recoltarea obligatorie. Nu deduce alcoolemia din sânge din aerul expirat.');
   profile('rut-lipsa-itp','Categorie și număr de înregistrare|Data expirării ITP și sursa verificării|Conducerea pe drumul public',
@@ -1627,7 +1627,7 @@
   profile('isu-fara-autorizatie','Obiectiv, destinație și suprafață|Temeiul încadrării în categoria supusă autorizării|Beneficiarul și dovada funcționării|Verificarea autorizației și a măsurilor de securitate',
     'Distinge lipsa autorizației de lipsa avizului. Pentru excepția de avertisment documentează realizarea integrală și funcționarea măsurilor. Nu presupune că oprirea activității este automată.');
   profile('isu-ardere-miristi','Materiale și suprafață afectată|Persoana care a inițiat arderea|Cum s-a constatat lipsa permisului de lucru cu foc|Măsurile lipsă și riscul de propagare la vecinătăți',
-    'Verifică ambele condiții ale lit. s). Identifică separat regimul de mediu aplicabil miriștii ori deșeurilor. Nu cumula automat sancțiuni.');
+    'Documentează atât lipsa permisului de lucru cu foc, cât și lipsa măsurilor împotriva propagării la vecinătăți. Lit. r) privește arderea, iar lit. s) privește amenajarea locului pentru foc deschis. Identifică separat regimul de mediu aplicabil miriștii ori deșeurilor. Nu cumula automat sancțiuni.');
   profile('l295-pastrare-viza-arma','Permis și drept de deținere|Arme, componente sau muniții înscrise|Loc și condiții de păstrare|Cum era posibil accesul neautorizat',
     'Art. 129 pct. 11 trimite și la art. 26 alin. (2). Fișa privește păstrarea de la alin. (1), distinctă de scoaterea din incintă. Individualizează anularea dreptului.');
   profile('l295-port-pastrare','Permis și drept de port și folosire|Armă sau muniție înscrisă|Împrejurările păstrării și accesul persoanelor neautorizate',
@@ -1645,9 +1645,9 @@
       o.edition='OUG 195/2002 · 06.11.2026. Regulament · ediția Brigăzii Rutiere din 22.08.2024. Verifică forma aplicabilă la data faptei.';
       o.competenceApply=o.competenceConst='Art. 109 alin. (1) din OUG 195/2002. Verifică atribuțiile polițistului rutier, ale polițistului de frontieră în punctul de trecere ori limitele Legii 155/2010 pentru poliția locală.';
       o.additionalSources=[[regulation,'Regulament · art. 180–181'],['https://ms.politiaromana.ro/ro/stiri-si-media/comunicate/de-la-1-iulie-2026-se-modifica-valoarea-punctului-amenda','Punct-amendă · 01.07.2026']];
-      if(o.verifyProof){
-        o.reviewNote='Confirmă regimul dovezii pentru art. 102 alin. (3) lit. g) din forma aplicabilă.';
-        o.complementary='Suspendare de bază 90 de zile și reținerea permisului conform art. 111 alin. (1) lit. c). Verifică separat dovada.';
+      if(o.id==='rut-depasire-pagube'){
+        o.additionalSources.unshift([regulation+'#page=55','Regulament · art. 190 alin. (1¹)']);
+        o.complementary='Suspendare de bază 90 de zile. Reține permisul conform art. 111 alin. (1) lit. c) din OUG 195/2002. Dovadă cu drept de circulație 15 zile conform art. 190 alin. (1¹) din Regulamentul aprobat prin HG 1391/2006, introdus prin HG 130/2023, art. I pct. 9.';
       }else if(o.suspensionDays && !o.withoutDriving){
         o.complementary='Suspendare de bază '+o.suspensionDays+' de zile. Reține permisul. Art. 111 alin. (1) lit. c) și alin. (5) prevăd dovadă cu drept de circulație pentru 15 zile.';
       }
@@ -1680,8 +1680,13 @@
       o.evidenceUrl='https://isuvn.igsu.ro/comunicate-de-presa/noi-obligatii-privind-securitatea-la-incendiu.-isu-vrancea-informeaza-populatia-autoritatile-locale-si-operatorii-economici-asupra-modificarilor-legislative-recente-762';
       o.fieldGuide+=' Art. 47 alin. (6)–(8). Pentru această fișă nu calcula plata la jumătate.';
     }else{
-      o.edition='ISU Botoșani și ISU Bacău · ardere fără permis și fără măsuri de protecție.';
-      o.additionalSources=[['https://isubc.igsu.ro/comunicate-de-presa/conferinta-de-presa-638','ISU Bacău · ardere']];
+      o.edition='HG 537/2007 · art. 1 pct. 3 lit. r), art. 2 și 3. ISU Suceava și extrasul publicat de Primăria Sinaia.';
+      o.fieldGuide=o.decision+=' Art. 2 alin. (2) se citește cu art. 25 alin. (1) din Legea 203/2018 și art. 28 alin. (1) OG 2/2001. Termenul vechi de 48 de ore a fost abrogat. Plata redusă este jumătate din minim în 15 zile de la înmânare sau comunicare.';
+      o.additionalSources=[
+        ['https://www.primaria-sinaia.ro/wp-content/uploads/2019/04/HCL.-nr.-37_2019.pdf#page=12','HG 537 · art. 2 și 3, extras istoric'],
+        ['https://legislatie.just.ro/Public/DetaliiDocumentAfis/248127','Legea 203/2018 · art. 25'],
+        ['https://legislatie.just.ro/Public/DetaliiDocument/29779','OG 2/2001 · art. 28']
+      ];
     }
     return o;
   }
@@ -1709,7 +1714,7 @@
       if (!seen[o.id]) { seen[o.id] = 1; out.push(o); }
     });
     return out.flatMap(function (o) {
-      var url = o.id === 'isu-ardere-miristi' ? 'https://bt.prefectura.mai.gov.ro/wp-content/uploads/sites/25/2026/04/ISU-BT-_-Prevenirea-situatiilor-de-urgenta-vegetatie-uscata.pdf#page=4' : evidence[o.actId];
+      var url = o.id === 'isu-ardere-miristi' ? 'https://sv.prefectura.mai.gov.ro/wp-content/uploads/sites/26/2026/05/II.1-a-ISU-Incendii-de-vegetatie_redacted.pdf#page=10' : evidence[o.actId];
       const item=withCase(url ? Object.assign({},o,{evidenceUrl:url}) : o);
       return ['op-112-abuziv','op-apel-112'].includes(o.id)?[item,repeated112(item)]:[item];
     });

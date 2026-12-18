@@ -114,6 +114,25 @@
 
   var CAL_VIEWS = { program: 1, calcule: 1 };
 
+  // Un singur subiect vizibil în navigarea pe file. Modul continuu păstrează toate secțiunile.
+  const selectedTopic = {};
+  function focusTopic(view, requested, tabs) {
+    const intro=document.querySelector('.wrap > .view-intro[data-view="'+view+'"]');
+    const choices=Array.from(intro?.querySelectorAll('[data-jump]')||[]);
+    if(!choices.length)return null;
+    const pick=choices.find(a=>a.dataset.jump===requested) ||
+      choices.find(a=>a.dataset.jump===selectedTopic[view]) || choices[0];
+    const id=pick.dataset.jump;
+    selectedTopic[view]=id;
+    for(const a of choices){
+      const on=a===pick;
+      $(a.dataset.jump)?.classList.toggle('topic-away',!on);
+      if(on && tabs)a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    }
+    if(tabs && pick.dataset.open)applyMenuOpen(pick.dataset.open,true);
+    return id;
+  }
   function setView(viewId, opts) {
     opts = opts || {};
     var panels = document.querySelectorAll('.wrap > [data-view]');
@@ -122,11 +141,13 @@
     panels.forEach(function (el) { if (el.dataset.view === viewId) found = true; });
     if (!found) viewId = 'calendar';
     var prevView = activeView;
+    var oldTopic=selectedTopic[viewId];
     activeView = viewId;
     document.body.dataset.activeView = viewId;
     if (viewId === 'operativ' && window.OperativeAdmin) OperativeAdmin.refreshStatus(true);
     try { sessionStorage.setItem('pt-active-view', viewId); } catch (e) {}
     var isTabs = document.body.classList.contains('view-tabs');
+    const topic=focusTopic(viewId,opts.topic,isTabs);
     document.body.classList.toggle('view-with-cal', isTabs && !!CAL_VIEWS[viewId]);
     panels.forEach(function (el) {
       el.classList.toggle('view-active', el.dataset.view === viewId);
@@ -142,11 +163,11 @@
       if (activeLink) {
         if (!opts.skipHash && activeLink.dataset.target && !/^#(access_token|error|type=|coleg=)/i.test(location.hash || '')) {
           try {
-            var nextHash = viewId === 'calendar' ? '' : ('#' + activeLink.dataset.target);
+            var nextHash = viewId === 'calendar' ? '' : ('#' + (topic || activeLink.dataset.target));
             var nextUrl = location.pathname + location.search + nextHash;
-            var hState = { ptView: viewId, opSubtab: opts.opSubtab || (viewId === 'operativ' && window.OperativeModule && OperativeModule.getSubtab ? OperativeModule.getSubtab() : null) };
+            var hState = { ptView: viewId, topic:topic, opSubtab: opts.opSubtab || (viewId === 'operativ' && window.OperativeModule && OperativeModule.getSubtab ? OperativeModule.getSubtab() : null) };
             if (viewId === 'operativ' && window.OperativeModule?.route) hState.opRoute = OperativeModule.route();
-            if (!opts.fromPop && !opts.init && prevView !== viewId) {
+            if (!opts.fromPop && !opts.init && (prevView !== viewId || (topic && topic!==oldTopic))) {
               history.pushState(hState, '', nextUrl);
             } else {
               history.replaceState(hState, '', nextUrl);
@@ -188,7 +209,7 @@
       if (hv && hv.dataset.view) targetView = hv.dataset.view;
     }
     if (!targetView) targetView = 'calendar';
-    setView(targetView, { fromPop: true, skipHash: true });
+    setView(targetView, { fromPop: true, skipHash: true, topic:st?.topic || location.hash.slice(1) });
     if (targetView === 'operativ' && st && st.opSubtab && window.OperativeModule && OperativeModule.setSubtab) {
       OperativeModule.restoreRoute(st);
     }
@@ -199,7 +220,11 @@
     (openIds || []).forEach(function (m) { if (typeof menuOpen === 'function' && menuOpen(m) === false) applyMenuOpen(m, true); });
     if (document.body.classList.contains('view-tabs')) {
       var hostView = el.closest('[data-view]');
-      if (hostView) setView(hostView.dataset.view, { skipScroll: true, openIds: openIds });
+      if (hostView) setView(hostView.dataset.view, { skipScroll: true, openIds: openIds, topic:hostView.id });
+      if(hostView && selectedTopic[hostView.dataset.view]===hostView.id){
+        window.scrollTo({top:0,behavior:'instant'});
+        return;
+      }
       if (!hostView || (el === hostView && !['calcule','resurse','mai-mult'].includes(hostView.dataset.view))) {
         window.scrollTo({ top: 0, behavior: 'auto' });
       } else {
@@ -287,8 +312,9 @@
       if (savedView) activeView = savedView;
     } catch (e) {}
   }
+  const initialTopic=location.hash.slice(1);
   applyPrefs(); updateThemeBtn();
-  setView(activeView, { init: true, skipScroll: true });
+  setView(activeView, { init: true, skipScroll: true, topic:initialTopic, openIds:activeView==='program'?['gen','tip','per']:[] });
 
   /* ---------- Acasă (numele aplicației) — aduce mereu Calendarul în prim-plan ---------- */
   function focusCalendarForeground(smooth) {

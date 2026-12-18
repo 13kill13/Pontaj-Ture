@@ -8,7 +8,7 @@ const rows=[
   '',
   'Registrul reproduce datele folosite în aplicație. Nu atestă că toate actele sunt consolidate la zi. O trimitere către Portal poate indica o versiune istorică. Pentru utilizarea reală verifică data faptei, norma aplicabilă, competența materială și teritorială, eventualele derogări și formularul unității.',
   '',
-  list.length+' fișe, dintre care '+manual.length+' fișe cu calcul și atenționare de verificare. Rubrica „calcul” indică funcționarea aplicației. Nu este o validare juridică.',
+  list.length+' fișe în catalog. '+(manual.length?manual.length+' fișe cu calcul au atenționări suplimentare. ':'')+'Rubrica „calcul” indică funcționarea aplicației. Fiecare caz necesită verificare juridică.',
   '',
   '## Temeiuri și sancțiuni',
   '',
@@ -23,7 +23,7 @@ for(const o of list){
 const details=list.filter(o=>o.checked);
 rows.push('','## Verificarea celor '+details.filter(o=>!o.base112).length+' de fișe și a celor două variante pentru repetare','',
   'Pentru concurs vezi [OG 2/2001, art. 10, 20 și 29](https://legislatie.just.ro/Public/DetaliiDocument/29779). Separarea ciornelor nu stabilește numărul legal de procese-verbale. Verifică data faptelor, persoana, simultaneitatea constatării, agentul și dispozițiile speciale.',
-  'Pentru arderea fără permis, verificarea s-a bazat pe comunicările ISU. Textul integral al HG 537/2007 trebuie confruntat înainte de folosire.');
+  'Pentru HG 537/2007, ISU Suceava confirmă lit. r) și limitele. Extrasul Primăriei Sinaia reproduce art. 2 și 3. Pentru termenul de plată se aplică Legea 203/2018 și OG 2/2001. Portalul nu a furnizat textul integral al hotărârii.');
 for(const o of details){
   const sources=[[o.lawUrl,o.law],[o.evidenceUrl,'Document instituțional'],...(o.additionalSources||[])].filter(([url])=>url);
   rows.push('','### '+o.title,'',o.edition,'',o.prevArt+' → '+o.sancArt+'.',o.decision,'',

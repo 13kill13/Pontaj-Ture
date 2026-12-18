@@ -8,7 +8,7 @@
     ['Fișă pontaj · PDF și Excel',()=>Professions.openTimesheetPrint()],
     ['Report ore','sec-calc','nextbox'],['Legislație pe domenii','sec-info','sectors'],
     ['Ore suplimentare','sec-legi','overtime'],['Articole și ghiduri','sec-articole','articole'],
-    ['Export și instalare','sec-export'],['Compară prin QR',()=>$('btn-compare-io').click()],
+    ['Instalează aplicația · PC și telefon','sec-install'],['Export și documente','sec-export'],['Compară prin QR',()=>$('btn-compare-io').click()],
     ['Setări și culori',()=>$('settings-btn').click()],['Cont și sincronizare',()=>$('account-btn').click()],
     ['Studio de calcul · formule și normă',()=>$('calc-studio-btn').click()],['Notificări',()=>$('notify-btn').click()],
     ['Schimbă tema',()=>$('theme-toggle').click()],['Generator de ture','sec-generator','gen,tip,per'],
@@ -94,7 +94,7 @@
       case 'mai-mult':return [
         ['Fișă de pontaj',()=>Professions.openTimesheetPrint()],['Export tabel lunar',()=>Professions.exportCsv()],
         section('Export calendar','menu-ics-body',['ics']),['Trimite unui coleg',()=>openShareModal()],
-        section('Instalează aplicația','menu-telefon-body',['telefon'])];
+        section('Instalează aplicația','sec-install',[])];
       default:return [];
     }
   }

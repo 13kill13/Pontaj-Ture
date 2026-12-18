@@ -301,7 +301,7 @@
         'Verificare documente P.S.I.: încadrarea clădirii în HG 571/2016 (obligativitatea avizului/autorizației de securitate la incendiu), scenariul de securitate, contractul de mentenanță a instalațiilor de detecție/stingere și instruirea personalului.',
         'Control fizic critic: căi de evacuare și uși anti-panică (descuiate, neblocate!), iluminat de siguranță funcțional, hidranți interiori/exteriori accesibili și stingătoare verificate în termen.',
         'Oprirea funcționării / Sigilarea (HG 915/2015): se aplică la încălcări grave (depășire >10% capacitate utilizatori în cluburi/restaurante/comerț, lipsă autorizație + deficiențe majore căi evacuare, instalații de stingere nefuncționale).',
-        'Ardere vegetație uscată / miriști (OUG 195/2005 & HG 537/2007): arderea neautorizată atrage amenzi severe (7.500–15.000 lei PF / 50.000–100.000 lei PJ) și informarea Gărzii de Mediu + APIA (pierdere subvenții!).',
+        'Arderea resturilor vegetale fără permis de lucru cu foc și fără măsuri împotriva propagării la vecinătăți · HG 537/2007, art. 1 pct. 3 lit. r), 1.000–2.500 lei. Verifică atribuțiile ISU și, separat, regimul de mediu. Lit. s) privește amenajarea locului pentru foc deschis.',
         'Identificare corectă PJ: în PV-ul IGSU verifică întotdeauna CUI-ul și sediul real al operatorului economic (ANAF / ONRC) și calitatea reprezentantului legal care semnează.'
       ],
       script: 'Nota de control & PV ISU: descrie exact obiectivul (adresă, destinație, arie desfășurată), deficiența constatată cu articolul din HG 537/2007 / Legea 307/2006, termenul concret de remediere și eventuala măsură de oprire a funcționării.',

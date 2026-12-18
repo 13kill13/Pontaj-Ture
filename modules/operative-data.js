@@ -237,7 +237,7 @@
     var range = [null,[2,3],[4,5],[6,8],[9,20]][cls];
     var without = days === 120 || id === 'alcool-contraventie';
     var measure = days ? 'Suspendare ' + days + ' zile. Reținere permis conform art. 111 alin. (1) lit. c). ' +
-      (without ? 'Dovadă fără drept de circulație, alin. (3).' : 'Verifică dovada conform alin. (5).') :
+      (without ? 'Dovadă fără drept de circulație, alin. (3).' : id==='depasire-pagube' ? 'Dovadă cu drept de circulație 15 zile, art. 190 alin. (1¹) din Regulamentul aprobat prin HG 1391/2006.' : 'Verifică dovada conform alin. (5).') :
       penalty ? penalty + ' puncte de penalizare.' : 'Verifică separat măsurile tehnico-administrative.';
     return {
       id:'rut-'+id, cat:'rutier', actId:'oug195', branch:['rutiera','op','igpf'], defaultModel:'rutiera',
@@ -635,22 +635,21 @@
       keywords: "ardere miristi vegetatie foc incendiu isu 537/2007",
       title: "Arderea resturilor vegetale fără permis și fără măsuri de protecție",
       lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/82739",
-      prevArt: "art. 1 pct. 3 lit. s)",
-      sancArt: "art. 1 pct. 3",
+      prevArt: "art. 1 pct. 3 lit. r)",
+      sancArt: "art. 1 pct. 3 lit. r)",
       legalSummary: "Consemnează materialul combustibil, lipsa permisului de lucru cu foc și lipsa măsurilor de prevenire a propagării. Nu extinde automat la orice ardere de miriște. Verifică regimul de mediu și eventualele infracțiuni.",
       fieldGuide: "Consemnează materialul combustibil, lipsa permisului de lucru cu foc și lipsa măsurilor de prevenire a propagării. Nu extinde automat la orice ardere de miriște. Verifică regimul de mediu și eventualele infracțiuni.",
       classification: "Contravenție",
-      competenceConst: "Verifică împuternicirea potrivit HG 537/2007.",
-      competenceApply: "Verifică împuternicirea potrivit HG 537/2007.",
+      competenceConst: "Art. 3 alin. (1) HG 537/2007 · personalul desemnat al inspecțiilor de prevenire a incendiilor. Lit. r) nu este inclusă în competența primarilor de la alin. (2).",
+      competenceApply: "Art. 3 alin. (1) HG 537/2007 · personalul desemnat al inspecțiilor de prevenire a incendiilor. Lit. r) nu este inclusă în competența primarilor de la alin. (2).",
       minLei: 1000,
       maxLei: 2500,
-      halfIn15Days: false,
+      halfIn15Days: true,
       minorRule: "Verifică art. 11 OG 2/2001.",
-      complementary: "Verifică măsurile speciale.",
+      complementary: "Verifică separat regimul de mediu. Nu aplica automat o a doua sancțiune.",
       retainsDoc: "Verifică separat.",
       pvDescTemplate: "Arderea resturilor vegetale fără permis și fără măsuri de protecție — ___",
-      source: "HG 537/2007 · art. 1 pct. 3 lit. s)",
-      reviewNote: "Temei și interval comparate cu informarea ISU Botoșani. Reconfirmă competența și plata redusă."
+      source: "HG 537/2007 · art. 1 pct. 3 lit. r)"
     },
 
     // === LEGI SPECIALE (Drone, Pirotehnice, Arme, Droguri — alerte operaționale) ===

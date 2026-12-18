@@ -228,3 +228,18 @@ for(const [id,amount,half] of [['l295-pastrare-viza-arma',4000,2000],['l295-port
   assert.equal(total().totalHalf15,half,id);
 }
 console.log('31 fișe · instrucțiuni, separare, praguri, art. 132 și apeluri 112 OK');
+
+form=fresh('rut-depasire-pagube');
+assert.match(byId.get('rut-depasire-pagube').complementary,/190 alin. .1¹/);
+Object.assign(form,{hasComplementary:true,retPermis:true,dovadaMode:'fara'});
+assert.ok(warningsFor('dovadaMode'));
+form.dovadaMode='cu15';
+assert.ok(!warningsFor('dovadaMode'));
+form=fresh('isu-ardere-miristi');
+assert.equal(form.items[0].prevArt,'art. 1 pct. 3 lit. r)');
+assert.equal(form.items[0].sancArt,form.items[0].prevArt);
+form.items[0].amountLei=2500;
+assert.equal(total().totalHalf15,500);
+form.items[0].prevArt='art. 1 pct. 3 lit. s)';
+assert.ok(sandbox.reviewPv().some(x=>x.message.includes('Fișă veche')));
+console.log('Regulament art. 190 și HG 537 art. 1 pct. 3 lit. r) OK');

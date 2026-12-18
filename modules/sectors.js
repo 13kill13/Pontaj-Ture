@@ -96,39 +96,33 @@
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var ans = { d: 'priv', s: 'cim', p: 'p8' };
-  try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv && DOMAINS[sv.d]) ans = sv; } catch (e) {}
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv && DOMAINS[sv.d] && STATUT[sv.s] && PROG[sv.p]) ans = sv; } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(ans)); } catch (e) {} }
 
-  function radios(name, items, cur) {
-    return items.map(function (it) {
-      return '<label class="poll-opt"><input type="radio" name="' + name + '" value="' + it[0] + '"' + (cur === it[0] ? ' checked' : '') + ' /><span class="dot"></span><span>' + esc(it[1]) + '</span></label>';
-    }).join('');
+  function field(key,title,items){
+    return '<label>'+title+'<select name="q-'+key+'">'+items.map(([id,text])=>'<option value="'+esc(id)+'"'+(ans[key]===id?' selected':'')+'>'+esc(text)+'</option>').join('')+'</select></label>';
   }
   function row(title, text) { return text ? '<div class="sec-row"><b>' + title + '</b><p>' + esc(text) + '</p></div>' : ''; }
 
   function render() {
     var root = document.getElementById('sector-poll'); if (!root) return;
-    root.innerHTML =
-      '<p class="hint">Răspunde la 3 întrebări și vezi baza de calcul pentru munca ta: norma, sporurile, compensările și legislația. Informațiile sunt orientative; contractul colectiv și ordinele unității au prioritate.</p>' +
-      '<div class="poll"><div class="poll-scroll" id="poll-scroll">' +
-        '<div class="poll-q"><h4>1. În ce domeniu lucrezi?</h4>' + radios('q-d', ORDER.map(function (k) { return [k, DOMAINS[k].label]; }), ans.d) + '</div>' +
-        '<div class="poll-q"><h4>2. Ce statut ai?</h4>' + radios('q-s', Object.keys(STATUT).map(function (k) { return [k, STATUT[k]]; }), ans.s) + '</div>' +
-        '<div class="poll-q"><h4>3. Cum e organizat programul tău?</h4>' + radios('q-p', Object.keys(PROG).map(function (k) { return [k, PROG[k].label]; }), ans.p) + '</div>' +
-      '</div><button type="button" class="poll-down" id="poll-down" aria-label="Derulează în jos">↓</button></div>' +
-      '<button type="button" class="poll-submit" id="poll-submit">Arată baza de calcul</button>' +
-      '<div id="sector-result"></div>';
-    root.querySelectorAll('input[type=radio]').forEach(function (r) {
-      r.onchange = function () {
-        if (r.name === 'q-d') { ans.d = r.value; ans.s = DOMAINS[r.value].stat; ans.p = DOMAINS[r.value].prog; save(); render(); showResult(false); return; }
-        if (r.name === 'q-s') ans.s = r.value; if (r.name === 'q-p') ans.p = r.value;
-        save(); showResult(false);
-      };
+    root.innerHTML='<div class="sector-fields">'+
+      field('d','Domeniu',ORDER.map(k=>[k,DOMAINS[k].label]))+
+      field('s','Statut',Object.entries(STATUT))+
+      field('p','Program',Object.keys(PROG).map(k=>[k,PROG[k].label]))+
+      '</div><div id="sector-result" aria-live="polite"></div>';
+    root.querySelectorAll('select').forEach(el=>el.onchange=()=>{
+      const k=el.name.slice(2);
+      ans[k]=el.value;
+      if(k==='d'){
+        ans.s=DOMAINS[ans.d].stat;
+        ans.p=DOMAINS[ans.d].prog;
+        root.querySelector('[name=q-s]').value=ans.s;
+        root.querySelector('[name=q-p]').value=ans.p;
+      }
+      save();
+      showResult(false);
     });
-    var sc = $('poll-scroll'), dn = $('poll-down');
-    function arrow() { dn.style.opacity = (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 6) ? '0' : '1'; }
-    sc.addEventListener('scroll', arrow); setTimeout(arrow, 50);
-    dn.onclick = function () { sc.scrollBy({ top: 220, behavior: 'smooth' }); };
-    $('poll-submit').onclick = function () { showResult(true); };
     showResult(false);
   }
   function $(id) { return document.getElementById(id); }
@@ -137,14 +131,15 @@
     out.innerHTML = '<div class="sec-result"><h3>Baza de calcul: ' + esc(d.label) + '</h3>' +
       '<p class="sec-stat">' + esc(STAT_NOTE[ans.s]) + '</p>' +
       row('Norma de lucru', d.norma) + row('Durata maximă', d.max) + row('Programul tău', p.note) +
-      row('Muncă de noapte', d.noapte) + row('Ore suplimentare', d.supl) + row('Zile libere legale lucrate', d.sarb) + row('Concediu de odihnă', d.co) +
+      '<details class="topic-help"><summary>Sporuri, ore suplimentare și concedii</summary>'+row('Muncă de noapte', d.noapte) + row('Ore suplimentare', d.supl) + row('Zile libere legale lucrate', d.sarb) + row('Concediu de odihnă', d.co) + '</details>' +
       '<div class="sec-row"><b>Legislație relevantă</b><ul>' + d.legi.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>' +
       '<div class="sec-actions"><button class="mini-btn primary" id="sec-apply">Folosește programul în Generator</button><button class="mini-btn" id="sec-salary">Deschide Salariul</button></div>' +
-      '<p class="hint">Verificat decembrie 2026 (HG 146/2026, OUG 89/2025, OMS 1.077/2026). Sărbătorile legale și norma lunară se actualizează automat pentru orice an; modificările legislative noi nu au un API oficial și sunt actualizate periodic în aplicație — verifică mereu contractul colectiv și ordinele unității.</p></div>';
+      '<p class="hint">Informații orientative. Verifică forma în vigoare a actului, contractul colectiv și ordinele aplicabile unității.</p></div>';
     $('sec-apply').onclick = function () {
       var sel = $('tura-type');
+      if(!sel || !Array.from(sel.options).some(o=>o.value===p.pattern)){uiAlert('Alege manual tiparul de lucru în Program.');return;}
       if (sel) { sel.value = p.pattern; sel.dispatchEvent(new Event('change')); }
-      if (window.goToSection) window.goToSection('sec-generator'); 
+      if (window.goToSection) window.goToSection('sec-generator',['gen','tip','per']);
       ['gen', 'tip'].forEach(function (m) { if (typeof menuOpen === 'function' && menuOpen(m) === false) applyMenuOpen(m, true); });
       if (window.uiToast) uiToast('Tipul „' + p.label + '” a fost ales în Generator.', 'ok');
     };

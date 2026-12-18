@@ -2,7 +2,7 @@
 
 Registrul reproduce datele folosite în aplicație. Nu atestă că toate actele sunt consolidate la zi. O trimitere către Portal poate indica o versiune istorică. Pentru utilizarea reală verifică data faptei, norma aplicabilă, competența materială și teritorială, eventualele derogări și formularul unității.
 
-86 fișe, dintre care 2 fișe cu calcul și atenționare de verificare. Rubrica „calcul” indică funcționarea aplicației. Nu este o validare juridică.
+86 fișe în catalog. Rubrica „calcul” indică funcționarea aplicației. Fiecare caz necesită verificare juridică.
 
 ## Temeiuri și sancțiuni
 
@@ -30,7 +30,7 @@ Registrul reproduce datele folosite în aplicație. Nu atestă că toate actele 
 | Prioritate de dreapta în intersecție nedirijată | [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocument/315458) | art. 57 alin. (1) | art. 101 alin. (3) lit. f) | 6–8 puncte-amendă | Calcul |
 | Prioritate pieton pe sensul de mers | [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocument/315458) | art. 135 lit. h) din Regulamentul aprobat prin HG 1391/2006 | art. 101 alin. (3) lit. e) | 6–8 puncte-amendă | Calcul |
 | Depășire pe trecerea de pietoni | [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocument/315458) | art. 120 alin. (1) lit. e) din Regulamentul aprobat prin HG 1391/2006 | art. 101 alin. (3) lit. g) | 6–8 puncte-amendă | Calcul |
-| Depășire pe trecerea de pietoni cu pagube | [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocument/315458) | art. 120 alin. (1) lit. e) din Regulamentul aprobat prin HG 1391/2006 | art. 102 alin. (3) lit. g) | 9–20 puncte-amendă | Calcul · Confirmă regimul dovezii pentru art. 102 alin. (3) lit. g) din forma aplicabilă. |
+| Depășire pe trecerea de pietoni cu pagube | [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocument/315458) | art. 120 alin. (1) lit. e) din Regulamentul aprobat prin HG 1391/2006 | art. 102 alin. (3) lit. g) | 9–20 puncte-amendă | Calcul |
 | Conducere sub influența alcoolului | [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocument/315458) | art. 102 alin. (3) lit. a) | art. 102 alin. (3) lit. a) | 9–20 puncte-amendă | Calcul |
 | ITP expirat la vehicul înregistrat | [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocument/315458) | art. 10 alin. (1) | art. 102 alin. (1) pct. 1 | 9–20 puncte-amendă | Calcul |
 | Înmatriculare suspendată la expirarea ITP | [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocument/315458) | art. 10 alin. (1) și art. 11 alin. (4⁵) | art. 102 alin. (1) pct. 39 | 9–20 puncte-amendă | Calcul |
@@ -50,7 +50,7 @@ Registrul reproduce datele folosite în aplicație. Nu atestă că toate actele 
 | Introducerea sau folosirea de materiale pirotehnice / comportament violent pe stadion | [Legea 4/2008](https://legislatie.just.ro/Public/DetaliiDocument/311788) | Verificare individuală | Neconfirmat | — | Ghid · Încadrare de verificat. Fără sancțiune automată. |
 | Funcționare fără autorizație de securitate la incendiu | [Legea 307/2006](https://isuvn.igsu.ro/comunicate-de-presa/noi-obligatii-privind-securitatea-la-incendiu.-isu-vrancea-informeaza-populatia-autoritatile-locale-si-operatorii-economici-asupra-modificarilor-legislative-recente-762) | art. 30¹ alin. (1) | art. 45 pct. V lit. b) | 20000–50000 lei | Calcul |
 | Blocarea căilor de evacuare / lipsa sau neverificarea stingătoarelor PSI | [HG 537/2007](https://legislatie.just.ro/Public/DetaliiDocument/82739) | Verificare individuală | Neconfirmat | — | Ghid · Încadrare de verificat. Fără sancțiune automată. |
-| Arderea resturilor vegetale fără permis și fără măsuri de protecție | [HG 537/2007](https://bt.prefectura.mai.gov.ro/wp-content/uploads/sites/25/2026/04/ISU-BT-_-Prevenirea-situatiilor-de-urgenta-vegetatie-uscata.pdf#page=4) | art. 1 pct. 3 lit. s) | art. 1 pct. 3 | 1000–2500 lei | Calcul · Temei și interval comparate cu informarea ISU Botoșani. Reconfirmă competența și plata redusă. |
+| Arderea resturilor vegetale fără permis și fără măsuri de protecție | [HG 537/2007](https://sv.prefectura.mai.gov.ro/wp-content/uploads/sites/26/2026/05/II.1-a-ISU-Incendii-de-vegetatie_redacted.pdf#page=10) | art. 1 pct. 3 lit. r) | art. 1 pct. 3 lit. r) | 1000–2500 lei | Calcul |
 | Operare dronă (UAS) fără înregistrare AACR / în zone restricționate / peste mulțimi | [Codul Aerian (Legea 21/2020) & Reg. UE 2019/947](https://legislatie.just.ro/Public/DetaliiDocumentAfis/223897) | Verificare individuală | Neconfirmat | — | Ghid · Încadrare de verificat. Fără sancțiune automată. |
 | ALERTĂ INFRACȚIUNE: Deținere / trafic droguri de risc sau mare risc | [Legea 143/2000](https://legislatie.just.ro/Public/DetaliiDocument/295513) | art. 2 alin. (1)–(2) și art. 4 alin. (1)–(2) | Regim penal diferențiat | — | Alertă penală |
 | Regimul armelor și munițiilor (port fără drept / obiecte periculoase art. 372 CP) | [Legea 295/2004 & Cod Penal art. 342](https://legislatie.just.ro/Public/DetaliiDocument/53150) | Verificare individuală | Neconfirmat | — | Ghid · Încadrare de verificat. Fără sancțiune automată. |
@@ -98,7 +98,7 @@ Registrul reproduce datele folosite în aplicație. Nu atestă că toate actele 
 ## Verificarea celor 31 de fișe și a celor două variante pentru repetare
 
 Pentru concurs vezi [OG 2/2001, art. 10, 20 și 29](https://legislatie.just.ro/Public/DetaliiDocument/29779). Separarea ciornelor nu stabilește numărul legal de procese-verbale. Verifică data faptelor, persoana, simultaneitatea constatării, agentul și dispozițiile speciale.
-Pentru arderea fără permis, verificarea s-a bazat pe comunicările ISU. Textul integral al HG 537/2007 trebuie confruntat înainte de folosire.
+Pentru HG 537/2007, ISU Suceava confirmă lit. r) și limitele. Extrasul Primăriei Sinaia reproduce art. 2 și 3. Pentru termenul de plată se aplică Legea 203/2018 și OG 2/2001. Portalul nu a furnizat textul integral al hotărârii.
 
 ### Centură nepurtată de conducător
 
@@ -285,12 +285,12 @@ Verifică elementele depășirii din art. 45. Distinge circulația mai rapidă p
 OUG 195/2002 · 06.11.2026. Regulament · ediția Brigăzii Rutiere din 22.08.2024. Verifică forma aplicabilă la data faptei.
 
 art. 120 alin. (1) lit. e) din Regulamentul aprobat prin HG 1391/2006 → art. 102 alin. (3) lit. g).
-Verifică lipsa victimelor. Art. 111 alin. (1) lit. c) prevede reținerea permisului. Ediția consultată nu enumeră lit. g) în alin. (3) sau (5). Confirmă regimul dovezii înainte de emitere.
+Confirmă că depășirea a cauzat numai pagube materiale. Dacă există victime, oprește această încadrare. Identifică asigurătorul și descrie avariile. Pentru această faptă se eliberează dovadă cu drept de circulație 15 zile, art. 190 alin. (1¹) din regulament.
 
 - Date pentru PV — Marcaj și indicator de trecere · Vehicul depășit și dinamica impactului · Pagube materiale și legătura de cauzalitate
 - Competență — Art. 109 alin. (1) din OUG 195/2002. Verifică atribuțiile polițistului rutier, ale polițistului de frontieră în punctul de trecere ori limitele Legii 155/2010 pentru poliția locală.
-- Măsuri — Suspendare de bază 90 de zile și reținerea permisului conform art. 111 alin. (1) lit. c). Verifică separat dovada. Art. 106¹ alin. (1) lit. b) și alin. (3). Test obligatoriu până la expirarea suspendării. Neprezentarea sau nepromovarea în termen prelungește perioada cu 30 de zile. Confirmă regimul dovezii pentru art. 102 alin. (3) lit. g) din forma aplicabilă.
-- Surse — [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocument/315458) · [Regulament · art. 180–181](https://bpr.politiaromana.ro/files/pages_files/REGULAMENT_din_4_octombrie_2006.pdf) · [Punct-amendă · 01.07.2026](https://ms.politiaromana.ro/ro/stiri-si-media/comunicate/de-la-1-iulie-2026-se-modifica-valoarea-punctului-amenda) · [IPJ Vaslui · test obligatoriu](https://vs.politiaromana.ro/ro/stiri/important-01-07-2026-test-verificare-a-cunoasterii-regulilor-de-circulatie)
+- Măsuri — Suspendare de bază 90 de zile. Reține permisul conform art. 111 alin. (1) lit. c) din OUG 195/2002. Dovadă cu drept de circulație 15 zile conform art. 190 alin. (1¹) din Regulamentul aprobat prin HG 1391/2006, introdus prin HG 130/2023, art. I pct. 9. Art. 106¹ alin. (1) lit. b) și alin. (3). Test obligatoriu până la expirarea suspendării. Neprezentarea sau nepromovarea în termen prelungește perioada cu 30 de zile.
+- Surse — [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocument/315458) · [Regulament · art. 190 alin. (1¹)](https://bpr.politiaromana.ro/files/pages_files/REGULAMENT_din_4_octombrie_2006.pdf#page=55) · [Regulament · art. 180–181](https://bpr.politiaromana.ro/files/pages_files/REGULAMENT_din_4_octombrie_2006.pdf) · [Punct-amendă · 01.07.2026](https://ms.politiaromana.ro/ro/stiri-si-media/comunicate/de-la-1-iulie-2026-se-modifica-valoarea-punctului-amenda) · [IPJ Vaslui · test obligatoriu](https://vs.politiaromana.ro/ro/stiri/important-01-07-2026-test-verificare-a-cunoasterii-regulilor-de-circulatie)
 
 ### Conducere sub influența alcoolului
 
@@ -426,15 +426,15 @@ Distinge lipsa autorizației de lipsa avizului. Pentru excepția de avertisment 
 
 ### Arderea resturilor vegetale fără permis și fără măsuri de protecție
 
-ISU Botoșani și ISU Bacău · ardere fără permis și fără măsuri de protecție.
+HG 537/2007 · art. 1 pct. 3 lit. r), art. 2 și 3. ISU Suceava și extrasul publicat de Primăria Sinaia.
 
-art. 1 pct. 3 lit. s) → art. 1 pct. 3.
-Verifică ambele condiții ale lit. s). Identifică separat regimul de mediu aplicabil miriștii ori deșeurilor. Nu cumula automat sancțiuni.
+art. 1 pct. 3 lit. r) → art. 1 pct. 3 lit. r).
+Documentează atât lipsa permisului de lucru cu foc, cât și lipsa măsurilor împotriva propagării la vecinătăți. Lit. r) privește arderea, iar lit. s) privește amenajarea locului pentru foc deschis. Identifică separat regimul de mediu aplicabil miriștii ori deșeurilor. Nu cumula automat sancțiuni. Art. 2 alin. (2) se citește cu art. 25 alin. (1) din Legea 203/2018 și art. 28 alin. (1) OG 2/2001. Termenul vechi de 48 de ore a fost abrogat. Plata redusă este jumătate din minim în 15 zile de la înmânare sau comunicare.
 
 - Date pentru PV — Materiale și suprafață afectată · Persoana care a inițiat arderea · Cum s-a constatat lipsa permisului de lucru cu foc · Măsurile lipsă și riscul de propagare la vecinătăți
-- Competență — Verifică împuternicirea potrivit HG 537/2007.
-- Măsuri — Verifică măsurile speciale. Temei și interval comparate cu informarea ISU Botoșani. Reconfirmă competența și plata redusă.
-- Surse — [HG 537/2007](https://legislatie.just.ro/Public/DetaliiDocument/82739) · [Document instituțional](https://bt.prefectura.mai.gov.ro/wp-content/uploads/sites/25/2026/04/ISU-BT-_-Prevenirea-situatiilor-de-urgenta-vegetatie-uscata.pdf#page=4) · [ISU Bacău · ardere](https://isubc.igsu.ro/comunicate-de-presa/conferinta-de-presa-638)
+- Competență — Art. 3 alin. (1) HG 537/2007 · personalul desemnat al inspecțiilor de prevenire a incendiilor. Lit. r) nu este inclusă în competența primarilor de la alin. (2).
+- Măsuri — Verifică separat regimul de mediu. Nu aplica automat o a doua sancțiune.
+- Surse — [HG 537/2007](https://legislatie.just.ro/Public/DetaliiDocument/82739) · [Document instituțional](https://sv.prefectura.mai.gov.ro/wp-content/uploads/sites/26/2026/05/II.1-a-ISU-Incendii-de-vegetatie_redacted.pdf#page=10) · [HG 537 · art. 2 și 3, extras istoric](https://www.primaria-sinaia.ro/wp-content/uploads/2019/04/HCL.-nr.-37_2019.pdf#page=12) · [Legea 203/2018 · art. 25](https://legislatie.just.ro/Public/DetaliiDocumentAfis/248127) · [OG 2/2001 · art. 28](https://legislatie.just.ro/Public/DetaliiDocument/29779)
 
 ### Alertarea falsă a agențiilor specializate de intervenție
 

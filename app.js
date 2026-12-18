@@ -965,6 +965,23 @@ function renderPaintState() {
 }
 
 // ---------- Rendering: calendar grid ----------
+function renderResourceDays(c){
+  const host=document.getElementById('resource-days');
+  const category=document.getElementById('days-category').value;
+  const rows=[];
+  const days=daysInMonth(c.year,c.month);
+  for(let day=1;day<=days;day++){
+    for(const entry of holidaysFor(c.year,c.month,day)){
+      if(entry.cat!==category)continue;
+      const prev=rows.find(row=>row.name===entry.name && row.end===day-1);
+      if(prev)prev.end=day;
+      else rows.push({day,end:day,name:entry.name});
+    }
+  }
+  host.innerHTML='<div class="period-step"><button type="button" aria-label="Luna anterioară" data-step-month="-1">‹</button><strong>'+MONTHS_RO[c.month]+' '+c.year+'</strong><button type="button" aria-label="Luna următoare" data-step-month="1">›</button></div>'+
+    (rows.length?rows.map(r=>'<div class="resource-day"><b>'+r.day+(r.end!==r.day?'–'+r.end:'')+'</b><span>'+escapeHtml(r.name)+'</span></div>').join(''):'<p class="hint">Nu sunt înregistrări în această categorie pentru luna selectată.</p>');
+}
+
 function renderCalendar() {
   const c = cal();
   const monthGrid = document.getElementById('cal');
@@ -974,6 +991,7 @@ function renderCalendar() {
   const locales = { ro:'ro-RO', en:'en-US', es:'es-ES' };
   const label = yearView ? String(c.year)
     : (new Date(c.year, c.month, 1).toLocaleDateString(locales[c.language] || 'ro-RO', { month:'long', year:'numeric' }));
+  renderResourceDays(c);
   document.getElementById('month-label').textContent = label.charAt(0).toUpperCase() + label.slice(1);
   document.getElementById('view-month').classList.toggle('active', !yearView);
   document.getElementById('view-year').classList.toggle('active', yearView);
@@ -1091,7 +1109,7 @@ function renderCalendar() {
     const holHtml = (!explicitBlank && hols.length)
       ? `<div class="hols">${hols.map(h =>
           `<span class="hol-name hol-${h.cat}" title="${escapeHtml(h.name)}">` +
-          `<span class="hol-tag">${holTag(h.cat)}</span>${escapeHtml(h.name)}</span>`
+          `<span class="hol-tag">${holTag(h.cat)}</span><span class="holiday-caption">${escapeHtml(h.name)}</span></span>`
         ).join('')}</div>`
       : '';
 
@@ -1249,14 +1267,12 @@ function activateWizard(step) {
 }
 
 // The "Tipul de tură" model is applied explicitly, starting on the chosen day.
-function generatePattern() {
-  const c = cal();
-  // Regenerarea pornește de la o listă curată de zile libere, ca să nu rămână
-  // marcaje de la un program anterior pe zilele care acum sunt ture.
-  c.blankDays = {};
-  // Uses the selected pattern, including shift types the person created herself.
-  const seq = currentSequence(c);
-  const start = Math.min(31, Math.max(1, Number(c.genStart) || 1));
+function patternPlan(c) {
+  const seq=patternById(c,c.pattern)?.zile || [];
+  const start=Number(c.genStart);
+  if(!seq.length)return {error:'Alege întâi un tipar de ture.'};
+  if(c.genScope!=='range' && (!Number.isInteger(start)||start<1||start>daysInMonth(c.year,c.month)))
+    return {error:'Alege o zi existentă în luna afișată.'};
   const targets = [];
 
   if (c.genScope === 'year') {
@@ -1268,8 +1284,10 @@ function generatePattern() {
     // Perioadă completă: zi + lună + an pentru ambele capete (poate trece peste luni/anuri).
     const a = c.rangeFrom || { d:1, m:c.month, y:c.year };
     const b = c.rangeTo || { d:daysInMonth(c.year, c.month), m:c.month, y:c.year };
+    const valid=r=>Number.isInteger(r.y)&&r.y>=2000&&r.y<=2100&&Number.isInteger(r.m)&&r.m>=0&&r.m<=11&&Number.isInteger(r.d)&&r.d>0&&r.d<=daysInMonth(r.y,r.m);
+    if(!valid(a)||!valid(b))return {error:'Verifică ziua, luna și anul pentru ambele date.'};
     let cur = new Date(a.y, a.m, a.d), end = new Date(b.y, b.m, b.d);
-    if (cur.getTime() > end.getTime()) { const tmp = cur; cur = end; end = tmp; }
+    if(cur>end)return {error:'Data de început trebuie să fie înaintea datei de final sau în aceeași zi.'};
     let guard = 0;
     while (cur.getTime() <= end.getTime() && guard++ < 5000) {
       targets.push([cur.getFullYear(), cur.getMonth(), cur.getDate()]);
@@ -1280,39 +1298,63 @@ function generatePattern() {
     for (let d = start; d <= dim; d++) targets.push([c.year, c.month, d]);
   }
 
-  targets.forEach((t, i) => {
-    const k = key(t[0], t[1], t[2]);
-    const pt = seq[i % seq.length];
-    const ptType = typeById(c, pt);
-    // REGULA PERSOANEI: la generare se ating DOAR zilele în care se lucrează.    // O zi fără tură în model rămâne exact cum era înainte (fără X, fără L, fără
-    // culoare, fără șters de sărbători). Îi înlăturăm doar o eventuală zi liberă
-    // (L) lăsată de o generare anterioară, ca să nu rămână marcaje vechi.
-    if (!ptType || isBlankShift(ptType)) {
-      const old = c.assignments[k] || [];
-      const kept = old.filter(id => {
-        const ty = typeById(c, id);
-        return String(id || '').toUpperCase() !== 'X' && ty && !isBlankShift(ty);
-      });
-      if (kept.length) c.assignments[k] = kept;
-      else delete c.assignments[k];
-      if (c.blankDays) delete c.blankDays[k];
-      return;
-    }
-    // Concediile se păstrează întotdeauna; celelalte ture se păstrează când
-    // setarea „păstrează turele existente” e activă (implicit, ca în original).
-    const keep = (c.assignments[k] || []).filter(id => {
-      const ty = typeById(c, id);
-      if (String(id || '').toUpperCase() === 'X' || !ty || isBlankShift(ty)) return false;
-      return ty.group === 'leave' || c.keepExisting !== false;
-    });
-    if (!keep.includes(pt)) keep.push(pt);
-    c.assignments[k] = keep;
-    if (c.blankDays) delete c.blankDays[k];
+  if(c.genScope==='range' && targets.length===5000){
+    const [y,m,d]=targets[4999],end=c.rangeTo;
+    if(end && (end.y!==y||end.m!==m||end.d!==d))return {error:'Alege un interval de cel mult 5.000 de zile.'};
+  }
+  const shifts=[];
+  let conflicts=0;
+  targets.forEach(([y,m,d],i)=>{
+    const id=seq[i%seq.length], type=typeById(c,id);
+    if(!type || isBlankShift(type))return;
+    const k=key(y,m,d), old=[...(c.assignments[k] || [])];
+    const conflict=old.some(other=>other!==id && !isBlankShift(typeById(c,other)));
+    if(conflict)conflicts++;
+    shifts.push({id,k,old,conflict});
   });
-  saveState(); renderAll();
-  autoOpenMenus(['gen', 'cat', 'per']);
-  // Mesajul fluxului: programul s-a generat → pasul 2 (verificarea calendarului).
-  activateWizard(2);
+  const date=([y,m,d])=>[d,m+1,y].join('.');
+  return {shifts,conflicts,period:date(targets[0])+' – '+date(targets[targets.length-1]),first:targets[0]};
+}
+function previewPattern(){
+  const c=cal(), plan=patternPlan(c);
+  const el=document.getElementById('gen-preview');
+  if(el)el.textContent=plan.error || plan.period+' · '+plan.shifts.length+' zile de lucru'+(plan.conflicts?' · '+plan.conflicts+' cu suprapuneri':'');
+  const inputs=document.querySelectorAll(c.genScope==='range'?'#gen-range-row input':'#gen-start');
+  const invalid=Array.from(inputs).some(input=>!input.value || !input.validity.valid);
+  if(invalid)el.textContent='Completează corect perioada de generare.';
+  else if(!plan.error && !plan.shifts.length)el.textContent='Nu există zile de lucru în perioada aleasă pentru acest tipar.';
+  document.getElementById('gen-pattern').disabled=invalid || !!plan.error || !plan.shifts.length;
+}
+async function generatePattern(){
+  const c=cal(),plan=patternPlan(c);
+  if(plan.error || !plan.shifts.length)return uiAlert(plan.error || 'Tiparul nu conține ture de lucru în această perioadă.');
+  let mode=c.keepExisting===false?'replace':'merge';
+  if(plan.conflicts){
+    const options=[['skip','Completează doar zilele fără suprapuneri'],['merge','Adaugă lângă turele existente'],['replace','Înlocuiește turele din zilele vizate']];
+    options.find(option=>option[0]===mode)[1]+=' · setarea ta';
+    const choice=await uiChoice(plan.period+' · '+plan.conflicts+(plan.conflicts===1?' zi are':' zile au')+' deja alte marcaje. Concediile se păstrează în toate variantele.',[...options.map(x=>x[1]),'Anulează']);
+    if(!options[choice])return;
+    if(cal()!==c || JSON.stringify(plan)!==JSON.stringify(patternPlan(c)))return uiAlert('Programul s-a schimbat. Verifică din nou perioada.');
+    mode=options[choice][0];
+  }
+  let changed=0;
+  for(const {id,k,old,conflict} of plan.shifts){
+    if(mode==='skip' && conflict)continue;
+    const keep=old.filter(other=>{
+      const t=typeById(c,other);
+      return !t || (!isBlankShift(t) && (mode!=='replace'|| t.group==='leave'));
+    });
+    if(!keep.includes(id))keep.push(id);
+    if(JSON.stringify(old)!==JSON.stringify(keep))changed++;
+    c.assignments[k]=keep;
+    if(c.blankDays)delete c.blankDays[k];
+  }
+  if(!changed)return uiToast('Programul nu necesită modificări.');
+  [c.year,c.month]=plan.first;
+  c.view='month';
+  saveState();renderAll();activateWizard(2);
+  if(window.goToSection)goToSection('sec-calendar');
+  uiToast('Program actualizat · '+changed+(changed===1?' zi modificată.':' zile modificate.'));
 }
 
 // ---------- Compute ----------
@@ -2143,9 +2185,8 @@ function renderCalc() {
     (engineRes && engineRes.formulas.some(f => f.error) ? '<p class="error-text">O formulă are erori. Verifică profilul de calcul.</p>' : '') + formulaDetails;
 
   if (total <= 0) {
-    summary.innerHTML = formula +
-      `<div class="line neg"><span>Rezultat</span><span>${total} ore (sub normă / datorie)</span></div>`;
-    poss.innerHTML = '<div class="possibility">Nu rezultă ore plus, deci nu ies ture libere. Orele (sau datoria) se reportează în luna viitoare.</div>';
+    summary.innerHTML = formula;
+    poss.innerHTML = '<div class="possibility">'+(total===0?'Soldul este zero.':!m.total?'Nu sunt ore pontate. Verifică luna și programul înainte de a interpreta soldul.':'Nu sunt ore disponibile pentru ture libere.')+' <button type="button" class="mini-btn" data-jump="sec-calc" data-open="nextbox">Verifică reportul</button></div>';
     const nextVal = (bind.carryOut != null) ? bind.carryOut : total;
     if (!rec.manual && rec.v !== nextVal) { rec.v = nextVal; saveStateLocalOnly(); }
     if (nextField && document.activeElement !== nextField) nextField.value = rec.v;
@@ -2259,6 +2300,10 @@ function renderGenControls() {
     if (mm) mm.value = r.m != null ? r.m : c.month;
     if (yy) yy.value = r.y || c.year;
   });
+  document.querySelectorAll('[data-month-caption]').forEach(el=>el.textContent=MONTHS_RO[c.month]+' '+c.year);
+  document.getElementById('gen-start').max=daysInMonth(c.year,c.month);
+  document.getElementById('gen-start-row').hidden=c.genScope==='range';
+  previewPattern();
   document.getElementById('gen-range-row').style.display = c.genScope === 'range' ? 'block' : 'none';
 }
 
@@ -3958,7 +4003,18 @@ function bindEvents() {
   on('custom-noapte-hours', 'oninput', () => setTypeHours('N', 'custom-noapte-hours', 13));
 
   document.getElementById('btn-apply').onclick = () => { ui.paint = !ui.paint; renderPaintState(); };
+  document.getElementById('days-category').onchange=()=>renderResourceDays(cal());
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('[data-step-month]');
+    if(!button)return;
+    const container=button.closest('.view-intro,#resource-days');
+    cal().view='month';
+    changeMonth(Number(button.dataset.stepMonth));
+    container?.querySelector('[data-step-month="'+button.dataset.stepMonth+'"]')?.focus({preventScroll:true});
+  });
   document.getElementById('gen-pattern').onclick = generatePattern;
+  document.getElementById('sec-generator').addEventListener('input',previewPattern);
+  document.getElementById('sec-generator').addEventListener('change',previewPattern);
   document.getElementById('btn-clear-all').onclick = async () => {
     if (!(await uiConfirm('Ștergi toate turele și concediile marcate în acest calendar?', 'Șterge tot'))) return;
     cal().assignments = {}; saveState(); renderAll();
@@ -3967,7 +4023,7 @@ function bindEvents() {
   document.getElementById('gen-scope').onchange = e => {
     cal().genScope = e.target.value; saveState(); renderGenControls();
   };
-  document.getElementById('gen-start').oninput = e => { cal().genStart = Number(e.target.value) || 1; saveState(); };
+  document.getElementById('gen-start').oninput = e => { if(e.target.value && e.target.validity.valid){cal().genStart = Number(e.target.value); saveState();} };
   // Perioada completă: zi, lună și an pentru fiecare capăt.
   [['From','from'],['To','to']].forEach(([prop, pfx]) => {
     ['d','m','y'].forEach(part => {
