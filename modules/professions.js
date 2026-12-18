@@ -261,7 +261,7 @@
       modal.innerHTML =
         '<div class="modal-card ob-modal-card">' +
           '<div class="modal-header"><h2>👋 Bine ai venit la Pontaj Ture!</h2><button type="button" class="modal-close" id="ob-close" aria-label="Închide">✕</button></div>' +
-          '<p class="ob-lead">Alege domeniul tău în 5 secunde — setăm automat <b>norma lunară</b>, <b>tiparele de ture</b>, <b>formulele din Bilanț</b>, <b>zilele de concediu</b> și <b>culoarea temei</b>. Poți modifica absolut orice ulterior.</p>' +
+          '<p class="ob-lead">Alege domeniul tău în 5 secunde — setăm automat <b>norma lunară</b>, <b>tiparele de ture</b>, <b>formulele din Raport lunar</b>, <b>zilele de concediu</b> și <b>culoarea temei</b>. Poți modifica absolut orice ulterior.</p>' +
           '<div class="ob-grid" id="ob-grid">' +
             LIST.map(function (p) {
               return '<button type="button" class="ob-card" data-prof="' + p.id + '">' +
@@ -329,7 +329,7 @@
     var cards = (res && res.cards || []).filter(function (x) { return x.visible !== false; });
     if (cards.length) {
       lines.push('');
-      lines.push(['Indicator Bilanț', 'Valoare'].map(csvCell).join(';'));
+      lines.push(['Indicator Raport lunar', 'Valoare'].map(csvCell).join(';'));
       cards.forEach(function (x) {
         lines.push([x.title, x.error ? '—' : CalcEngine.fmt(x.value, x.format)].map(csvCell).join(';'));
       });

@@ -145,6 +145,7 @@
             var nextHash = viewId === 'calendar' ? '' : ('#' + activeLink.dataset.target);
             var nextUrl = location.pathname + location.search + nextHash;
             var hState = { ptView: viewId, opSubtab: opts.opSubtab || (viewId === 'operativ' && window.OperativeModule && OperativeModule.getSubtab ? OperativeModule.getSubtab() : null) };
+            if (viewId === 'operativ' && window.OperativeModule?.route) hState.opRoute = OperativeModule.route();
             if (!opts.fromPop && !opts.init && prevView !== viewId) {
               history.pushState(hState, '', nextUrl);
             } else {
@@ -175,8 +176,9 @@
       return m.style.display && m.style.display !== 'none';
     });
     if (openModals.length) {
-      openModals[openModals.length - 1].style.display = 'none';
-      return;
+      var topModal = openModals[openModals.length - 1];
+      topModal.style.display = 'none';
+      if (topModal.id !== 'op-art-modal') return;
     }
     var st = e && e.state;
     var targetView = (st && st.ptView) || null;
@@ -188,7 +190,7 @@
     if (!targetView) targetView = 'calendar';
     setView(targetView, { fromPop: true, skipHash: true });
     if (targetView === 'operativ' && st && st.opSubtab && window.OperativeModule && OperativeModule.setSubtab) {
-      OperativeModule.setSubtab(st.opSubtab, true);
+      OperativeModule.restoreRoute(st);
     }
   });
 
@@ -402,7 +404,7 @@
     });
   })();
 
-  /* ---------- Pe PC: Stânga = Alege tura + Ture libere/Concedii · Centru = Calendar (sticky) · Dreapta = Bilanț ---------- */
+  /* ---------- Pe PC: Stânga = Alege tura + Ture libere/Concedii · Centru = Calendar (sticky) · Dreapta = Raport lunar ---------- */
   var wide = window.matchMedia('(min-width:1000px)');
   function placeStats() {
     var tools = $('wb-tools'), right = $('wb-right'), calw = document.querySelector('.wb-cal'), bp = $('bilant-panel'), fw = $('free-widget');
@@ -410,7 +412,10 @@
     if (wide.matches && right) {
       right.appendChild(bp);
       if (fw) right.appendChild(fw);
+      right.append($('hol-det'),$('legend-section'));
     } else {
+      $('year-hint').after($('hol-det'));
+      $('day-editor').before($('legend-section'));
       var anchor = $('hol-det') || $('holiday-filters-main');
       if (anchor) { anchor.after(bp); if (fw) bp.after(fw); }
     }

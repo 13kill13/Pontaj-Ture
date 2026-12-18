@@ -229,8 +229,8 @@
   function templates() {
     return {
       'mai-3x8': maiTemplate('🚔 MAI – Poliție (3 schimburi × 8h)', 'Program în 3 schimburi de 8h (06–14 / 14–22 / 22–06), normă 8h/zi, recuperare (R), libere (X), CO/COS/CS și report între luni.'),
-      'mai-24-48': maiTemplate('🛡️ MAI – Poliție / Jandarmerie / ANP (12/24–12/48)', 'Bilanț 12/24–12/48 (implicit 12h zi / 12h noapte, editabile), normă 8h/zi, recuperare (R), ture libere (X), CO/COS/CS și report.'),
-      'mai-isu': maiTemplate('🚒 MAI – Pompieri / ISU (24/48)', 'Bilanț pentru ture 24/48 (implicit 12h/12h, editabile după ordinul unității), normă 8h/zi, recuperare (R), libere (X), concedii și report.'),
+      'mai-24-48': maiTemplate('🛡️ MAI – Poliție / Jandarmerie / ANP (12/24–12/48)', 'Raport lunar 12/24–12/48 (implicit 12h zi / 12h noapte, editabile), normă 8h/zi, recuperare (R), ture libere (X), CO/COS/CS și report.'),
+      'mai-isu': maiTemplate('🚒 MAI – Pompieri / ISU (24/48)', 'Raport lunar pentru ture 24/48 (implicit 12h/12h, editabile după ordinul unității), normă 8h/zi, recuperare (R), libere (X), concedii și report.'),
       'medic-7h': stdShiftProfile(
         '🩺 Sănătate – Medic (7h/zi + gărzi)',
         'Normă 7h/zi lucrătoare (OMS 870/2004 & OMS 1.077/2026) + evidență separată pentru gărzi (G24 / G12).',

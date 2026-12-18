@@ -21,25 +21,27 @@
   ];
 
   var ACTS = [
+    {id:'oug34',cat:'op',icon:'☎',code:'OUG 34/2008',title:'Sistemul național unic pentru apeluri de urgență',url:'https://legislatie.just.ro/Public/DetaliiDocumentAfis/214209',summary:'Verifică separat apelarea abuzivă și alertarea falsă.'},
     { id: 'og2', cat: 'procedura', icon: '⚖️', code: 'OG 2/2001', title: 'Regimul juridic al contravențiilor', url: 'https://legislatie.just.ro/Public/DetaliiDocument/29779', summary: 'Actul-cadru pentru întocmirea PV, nulitate absolută (art. 17), martor asistent (art. 19), minori (art. 11), ½ în 15 zile (art. 28) și plângere (art. 31).' },
-    { id: 'l61', cat: 'op', icon: '🛡️', code: 'Legea 61/1991 (r)', title: 'Norme de conviețuire socială, ordine și liniște publică', url: 'https://legislatie.just.ro/Public/DetaliiDocument/131838', summary: 'Tulburarea liniștii publice, refuz de legitimare, injurii, consum alcool în spații publice, apelare abuzivă, petreceri zgomotoase.' },
+    { id: 'l61', cat: 'op', icon: '🛡️', code: 'Legea 61/1991 (r)', title: 'Norme de conviețuire socială, ordine și liniște publică', url: 'https://legislatie.just.ro/Public/DetaliiDocument/310735', summary: 'Tulburarea liniștii publice, refuz de legitimare, injurii, consum alcool în spații publice, apelare abuzivă, petreceri zgomotoase.' },
     { id: 'oug195', cat: 'rutier', icon: '🚗', code: 'OUG 195/2002', title: 'Circulația pe drumurile publice (Codul Rutier)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/74028', summary: 'Clasele de sancțiuni I–V, viteză, oprire/staționare, anvelope iarnă, folii, pietoni, puncte penalizare, reținere permis/certificat, alcoolemie contravențională.' },
-    { id: 'l132', cat: 'rutier', icon: '📄', code: 'Legea 132/2017', title: 'Asigurarea obligatorie RCA', url: 'https://legislatie.just.ro/Public/DetaliiDocument/190032', summary: 'Circulația fără poliță RCA valabilă — amendă fixă + reținere certificat de înmatriculare și plăcuțe.' },
-    { id: 'og15', cat: 'rutier', icon: '🛣️', code: 'OG 15/2002', title: 'Tariful de utilizare a rețelei de drumuri (Rovinietă)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/33757', summary: 'Circulația fără rovinietă / TollRo valabilă pe drumurile naționale și autostrăzi.' },
-    { id: 'oug105', cat: 'frontiera', icon: '🛂', code: 'OUG 105/2001', title: 'Frontiera de stat a României', url: 'https://legislatie.just.ro/Public/DetaliiDocument/29674', summary: 'Regimul zonei de frontieră, fâșiei de protecție, PTF, avize de activitate, documente și control la trecerea frontierei.' },
-    { id: 'oug194', cat: 'frontiera', icon: '🌍', code: 'OUG 194/2002', title: 'Regimul străinilor în România', url: 'https://legislatie.just.ro/Public/DetaliiDocument/40812', summary: 'Șederea legală, vize, declarații de găzduire, documente de identitate ale cetățenilor terți.' },
-    { id: 'l248', cat: 'frontiera', icon: '✈️', code: 'Legea 248/2005', title: 'Libera circulație a cetățenilor români în străinătate', url: 'https://legislatie.just.ro/Public/DetaliiDocument/63705', summary: 'Condiții de ieșire din țară pentru cetățeni români și minori însoțiți / neînsoțiți.' },
-    { id: 'l171', cat: 'silvic', icon: '🌲', code: 'Legea 171/2010', title: 'Stabilirea și sancționarea contravențiilor silvice (Materiale lemnoase & SUMAL 2.0)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/120660', summary: 'Transportul și deținerea materialelor lemnoase fără proveniență legală / aviz SUMAL 2.0, diferențe de volum, tăieri ilegale, confiscare lemn și reținere mijloc de transport (PV Silvic dedicat!).' },
-    { id: 'l126', cat: 'altele', icon: '🧨', code: 'Legea 126/1995', title: 'Regimul materiilor explozive și articolelor pirotehnice', url: 'https://legislatie.just.ro/Public/DetaliiDocument/7164', summary: 'Regimul materiilor explozive, petardelor și articolelor pirotehnice (categorii F1–F4, P1, T1): distincție între contravenții (art. 38) și infracțiuni (art. 37).' },
-    { id: 'l295', cat: 'altele', icon: '🎯', code: 'Legea 295/2004', title: 'Regimul armelor și al munițiilor', url: 'https://legislatie.just.ro/Public/DetaliiDocument/53517', summary: 'Deținerea, portul, păstrarea, viza permisului de armă letală/neletală și distincția față de infracțiunea de nerespectare a regimului armelor (art. 342 CP).' },
+    { id: 'l132', cat: 'rutier', icon: '📄', code: 'Legea 132/2017', title: 'Asigurarea obligatorie RCA', url: 'https://legislatie.just.ro/Public/DetaliiDocument/190029', summary: 'Circulația fără poliță RCA valabilă — amendă fixă + reținere certificat de înmatriculare și plăcuțe.' },
+    { id: 'og15', cat: 'rutier', icon: '🛣️', code: 'OG 15/2002', title: 'Tariful de utilizare a rețelei de drumuri (Rovinietă)', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/301686', summary: 'Circulația fără rovinietă / TollRo valabilă pe drumurile naționale și autostrăzi.' },
+    { id: 'oug105', cat: 'frontiera', icon: '🛂', code: 'OUG 105/2001', title: 'Frontiera de stat a României', url: 'https://legislatie.just.ro/Public/DetaliiDocument/29296', summary: 'Regimul zonei de frontieră, fâșiei de protecție, PTF, avize de activitate, documente și control la trecerea frontierei.' },
+    { id: 'oug194', cat: 'frontiera', icon: '🌍', code: 'OUG 194/2002', title: 'Regimul străinilor în România', url: 'https://legislatie.just.ro/Public/DetaliiDocument/309238', summary: 'Șederea legală, vize, declarații de găzduire, documente de identitate ale cetățenilor terți.' },
+    { id: 'l248', cat: 'frontiera', icon: '✈️', code: 'Legea 248/2005', title: 'Libera circulație a cetățenilor români în străinătate', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/63704', summary: 'Condiții de ieșire din țară pentru cetățeni români și minori însoțiți / neînsoțiți.' },
+    { id: 'l171', cat: 'silvic', icon: '🌲', code: 'Legea 171/2010', title: 'Stabilirea și sancționarea contravențiilor silvice (Materiale lemnoase & SUMAL 2.0)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/293248', summary: 'Transportul și deținerea materialelor lemnoase fără proveniență legală / aviz SUMAL 2.0, diferențe de volum, tăieri ilegale, confiscare lemn și reținere mijloc de transport (PV Silvic dedicat!).' },
+    { id: 'l126', cat: 'altele', icon: '🧨', code: 'Legea 126/1995', title: 'Regimul materiilor explozive și articolelor pirotehnice', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/307799', summary: 'Regimul materiilor explozive, petardelor și articolelor pirotehnice (categorii F1–F4, P1, T1): distincție între contravenții (art. 38) și infracțiuni (art. 37).' },
+    { id: 'l295', cat: 'altele', icon: '🎯', code: 'Legea 295/2004', title: 'Regimul armelor și al munițiilor', url: 'https://legislatie.just.ro/Public/DetaliiDocument/279870', summary: 'Deținerea, portul, păstrarea, viza permisului de armă letală/neletală și distincția față de infracțiunea de nerespectare a regimului armelor (art. 342 CP).' },
     { id: 'l217', cat: 'op', icon: '🏠', code: 'Legea 217/2003 (r)', title: 'Prevenirea și combaterea violenței domestice (Ordin protecție provizoriu)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/44014', summary: 'Formularul de evaluare a riscului, emiterea Ordinului de Protecție Provizoriu (5 zile) de către polițist și sancționarea încălcării acestuia (infracțiune art. 47).' },
-    { id: 'l4', cat: 'op', icon: '🏟️', code: 'Legea 4/2008', title: 'Prevenirea violenței cu ocazia competițiilor sportive', url: 'https://legislatie.just.ro/Public/DetaliiDocument/88766', summary: 'Interdicții pe stadioane, acces cu pirotehnice/alcool, pătrundere pe suprafața de joc, sancțiune complementară interdicție acces.' },
-    { id: 'l307', cat: 'isu', icon: '🔥', code: 'Legea 307/2006 & HG 537/2007', title: 'Apărarea împotriva incendiilor (PSI / ISU)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/73657', summary: 'Ardere vegetație/miriști, blocare căi de evacuare, lipsă autorizație PSI, fumat în zone cu risc.' },
-    { id: 'oug92', cat: 'silvic', icon: '♻️', code: 'OUG 92/2021', title: 'Regimul deșeurilor (abandonare, incendiere, îngropare)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/245846', summary: 'Abandonarea, aruncarea sau eliminarea deșeurilor în afara spațiilor autorizate, precum și infracțiunea de incendiere/îngropare deșeuri (art. 66).' },
-    { id: 'l50', cat: 'silvic', icon: '🏗️', code: 'Legea 50/1991', title: 'Autorizarea executării lucrărilor de construcții', url: 'https://legislatie.just.ro/Public/DetaliiDocument/1573', summary: 'Executarea ori desființarea lucrărilor de construcții fără autorizație sau cu nerespectarea acesteia.' },
-    { id: 'oug55', cat: 'altele', icon: '🐕', code: 'OUG 55/2002', title: 'Regimul de deținere al câinilor periculoși sau agresivi', url: 'https://legislatie.just.ro/Public/DetaliiDocument/35790', summary: 'Acces fără lesă și botniță în spații publice, lipsă înregistrare la poliție.' },
-    { id: 'l349', cat: 'altele', icon: '🚭', code: 'Legea 349/2002', title: 'Prevenirea efectelor consumului produselor din tutun', url: 'https://legislatie.just.ro/Public/DetaliiDocument/36571', summary: 'Fumatul în spații publice închise, mijloace de transport, locuri de joacă.' },
-    { id: 'oug97', cat: 'altele', icon: '🪪', code: 'OUG 97/2005', title: 'Evidența, domiciliul, reședința și actele de identitate', url: 'https://legislatie.just.ro/Public/DetaliiDocument/63508', summary: 'Neprezentarea pentru preschimbarea CI expirate, nedeclararea schimbării domiciliului/reședinței.' },
+    { id: 'l4', cat: 'op', icon: '🏟️', code: 'Legea 4/2008', title: 'Prevenirea violenței cu ocazia competițiilor sportive', url: 'https://legislatie.just.ro/Public/DetaliiDocument/311788', summary: 'Interdicții pe stadioane, acces cu pirotehnice/alcool, pătrundere pe suprafața de joc, sancțiune complementară interdicție acces.' },
+    {id:'hg537',cat:'isu',icon:'🔥',code:'HG 537/2007',title:'Contravenții la normele de prevenire și stingere a incendiilor',url:'https://legislatie.just.ro/Public/DetaliiDocument/82825',summary:'Verifică încadrarea concretă și limitele prevăzute de hotărâre.'},
+    { id: 'l307', cat: 'isu', icon: '🔥', code: 'Legea 307/2006', title: 'Apărarea împotriva incendiilor (PSI / ISU)', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/307734', summary: 'Ardere vegetație/miriști, blocare căi de evacuare, lipsă autorizație PSI, fumat în zone cu risc.' },
+    { id: 'oug92', cat: 'silvic', icon: '♻️', code: 'OUG 92/2021', title: 'Regimul deșeurilor (abandonare, incendiere, îngropare)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/311747', summary: 'Abandonarea, aruncarea sau eliminarea deșeurilor în afara spațiilor autorizate, precum și infracțiunea de incendiere/îngropare deșeuri (art. 66).' },
+    { id: 'l50', cat: 'silvic', icon: '🏗️', code: 'Legea 50/1991', title: 'Autorizarea executării lucrărilor de construcții', url: 'https://legislatie.just.ro/Public/DetaliiDocument/311797', summary: 'Executarea ori desființarea lucrărilor de construcții fără autorizație sau cu nerespectarea acesteia.' },
+    { id: 'oug55', cat: 'altele', icon: '🐕', code: 'OUG 55/2002', title: 'Regimul de deținere al câinilor periculoși sau agresivi', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/155865', summary: 'Acces fără lesă și botniță în spații publice, lipsă înregistrare la poliție.' },
+    { id: 'l349', cat: 'altele', icon: '🚭', code: 'Legea 349/2002', title: 'Prevenirea efectelor consumului produselor din tutun', url: 'https://legislatie.just.ro/Public/DetaliiDocument/36778', summary: 'Fumatul în spații publice închise, mijloace de transport, locuri de joacă.' },
+    { id: 'oug97', cat: 'altele', icon: '🪪', code: 'OUG 97/2005', title: 'Evidența, domiciliul, reședința și actele de identitate', url: 'https://legislatie.just.ro/Public/DetaliiDocument/295534', summary: 'Neprezentarea pentru preschimbarea CI expirate, nedeclararea schimbării domiciliului/reședinței.' },
     { id: 'cp', cat: 'penal', icon: '🚨', code: 'Codul Penal (L. 286/2009)', title: 'Alerte frecvente de infracțiuni în teren', url: 'https://legislatie.just.ro/Public/DetaliiDocument/109855', summary: 'Situații în care NU se aplică PV contravențional, ci se întocmește PV de constatare a infracțiunii și se sesizează organele de urmărire penală.' }
   ];
 
@@ -100,7 +102,7 @@
     // Legea 61/1991 — Fapte frecvente lipsă anterior
     {
       id: 'op-injurii', cat: 'op', actId: 'l61', branch: ['op', 'igjr', 'igpf'], defaultModel: 'op',
-      law: 'Legea 61/1991 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/131838',
+      law: 'Legea 61/1991 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/310735',
       prevArt: 'art. 2 pct. 1', sancArt: 'art. 3 alin. (1) lit. b)',
       title: 'Săvârșirea în public de fapte, acte sau gesturi obscene, proferarea de injurii și expresii jignitoare',
       classification: 'Contravenție contra conviețuirii sociale și ordinii publice',
@@ -117,26 +119,26 @@
       keywords: 'injurii cuvinte vulgare jigniri scandal gesturi obscene ordine publica 61/1991 pct 1'
     },
     {
-      id: 'op-112-abuziv', cat: 'op', actId: 'l61', branch: ['op', 'igjr', 'igsu'], defaultModel: 'op',
-      law: 'OUG 34/2008 & Legea 61/1991', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/93115',
-      prevArt: 'art. 32 alin. (1) lit. a)–b) OUG 34/2008', sancArt: 'art. 32 alin. (1) OUG 34/2008',
-      title: 'Apelarea abuzivă a numărului unic de urgență 112 sau alertarea falsă a agențiilor de intervenție',
+      id: 'op-112-abuziv', cat: 'op', actId: 'oug34', branch: ['op', 'igjr', 'igsu'], defaultModel: 'op',
+      law: 'OUG 34/2008', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/214209',
+      prevArt: 'art. 32 alin. (1) lit. b)', sancArt: 'art. 32 alin. (1) lit. b)',
+      title: 'Alertarea falsă a agențiilor specializate de intervenție',
       classification: 'Contravenție privind sistemul național unic pentru apeluri de urgență',
-      legalSummary: 'Apelarea repetată, cu rea-intenție, a numărului 112 fără existența unei urgențe reale ori alertarea falsă care determină deplasarea nejustificată a echipajelor de poliție, jandarmerie, pompieri sau ambulanță.',
+      legalSummary: 'Alertarea falsă a agențiilor specializate de intervenție. Verifică elementele faptei în OUG 34/2008 și diferențiază apelarea abuzivă de alertarea falsă.',
       fieldGuide: 'Notează ora exactă a apelului 112, numărul de telefon de pe care s-a apelat, conținutul sesizării și constatările de la fața locului care dovedesc caracterul fals/abuziv.',
-      competenceConst: 'Poliția Română, Jandarmeria, ISU (după caz)', competenceApply: 'Agentul constatator',
+      competenceConst: 'Verifică instituția și competența potrivit art. 32 din OUG 34/2008.', competenceApply: 'Agentul constatator',
       minLei: 2000, maxLei: 4000, halfIn15Days: true,
-      minorRule: '14–18 ani: limite la ½ (1000–2000 lei). La sub 14 ani: verifică răspunderea părinților dacă se aplică.',
-      complementary: 'În caz de repetare în termen de 1 an, amenda crește (4.000–8.000 lei) sau muncă în folosul comunității.',
+      minorRule: 'Pentru 14–18 ani verifică limitele reduse conform art. 11 OG 2/2001.',
+      complementary: 'Verifică separat repetarea, sancțiunea alternativă și competența agentului conform art. 32.',
       retainsDoc: 'Nu se rețin documente.',
-      pvDescTemplate: 'A apelat în mod abuziv / a alertat fals serviciul de urgență 112 la ora ___ de pe nr. ___, determinând deplasarea nejustificată a echipajului la adresa ___, unde s-a constatat că cele sesizate nu se confirmă.',
+      pvDescTemplate: 'La data de ___ ora ___ a fost folosit numărul ___ pentru ___. Descrierea concretă, conținutul comunicării, verificările efectuate și probele ___.',
       source: 'legislatie.just.ro — OUG 34/2008 art. 32',
       keywords: '112 apel abuziv alertare falsa gluma urgenta deplasare echipaj'
     },
     {
       id: 'op-alcool-public', cat: 'op', actId: 'l61', branch: ['op', 'igjr', 'igpf'], defaultModel: 'op',
-      law: 'Legea 61/1991 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/131838',
-      prevArt: 'art. 2 pct. 23', sancArt: 'art. 3 alin. (1) lit. a)',
+      law: 'Legea 61/1991 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/310735',
+      prevArt: 'art. 2 pct. 23', sancArt: 'art. 3 alin. (1) lit. e)',
       title: 'Consumul de băuturi alcoolice în locuri publice neamenajate (drumuri, parcuri, scări bloc)',
       classification: 'Contravenție contra ordinii și liniștii publice',
       legalSummary: 'Consumul de băuturi alcoolice pe drumuri publice, în parcuri, stadioane, instituții de învățământ, mijloace de transport în comun, gări sau alte locuri publice neamenajate și neautorizate pentru desfacerea alcoolului.',
@@ -153,7 +155,7 @@
     },
     {
       id: 'op-liniste-zi', cat: 'op', actId: 'l61', branch: ['op', 'igjr'], defaultModel: 'op',
-      law: 'Legea 61/1991 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/131838',
+      law: 'Legea 61/1991 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/310735',
       prevArt: 'art. 2 pct. 25', sancArt: 'art. 3 alin. (1) lit. b)',
       title: 'Tulburarea fără drept a liniștii locuitorilor în afara orelor de odihnă (zgomote/muzică puternică)',
       classification: 'Contravenție contra liniștii publice',
@@ -162,7 +164,7 @@
       competenceConst: 'Poliția Română, Jandarmeria, Poliția Locală', competenceApply: 'Agentul constatator',
       minLei: 200, maxLei: 1000, halfIn15Days: true,
       minorRule: '14–18 ani: 100–500 lei.',
-      complementary: 'La repetare în 24h, sancțiunea se majorează conform art. 3 alin. (1) lit. e) / f).',
+      complementary: 'Pentru repetare în 72 de ore de la constatarea primei fapte verifică art. 5 lit. a).',
       retainsDoc: 'Nu se rețin documente.',
       pvDescTemplate: 'A tulburat fără drept liniștea locatarilor din imobilul situat în ___, prin redarea de muzică la intensitate ridicată / producerea de zgomote puternice ce se auzeau din exterior.',
       source: 'legislatie.just.ro — Legea 61/1991 art. 2 pct. 25',
@@ -263,25 +265,25 @@
     // Frontieră & Străini (OUG 105/2001, OUG 194/2002, Legea 248/2005)
     {
       id: 'igpf-sedere-ilegala', cat: 'frontiera', actId: 'oug194', branch: ['igpf', 'op'], defaultModel: 'igpf',
-      law: 'OUG 194/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/40812',
-      prevArt: 'art. 134 pct. 1 / art. 11', sancArt: 'art. 135 lit. a)',
-      title: 'Depășirea termenului legal de ședere în România de către cetățean străin (stat terț)',
+      law: 'OUG 194/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/309238',
+      prevArt: 'art. 134 pct. 2', sancArt: 'art. 135 alin. (1) lit. e) pct. (i)',
+      title: 'Ședere după încetarea dreptului de ședere în România · 1–30 zile',
       classification: 'Contravenție privind regimul străinilor',
       legalSummary: 'Nerespectarea obligației cetățeanului dintr-un stat terț de a părăsi teritoriul României la expirarea vizei sau a termenului de ședere de 90 de zile într-o perioadă de 180 de zile.',
       fieldGuide: 'Verifică ștampilele de intrare / sistemul EES / pașaportul, calculează exact numărul de zile de depășire și asigură traducător autorizat dacă contravenientul nu cunoaște limba română (menționează-l în PV — Pasul 4!).',
-      competenceConst: 'Inspectoratul General pentru Imigrări (IGI), Poliția de Frontieră Română (IGPF)',
-      competenceApply: 'Agentul constatator',
+      competenceConst: 'Personal desemnat potrivit art. 136. Verifică desemnarea și competența.',
+      competenceApply: 'Personal desemnat potrivit art. 136. Verifică desemnarea și competența.',
       minLei: 400, maxLei: 700, halfIn15Days: true,
       minorRule: '14–18 ani: limite la ½.',
       complementary: 'Posibilă emitere decizie de returnare / interdicție intrare de către structura competentă.',
       retainsDoc: 'Se verifică valabilitatea pașaportului și a vizei/permisului de ședere.',
-      pvDescTemplate: 'Fiind cetățean al statului ___, s-a prezentat în PTF ___ pe sensul de ieșire din România, constatându-se că a depășit dreptul legal de ședere pe teritoriul României cu ___ zile (intrat la data de ___).',
+      pvDescTemplate: 'Dreptul de ședere în România a încetat la ___. La data de ___ s-au constatat ___ zile de depășire. Documente verificate și împrejurări concrete ___.',
       source: 'legislatie.just.ro — OUG 194/2002 art. 134–135',
       keywords: 'strain sedere ilegala depasire 90 zile viza pasaport ptf frontiera igpf igi traducator'
     },
     {
       id: 'igpf-minor-iesire', cat: 'frontiera', actId: 'l248', branch: ['igpf'], defaultModel: 'igpf',
-      law: 'Legea 248/2005', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/63705',
+      law: 'Legea 248/2005', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/63704',
       prevArt: 'art. 30–31', sancArt: 'Măsură nepermitere ieșire din țară',
       title: 'Condițiile de ieșire din România pentru minorii cetățeni români (procură / însoțitor)',
       classification: 'Ghid operativ control frontieră (măsură administrativă)',
@@ -300,7 +302,7 @@
     // Altele frecvente: Câini periculoși, Fumat, CI expirat, Violență domestică
     {
       id: 'alt-caini-botnita', cat: 'altele', actId: 'oug55', branch: ['op', 'igjr'], defaultModel: 'op',
-      law: 'OUG 55/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/35790',
+      law: 'OUG 55/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/155865',
       prevArt: 'art. 6 alin. (4)–(5)', sancArt: 'art. 18 alin. (1) lit. b)',
       title: 'Plimbarea câinilor periculoși/agresivi fără botniță și lesă în spații publice',
       classification: 'Contravenție privind regimul câinilor periculoși/agresivi',
@@ -317,7 +319,7 @@
     },
     {
       id: 'alt-fumat-inchis', cat: 'altele', actId: 'l349', branch: ['op', 'igjr', 'igsu'], defaultModel: 'op',
-      law: 'Legea 349/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/36571',
+      law: 'Legea 349/2002', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/36778',
       prevArt: 'art. 3 alin. (1)', sancArt: 'art. 10 lit. a)',
       title: 'Fumatul în spații publice închise, locuri de joacă sau mijloace de transport',
       classification: 'Contravenție privind prevenirea consumului de tutun',
@@ -335,7 +337,7 @@
     },
     {
       id: 'alt-ci-expirat', cat: 'altele', actId: 'oug97', branch: ['op', 'igpf', 'rutiera'], defaultModel: 'op',
-      law: 'OUG 97/2005', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/63508',
+      law: 'OUG 97/2005', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/295534',
       prevArt: 'art. 19 alin. (1) / art. 39', sancArt: 'art. 43 lit. a)',
       title: 'Neprezentarea la termen pentru eliberarea / preschimbarea cărții de identitate expirate',
       classification: 'Contravenție privind evidența persoanelor',
@@ -407,7 +409,7 @@
     // === LEGEA 126/1995 — MATERII EXPLOZIVE & ARTICOLE PIROTEHNICE ===
     {
       id: 'l126-pirotehnice-contr', cat: 'altele', actId: 'l126', branch: ['op', 'igjr', 'igpf', 'igsu'], defaultModel: 'op',
-      law: 'Legea 126/1995', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/7164',
+      law: 'Legea 126/1995', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/307799',
       prevArt: 'art. 34 alin. (2) / art. 38 lit. a)–d)', sancArt: 'art. 38 alin. (1) lit. c)–d)',
       title: 'Folosirea articolelor pirotehnice în locuri sau intervale interzise (lângă locuințe, instalații, noaptea)',
       classification: 'Contravenție privind regimul materiilor explozive și articolelor pirotehnice',
@@ -425,7 +427,7 @@
     },
     {
       id: 'l126-explozivi-infractiune', cat: 'penal', actId: 'l126', branch: ['op', 'igjr', 'igpf', 'igsu'], defaultModel: 'op',
-      law: 'Legea 126/1995', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/7164',
+      law: 'Legea 126/1995', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/307799',
       prevArt: 'art. 37 lit. a)–c)', sancArt: 'INFRACȚIUNE (închisoare 3 luni–1 an sau 1–5 ani, după caz)',
       title: 'Operațiuni fără drept cu materii explozive sau articole pirotehnice interzise (F2–F4, P1, T1/T2)',
       classification: '⛔ INFRACȚIUNE — art. 37 Legea 126/1995 (NU PV contravențional!)',
@@ -444,7 +446,7 @@
     // === LEGEA 171/2010 — MATERIALE LEMNOASE / CONTRAVENȚII SILVICE (MODEL PV SILVIC!) ===
     {
       id: 'silv-transport-fara-aviz', cat: 'silvic', actId: 'l171', branch: ['op', 'rutiera', 'igjr', 'igpf', 'general'], defaultModel: 'silvic',
-      law: 'Legea 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/120660',
+      law: 'Legea 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/293248',
       prevArt: 'art. 19 alin. (1) lit. a)–b) / alin. (2)', sancArt: 'art. 19 alin. (2) & alin. (2^1)',
       title: 'Transportul materialelor lemnoase fără aviz de însoțire / fără cod SUMAL 2.0 sau cu diferențe de volum',
       classification: 'Contravenție silvică gravă (cu confiscare lemn & posibilă reținere vehicul)',
@@ -462,7 +464,7 @@
     },
     {
       id: 'silv-taiere-fara-drept', cat: 'silvic', actId: 'l171', branch: ['op', 'igjr', 'general'], defaultModel: 'silvic',
-      law: 'Legea 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/120660',
+      law: 'Legea 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/293248',
       prevArt: 'art. 8 alin. (1) lit. a)–b)', sancArt: 'art. 8 alin. (1)',
       title: 'Tăierea, ruperea, distrugerea sau scoaterea din rădăcini fără drept de arbori (sub pragul penal)',
       classification: 'Contravenție silvică (verifică pragul de infracțiune din Codul Silvic!)',
@@ -480,7 +482,7 @@
     },
     {
       id: 'silv-depozitare-fara-provenienta', cat: 'silvic', actId: 'l171', branch: ['op', 'igjr', 'general'], defaultModel: 'silvic',
-      law: 'Legea 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/120660',
+      law: 'Legea 171/2010', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/293248',
       prevArt: 'art. 19 alin. (1) lit. c)–e)', sancArt: 'art. 19 alin. (2)',
       title: 'Primirea, depozitarea, prelucrarea sau comercializarea materialelor lemnoase fără proveniență legală',
       classification: 'Contravenție silvică (depozite / gatere / persoane fizice & firme)',
@@ -500,7 +502,7 @@
     // === LEGEA 295/2004 — ARME ȘI MUNIȚII ===
     {
       id: 'l295-pastrare-viza-arma', cat: 'altele', actId: 'l295', branch: ['op', 'igpf', 'igjr'], defaultModel: 'op',
-      law: 'Legea 295/2004 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/53517',
+      law: 'Legea 295/2004 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/279870',
       prevArt: 'art. 129 pct. 1–14 (obligații păstrare / viză / anunțare)', sancArt: 'art. 130 alin. (1) lit. c)–d)',
       title: 'Nepăstrarea armelor în condiții de securitate (dulap metalic) sau neprezentarea la viza permisului',
       classification: 'Contravenție privind regimul armelor și al munițiilor',
@@ -573,7 +575,7 @@
     // === LEGEA 4/2008 — STADIOANE & COMPETIȚII SPORTIVE ===
     {
       id: 'l4-stadion-alcool-pirotehnice', cat: 'op', actId: 'l4', branch: ['igjr', 'op'], defaultModel: 'igjr',
-      law: 'Legea 4/2008', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/88766',
+      law: 'Legea 4/2008', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/311788',
       prevArt: 'art. 20 lit. c), g), h)', sancArt: 'art. 22 lit. b)–c)',
       title: 'Acces pe stadion în stare de ebrietate, introducere băuturi alcoolice sau obiecte interzise / pătrundere pe teren',
       classification: 'Contravenție la competiții și jocuri sportive (cu interdicție acces stadioane)',
@@ -593,7 +595,7 @@
     // === OUG 92/2021 — DEȘEURI & LEGEA 50/1991 — CONSTRUCȚII ===
     {
       id: 'oug92-abandonare-deseuri', cat: 'silvic', actId: 'oug92', branch: ['op', 'igjr', 'general'], defaultModel: 'general',
-      law: 'OUG 92/2021', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/245846',
+      law: 'OUG 92/2021', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/311747',
       prevArt: 'art. 20 alin. (3)–(4)', sancArt: 'art. 62 alin. (1) lit. b)',
       title: 'Abandonarea, aruncarea sau eliminarea deșeurilor în afara spațiilor autorizate',
       classification: 'Contravenție privind protecția mediului și regimul deșeurilor',
@@ -611,15 +613,15 @@
     },
     {
       id: 'l50-constructii-fara-autorizatie', cat: 'silvic', actId: 'l50', branch: ['general', 'op'], defaultModel: 'general',
-      law: 'Legea 50/1991 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/1573',
+      law: 'Legea 50/1991 (r)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/311797',
       prevArt: 'art. 26 alin. (1) lit. a)', sancArt: 'art. 26 alin. (2)',
       title: 'Executarea sau desființarea lucrărilor de construcții fără autorizație de construire / desființare',
       classification: 'Contravenție privind disciplina în construcții',
-      legalSummary: 'Executarea ori desființarea, totală sau parțială, fără autorizație a lucrărilor prevăzute de art. 3 din Legea 50/1991 sau cu nerespectarea autorizației și proiectului tehnic. (În zone protejate / monumente istorice → verifică infracțiunea art. 24!).',
+      legalSummary: 'Verifică art. 26 alin. (1) lit. a) și alin. (6). (În zone protejate / monumente istorice → verifică infracțiunea art. 24!).',
       fieldGuide: 'Consemnează stadiul exact al lucrărilor, dimensiunile estimative, adresa/nr. cadastral și dispune oprirea imediată a lucrărilor neautorizate.',
       competenceConst: 'Poliția Locală (disciplina în construcții), Inspectoratul de Stat în Construcții (ISC), primar/împuterniciți',
       competenceApply: 'Agentul constatator',
-      minLei: 1000, maxLei: 100000, halfIn15Days: true,
+      minLei: 1000, maxLei: 100000, halfIn15Days: false, noWarning: true,
       minorRule: 'Aplicabil beneficiarilor / executanților majori și persoanelor juridice.',
       complementary: 'Oprirea executării lucrărilor și stabilirea termenului de intrare în legalitate sau desființare (art. 28).',
       retainsDoc: 'Nu se rețin documente.',
@@ -1213,9 +1215,10 @@
   function enrichExistingOffense(o) {
     if (o.cat && o.legalSummary) return o;
     var lawL = String(o.law || '').toLowerCase();
-    var cat = 'op';
-    var actId = 'l61';
+    var cat = 'altele';
+    var actId = null;
     if (o.isCrimeAlert) { cat = 'penal'; actId = 'cp'; }
+    else if (/61\/1991/.test(lawL)) { cat = 'op'; actId = 'l61'; }
     else if (/195\/2002/.test(lawL)) { cat = 'rutier'; actId = 'oug195'; }
     else if (/132\/2017/.test(lawL)) { cat = 'rutier'; actId = 'l132'; }
     else if (/15\/2002/.test(lawL)) { cat = 'rutier'; actId = 'og15'; }
@@ -1227,7 +1230,9 @@
     else if (/50\/1991/.test(lawL)) { cat = 'silvic'; actId = 'l50'; }
     else if (/295\/2004/.test(lawL)) { cat = 'altele'; actId = 'l295'; }
     else if (/217\/2003/.test(lawL)) { cat = 'op'; actId = 'l217'; }
-    else if (/307\/2006|537\/2007/.test(lawL)) { cat = 'isu'; actId = 'l307'; }
+    else if (/537\/2007/.test(lawL)) { cat = 'isu'; actId = 'hg537'; }
+    else if (/307\/2006/.test(lawL)) { cat = 'isu'; actId = 'l307'; }
+    else if (/34\/2008/.test(lawL)) { cat = 'op'; actId = 'oug34'; }
     else if (/4\/2008/.test(lawL)) { cat = 'op'; actId = 'l4'; }
     else if (/126\/1995/.test(lawL)) { cat = 'altele'; actId = 'l126'; }
     else if (/2\/2001/.test(lawL)) { cat = 'procedura'; actId = 'og2'; }

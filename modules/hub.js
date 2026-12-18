@@ -10,7 +10,7 @@
     ['Ore suplimentare','sec-legi','overtime'],['Articole și ghiduri','sec-articole','articole'],
     ['Export și instalare','sec-export'],['Compară prin QR',()=>$('btn-compare-io').click()],
     ['Setări și culori',()=>$('settings-btn').click()],['Cont și sincronizare',()=>$('account-btn').click()],
-    ['Formule și normă',()=>$('calc-studio-btn').click()],['Notificări',()=>$('notify-btn').click()],
+    ['Studio de calcul · formule și normă',()=>$('calc-studio-btn').click()],['Notificări',()=>$('notify-btn').click()],
     ['Schimbă tema',()=>$('theme-toggle').click()],['Generator de ture','sec-generator','gen,tip,per'],
     ['Zile libere','sec-zile','holidays'],['Ture libere','calc-section','calc'],
     ...[['leg','Legislație operativă'],['pv','Proces-verbal · PV'],['proc','Proceduri'],['verify','Verificări']].map(([tab,name])=>[name,()=>{
@@ -42,6 +42,10 @@
     hub.showModal(); hub.scrollTop = 0;
     (profile ? $('calendar-select') : search).focus();
   }
+  $('preferences-open').onclick = ()=>$('preferences').showModal();
+  $('preferences').addEventListener('click',e=>{
+    if(e.target === $('preferences') || e.target.closest('button')) $('preferences').close();
+  },true);
   $('hub-open').onclick = ()=>show(false);
   $('manage-cal').onclick = $('prof-badge').onclick = ()=>show(true);
   hub.addEventListener('click',e=>{

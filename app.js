@@ -1997,7 +1997,7 @@ function renderConfiguredLedger(precomputed) {
       : '';
 
     const emptyHtml = `<div class="bl-empty"><p class="hint" style="margin:0 0 8px">Profilul „${escapeHtml(p.name || 'Profil')}” nu are încă carduri configurate.</p>` +
-      `<button type="button" class="mini-btn primary" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')">+ Adaugă carduri în Bilanț</button></div>`;
+      `<button type="button" class="mini-btn primary" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')">+ Adaugă carduri în Raport lunar</button></div>`;
 
     const reorderHint = reorderOn
       ? '<p class="hint" style="margin:0">Trage orice card oriunde (inclusiv între secțiuni) sau apasă <b>↑ / ↓</b> ca să îl muți cu un pas.</p>'
@@ -2015,11 +2015,11 @@ function renderConfiguredLedger(precomputed) {
 
     host.innerHTML =
       `<div class="bl-head">` +
-        `<div class="bl-title-wrap"><b class="bl-title">Bilanț · ${escapeHtml(p.name || 'Profil')}</b><span class="bl-month">${escapeHtml(MONTHS_RO[c.month])} ${c.year}</span></div>` +
-        `<details class="ledger-actions" ${actionsOpen ? "open" : ""}><summary>Opțiuni bilanț</summary><div class="bl-actions">` +
+        `<div class="bl-title-wrap"><b class="bl-title">Raport lunar · ${escapeHtml(p.name || 'Profil')}</b><span class="bl-month">${escapeHtml(MONTHS_RO[c.month])} ${c.year}</span></div>` +
+        `<details class="ledger-actions" ${actionsOpen ? "open" : ""}><summary>Personalizează raportul</summary><div class="bl-actions">` +
           `<button type="button" class="mini-btn${reorderOn ? ' primary' : ''}" onclick="toggleBilantReorder()" title="Schimbă ordinea și mărimea cardurilor direct aici">${reorderOn ? '✓ Gata' : '⇅ Ordine'}</button>` +
           `<button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')" title="Adaugă sau editează cardurile">+ Card</button>` +
-          `<button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('profil')" title="Configurează norma și formulele">⚙ Normă</button>` +
+          `<button type="button" class="mini-btn" onclick="if(window.CalcUI&&CalcUI.open)CalcUI.open('profil')" title="Configurează norma și formulele">Studio de calcul</button>` +
           `<button type="button" class="mini-btn" onclick="if(window.Professions)Professions.openTimesheetPrint()" title="Fișă de pontaj lunar (PDF / Excel)">Fișă PDF</button>` +
           `<button type="button" class="mini-btn" onclick="if(window.CalendarExtras)CalendarExtras.openRequestsModal()" title="Generator Cereri CO / Recuperare / Centralizator Ore">Cereri</button>` +
         `</div></details>` +
@@ -2360,7 +2360,7 @@ function addBlankPattern() {
 
 // ---------- Profil de calcul și blocuri informative configurabile ----------
 const DASHBOARD_WIDGETS = [
-  {id:'bilant-panel', name:'Panou Bilanț (carduri calcul)', title:'Bilanț'},
+  {id:'bilant-panel', name:'Panou Raport lunar (carduri calcul)', title:'Raport lunar'},
   {id:'free-widget', name:'Ture libere & Concedii', title:'Ture libere & Concedii'},
   {id:'legend-section', name:'Legendă', title:'Legendă'},
   {id:'sec-calc', name:'Ore din luna anterioară / viitoare', title:'Ore din luna anterioară și pentru luna viitoare'},
@@ -3266,10 +3266,10 @@ function renderAccountButton() {
   const b = document.getElementById('account-btn');
   if (!b) return;
   if (currentUser) {
-    b.textContent = '👤 ' + currentUser.email.split('@')[0];
+    b.querySelector('.lbl').textContent = currentUser.email.split('@')[0];
     b.classList.add('logged-in');
   } else {
-    b.textContent = '👤 Cont';
+    b.querySelector('.lbl').textContent = 'Cont';
     b.classList.remove('logged-in');
   }
 }

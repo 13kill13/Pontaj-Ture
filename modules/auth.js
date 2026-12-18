@@ -226,7 +226,7 @@
   window.renderAccountButton = function () {
     var b = $('account-btn'); if (!b) return;
     var name = currentUser && currentUser.email ? currentUser.email.split('@')[0] : 'Cont';
-    b.innerHTML = '👤 <span class="lbl">' + esc(name) + '</span>'; b.classList.toggle('logged-in', !!currentUser);
+    b.querySelector('.lbl').textContent = name; b.classList.toggle('logged-in', !!currentUser);
     b.title = currentUser ? 'Cont: ' + currentUser.email : 'Conectare / cont nou';
   };
   window.setAccountStatus = function (text, kind) {

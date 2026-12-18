@@ -59,7 +59,15 @@ emitDataScript('guides-data.json', 'guides-data.js', 'GUIDES_DATA', 'Generated f
 
 // ---------- Cache busting: hash peste TOATE resursele aplicației ----------
 const versionHash = crypto.createHash('sha256');
-const hashFiles = staticFiles.concat(['vendor/supabase.js']);
+const ocrFiles = fs.readdirSync(path.join(root,'vendor/ocr')).map(f => 'vendor/ocr/' + f);
+const hashFiles = staticFiles.concat(['vendor/supabase.js'],ocrFiles);
+// Browsers block fetch(file://...). Package worker and language as a lazy local script.
+const ocrDir = path.join(dist,'vendor/ocr');
+const readOcr = f => fs.readFileSync(path.join(ocrDir,f));
+const workerCode = ['tesseract-core-lstm.wasm.js','worker.min.js'].map(f=>readOcr(f).toString()).join('\n;\n');
+const language = readOcr('ocrb.traineddata.gz').toString('base64');
+fs.writeFileSync(path.join(ocrDir,'portable.js'),
+  'window.portableOCR=' + JSON.stringify({workerCode,language}) + ';');
 hashFiles.forEach(f => {
   versionHash.update(f);
   versionHash.update(fs.readFileSync(path.join(root, f)));
@@ -266,6 +274,12 @@ hdr[6] = 192; hdr[7] = 192; hdr.writeUInt16LE(1, 10); hdr.writeUInt16LE(32, 12);
 hdr.writeUInt32LE(icon192.length, 14); hdr.writeUInt32LE(22, 18);
 const ico = Buffer.concat([hdr, icon192]);
 fs.writeFileSync(path.join(dist, 'icon.ico'), ico);
+for (const dir of ['ocr','qr']) {
+  for (const file of fs.readdirSync(path.join(dist,'vendor',dir))) {
+    const rel = 'vendor/' + dir + '/' + file;
+    zipEntries.push({name:'app/'+rel,data:fs.readFileSync(path.join(dist,rel))});
+  }
+}
 zipEntries.push({ name: 'app/icon.ico', data: ico });
 
 fs.writeFileSync(path.join(dist, 'Pontaj Ture.zip'), zipStore(zipEntries));

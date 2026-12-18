@@ -24,7 +24,13 @@
     try { return JSON.parse(localStorage.getItem(DRAFTS_KEY) || '[]') || []; } catch (e) { return []; }
   }
   function saveDrafts(arr) {
-    try { localStorage.setItem(DRAFTS_KEY, JSON.stringify((arr || []).slice(0, 30))); } catch (e) {}
+    try {
+      localStorage.setItem(DRAFTS_KEY, JSON.stringify(arr));
+      return true;
+    } catch (e) {
+      if (typeof uiToast === 'function') uiToast('Nu am putut salva ciornele. Verifică spațiul disponibil și accesul la stocarea locală.', 'err');
+      return false;
+    }
   }
   function loadLog() {
     try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]') || []; } catch (e) { return []; }
@@ -47,13 +53,17 @@
       personLabel: clone.fullName ? (clone.fullName.slice(0, 24) + (clone.fullName.length > 24 ? '…' : '')) : 'Contravenient necompletat',
       itemsCount: (clone.items || []).length,
       totalFine: totObj ? (totObj.totalFine || 0) : 0,
-      hasWarning: (clone.items || []).some(function (x) { return x.sanctionType === 'avertisment'; }),
+      hasWarning: (clone.items || []).some(function (x) { return x.mode === 'avertisment'; }),
       pv: clone
     };
     var idx = drafts.findIndex(function (d) { return d.id === id; });
-    if (idx >= 0) drafts[idx] = entry;
-    else drafts.unshift(entry);
-    saveDrafts(drafts);
+    if (idx < 0 && drafts.length >= 30) {
+      uiToast('Ai 30 de ciorne. Eliberează un loc în Ciorne și istoric înainte de a salva.', 'err');
+      return null;
+    }
+    if (idx >= 0) drafts.splice(idx,1);
+    drafts.unshift(entry);
+    if (!saveDrafts(drafts)) return null;
     pvObj._draftId = id;
     return entry;
   }
@@ -71,7 +81,7 @@
       model: pvObj.model || 'igpf',
       laws: laws.length ? laws.join('; ') : 'PV fără articole',
       itemsCount: (pvObj.items || []).length,
-      sanction: hasFine ? 'Amendă' : 'Avertisment',
+      sanction: hasFine ? ((pvObj.items || []).some(x=>x.mode === 'avertisment') ? 'Amendă și avertisment' : 'Amendă') : (pvObj.items.length ? 'Avertisment' : 'Fără sancțiune'),
       totalFine: totObj ? (totObj.totalFine || 0) : 0,
       half15: totObj ? (totObj.totalHalf15 || 0) : 0
     };
@@ -121,11 +131,12 @@
       modal = document.createElement('div');
       modal.id = 'op-art-modal';
       modal.className = 'modal-overlay';
-      modal.onclick = function (e) { if (e.target === modal) modal.style.display = 'none'; };
+      modal.onclick = function (e) { if (e.target === modal) $('op-art-close').click(); };
       document.body.appendChild(modal);
     }
     var minL = offense.pointsMin ? Math.round(offense.pointsMin * pvVal) : (offense.minLei || 0);
     var maxL = offense.pointsMax ? Math.round(offense.pointsMax * pvVal) : (offense.maxLei || 0);
+    var applied = /^Legea (?:nr\. )?61\/1991/.test(offense.law) && !/pct\.\s*6\b/.test(offense.prevArt);
     var halfL = (offense.halfIn15Days && minL > 0) ? Math.round(minL / 2) : 0;
 
     var badge = offense.isCrimeAlert
@@ -138,7 +149,7 @@
     if (!offense.isCrimeAlert && !offense.isGuideNote) {
       kpis = '<div class="op-art-kpis">' +
         '<div class="op-akpi"><span>Cuantum amendă</span><b>' + esc(offense.pointsMin ? (offense.pointsMin + '–' + offense.pointsMax + ' pct. (' + minL + '–' + maxL + ' lei)') : (minL + '–' + maxL + ' lei')) + '</b></div>' +
-        '<div class="op-akpi ok"><span>½ în 15 zile (art. 28)</span><b>' + (halfL ? (halfL + ' lei') : 'Conform legii') + '</b></div>' +
+        '<div class="op-akpi ok"><span>Plată redusă în 15 zile</span><b>' + (applied ? '½ din suma aplicată · art. 6¹' : halfL ? (halfL + ' lei') : 'Conform legii') + '</b></div>' +
         '<div class="op-akpi warn"><span>Minor 14–18 ani (art. 11)</span><b>' + (minL > 0 ? (Math.round(minL / 2) + '–' + Math.round(maxL / 2) + ' lei') : 'Vezi regula') + '</b></div>' +
         (offense.penalPoints ? '<div class="op-akpi"><span>Puncte penalizare</span><b>' + offense.penalPoints + ' pct.</b></div>' : '') +
       '</div>';
@@ -152,27 +163,25 @@
         '</div>' +
         '<h3 class="op-art-title">' + esc(offense.title) + '</h3>' +
         kpis +
-        '<div class="op-art-section">' +
-          '<div class="op-art-sec-lbl">📜 Ce prevede norma legală</div>' +
+        (offense.isGuideNote || offense.isCrimeAlert ? '' : '<p class="article-sanction">Sancțiune · <strong>' + esc(offense.sancArt) + '</strong></p>') +
+        '<details class="op-options"'+ (offense.isGuideNote || offense.isCrimeAlert ? ' open' : '') + '><summary>Condiții de aplicare</summary>' +
           '<p>' + esc(offense.legalSummary || offense.classification) + '</p>' +
-        '</div>' +
-        '<div class="op-art-section guide">' +
-          '<div class="op-art-sec-lbl">🧭 Ghid operativ în teren (cum procedezi)</div>' +
+        '</details>' +
+        '<details class="op-options"><summary>Pași în teren</summary>' +
           '<p>' + esc(offense.fieldGuide || 'Verifică competența, consemnează exact locul, data și fapta concretă.') + '</p>' +
-        '</div>' +
-        '<div class="op-det-grid">' +
-          '<div><b>Temei legal exact</b>Prevăzut de ' + esc(offense.prevArt) + ' · Sancționat de ' + esc(offense.sancArt) + ' (' + esc(offense.law) + ')</div>' +
+        '</details>' +
+        '<details class="op-options"><summary>Competență, minori și măsuri</summary><div class="op-det-grid">' +
           '<div><b>Clasificare</b>' + esc(offense.classification) + '</div>' +
           '<div><b>Cine poate constata</b>' + esc(offense.competenceConst) + '</div>' +
           '<div><b>Cine aplică sancțiunea</b>' + esc(offense.competenceApply) + '</div>' +
           '<div><b>Contravenient minor</b>' + esc(offense.minorRule) + '</div>' +
           '<div><b>Măsuri complementare & Documente</b>' + esc(offense.complementary) + ' · ' + esc(offense.retainsDoc) + (offense.dovada ? (' (' + esc(offense.dovada) + ')') : '') + '</div>' +
-        '</div>' +
+        '</div></details>' +
         '<div class="row wrap-row" style="margin-top:12px;gap:8px;justify-content:space-between;align-items:center">' +
           '<div class="row wrap-row" style="gap:6px">' +
             ((!offense.isCrimeAlert && !offense.isGuideNote)
-              ? '<button type="button" class="mini-btn primary" id="op-art-add">+ Adaugă în PV</button>' +
-                '<button type="button" class="mini-btn" id="op-art-open">📝 Adaugă & Deschide Wizard PV</button>'
+              ? '<button type="button" class="mini-btn" id="op-art-add">Adaugă și rămâi aici</button>' +
+                '<button type="button" class="mini-btn primary" id="op-art-open">Deschide PV</button>'
               : (offense.isCrimeAlert ? '<span class="op-crime-note">⛔ NU se întocmește PV contravențional — folosește PV Infracțiune Flagrantă din 📑 Tipizate!</span>' : '')) +
           '</div>' +
           '<a class="mini-btn" href="' + esc(offense.lawUrl) + '" target="_blank" rel="noopener" style="text-decoration:none">📖 Text oficial pe legislatie.just.ro ↗</a>' +
@@ -180,9 +189,15 @@
       '</div>';
 
     modal.style.display = 'flex';
-    $('op-art-close').onclick = function () { modal.style.display = 'none'; };
+    var card = modal.querySelector('.op-art-card');
+    card.querySelector('.op-art-title').after(card.lastElementChild);
+    card.scrollTop = 0;
+    $('op-art-close').onclick = function () {
+      modal.style.display = 'none';
+      if(history.state?.articleId) history.back();
+    };
     var ba = $('op-art-add');
-    if (ba) ba.onclick = function () { modal.style.display = 'none'; if (onAddPv) onAddPv(offense.id); };
+    if (ba) ba.onclick = function () { modal.style.display = 'none'; if (onAddPv) onAddPv(offense.id); if(history.state?.articleId) history.back(); };
     var bo = $('op-art-open');
     if (bo) bo.onclick = function () { modal.style.display = 'none'; if (onAddOpen) onAddOpen(offense.id); };
   }
@@ -221,12 +236,12 @@
           '</div>' +
           (!isBlank
             ? '<div class="op-tpl-preview"><b>Exemplu inclus:</b> Seria ' + esc(sp.series) + ' nr. ' + esc(sp.number) + ' · ' + esc(sp.agentUnit) + ' · ' + esc(sp.fullName) + ' · Loc: ' + esc(sp.actPlace) + '</div>'
-            : '<div class="op-tpl-preview">Formular gol cu toate cele 3 exemplare A4, casete CNP, Înștiințare de plată / Dovadă, gata de tipărire sau completare pas cu pas.</div>') +
+            : '<div class="op-tpl-preview">Începi cu datele agentului. Poți consulta sau tipări formularul gol din Acțiuni.</div>') +
           '<div class="row wrap-row" style="gap:6px">' +
             '<button type="button" class="mini-btn primary" data-load-pv-tpl="' + esc(t.id) + '" data-blank="' + (isBlank ? '1' : '0') + '">' +
-              (isBlank ? '⬜ Deschide model alb (3 exemplare A4)' : '✍️ Încarcă exemplul completat în Wizard PV') +
+              (isBlank ? 'Completează acest model' : '✍️ Încarcă exemplul completat în Asistentul PV') +
             '</button>' +
-            (!isBlank ? '<button type="button" class="mini-btn" data-load-pv-tpl="' + esc(t.id) + '" data-blank="1">⬜ Vezi varianta albă</button>' : '<button type="button" class="mini-btn" data-load-pv-tpl="' + esc(t.id) + '" data-blank="0">✍️ Vezi exemplul completat</button>') +
+            (!isBlank ? '<button type="button" class="mini-btn" data-load-pv-tpl="' + esc(t.id) + '" data-blank="1">Începe fără exemplu</button>' : '<button type="button" class="mini-btn" data-load-pv-tpl="' + esc(t.id) + '" data-blank="0">✍️ Vezi exemplul completat</button>') +
           '</div>' +
         '</article>';
       }
@@ -316,12 +331,12 @@
         '</div>' +
         '<div class="hint" style="margin:0">' + d.itemsCount + (d.itemsCount === 1 ? ' faptă' : ' fapte') + ' · Total: <b>' + (d.totalFine ? (d.totalFine + ' lei') : 'Avertisment / 0 lei') + '</b></div>' +
         '<div class="row wrap-row" style="gap:6px">' +
-          '<button type="button" class="mini-btn primary" data-resume-draft="' + esc(d.id) + '">▶ Deschide în Wizard PV</button>' +
+          '<button type="button" class="mini-btn primary" data-resume-draft="' + esc(d.id) + '">▶ Deschide în Asistentul PV</button>' +
           '<button type="button" class="mini-btn" data-toggle-draft="' + esc(d.id) + '">' + (d.status === 'finalizat' ? '↩ Mută în lucru' : '✓ Marchează finalizat') + '</button>' +
           '<button type="button" class="mini-btn danger" data-del-draft="' + esc(d.id) + '">🗑 Șterge</button>' +
         '</div>' +
       '</div>';
-    }).join('') : '<p class="hint" style="margin:0">Nu ai niciun PV salvat în lucru. Din <b>Wizard PV</b> poți apăsa <b>💾 Salvează în „PV în lucru”</b> ca să păstrezi o ciornă locală.</p>';
+    }).join('') : '<p class="hint" style="margin:0">Nu ai niciun PV salvat în lucru. Din <b>Asistentul PV</b> poți apăsa <b>💾 Salvează în „PV în lucru”</b> ca să păstrezi o ciornă locală.</p>';
 
     var logsRows = logs.length ? logs.slice(0, 30).map(function (x) {
       return '<tr>' +
@@ -338,7 +353,7 @@
       '<div class="row wrap-row" style="justify-content:space-between;align-items:center">' +
         '<h3>📝 PV-uri în lucru (ciorne strict locale pe acest dispozitiv)</h3>' +
         '<div class="row wrap-row" style="gap:6px">' +
-          '<button type="button" class="mini-btn primary" id="op-act-new-pv">+ PV Nou în Wizard</button>' +
+          '<button type="button" class="mini-btn primary" id="op-act-new-pv">+ PV Nou în Asistentul PV</button>' +
           (drafts.length ? '<button type="button" class="mini-btn danger" id="op-act-wipe-drafts">🗑️ Șterge toate ciornele (GDPR)</button>' : '') +
         '</div>' +
       '</div>' +
@@ -364,7 +379,7 @@
     var np = $('op-act-new-pv');
     if (np) np.onclick = function () { if (onNewPv) onNewPv(); };
     var wd = $('op-act-wipe-drafts');
-    if (wd) wd.onclick = function () { saveDrafts([]); uiToast('🗑️ Toate ciornele locale au fost șterse.', 'ok'); if (window.OperativeModule) OperativeModule.render(); };
+    if (wd) wd.onclick = function () { if (!confirm('Ștergi definitiv toate ciornele locale?') || !saveDrafts([])) return; uiToast('🗑️ Toate ciornele locale au fost șterse.', 'ok'); if (window.OperativeModule) OperativeModule.render(); };
     host.querySelectorAll('[data-resume-draft]').forEach(function (b) {
       b.onclick = function () {
         var d = loadDrafts().find(function (x) { return x.id === b.dataset.resumeDraft; });
@@ -381,6 +396,7 @@
     });
     host.querySelectorAll('[data-del-draft]').forEach(function (b) {
       b.onclick = function () {
+        if (!confirm('Ștergi această ciornă de pe dispozitiv?')) return;
         saveDrafts(loadDrafts().filter(function (x) { return x.id !== b.dataset.delDraft; }));
         if (window.OperativeModule) OperativeModule.render();
       };

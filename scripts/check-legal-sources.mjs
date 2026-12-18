@@ -2,6 +2,9 @@
 import { readFile, readdir, writeFile, mkdir, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+import catalog from '../modules/operative-laws.js';
+import { checkTitle } from './legal-title.mjs';
+const expected = new Map(catalog.ACTS.map(a=>[a.url,a.code]));
 
 const roots = ['modules', 'guides.js', 'guides-data.json', 'index.html'];
 const urls = new Set(['https://reges.inspectiamuncii.ro/informatii-utile/codul-muncii/']);
@@ -38,6 +41,7 @@ for (const url of list) {
     const text = html.replace(/<(script|style|nav|header|footer)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
       .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
     if (text.length < 500 || /access denied|request blocked|verify you are human/i.test(text)) throw new Error('Conținut indisponibil');
+    if (expected.has(url)) checkTitle(html,expected.get(url));
     const hash = createHash('sha256').update(text).digest('hex');
     hashes[url] = hash;
     results.push({ url, status: !previous[url] ? 'nou' : previous[url] === hash ? 'neschimbat' : 'modificat' });

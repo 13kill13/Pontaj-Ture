@@ -325,7 +325,7 @@
       var d3 = fixAlpha(a3);
       return [d1, d2, d3].join('\n');
     }
-    var len = lines[0].length >= 40 ? 44 : 36;
+    var len = Math.max(lines[0].length, lines[1].length) >= 40 ? 44 : 36;
     var pad = '<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<';
     var l1 = (lines[0] + pad).slice(0, len);
     var l2 = (lines[1] + pad).slice(0, len);
@@ -428,10 +428,24 @@
 
   function getOcrWorker(onProgress) {
     if (ocrWorkerPromise) return ocrWorkerPromise;
-    ocrWorkerPromise = loadLocalTesseractScript().then(function (T) {
+    ocrWorkerPromise = loadLocalTesseractScript().then(async function (T) {
       var base = new URL('./vendor/ocr/', window.location.href).href;
-      return T.createWorker('ocrb', 1, {
-        workerPath: base + 'worker.min.js',
+      var path = base + 'worker.min.js', language = 'ocrb';
+      if (location.protocol === 'file:') {
+        if (!window.portableOCR) await new Promise(function(resolve,reject){
+          var script = document.createElement('script');
+          script.onload = resolve;
+          script.onerror = function(){reject(new Error('Lipsește pachetul OCR. Extrage arhiva completă.'));};
+          script.src = base + 'portable.js';
+          document.head.appendChild(script);
+        });
+        var bundle = window.portableOCR;
+        // file:// workers cannot fetch a sibling model. Serve only the packaged OCR-B bytes.
+        var localModel = 'self.fetch=async url=>{if(!String(url).endsWith("/ocrb.traineddata.gz")) throw Error("Resursă OCR necunoscută");return new Response(Uint8Array.from(atob("' + bundle.language + '"),c=>c.charCodeAt(0)));};\n';
+        path = URL.createObjectURL(new Blob([localModel,bundle.workerCode], {type:'application/javascript'}));
+      }
+      return T.createWorker(language, 1, {
+        workerPath: path, workerBlobURL: false,
         corePath: base + 'tesseract-core-lstm.wasm.js',
         langPath: base.replace(/\/$/, ''),
         gzip: true,
@@ -594,6 +608,9 @@
           { rx: 0.0, ry: 0.0, rw: 1.0, rh: 1.0, rot: 0, mode: 'contrast' }
         ];
 
+    // Include a centered card inside a larger photograph and an upside-down scan.
+    passes.splice(1,0,{rx:.1,ry:.32,rw:.8,rh:.5,rot:0,mode:'contrast'});
+    passes.push({rx:0,ry:0,rw:1,rh:1,rot:180,mode:'contrast'});
     var best = null;
     for (var i = 0; i < passes.length; i++) {
       var p = passes[i];

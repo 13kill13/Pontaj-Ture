@@ -20,8 +20,18 @@
       <button type="button" id="prof-badge" class="prof-badge" style="display:none" title="Profil profesional activ"></button>
     </div>
     <button id="manage-cal" class="hub-btn" aria-label="Calendare, meserie și comparație"><span id="current-cal"></span> ▾</button>
-    <button id="hub-open" title="Caută funcții (Ctrl + K)" class="hub-btn" aria-label="Caută funcții și deschide meniul"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+    <button id="hub-open" title="Caută funcții (Ctrl + K)" class="hub-btn" aria-label="Caută funcții"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+      <button id="account-btn" class="account-btn" aria-label="Cont și conectare" title="Cont și sincronizare"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg> <span class="lbl">Cont</span></button>
+    <button id="preferences-open" class="hub-btn" aria-label="Setări și preferințe" title="Setări și preferințe"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg><span>Setări</span></button>
   </header>
+  <dialog id="preferences"><div class="hub-title"><strong>Preferințe</strong><button class="hub-btn" aria-label="Închide">✕</button></div>        <div class="header-actions">
+
+      <button id="calc-studio-btn" class="icon-btn" title="Studio de calcul (formule și normă lângă calendar)" aria-label="Studio de calcul" onclick="if(window.CalcUI&&CalcUI.toggle)CalcUI.toggle()">🧮</button>
+      <button id="notify-btn" class="icon-btn" title="Notificări pentru ture" aria-label="Notificări" onclick="openNotifyModal()">🔔</button>
+      <button id="theme-toggle" class="icon-btn theme-btn" title="Schimbă tema" aria-label="Schimbă tema">🌙</button>
+      <button id="settings-btn" class="icon-btn" title="Setări" aria-label="Setări">⚙️</button>
+    </div>
+</dialog>
   <dialog id="hub"><div class="hub-title"><strong>Toate funcțiile</strong><button class="hub-btn" aria-label="Închide">✕</button></div>
     <input id="hub-search" type="search" placeholder="Caută salariu, concedii, PDF…" aria-label="Caută funcții">
     <div id="hub-links"></div>
@@ -41,13 +51,6 @@
           </div>
         </div>
       </section>
-    <h3>Cont și preferințe</h3>    <div class="header-actions">
-      <button id="account-btn" class="account-btn" title="Cont și sincronizare">👤 <span class="lbl">Cont</span></button>
-      <button id="calc-studio-btn" class="icon-btn" title="Studio de calcul (formule și normă lângă calendar)" aria-label="Studio de calcul" onclick="if(window.CalcUI&&CalcUI.toggle)CalcUI.toggle()">🧮</button>
-      <button id="notify-btn" class="icon-btn" title="Notificări pentru ture" aria-label="Notificări" onclick="openNotifyModal()">🔔</button>
-      <button id="theme-toggle" class="icon-btn theme-btn" title="Schimbă tema" aria-label="Schimbă tema">🌙</button>
-      <button id="settings-btn" class="icon-btn" title="Setări" aria-label="Setări">⚙️</button>
-    </div>
 </dialog>
 
   <nav class="section-nav" id="section-nav" aria-label="Categorii pagină">
@@ -93,7 +96,7 @@
       <div class="wb-cal">
       <div class="cal-card">
       <div class="row cal-toprow" style="justify-content:space-between; margin-bottom:8px">
-        <button class="mini-btn" id="direct-edit">Bilanț</button>
+        <button class="mini-btn" id="direct-edit">Raport lunar</button>
         <div class="row" style="gap:6px">
           <div class="view-toggle">
             <button class="view-btn active" id="view-month">Lună</button>
@@ -717,7 +720,7 @@
 
         <div class="set-pane" data-pane="blocuri" style="display:none">
           <h3>Blocuri informative</h3>
-          <p class="hint">Poți ascunde secțiunile paginii fără să dezactivezi calculele. Pentru a adăuga, edita sau reordona cardurile individuale din <b>Bilanț</b>, deschide <button type="button" class="lv-link" onclick="closeSettings();if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')">🧮 Studio de calcul → Carduri</button>.</p>
+          <p class="hint">Poți ascunde secțiunile paginii fără să dezactivezi calculele. Pentru a adăuga, edita sau reordona cardurile individuale din <b>Raport lunar</b>, deschide <button type="button" class="lv-link" onclick="closeSettings();if(window.CalcUI&&CalcUI.open)CalcUI.open('cards')">🧮 Studio de calcul → Carduri</button>.</p>
           <div id="dashboard-widget-settings" class="dashboard-widget-settings"></div>
         </div>
 

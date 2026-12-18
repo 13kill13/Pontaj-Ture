@@ -356,8 +356,8 @@
   function renderTabAfisare(p, res) {
     return chipPaletteHtml(p, res) +
       '<div class="cs-card">' +
-        '<div class="cs-card-head"><h3>1 · Cardurile din Bilanț (lângă calendar)</h3><button type="button" class="mini-btn primary" data-act="add-card">+ Card gol</button></div>' +
-        '<p class="hint">Adaugă, editează sau reordonează liber cardurile care apar în panoul <b>Bilanț</b> din dreapta calendarului. Poți alege mărimea (Principal / Normal / Compact).</p>' +
+        '<div class="cs-card-head"><h3>1 · Cardurile din Raport lunar (lângă calendar)</h3><button type="button" class="mini-btn primary" data-act="add-card">+ Card gol</button></div>' +
+        '<p class="hint">Adaugă, editează sau reordonează liber cardurile care apar în panoul <b>Raport lunar</b> din dreapta calendarului. Poți alege mărimea (Principal / Normal / Compact).</p>' +
         '<div class="ce-row" style="gap:5px"><span class="cs-pal-lbl">Adaugă rapid:</span>' +
           QUICK_CARDS.map(function (q, qi) {
             return '<button type="button" class="ce-chip" data-quick-card="' + qi + '" title="Adaugă cardul: ' + esc(q[0]) + ' = ' + esc(q[1]) + '">+ ' + esc(q[0]) + '</button>';
@@ -625,7 +625,7 @@
         var p = P(); p.cards = p.cards || [];
         p.cards.push({ id: uid('c'), title: q[0], expr: q[1], format: q[2], tier: q[3], color: '', desktop: true, mobile: true, visible: true, place: 'ledger' });
         persist(); renderStudio();
-        uiToast('Cardul „' + q[0] + '” a fost adăugat în Bilanț.', 'ok');
+        uiToast('Cardul „' + q[0] + '” a fost adăugat în Raport lunar.', 'ok');
       }
       return;
     }
