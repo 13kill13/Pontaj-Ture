@@ -1106,10 +1106,18 @@ function renderCalendar() {
       }
     }
 
+    const noteText=String(c.dayDetails?.[k]?.note || '').trim();
+    const noteChip=noteText ? '<button class="note-chip" title="'+escapeHtml(noteText)+'">✎ '+escapeHtml(noteText)+'</button>' : '';
     const editBtn = explicitBlank ? '' : `<span class="day-edit-btn" data-editday="${d}" title="Editează ziua ${d}">✎</span>`;
-    html += `<div class="${cls}" data-d="${d}"${styleAttr}>${editBtn}<span class="dnum">${d}</span>${hoursBadge}<div class="badges">${badges}</div>${holHtml}${cmpHtml}</div>`;
+    html += `<div class="${cls}" data-d="${d}"${styleAttr}>${editBtn}<span class="dnum">${d}</span>${hoursBadge}<div class="badges">${badges}</div>${holHtml}${cmpHtml}${noteChip}</div>`;
   }
   monthGrid.innerHTML = html;
+  monthGrid.querySelectorAll('.note-chip').forEach(button=>button.onclick=e=>{
+    e.stopPropagation();
+    const dialog=document.getElementById('read-note');
+    dialog.querySelector('p').textContent=button.title;
+    dialog.showModal();
+  });
   monthGrid.querySelectorAll('.day:not(.empty)').forEach(el => {
     el.onclick = () => onDayClick(parseInt(el.dataset.d));
   });
@@ -3514,7 +3522,7 @@ function toggleIcsPanel() {
 /* =========================================================
    Print / PDF / instalare / distribuire / mini-joc
    ========================================================= */
-function doPrint() { window.print(); }
+function doPrint() { exportPdf(); }
 function exportPdf() {
   const root = document.documentElement;
   const old = root.getAttribute('data-theme');
@@ -3786,14 +3794,14 @@ function initNotifications() {
   window.addEventListener('hashchange', () => { if (location.hash === '#notify') openNotifyModal(); });
 }
 
-function shareUrl() { return location.href.split('#')[0].split('?')[0]; }
+function shareUrl() { return 'https://pontajture.pages.dev/'; }
 function openShareModal() {
   const m = document.getElementById('share-modal');
   if (!m) return;
   m.style.display = 'flex';
   const url = shareUrl(), enc = encodeURIComponent;
   const wa = document.getElementById('share-whatsapp');
-  if (wa) wa.href = 'https://wa.me/?text=' + enc('Bă, am găsit un calculator de ture mișto 👇\n' + url);
+  if (wa) wa.href = 'https://wa.me/?text=' + enc('Pontaj Ture · calendar și calcul de ore\n' + url);
   const fb = document.getElementById('share-facebook');
   if (fb) fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url);
 }

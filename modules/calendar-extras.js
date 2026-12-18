@@ -21,7 +21,7 @@
     if (!c || !c.assignments) return null;
     var now = new Date();
     var best = null;
-    for (var off = 0; off <= 35; off++) {
+    for (var off = -1; off <= 365; off++) {
       var dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + off);
       var k = key(dt.getFullYear(), dt.getMonth(), dt.getDate());
       var ids = c.assignments[k] || [];
@@ -33,15 +33,25 @@
         return r === 'free' || r === 'recup';
       });
       if (hasCancel) continue;
-      var work = types.find(function (t) {
+      var workList = types.filter(function (t) {
         var r = typeof shiftRole === 'function' ? shiftRole(t) : t.role;
         return r === 'work' && !t.blank && (Number(t.hours) > 0 || (t.clock && t.clock.start));
       });
-      if (!work) continue;
-      var startAt = parseStartDate(dt.getFullYear(), dt.getMonth(), dt.getDate(), work);
-      if (startAt.getTime() <= now.getTime() - 60000) continue;
-      best = { date: dt, startAt: startAt, type: work, off: off };
-      break;
+      for(var work of workList){
+        var startAt=parseStartDate(dt.getFullYear(), dt.getMonth(), dt.getDate(), work);
+        var endAt=new Date(+startAt+Number(work.hours||0)*3600000);
+        if(work.clock?.end){
+          var [hour,min]=work.clock.end.split(':').map(Number);
+          endAt=new Date(+startAt);
+          endAt.setHours(hour,min||0,0,0);
+          if(endAt<=startAt) endAt.setDate(endAt.getDate()+1);
+        }
+        if(endAt<=now || !isFinite(+endAt)) continue;
+        var active=startAt<=now;
+        if(!best || (active && !best.active) || (active===best.active && startAt<best.startAt))
+          best={date:dt,startAt,endAt,active,type:work,off};
+      }
+      if(best) break;
     }
     return best;
   }
@@ -67,11 +77,14 @@
     }
     var dayWord = next.off === 0 ? 'Azi' : (next.off === 1 ? 'Mâine' : next.date.toLocaleDateString('ro-RO', { weekday: 'short', day: 'numeric', month: 'short' }));
     var clk = next.type.clock && next.type.clock.start ? (' (' + next.type.clock.start + (next.type.clock.end ? '–' + next.type.clock.end : '') + ')') : '';
-    var diff = fmtCountdown(next.startAt.getTime() - Date.now());
+    var left=(next.active?next.endAt:next.startAt)-Date.now();
+    var diff=fmtCountdown(left);
+    var duration=next.active?next.endAt-next.startAt:86400000;
+    var pct=Math.min(100,Math.max(0,100-100*left/duration));
     host.style.display = 'flex';
     host.innerHTML =
       '<span class="nsp-dot"></span>' +
-      '<span>Următoarea tură: <b>' + esc(dayWord) + ' · ' + esc(next.type.code || next.type.name) + '</b>' + esc(clk) + ' · <i>' + esc(diff) + '</i></span>';
+      '<span>'+ (next.active?'Din tură mai rămân ':'Următoarea tură în ') + '<b>'+esc(diff)+'</b> · ' + esc(dayWord) + ' · ' + esc(next.type.code || next.type.name) + esc(clk) + '</span><progress max="100" value="'+pct+'" aria-label="'+(next.active?'Progres tură':'Ultimele 24 de ore înainte de tură')+'"></progress>';
   }
 
   /* ---------- 2. Zile libere comune la compararea a 2 calendare ---------- */

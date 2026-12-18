@@ -286,7 +286,7 @@
         ? 'Cifra de control (poz. 9) este validă.'
         : 'Cifra de control ISO (poz. 9) nu corespunde standardului NA (' + expected + ') — normal pentru multe vehicule UE (VW/Dacia/BMW), verifică în RAR/e-CIV.',
       vin: v,
-      wmi: wmi,
+      wmi: wmi, vds:v.slice(3,9), vis:v.slice(9), plant:v[10], sequence:v.slice(11), yearCode:v[9],
       region: region,
       yearGuess: year1 ? (year1 <= 2028 ? String(year1) + ' (sau ' + yearAlt + ')' : String(yearAlt)) : 'Necunoscut'
     };

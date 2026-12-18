@@ -218,9 +218,10 @@
     qr.addData(qrText);
     qr.make();
     var cnt = qr.getModuleCount();
-    var size = 216;
-    var pad = 12;
-    var cell = (size - pad * 2) / cnt;
+    var cell = 6;
+    var pad = cell * 4;
+    var size = cell * (cnt+8);
+    canvasEl.style.imageRendering='pixelated';
     canvasEl.width = size;
     canvasEl.height = size;
     var ctx = canvasEl.getContext('2d');
@@ -352,8 +353,7 @@
       panel.id = 'cmp-qr-panel';
       panel.className = 'cmp-io-box cmp-qr-box';
       panel.innerHTML =
-        '<h3>📱 Comparare instant: Cod QR (cameră) sau Cod Text (fără cameră)</h3>' +
-        '<p class="hint" style="margin:0">Scanează codul QR al colegului <b>sau</b> trimiteți-vă <b>codul text scurt (<code>PTQ1:...</code>)</b> pe WhatsApp/SMS — calendarul apare imediat cu <b>Slide-to-Reveal</b> și opțiune de salvare!</p>' +
+        '<h3>Compară calendare</h3><p class="hint">Arată codul unui coleg sau scanează codul primit.</p>' +
         '<div class="cmp-qr-grid">' +
           '<div class="cmp-qr-left">' +
             '<canvas id="cmp-qr-canvas" width="216" height="216" aria-label="Cod QR calendar"></canvas>' +
@@ -362,8 +362,8 @@
           '<div class="cmp-qr-right">' +
             '<label style="display:grid;gap:4px;font-size:12px;font-weight:700">Interval inclus în QR / Cod' +
               '<select id="cmp-qr-radius" style="min-height:36px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-main);padding:0 10px">' +
-                '<option value="0">Doar luna curentă (cel mai scurt cod)</option>' +
-                '<option value="1" selected>Luna curentă ± 1 lună (3 luni · recomandat)</option>' +
+                '<option value="0" selected>Luna curentă</option>' +
+                '<option value="1">Trei luni</option>' +
                 '<option value="2">Luna curentă ± 2 luni (5 luni)</option>' +
               '</select>' +
             '</label>' +

@@ -1,0 +1,29 @@
+const fs = require('node:fs');
+global.window = {OperativeData:require('../modules/operative-data')};
+const law = require('../modules/operative-laws');
+const list=law.getAllOffenses();
+const manual=list.filter(o=>!o.isCrimeAlert && !o.isGuideNote && o.reviewNote);
+const rows=[
+  '# Operativ · registrul încadrărilor',
+  '',
+  'Registrul reproduce datele folosite în aplicație. Nu atestă că toate actele sunt consolidate la zi. O trimitere către Portal poate indica o versiune istorică. Pentru utilizarea reală verifică data faptei, norma aplicabilă, competența materială și teritorială, eventualele derogări și formularul unității.',
+  '',
+  list.length+' fișe, dintre care '+manual.length+' fișe cu calcul și atenționare de verificare. Rubrica „calcul” indică funcționarea aplicației. Nu este o validare juridică.',
+  '',
+  '## Temeiuri și sancțiuni',
+  '',
+  '| Fișă | Act și sursă | Prevedere | Sancționare | Limite de bază | Observații |',
+  '|---|---|---|---|---|---|'
+];
+for(const o of list){
+  const calc=!o.isGuideNote&&!o.isCrimeAlert;
+  const amount=!calc?'—':o.pointsMin?o.pointsMin+'–'+o.pointsMax+' puncte-amendă':o.minLei+'–'+o.maxLei+' lei'+(o.pjMin?' / PJ '+o.pjMin+'–'+o.pjMax:'');
+  rows.push('| '+[o.title,'['+o.law+']('+(o.evidenceUrl||o.lawUrl)+')',o.prevArt,o.sancArt,amount,(calc?'Calcul':o.isCrimeAlert?'Alertă penală':'Ghid')+(o.reviewNote?' · '+o.reviewNote:'')].map(a=>String(a||'—').replaceAll('|',' / ').replaceAll('\n',' ')).join(' | ')+' |');
+}
+rows.push('','## Inventar PFR','','Tabelul furnizat nu indică data consolidării. Prezența actului în listă nu conferă o competență generală asupra tuturor faptelor din act.','');
+for(const id of law.PFR){
+  const a=law.ACTS.find(x=>x.id===id);
+  rows.push('- ['+a.code+' · '+a.title+']('+a.url+') — '+list.filter(o=>o.actId===id).length+' fișe în catalog, indiferent de structură');
+}
+rows.push('','## Proceduri și formulare','','- [OG 2/2001](https://legislatie.just.ro/Public/DetaliiDocument/29779) · art. 11, 14, 16–19 și 25–28. Distinge semnarea de primire și amenda de avertisment.','- [Adunări publice](https://primaria-harsova.ro/docs/legea-nr-60-1991-privind-organizarea-si-desfasurarea-adunarilor-publice.pdf#page=5) · art. 19–22.','- [Marcare silvică](https://apepaduri.mmediu.ro/wp-content/uploads/2014/08/OM-1346-din-2011-dispozitive-de-marcat.pdf#page=4) · art. 14.','- [Formular IGPF din proiect](PV%20Contraventie.pdf) · scan de referință. Simulările generate nu sunt facsimile certificate.','- Verificarea automată urmărește modificările surselor. Interpretarea noilor dispoziții și actualizarea sancțiunilor necesită verificare umană.','');
+fs.writeFileSync('AUDIT_OPERATIV.md',rows.join('\n'));

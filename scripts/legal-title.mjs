@@ -2,14 +2,16 @@
 export function checkTitle(html, code) {
   const title = html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1]
     ?.replace(/&nbsp;|&#160;/gi,' ').replace(/\s+/g,' ').toUpperCase().trim() || '';
+  if(code==="HG 1175/2007" && /^NORMA (?:[(]A[)] )?26[/]09[/]2007/.test(title) && /1[.]?175/.test(html)) return;
   const [,number,year] = code.match(/(\d+)\/(\d{4})/) || [];
   const kind = code.startsWith('OUG') ? /^(OUG|ORD.*URG)/ :
     code.startsWith('OG') ? /^(OG|ORD(?!.*URG))/ :
     code.startsWith('HG') ? /^(HG|HOT)/ :
+    code.startsWith('Codul aerian') ? /^COD(UL)? AERIAN/ :
     code.startsWith('Codul Penal') ? /^COD(UL)? PENAL/ : /^LEGE/;
   const digits = title.match(/\d+/g) || [];
   if (!year || !kind.test(title) || !digits.includes(year) ||
-      (!code.startsWith('Codul Penal') && digits[0] !== number)) {
+      (!code.startsWith('Codul ') && digits[0] !== number)) {
     throw new Error('Titlu neconfirmat pentru ' + code + ' · ' + (title || 'fără titlu'));
   }
 }

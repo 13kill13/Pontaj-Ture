@@ -16,6 +16,93 @@
   function getUser() {
     return (typeof currentUser !== 'undefined' && currentUser && !currentUser._p) ? currentUser : null;
   }
+  const topics={chat:'Chat',ideas:'Idei',requests:'Cereri',exchange:'Schimb de locuri'};
+  const topicOptions=Object.entries(topics).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');
+  function community(){
+    const sb=getSb(), user=getUser();
+    if(!sb || !user){uiToast('Conectează-te pentru a folosi comunitatea.', 'err');$('account-btn').click();return;}
+    const dlg=document.createElement('dialog');
+    dlg.className='pt-community';
+    dlg.innerHTML='<div class="hub-title"><strong>Comunitate</strong><button class="mini-btn" aria-label="Închide">✕</button></div>'+
+      '<div class="row"><select aria-label="Categorie">'+topicOptions+'</select><button class="mini-btn" data-refresh>Actualizează</button></div>'+
+      '<p class="hint">Mesajele sunt vizibile tuturor conturilor. Folosește un pseudonim. Nu publica date personale, documente sau detalii operative.</p>'+
+      '<form><input required maxlength="32" aria-label="Pseudonim" placeholder="Pseudonim"><textarea required maxlength="650" aria-label="Mesaj" placeholder="Mesaj"></textarea><button class="mini-btn primary">Publică</button></form><section></section>';
+    document.body.append(dlg);
+    dlg.showModal();
+    const select=dlg.querySelector('select'),feed=dlg.querySelector('section'),form=dlg.querySelector('form');
+    let revision=0;
+    async function read(){
+      const current=++revision;
+      feed.textContent='Se încarcă…';
+      const [posts,role]=await Promise.all([sb.from('pt_posts').select('*').eq('topic',select.value).order('created_at',{ascending:false}).limit(60),sb.from('pt_roles').select('scope').eq('user_id',user.id).maybeSingle()]);
+      if(current!==revision || !dlg.open || user.id!==getUser()?.id) return;
+      feed.textContent=posts.error?'Conexiune indisponibilă.':posts.data.length?'':'Începe conversația.';
+      for(const post of posts.data||[]){
+        const el=document.createElement('article');
+        el.innerHTML='<b></b> <small></small><p></p>';
+        el.querySelector('b').textContent=post.alias;
+        el.querySelector('small').textContent=fmtTime(post.created_at);
+        el.querySelector('p').textContent=post.body;
+        if(post.user_id===user.id || state.isAdmin || role.data?.scope===post.topic){
+          const del=document.createElement('button');
+          del.className='mini-btn';del.textContent='Șterge';
+          del.onclick=async()=>{
+            if(!confirm('Ștergi mesajul?')) return;
+            const r=await sb.from('pt_posts').delete().eq('id',post.id).select('id');
+            if(!r.data?.length) uiToast('Mesajul nu a fost șters.', 'err');
+            read();
+          };
+          el.append(del);
+        }
+        feed.append(el);
+      }
+    }
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(user.id!==getUser()?.id) return dlg.close();
+      const [alias,body,button]=form.elements;
+      if(!alias.value.trim()||!body.value.trim()) return;
+      button.disabled=select.disabled=true;
+      const r=await sb.from('pt_posts').insert({topic:select.value,alias:alias.value.trim(),body:body.value.trim()});
+      button.disabled=select.disabled=false;
+      if(r.error) return uiToast('Publicarea nu a reușit.', 'err');
+      body.value='';read();
+    };
+    select.onchange=dlg.querySelector('[data-refresh]').onclick=read;
+    dlg.querySelector('button').onclick=()=>dlg.close();
+    dlg.onclose=()=>dlg.remove();
+    read();
+  }
+  $('community-open').onclick=community;
+
+  function photoControl(){
+    return '<details class="full op-options"><summary>Fotografie opțională · doar la solicitarea administratorului</summary>'+
+      '<p>Trimite numai dacă instituția permite. Acoperă datele care nu sunt necesare verificării. Imaginea este accesibilă doar contului tău și administratorului, până la decizie sau cel mult 24 h. Ștergerea înregistrării expirate rulează la fiecare 10 minute.</p>'+
+      '<input type="file" id="opr-photo" accept="image/jpeg,image/png,image/webp" capture="environment">'+
+      '<label><input type="checkbox" id="opr-confirm"> Am permisiunea să transmit această imagine pentru verificare.</label></details>';
+  }
+  async function preparePhoto(){
+    const file=$('opr-photo')?.files?.[0];
+    if(!file)return null;
+    if(!$('opr-confirm').checked || !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size>12000000)
+      throw Error('Verifică permisiunea și formatul imaginii (JPG, PNG, WebP, max. 12 MB).');
+    const bitmap=await createImageBitmap(file);
+    const scale=Math.min(1,1080/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+    canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+    const jpeg=canvas.toDataURL('image/jpeg',.76).split(',')[1];
+    if(!jpeg || jpeg.length>600000)throw Error('Imagine prea mare. Decupează zona necesară.');
+    return jpeg;
+  }
+  async function uploadPhoto(jpeg,uid){
+    if(!jpeg)return;
+    if(!uid || uid!==getUser()?.id)throw Error('Cont schimbat. Verifică cererea.');
+    const {error}=await getSb().from('pt_verification').insert({jpeg});
+    if(error)throw Error('Cererea există, dar imaginea nu a fost încărcată. Verifică dacă există deja o fotografie.');
+    if($('opr-photo')) $('opr-photo').value='';
+    if($('opr-confirm'))$('opr-confirm').checked=false;
+  }
   function fmtTime(iso) {
     if (!iso) return '';
     try {
@@ -37,7 +124,7 @@
     unreadUser: 0,
     myMessages: [],
     adminRequests: [],
-    adminFilter: 'pending',
+    adminFilter: 'all',
     selectedReqUserId: null,
     adminMessages: [],
     adminCodes: [],
@@ -102,15 +189,18 @@
       state.unreadUser = (d.access && Number(d.access.unread_user)) || 0;
 
       var grantedNow = false;
-      if (!state.isAdmin && state.myAccess && state.myAccess.approved === false && window.OperativeModule) {
+      var approved = state.myAccess && state.myAccess.approved === true && (!state.myAccess.status || state.myAccess.status === 'approved');
+      var revoked = !approved && window.OperativeModule && OperativeModule.isVerified();
+      if (revoked) {
         OperativeModule.grantVerified(null);
       }
-      if ((state.isAdmin || (state.myAccess && state.myAccess.approved)) && window.OperativeModule) {
-        if (!OperativeModule.isVerified()) {
+      if (approved && window.OperativeModule) {
+        if (!OperativeModule.isVerified() || state.lastBranch !== state.myAccess.branch) {
+          state.lastBranch = state.myAccess.branch;
           grantedNow = true;
           OperativeModule.grantVerified({
             verified: true,
-            method: state.isAdmin ? 'admin' : 'supabase',
+            method: 'supabase',
             branch: (state.myAccess && state.myAccess.branch) || 'all',
             label: state.isAdmin ? 'Administrator Pontaj Ture' : ((state.myAccess && state.myAccess.note) || 'Cont aprobat'),
             verifiedAt: (state.myAccess && state.myAccess.updated_at) || new Date().toISOString()
@@ -136,7 +226,7 @@
 
       // Nu re-randăm tot #sec-operativ dacă suntem deja în #op-admin-root (evită sacadarea!)
       var adminMounted = !!$('op-admin-root');
-      if (window.OperativeModule && (grantedNow || (prevIsAdmin !== state.isAdmin) || (changed && !adminMounted))) {
+      if (window.OperativeModule && (revoked || grantedNow || (prevIsAdmin !== state.isAdmin) || (changed && !adminMounted))) {
         OperativeModule.render();
       } else if (adminMounted && changed) {
         var admTabBtn = document.querySelector('.op-subtabs [data-st="admin"]');
@@ -273,6 +363,8 @@
           '<label>Grad / Nume orientativ<input type="text" id="opr-name" maxlength="100" placeholder="ex. Ag. Popescu A." /></label>' +
           '<label>Structură / Unitate (opțional)<input type="text" id="opr-unit" maxlength="100" placeholder="ex. IPJ / SPF / IJJ / ISU…" /></label>' +
           '<label>Contact pentru verificare (WhatsApp / Tel / Email)<input type="text" id="opr-contact" maxlength="140" placeholder="ex. email instituțional sau nr. WhatsApp" /></label>' +
+          '<p class="full hint">Pentru verificarea identității și a calității de personal autorizat, precum și a eligibilității pentru accesul la categoria Operativ, poate fi solicitată o fotografie a legitimației de serviciu. Imaginea va fi utilizată exclusiv în cadrul procesului de verificare a cererii de acces.</p>' +
+          photoControl() +
           '<label class="full">Mesaj către administrator (fără date clasificate sau CNP!)' +
             '<textarea id="opr-msg" rows="2" placeholder="Salut! Doresc acces la Modulul Operativ — putem confirma prin…"></textarea>' +
           '</label>' +
@@ -290,6 +382,7 @@
         '<div class="op-alert ' + stCls + '" style="margin-bottom:8px">' + stTxt +
           (acc.admin_note ? ('<br><b>Notă administrator:</b> ' + esc(acc.admin_note)) : '') +
         '</div>' +
+        (acc.status==='pending'?photoControl()+'<button class="mini-btn" id="photo-send">Atașează fotografia</button> <button class="mini-btn" id="photo-delete">Retrage fotografia</button>':'')+
         '<div class="op-chat-wrap">' +
           '<div class="op-chat-head"><b>💬 Chat privat cu Administratorul</b><button type="button" class="mini-btn" id="opr-recheck">↻ Verifică aprobarea</button></div>' +
           '<div id="op-user-chat-log" class="op-chat-log"><p class="hint">Se încarcă conversația…</p></div>' +
@@ -337,7 +430,8 @@
         var d = r.data || {};
         if (!d.ok) { mEl.textContent = '⚠ ' + (d.error || 'Cod invalid.'); mEl.style.color = '#d93838'; return; }
         if (window.OperativeModule) {
-          OperativeModule.grantVerified({ verified: true, method: 'code', branch: d.branch || 'mai', label: d.label || 'Verificat', verifiedAt: d.verified_at || new Date().toISOString() });
+          if(getUser()) { await refreshStatus(true); if(!OperativeModule.isVerified()){mEl.textContent='Verifică statutul contului.';return;} }
+          else OperativeModule.grantVerified({ verified: true, method: 'code', branch: d.branch || 'mai', label: d.label || 'Verificat', verifiedAt: d.verified_at || new Date().toISOString() });
           if (typeof uiToast === 'function') uiToast('🛡️ Modulul Operativ a fost activat! Funcționează acum și offline.', 'ok');
           OperativeModule.render();
         }
@@ -351,6 +445,17 @@
     var lbtn = $('op-lock-login');
     if (lbtn) lbtn.onclick = function () { if (typeof openAccountModal === 'function') openAccountModal(); };
 
+    if($('photo-send')) $('photo-send').onclick=async()=>{
+      try{
+        const uid=getUser()?.id,jpeg=await preparePhoto();
+        if(!jpeg)throw Error('Alege o fotografie.');
+        await uploadPhoto(jpeg,uid);uiToast('Imagine atașată.', 'ok');
+      }catch(e){uiToast(e.message,'err');}
+    };
+    if($('photo-delete')) $('photo-delete').onclick=async()=>{
+      const r=await getSb().from('pt_verification').delete().eq('user_id',getUser().id);
+      uiToast(r.error?'Retragerea a eșuat.':'Nu mai există imagine atașată.',r.error?'err':'ok');
+    };
     var subBtn = $('opr-submit');
     if (subBtn) subBtn.onclick = async function () {
       var sb = getSb();
@@ -362,6 +467,8 @@
       subBtn.disabled = true;
       stEl.textContent = 'Se trimite cererea…'; stEl.style.color = '';
       try {
+        const uid=getUser().id,jpeg=await preparePhoto();
+        if(getUser()?.id!==uid)throw Error('Cont schimbat.');
         var r = await sb.rpc('submit_operative_request', {
           p_branch: $('opr-branch').value || 'mai',
           p_full_name: ($('opr-name').value || '').trim(),
@@ -371,6 +478,7 @@
         });
         if (r.error) throw r.error;
         if (r.data && !r.data.ok) throw new Error(r.data.error || 'Eroare trimitere');
+        try {await uploadPhoto(jpeg,uid);}catch(e){uiToast(e.message,'err');await refreshStatus(true);return;}
         if (typeof uiToast === 'function') uiToast('📩 Cererea a fost trimisă administratorului! Poți scrie oricând în chatul privat.', 'ok');
         await refreshStatus(true);
         if (window.OperativeModule) OperativeModule.render();
@@ -523,8 +631,8 @@
       if (rnd) rnd.onclick = function () {
         var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         var part = '';
-        for (var i = 0; i < 6; i++) part += chars[Math.floor(Math.random() * chars.length)];
-        $('adm-new-code').value = 'MAI-' + part;
+        for (var n of crypto.getRandomValues(new Uint8Array(10))) part += chars[n % chars.length];
+        $('adm-new-code').value = $('adm-new-branch').value.toUpperCase() + '-' + part;
       };
       var cbtn = $('adm-create-code');
       if (cbtn) cbtn.onclick = async function () {
@@ -563,7 +671,7 @@
       if (state.adminFilter === 'all') return true;
       return r.status === state.adminFilter;
     });
-    var sel = state.adminRequests.find(function (r) { return r.user_id === state.selectedReqUserId; }) || filtered[0] || null;
+    var sel = filtered.find(function (r) { return r.user_id === state.selectedReqUserId; }) || filtered[0] || null;
     if (sel) state.selectedReqUserId = sel.user_id;
 
     var filterBar = '<div class="row wrap-row" style="gap:6px;margin-bottom:8px">' +
@@ -597,7 +705,9 @@
         '<span class="op-st-pill ' + esc(sel.status) + '">' + (sel.status === 'approved' ? '✅ Aprobat' : (sel.status === 'rejected' ? '❌ Respins' : '⏳ În așteptare')) + '</span>' +
       '</div>' +
       '<div class="op-adm-actions">' +
-        '<input type="text" id="adm-dec-note" class="grow" placeholder="Notă / mesaj opțional la decizie…" value="' + esc(sel.admin_note || '') + '" />' +
+        '<label>Structură<select id="adm-edit-branch">' + D().BRANCHES.map(b=>'<option value="'+esc(b.id)+'" '+(b.id===sel.branch?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label>' +
+        '<button type="button" class="mini-btn" id="adm-edit">Salvează structura și nota</button>' +
+        '<input type="text" maxlength="200" id="adm-dec-note" class="grow" placeholder="Notă / mesaj opțional la decizie…" value="' + esc(sel.admin_note || '') + '" />' +
         (sel.status === 'approved'
           ? '<span class="op-st-pill approved" style="align-self:center;padding:6px 10px">✅ Acces deja aprobat</span>' +
             '<button type="button" class="mini-btn danger" id="adm-reject">🔒 Revocă accesul</button>'
@@ -622,6 +732,20 @@
         '<div class="op-adm-detail">' + detailHtml + '</div>' +
       '</div>';
 
+    host.insertAdjacentHTML('beforeend','<details class="op-options"><summary>Jurnal modificări</summary><div id="adm-history"></div></details>');
+    $('adm-history').parentElement.ontoggle=async function(){
+      if(!this.open)return;
+      const log=this.querySelector('div');
+      log.textContent='Se încarcă…';
+      const r=await getSb().from('pt_history').select('*').order('id',{ascending:false}).limit(100);
+      const name=id=>state.adminRequests.find(x=>x.user_id===id)?.email || id || 'Sistem';
+      log.textContent=r.error?'Jurnal indisponibil.':r.data.length?'':'Încă nu sunt modificări.';
+      for(const row of r.data||[]){
+        const item=document.createElement('p');
+        item.textContent=new Date(row.created_at).toLocaleString('ro-RO')+' · '+name(row.actor)+' · '+row.action+' · '+name(row.target);
+        log.append(item);
+      }
+    };
     bindAdminCommon(host);
     host.querySelectorAll('[data-afilt]').forEach(function (b) {
       b.onclick = function () { state.adminFilter = b.dataset.afilt; paintAdminRoot(host); };
@@ -634,25 +758,54 @@
       };
     });
     if (sel) {
-      var ap = $('adm-approve'), rj = $('adm-reject');
-      if (ap) ap.onclick = async function () {
-        await getSb().rpc('admin_set_operative_status', {
-          p_user_id: sel.user_id, p_status: 'approved', p_branch: sel.branch || 'mai',
-          p_admin_note: ($('adm-dec-note').value || '').trim()
-        });
-        if (typeof uiToast === 'function') uiToast('✅ Accesul a fost APROBAT pentru ' + (sel.email || 'utilizator') + '!', 'ok');
-        await refreshStatus(true);
-        await loadAdminData();
+      $('adm-edit').insertAdjacentHTML('afterend','<label>Moderare comunitate<select disabled id="adm-role"><option value="">Fără moderare</option>'+topicOptions+'</select></label><button class="mini-btn" disabled id="adm-role-save">Salvează rolul</button>');
+      if(sel.status==='pending'){
+        $('adm-edit').insertAdjacentHTML('beforebegin','<details class="op-options" id="adm-photo"><summary>Verifică fotografia</summary><div></div></details>');
+        $('adm-photo').ontoggle=async function(){
+          const out=this.querySelector('div');
+          out.replaceChildren();
+          if(!this.open)return;
+          const r=await getSb().from('pt_verification').select('jpeg,expires').eq('user_id',sel.user_id).maybeSingle();
+          if(!this.open || !this.isConnected)return;
+          if(!r.data){out.textContent=r.error?'Imagine indisponibilă.':'Fără fotografie activă.';return;}
+          const img=new Image();
+          img.alt='Verificarea cererii';img.style.maxWidth='100%';
+          img.src='data:image/jpeg;base64,'+r.data.jpeg;
+          out.append(img);
+          setTimeout(()=>img.remove(),Math.max(0,Math.min(60000,Date.parse(r.data.expires)-Date.now())));
+        };
+      }
+      const role=$('adm-role'), save=$('adm-role-save');
+      getSb().from('pt_roles').select('scope').eq('user_id',sel.user_id).maybeSingle().then(r=>{
+        if(!r.error){role.value=r.data?.scope||'';role.disabled=save.disabled=false;}
+      });
+      save.onclick=async()=>{
+        save.disabled=true;
+        const table=getSb().from('pt_roles');
+        const result=await (role.value?table.upsert({user_id:sel.user_id,scope:role.value}):table.delete().eq('user_id',sel.user_id));
+        save.disabled=false;
+        uiToast(result.error?'Eroare la salvarea rolului.':'Rol salvat.', result.error?'err':'ok');
       };
-      if (rj) rj.onclick = async function () {
-        await getSb().rpc('admin_set_operative_status', {
-          p_user_id: sel.user_id, p_status: 'rejected', p_branch: sel.branch || 'mai',
-          p_admin_note: ($('adm-dec-note').value || '').trim()
-        });
-        if (typeof uiToast === 'function') uiToast('Acces revocat / cerere respinsă.', 'ok');
-        await refreshStatus(true);
-        await loadAdminData();
-      };
+      function decision(id,status) {
+        var btn = $(id);
+        if (!btn) return;
+        btn.onclick = async function(){
+          var note = $('adm-dec-note').value.trim(), branch = $('adm-edit-branch').value;
+          btn.disabled = true;
+          try {
+            var edit=id==='adm-edit';
+            var r = edit ? await getSb().from('operative_access').update({branch,admin_note:note}).eq('user_id',sel.user_id).select('user_id').single() : await getSb().rpc('admin_set_operative_status',{p_user_id:sel.user_id,p_status:status,p_branch:branch,p_admin_note:note});
+            if(r.error || !r.data || (!edit && !r.data.ok)) throw Error();
+            uiToast('Modificări salvate.', 'ok');
+            await refreshStatus(true);
+            await loadAdminData();
+          } catch { uiToast('Nu am putut salva modificările.', 'err'); }
+          finally { btn.disabled=false; }
+        };
+      }
+      decision('adm-approve','approved');
+      decision('adm-reject','rejected');
+      decision('adm-edit',sel.status);
       var aSend = $('op-adm-chat-go'), aIn = $('op-adm-chat-in');
       if (aSend && aIn) {
         var doSendAdm = async function () {
@@ -711,6 +864,9 @@
       sb.auth.onAuthStateChange(function (ev) {
         if (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED') setTimeout(function () { refreshStatus(false); }, 400);
         if (ev === 'SIGNED_OUT') {
+          document.querySelector('.pt-community')?.close();
+          state.adminRequests=[];state.adminCodes=[];state.selectedReqUserId=null;
+          if(window.OperativeModule) OperativeModule.grantVerified(null);
           state.isAdmin = false; state.myAccess = null; state.adminAlerts = 0; state.unreadUser = 0;
           stopRealtime(); updateNavBadge();
           if (window.OperativeModule) OperativeModule.render();

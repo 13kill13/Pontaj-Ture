@@ -24,23 +24,23 @@
     {
       id: 'ch-legitimare-forta', cat: 'tactica', icon: '🪪', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr'],
       title: '1. Legitimarea, Controlul Corporal, Controlul Auto, Conducerea la Sediu & Utilizarea Forței',
-      legalRef: 'Legea 218/2002 (art. 31–38) · OUG 104/2001 · Legea 550/2004 · Legea 17/1996',
-      summary: 'Cadrul complet al măsurilor polițienești în teren: când poți legitima, limitele controlului corporal și al vehiculului, termenul legal la sediu și gradualitatea forței.',
+      legalRef: 'Legea 218/2002 (art. 34–43) · OUG 104/2001 · Legea 550/2004 · Legea 17/1996',
+      summary: 'Măsuri ale Poliției Române în teren. Verifică separat competențele altor structuri și când poți legitima, limitele controlului corporal și al vehiculului, termenul legal la sediu și gradualitatea forței.',
       rules: [
         'Declinarea calității: înainte de a cere actul, te prezinți clar (grad, nume, unitate). În ținută civilă prezinți OBLIGATORIU legitimația de serviciu înaintea oricărei măsuri (excepție: flagrant iminent cu risc de vătămare).',
-        'Temeiuri legale de legitimare (art. 31 L. 218/2002): încălcarea legii, suspiciuni rezonabile de pregătire/comitere faptă ilegală, perimetru restricționat/eveniment, martor ocular, solicitare sprijin.',
-        'Controlul corporal și al bagajelor (art. 32): de regulă de către o persoană de același sex, strict pentru eliminarea riscului (arme/obiecte periculoase) sau descoperirea bunurilor ilicite. Obiectele ridicate se consemnează obligatoriu în PV de ridicare.',
-        'Controlul vehiculului (art. 33): verificarea interiorului și portbagajului se face în prezența conducătorului auto; la refuz nejustificat în condiții de suspiciune rezonabilă/flagrant se aplică dispozițiile legale și se filmează cu BodyCam.',
-        'Conducerea la sediu (art. 36): max. 8 ore (prelungire motivată până la 12 ore) când nu se poate stabili identitatea pe loc, persoana periclitează ordinea publică sau există indicii de infracțiune. Consemnează obligatoriu ora exactă de intrare/ieșire în registru + raport.',
-        'Gradualitatea forței (art. 34–38): prezență → comunicare/somație verbală → forță fizică/imobilizare → cătușe / spray iritant / baston → armă de foc (strict în condițiile Legii 17/1996, după somație „STAI! POLIȚIA!” și foc vertical, cu excepția atacului iminent).'
+        'Pentru Poliția Română, identifică situația exactă de la art. 34 alin. (1) lit. a)–h) din Legea 218/2002. Comunică verbal motivul conform alin. (2). Verifică identitatea potrivit alin. (3)–(7). Pentru alte structuri verifică legea proprie.',
+        'Art. 35 alin. (1)–(4) și (10) din Legea 218/2002. Verifică scopul și condițiile. Controlul corporal îl efectuează o persoană de același sex. Consemnează rezultatul în PV, semnăturile, predarea copiei și eventualul refuz de semnare ori primire.',
+        'Pentru vehicul verifică art. 35 alin. (1)–(2) și (5)–(11). Delimitează controlul de percheziția reglementată separat.',
+        'Art. 36 alin. (1), (4), (4¹) și (5) din Legea 218/2002. Verifică temeiul conducerii la sediul poliției. Acționează de îndată, în maximum 8 ore de la inițierea deplasării. Numai dacă identitatea nu a putut fi stabilită se poate ajunge la maximum 12 ore de la același moment.',
+        'Art. 41 alin. (2)–(4). Limitează intensitatea și durata constrângerii la necesar și încetează la atingerea scopului. Verifică gradualitatea, avertizarea și timpul de conformare, inclusiv excepția acțiunii violente iminente. Pentru cătușe verifică art. 43.'
       ],
       table: {
         headers: ['Măsură polițienească', 'Temei legal', 'Durată / Limită', 'Document obligatoriu'],
         rows: [
-          ['Legitimare & verificare baze', 'Art. 31 L. 218/2002', 'Strict cât durează verificarea', 'Mențiune în raport / BodyCam'],
-          ['Control corporal / bagaje', 'Art. 32 L. 218/2002', 'Același sex (regulă)', 'PV ridicare dacă se găsesc bunuri'],
-          ['Conducere la sediu', 'Art. 36 L. 218/2002', 'Max. 8 h (extins motivat 12 h)', 'PV conducere la sediu + Registru'],
-          ['Încătușare / Mijloace dotare', 'Art. 34–35 L. 218/2002', 'Doar cât persistă pericolul', 'Raport utilizare forță (obligatoriu!)']
+          ['Legitimare', 'Art. 34', 'În cazurile prevăzute la alin. (1)', 'Comunică motivul'],
+          ['Control corporal și bagaje', 'Art. 35', 'În condițiile alin. (1)–(4)', 'PV și copie conform alin. (10)'],
+          ['Conducere la sediu', 'Art. 36', '8 ore, până la 12 doar dacă identitatea rămâne nestabilită', 'PV conform art. 40'],
+          ['Constrângere și cătușe', 'Art. 41 și 43', 'Strict necesar', 'Consemnează utilizarea în PV când se aplică art. 40']
         ]
       },
       script: '„Bună ziua, sunt [grad + nume] din cadrul [unitatea]. Intervenția este înregistrată audio-video. Vă rog să prezentați actul de identitate în baza art. 31 din Legea 218/2002, întrucât [motiv concret].”',
@@ -54,22 +54,22 @@
       id: 'ch-pv-og2-complet', cat: 'pv', icon: '📝', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr', 'igsu', 'general'],
       title: '2. Procesul-Verbal Blindat în Instanță — OG 2/2001 Complet (Nulități, Martor, Minori, Comunicare)',
       legalRef: 'O.G. nr. 2/2001 (art. 10, 11, 13, 16, 17, 19, 25–28, 31)',
-      summary: 'Ghid complet de redactare fără greșeli de fond sau formă: diferența dintre nulitatea absolută (art. 17) și relativă (art. 16), concursul de contravenții, minori și comunicarea poștală/afișare.',
+      summary: 'Repere pentru verificarea PV, inclusiv diferența dintre nulitatea absolută (art. 17) și relativă (art. 16), concursul de contravenții, minori și comunicarea poștală/afișare.',
       rules: [
-        'Art. 17 (Nulitate ABSOLUTĂ — instanța anulează chiar din oficiu): 1) nume/prenume agent; 2) nume/prenume contravenient (sau denumire/sediu PJ); 3) fapta săvârșită; 4) data comiterii faptei; 5) semnătura agentului constatator.',
+        'Art. 17. Verifică numele și prenumele agentului, identitatea persoanei fizice (nume, prenume și CNP dacă i-a fost atribuit) ori denumirea și sediul persoanei juridice, fapta, data comiterii și semnătura agentului. Lipsa uneia dintre aceste mențiuni atrage nulitatea, constatabilă și din oficiu.',
         'Descrierea concretă a faptei (art. 16): NU copia doar textul legii! Descrie concret: CE a făcut persoana, UNDE (stradă, km, reper), CÂND (data + ora), CUM și ce probă/mijloc ai folosit (constatare directă / radar / bodycam / martori).',
-        'Concursul de contravenții (art. 10): NU trece aceeași faptă de două ori! Pentru fapte DISTINCTE comise simultan, se stabilește sancțiunea pentru fiecare faptă în parte, apoi se aplică totalul amenzilor cumulate.',
-        'Regimul minorilor (art. 11): sub 14 ani = NU răspunde contravențional (nu întocmești PV!). Între 14–18 ani = minimul și maximul amenzii se reduc automat la JUMĂTATE; ½ din minim în 15 zile devine ¼ din minimul de adult!',
-        'Martor asistent (art. 19): obligatoriu când contravenientul nu e de față, refuză sau nu poate semna. Colegul din echipaj (alt agent constatator) NU poate fi martor! În lipsa martorului, scrie motivul obiectiv concret.',
-        'Comunicarea (art. 25–27) & Prescripția (art. 13): aplicarea sancțiunii se prescrie în 6 luni de la faptă; executarea se prescrie dacă PV-ul nu e comunicat în max. 2 luni de la încheiere! Comunicare: poștă cu aviz de primire, apoi afișare la domiciliu cu PV de afișare.'
+        'Individualizează fiecare sancțiune. Pentru același PV, verifică plafonul de două ori maximul amenzii celei mai grave (art. 10 alin. 2), iar separat, pentru plata redusă, art. 29 și derogările speciale.',
+        'Art. 11 alin. (2)–(3). La data faptei, sub 14 ani nu există răspundere contravențională. De la 14 până la 18 ani înjumătățești limitele amenzii. Adaugă numele, prenumele și domiciliul părinților sau reprezentanților potrivit art. 16 alin. (5).',
+        'Art. 19 alin. (1)–(4). Consemnează absența, refuzul sau imposibilitatea de a semna. Include datele din act și semnătura martorului, care nu poate fi alt agent constatator. Dacă lipsește martorul, motivează concret. Doar pentru refuz sau imposibilitate, înregistrarea audio-video a instituției permite consemnarea fără martor.',
+        'Art. 25 alin. (1¹)–(1²). Refuzul primirii înregistrat audio-video de instituție în prezența persoanei înseamnă comunicare pe loc. În lipsă sau la refuz neînregistrat, comunică în cel mult două luni de la încheiere. Verifică separat prescripția executării de la aplicarea sancțiunii (art. 14) și procedura art. 27.'
       ],
       table: {
         headers: ['Aspect OG 2/2001', 'Regulă legală', 'Termen / Efect'],
         rows: [
-          ['Nulitate absolută (art. 17)', 'Lipsă nume agent / contravenient / faptă / dată / semnătură agent', 'Anulare directă (fără dovada vătămării)'],
-          ['Nulitate relativă (art. 16)', 'Lipsă CNP, loc, obiecțiuni, ocupație etc.', 'Anulare doar dacă petentul dovedește vătămare'],
-          ['Plată ½ din minim (art. 28)', '½ din minimul prevăzut de lege (indiferent de amenda aplicată!)', '15 zile de la înmânare / comunicare'],
-          ['Plângere (art. 31)', 'Suspendă executarea (inclusiv a suspendării permisului!)', '15 zile de la înmânare / comunicare'],
+          ['Nulitate absolută (art. 17)', 'Inclusiv lipsa CNP atribuit sau a sediului PJ', 'Anulare directă (fără dovada vătămării)'],
+          ['Nulitate relativă (art. 16)', 'Analizează separat locul și dreptul la obiecțiuni', 'Anulare doar dacă petentul dovedește vătămare'],
+          ['Plată ½ din minim (art. 28)', 'Regula generală. Verifică derogările privind suma aplicată și excluderile.', '15 zile de la înmânare / comunicare'],
+          ['Plângere (art. 31)', 'Verifică instanța și efectele potrivit art. 32 și normei speciale', '15 zile de la înmânare / comunicare'],
           ['Comunicare PV (art. 25–27)', 'Poștă cu AR → dacă nu ridică, PV afișare la ușă', 'Max. 2 luni de la aplicare']
         ]
       },
@@ -87,11 +87,11 @@
       summary: 'Toate pragurile critice din trafic într-un singur loc: clasele de amendă (valoare punct 2026), tabelul de viteză, delimitarea alcool contravenție vs infracțiune și regimul dovezii înlocuitoare.',
       rules: [
         'Valoarea punctului-amendă (art. 98 OUG 195/2002): 5% din salariul minim brut pe economie (~216,25 lei în 2026; verifică HG în vigoare). Clasele PF: Cl. I (2–3 pct), Cl. II (4–5 pct), Cl. III (6–8 pct), Cl. IV (9–20 pct); PJ: Cl. V (21–100 pct).',
-        'Praguri Alcool (aer expirat): 0,01–0,40 mg/l = CONTRAVENȚIE (Cl. IV, 9–20 pct. + suspendare 90 zile + dovadă FĂRĂ drept de circulație). Peste 0,40 mg/l = recoltare obligatorie 2 probe sânge (infracțiune art. 336 CP dacă >0,80 g/l sânge).',
-        'Dreptul la probe biologice (art. 88 alin. 3): chiar și la 0,01–0,40 mg/l, șoferul are dreptul să ceară recoltare de sânge! Dacă solicită, îl conduci la unitatea medicală și NU finalizezi PV-ul până la buletinul IML.',
+        'Art. 88 alin. (5) și (5¹). La cel mult 0,10 mg/l se poate cere retestare după 15–20 de minute, cu reținerea rezultatului mai mic. La 0,11–0,40 mg/l inclusiv se poate cere recoltarea mostrelor biologice.',
+        'Art. 38 alin. (3)–(4). Recoltarea este obligatorie inclusiv peste 0,40 mg/l în aer, la refuzul sau imposibilitatea testării, la indicarea substanțelor psihoactive și la rezultat pozitiv chiar până la 0,40 mg/l în accidente cu victime. Art. 336 alin. (1) CP privește peste 0,80 g/l în sânge. Nu deduce valoarea din sânge din testul de aer.',
         'Refuzul recoltării (art. 337 CP): refuzul testării cu etilotestul → conducere la spital pentru mostre biologice; refuzul/sustragerea de la mostre biologice este INFRACȚIUNE (1–5 ani închisoare) + dovadă FĂRĂ drept de circulație!',
         'Mijloc tehnic omologat: în PV-ul de Brigada Rutieră / Poliția Rutieră treci ÎNTOTDEAUNA tipul & seria aparatului (radar/etilotest), seria buletinului de verificare metrologică valabil, ora și valoarea măsurată.',
-        'Dovadă CU 15 zile vs FĂRĂ drept de circulație (art. 111): NU elibera niciodată dovadă cu 15 zile la alcool, droguri, ITP expirat/defecțiuni grave frâne-direcție, refuz recoltare sau conducere fără permis!'
+        'Distinge dovada pentru permis de cea pentru certificatul de înmatriculare. Verifică separat art. 111 și 112.'
       ],
       table: {
         headers: ['Abatere rutieră', 'Clasă / Puncte', 'Suspendare permis', 'Tip Dovadă (art. 111)'],
@@ -100,11 +100,12 @@
           ['Viteză +21..30 km/h', 'Cl. II (4–5 pct)', 'Fără suspendare', '—'],
           ['Viteză +31..40 km/h', 'Cl. III (6–8 pct)', 'Fără suspendare', '—'],
           ['Viteză +41..50 km/h', 'Cl. IV (9–20 pct)', 'Fără suspendare', '—'],
-          ['Viteză >50 km/h / >70 km/h', 'Cl. IV (9–20 pct)', '90 zile / 120 zile', 'CU drept de circulație 15 zile'],
-          ['Alcool 0,01–0,40 mg/l aer', 'Cl. IV (9–20 pct)', '90 zile', 'FĂRĂ drept de circulație!'],
-          ['Semafor roșu / Neacordare prioritate', 'Cl. II–III (4–8 pct)', '30 zile (60 dacă accident)', 'CU drept de circulație 15 zile'],
-          ['Depășire neregulamentară', 'Cl. III (6–8 pct)', '60 zile (90 dacă accident)', 'CU drept de circulație 15 zile'],
-          ['Lipsă RCA (Legea 132/2017)', '1.000–2.000 lei fix', 'Reținere talon + plăcuțe', 'FĂRĂ drept de circulație!']
+          ['Viteză +51–70 km/h', 'Cl. IV', '90 zile', 'Verifică art. 111 alin. (5)'],
+          ['Viteză peste +70 km/h', 'Cl. IV', '120 zile', 'Fără drept, art. 111 alin. (3)'],
+          ['Alcool, dacă fapta este contravenție', 'Cl. IV', '90 zile', 'Fără drept'],
+          ['Roșu fără accident', 'Cl. II', '30 zile', 'Art. 111 alin. (5)'],
+          ['Prioritate sau depășire fără accident', 'Cl. III', '60 zile', 'Art. 111 alin. (5)'],
+          ['Lipsă RCA în circulație', '1.000–2.000 lei', 'Reținere certificat', 'Verifică separat art. 112']
         ]
       },
       script: 'Formulă PV Rutieră (viteză): „A condus autovehiculul marca [X], nr. [Y], pe [drum + km + sens], fiind înregistrat video de aparatul radar omologat [tip/serie], verificat metrologic conform BVM nr. [X], cu viteza de [V] km/h pe un sector limitat la [L] km/h (+[D] km/h).”',
@@ -123,7 +124,7 @@
       rules: [
         'Prioritatea 0 — Siguranță & Prim Ajutor: oprește traficul/semnalizează cu girofar și triunghiuri, verifică victimele, apelează 112 (SMURD/ISU) dacă există persoane rănite sau scurgeri de combustibil.',
         'Tamponare (DOAR pagube materiale): dacă sunt max. 2 vehicule și conducătorii se înțeleg → Constatare Amiabilă (fără poliție!). Dacă nu se înțeleg, sunt ≥3 vehicule sau au lovit bunuri/stâlpi → obligație prezentare la Poliție în 24 ore (altfel suspendare permis 30 zile!).',
-        'Accident cu victime (CHIAR și o zgârietură/durere declarată!): ESTE DOSAR PENAL (art. 196 CP vătămare corporală din culpă)! Interzisă mutarea vehiculelor sau ștergerea urmelor — conservă locul faptei până la echipa CFL!',
+        'Dacă există victime, aplică procedura accidentului cu victime. Încadrarea penală depinde de condițiile art. 196 CP.',
         'Testare obligatorie: testează TOȚI conducătorii implicați (alcool + drugtest); în caz de victime, prelevarea probelor biologice la spital este obligatorie dacă apar indicii sau conform procedurii.',
         'Părăsirea locului accidentului cu victime (art. 338 CP): este INFRACȚIUNE gravă (închisoare 2–7 ani) — excepție strictă doar dacă transportă victima la spital și revine imediat la locul faptei.',
         'Autorizația de reparație: se eliberează pentru avariile constatate (valabilă 30 zile); atenție la vehiculele cu avarii la sistemele de siguranță (direcție, frâne, șasiu) → reținere talon!'
@@ -143,17 +144,17 @@
       rules: [
         'Accesul în locuință (art. 28^1 L. 217/2003): polițiștii au dreptul să pătrundă în domiciliu/reședință FĂRĂ acordul persoanelor dacă există indicii privind o stare de pericol pentru viața/integritatea victimei.',
         'Separare imediată & verificare minori/arme: separă agresorul de victimă în camere diferite (pentru ca victima să răspundă sincer fără intimidare!), verifică dacă există copii în casă și dacă agresorul deține arme (letale/neletale/albe).',
-        'Formularul de Evaluare a Riscului (OBLIGATORIU la fiecare apel!): se completează punct cu punct. Risc iminent = cel puțin 2 răspunsuri „DA” la întrebările 1–7 SAU cel puțin 4 răspunsuri „DA” la întrebările 8–21!',
+        'Folosește formularul oficial aplicabil violenței domestice. În modelul ANES, pragul este de minimum două răspunsuri DA la întrebările 1–7 sau, dacă acesta nu e atins, minimum șase la 8–21. Verifică și constatările polițistului.',
         'Emiterea OPP (valabil 5 zile): poți dispune simultan evacuarea temporară a agresorului (chiar dacă e proprietarul casei!), distanță minimă (ex. 100–200 m), interzicerea contactului telefonic/online, predarea armelor și montarea brățării electronice SIME (unde sistemul e operațional).',
         'Refuzul victimei: dacă există risc iminent dar victima se opune emiterii OPP, consemnezi expres opoziția sub semnătura victimei (atenție: dacă sunt implicați minori sau infracțiuni ce se urmăresc din oficiu, informezi imediat DGASPC și parchetul!).',
-        'Transmitere & Încălcare: OPP + evaluarea riscului se transmit parchetului în max. 24h (procurorul confirmă în 48h). Încălcarea ORICĂREI măsuri din OPP de către agresor = INFRACȚIUNE (art. 47 L. 217/2003, 6 luni–5 ani închisoare)!'
+        'Art. 32 alin. (2) și art. 34 din Legea 217/2003. Durata inițială este de 120 ore de la emitere. Înaintează ordinul cu formularul și probele în 24 ore de la emitere. Procurorul decide în 48 ore de la emitere. Verifică prelungirea de drept conform alin. (7).'
       ],
       table: {
         headers: ['Situație constatată', 'Măsură obligatorie', 'Termen legal'],
         rows: [
           ['Risc iminent = DA + Victima de acord', 'Emitere OPP (evacuare + distanță + predare arme)', 'Valabil 5 zile · trimis Procuror în 24h'],
           ['Risc iminent = DA + Victima se opune', 'Consemnare refuz sub semnătură + informare drepturi', 'Verificare minori (anunțare DGASPC!)'],
-          ['Agresorul revine / sună victima pe durata OPP', 'INFRACȚIUNE (art. 47 L. 217/2003) → Dosar penal', 'Conducere sediu · verificare reținere 24h']
+          ['Posibilă încălcare', 'Identifică măsura efectiv impusă și valabilitatea', 'Verifică art. 47']
         ]
       },
       script: 'Informare agresor (pe BodyCam): „Prin Ordinul de Protecție Provizoriu nr. [X] aveți obligația să părăsiți imobilul și să păstrați o distanță minimă de [N] metri timp de 5 zile. Nerespectarea oricărei măsuri constituie infracțiune conform art. 47 din Legea 217/2003 și atrage răspunderea penală.”',
@@ -173,7 +174,7 @@
         'Noțiunea de flagrant (art. 293 CPP): făptuitorul este surprins în timpul săvârșirii faptei, imediat după (urmărit de victimă/martori/organe) ori este găsit aproape de loc cu arme, instrumente, urme sau bunuri provenite din infracțiune.',
         'Protejarea câmpului infracțional: nu muta obiectele, nu atinge arme/cuțite/plicuri cu mâna goală (folosește mănuși!), fotografiază de ansamblu și de detaliu ÎNAINTE de ridicare.',
         'Lanțul de custodie: orice obiect ridicat (cuțit, substanțe, bunuri furate) se descrie exact (dimensiuni, serie, culoare, greutate estimată), se introduce în plic/ambalaj sigilat și semnat de agent + făptuitor/martori asistenți, pe bază de PV de ridicare.',
-        'Conținutul PV de constatare (art. 61 CPP): data/ora/locul, modalitatea sesizării, constatările nemijlocite ale organului, declarațiile sumare ale făptuitorului și martorilor oculari, mijloacele materiale ridicate. Se înaintează de îndată organului de urmărire penală!',
+        'Art. 61 alin. (1) lit. c) și alin. (2)–(5) CPP. Consemnează constatările și obiecțiile sau explicațiile persoanelor, conservă locul și probele. Conform art. 293 alin. (3)–(4), descrie activitățile și înaintează de îndată organului de urmărire penală PV-ul și materialele aferente.',
         'Ultrajul (art. 257 CP): în caz de amenințare sau violență asupra ta/colegului, competența aparține OBLIGATORIU procurorului! Salvează imediat filmarea BodyCam și identifică martori neutri.'
       ],
       script: '„Azi, [data/ora], fiind în exercitarea atribuțiilor de serviciu pe [locul], l-am surprins în flagrant pe numitul [X] în timp ce [descriere exactă], având asupra sa [obiect/urmă], procedând la imobilizarea sa și ridicarea obiectului în plic sigilat nr. [Y].”',
@@ -192,7 +193,7 @@
         'Verificare instant în Inspectorul Pădurii (SUMAL 2.0): introdu numărul de înmatriculare al camionului (și remorcii!). Verifică: 1) aviz activ în curs; 2) cele 3 fotografii ale încărcăturii (corespund cu ce e în benă?); 3) traseul GPS și ora emiterii; 4) specia și volumul declarat.',
         'Semne clasice de fraudă în teren: „poze clonă” / poze neclare/întunecate, aviz închis prematur sau emis după oprire, diferență vizibilă de specie (ex. fag/stejar declarat ca lemn de foc sau molid) ori supraplin de volum.',
         'Cubajul & Competența tehnică (art. 30 alin. 8 L. 171/2010): dacă apar nereguli, imobilizează transportul și solicită de îndată personal silvic (Ocol Silvic / Garda Forestieră) pentru inventariere și cubaj legal exact.',
-        'Prag Contravenție vs Infracțiune: transportul materialelor lemnoase fără proveniență legală peste pragul penal prevăzut de Codul Silvic (ex. >10 m³) constituie INFRACȚIUNE! Sub prag se încheie PV Silvic (Legea 171/2010).',
+        'Verifică întâi Codul silvic și eventualul cumul. Legea 171/2010 art. 19 alin. (2) lit. a) vizează transportul fără documente între 0,1 și 5 m³, dacă fapta nu constituie infracțiune. Verifică tranșa, autorul și confiscarea.',
         'Obligație art. 19 alin. (10^1) L. 171/2010: în PV-ul silvic TREBUIE să stabilești și să menționezi cine este PROPRIETARUL materialelor lemnoase confiscate (dacă e altul decât șoferul/emitentul) sau motivele pentru care nu s-a putut identifica!',
         'Confiscare & Custodie: lemnul fără proveniență se confiscă fizic (și se predă în custodie Ocolului Silvic pe bază de PV predare-primire) sau valoric; verifică și condițiile legale de reținere/confiscare a mijlocului de transport!'
       ],
@@ -201,7 +202,7 @@
         rows: [
           ['⭕ Rotundă', 'Arbore marcat legal pentru tăiere / recoltare (legat de APV în SUMAL)'],
           ['⬜ Pătrată', 'Delimitare parchet de exploatare'],
-          ['⬠ Pentagonală', 'Cioată de arbore tăiat ILEGAL (constatată de controlori / delict silvic!)'],
+          ['⬠ Pentagonală', 'Verifică tăierea fără drept și eventualele prejudicii produse la exploatare. Forma singură nu dovedește o infracțiune.'],
           ['🔺 Triunghiulară', 'Ciocan de control al inspectorilor Gărzii Forestiere'],
           ['▭ Dreptunghiulară', 'Material lemnos în tranzit / verificat']
         ]
@@ -220,20 +221,20 @@
       legalRef: 'Legea 126/1995 (art. 34, 37, 38) · Legea 295/2004 (art. 129–130) · Cod Penal art. 342 & 372',
       summary: 'Cum încadrezi corect petardele, bateriile de artificii, armele neletale/letale și armele albe: tabel clar F1–F4 / P1 / T1 și linia roșie dintre contravenție și infracțiune.',
       rules: [
-        'Citește eticheta CE a articolului pirotehnic! Categoria tipărită pe ambalaj (F1, F2, F3, F4, P1, T1, T2) decide imediat dacă fapta este permisă, contravenție sau INFRACȚIUNE.',
-        'Categoria F1 (risc foarte scăzut — steluțe, pocnitori mici): permisă publicului ≥16 ani, dar folosirea lor între 24:00–06:00 sau la distanțe interzise față de locuințe/instalații/păduri este CONTRAVENȚIE (art. 38 L. 126/1995, 3.000–6.000 lei).',
-        'Categoriile F2, F3, F4, P1 (emițătoare de sunet!), T1, T2: orice operațiune FĂRĂ DREPT (deținere, vânzare, transport, folosire de către persoane neautorizate ca pirotehnicieni) este INFRACȚIUNE (art. 37 L. 126/1995)!',
+        'Identifică produsul, categoria, documentele, autorizația și operațiunea efectivă.',
+        'Art. 34 alin. (5) din Legea 126/1995 exclude F1 de la interdicțiile alin. (2). Verifică instrucțiunile de securitate ale producătorului și faptele distincte de la art. 37 alin. (1).',
+        'Pentru F2–F4, T1, T2, P1 și P2 verifică operațiunea enumerată la art. 37 alin. (2), lipsa dreptului și excepțiile legale. Categoria singură nu stabilește infracțiunea.',
         'Siguranță la materii explozive: NU înghesui articolele pirotehnice lângă surse de căldură/scântei în portbagajul autospecialei; la materii explozive industriale/detonatori/muniție rămasă neexplodată → evacuezi zona și chemi pirotehniștii (SIAS / ISU)!',
-        'Arme letale & neletale supuse autorizării (L. 295/2004): lipsa dulapului metalic / întârziere viză = contravenție (SAESP); deținere/port fără drept sau nedepunere la armurier după expirare = INFRACȚIUNE (art. 342 CP)!',
+        'Verifică tipul armei, autorizația, operațiunea și termenele. Distinge obligațiile administrative de ipotezele art. 342 Cod penal.',
         'Arme albe / spray iritant (art. 372 CP): portul fără drept la adunări publice, stadioane, cluburi, transport în comun sau folosirea lor în orice loc public = INFRACȚIUNE (3 luni–2 ani închisoare)!'
       ],
       table: {
         headers: ['Categorie / Obiect', 'Regim public larg', 'Încadrare legală la abatere'],
         rows: [
-          ['Pirotehnice F1 (steluțe, mini)', 'Permis ≥16 ani (cu restricții loc/oră)', 'Contravenție art. 38 L. 126/1995 (3.000–6.000 lei)'],
-          ['Pirotehnice F2, F3, F4, P1, T1/T2', 'INTERZIS publicului larg (doar pirotehnicieni!)', '⛔ INFRACȚIUNE art. 37 L. 126/1995'],
+          ['Pirotehnice F1', 'Condițiile producătorului', 'Exceptate de la art. 34 alin. (2)'],
+          ['F2–F4, P1–P2, T1–T2', 'Verifică dreptul și operațiunea', 'Art. 37 alin. (2)'],
           ['Cuțit / box / spray iritant în loc public', 'Interzis la adunări/localuri/transport', '⛔ INFRACȚIUNE art. 372 Cod Penal'],
-          ['Armă letală/neletală fără permis', 'Strict interzis', '⛔ INFRACȚIUNE art. 342 Cod Penal (SAESP)']
+          ['Armă neletală', 'Verifică regimul de autorizare', 'Art. 342 alin. (2) pentru deținere sau port fără drept, dacă necesită autorizare']
         ]
       },
       script: 'Verificare rapidă pirotehnice: fotografiază cutia cu marcajul CE și categoria (ex. „CAT. F3 / P1”), numără bucățile pe sortimente, sigilează în cutie de carton și întocmește PV de constatare a infracțiunii + PV de ridicare pentru SAESP.',
@@ -250,7 +251,7 @@
       summary: 'Ghid operativ PTF & frontieră verde: verificarea falsurilor de documente, condițiile actualizate de ieșire a minorilor români, calculul 90/180 zile și zona de frontieră.',
       rules: [
         'Metoda FEEL – LOOK – TILT: 1) FEEL: policarbonat, relief intaglio, lipsă delaminări; 2) LOOK: font OCR-B uniform în MRZ, cifre de control valide, concordanță fizionomie (urechi, nas, distanță pupilară); 3) TILT: holograme, OVI, MLI/CLI, microtext UV.',
-        'Ieșirea minorilor români (L. 248/2005 art. 30 — actualizat): cu ambii părinți; cu un părinte + declarație notarială a celuilalt (sau hotărâre definitivă / certificat deces); cu însoțitor major + declarația ambilor părinți (cazierul judiciar al însoțitorului se verifică electronic de polițistul de frontieră, nu mai trebuie pe hârtie!). Minorul ≥16 ani poate călători neînsoțit cu acordul părinților conform excepțiilor legale.',
+        'Minor român neînsoțit de la 16 ani. Verifică documentul, declarația persoanelor îndreptățite și autentificarea potrivit art. 30 alin. (1¹) și (7) din Legea 248/2005. Verifică separat excepția privind domiciliul sau reședința în statul de destinație și dovada acesteia.',
         'Cetățeni terți (OUG 194/2002): verifică valabilitatea pașaportului (minim 3 luni după data estimată a ieșirii și emis în ultimii 10 ani), viza/permisul de ședere și regula 90 de zile în orice fereastră mobilă de 180 de zile.',
         'Zona de frontieră & fâșia de protecție (OUG 105/2001): accesul, pescuitul sau vânătoarea în fâșia de protecție / apele de frontieră fără avizul șefului S.P.F. constituie contravenție (art. 75–76, 100–1.000 lei).',
         'Trecerea frauduloasă a frontierei (art. 262 CP) & Traficul de migranți (art. 263 CP): sunt INFRACȚIUNI — izolează persoanele, asigură traducător, verifică vulnerabilități (minori neînsoțiți/azil) și sesizează organele de cercetare!'
@@ -261,7 +262,7 @@
           ['Cu ambii părinți', 'Document călătorie valabil (CI ≥14 ani sau Pașaport)'],
           ['Cu 1 părinte', 'Document minor + Declarație notarială celălalt părinte (sau hotărâre definitivă / deces)'],
           ['Cu însoțitor major (altul decât părinții)', 'Document minor + Declarație ambii părinți (cazier însoțitor verificat electronic în sistem!)'],
-          ['Minor ≥16 ani neînsoțit (studii/concurs/tratament/domiciliu)', 'Document minor + Declarație acord ambii părinți + dovadă scop/domiciliu']
+          ['Minor neînsoțit de la 16 ani', 'Document și declarație, după caz', 'Verifică excepția domiciliului sau reședinței la destinație'],
         ]
       },
       script: 'Verificare rapidă document suspect: folosește decodorul MRZ din fila 🌐 Verificări + compară elementele de securitate pe PRADO UE / EdisonTD înainte de trecerea în linia a II-a!',
@@ -276,15 +277,15 @@
       id: 'ch-jandarmerie-stadioane', cat: 'arme', icon: '⚔️', branch: ['all', 'igjr', 'op'],
       title: '10. Jandarmeria Română — Adunări Publice, Stadioane (L. 4/2008) & Somații Legale',
       legalRef: 'Legea 550/2004 · Legea 60/1991 (adunări publice) · Legea 4/2008 (competiții sportive)',
-      summary: 'Procedura somațiilor legale 1-2-3 înaintea intervenției în forță, sancțiunile pe stadioane cu interdicție de acces și protejarea ordinii la manifestări publice.',
+      summary: 'Dispersarea adunărilor publice și sancțiuni la competiții sportive.',
       rules: [
-        'Somațiile legale obligatorii (L. 60/1991 art. 20–22): înainte de folosirea forței pentru dispersarea unei adunări ilegale/violente se dau 3 somații clare prin portavoce/amplificator (Prima somație: „Atențiune, vă rugăm să părăsiți...”; A doua: „Vă somăm să părăsiți..., se va folosi forța!”; Ultima somație + semnal luminos/acustic).',
+        'Legea 60/1991, art. 19–22. Verifică aprobarea intervenției și situațiile de excepție. În procedura obișnuită se face avertizarea, urmată distinct de prima și ultima somație. Respectă semnalele, intervalul și timpul pentru dispersare. Verifică art. 20 alin. (2) în caz de violențe împotriva forțelor de ordine sau pericol iminent.',
         'Competiții sportive (Legea 4/2008): interzise accesul în stare vădită de ebrietate, introducerea băuturilor alcoolice, obiectelor contondente, bannerelor rasiste/xenofobe, aruncarea cu obiecte și pătrunderea pe suprafața de joc.',
-        'Sancțiune complementară specifică IGJR: pe lângă amendă (art. 22 L. 4/2008), se dispune obligatoriu INTERZICEREA ACCESULUI la competițiile sportive (6 luni–1 an sau 1–3 ani) — menționeaz-o expres în PV-ul de Jandarmerie!',
-        'Torțe, fumigene și petarde pe stadion: NU sunt simple contravenții — folosirea/deținerea fără drept a articolelor pirotehnice F2–F4 / P1 / T1 constituie INFRACȚIUNE (art. 37 L. 126/1995)!',
+        'Art. 22 Legea 4/2008. Verifică lipsa vătămărilor și a pagubelor. Lit. c) prevede interdicție de șase luni, lit. d) de un an. Nu extinde interdicția la lit. a) și b).',
+        'Pentru F2–F4, T1, T2, P1 și P2 verifică operațiunea enumerată la art. 37 alin. (2), lipsa dreptului și excepțiile legale. Categoria singură nu stabilește infracțiunea.',
         'Documentare video: orice identificare din tribune și orice sancțiune cu interdicție se corelează cu imaginile camerelor stadionului / camerei operative.'
       ],
-      script: 'Somație standard (Legea 60/1991): „Atențiune! Aici Jandarmeria Română! Adunarea este neautorizată / degenerează în violențe. Vă somăm să încetați acțiunile și să părăsiți imediat zona. În caz contrar vom folosi forța conform legii!”',
+      script: 'Folosește formulele legale din art. 21–22, în ordinea prevăzută de lege. Consemnează orele, mijloacele de avertizare și împrejurările intervenției.',
       pitfalls: 'Omisiunea consemnării duratei exacte a interdicției de acces și a tipului de competiție (ex. fotbal) în PV-ul IGJR duce la imposibilitatea implementării în baza națională!',
       actions: [
         { label: '⚔️ Deschide PV Jandarmerie (IGJR)', type: 'pv', model: 'igjr' },
@@ -337,14 +338,14 @@
       id: 'chk-pv-nulitate', icon: '📝', branch: ['all', 'op', 'rutiera', 'igpf', 'igjr', 'igsu', 'general'],
       title: '1. Audit anti-nulitate înainte de înmânarea PV (OG 2/2001)', ref: 'OG 2/2001 art. 11, 16, 17, 19, 28', pvModel: 'general',
       steps: [
-        { critical: true, text: 'Numele, prenumele, gradul și unitatea agentului constatator sunt completate lizibil (art. 17).' },
-        { critical: true, text: 'Numele și prenumele contravenientului (sau denumirea + sediul PJ) și CNP-ul sunt verificate după CI (art. 17).' },
+        { critical: true, text: 'Verifică numele și prenumele agentului (art. 17), calitatea și instituția (art. 16).' },
+        { critical: true, text: 'Identitatea PF include CNP dacă este atribuit. Pentru PJ verifică denumirea și sediul (art. 17) și datele art. 16 alin. (6).' },
         { critical: true, text: 'Vârsta verificată din CNP: NU e sub 14 ani; dacă e 14–18 ani → limitele amenzii sunt reduse la ½!' },
         { critical: true, text: 'Descrierea concretă a faptei (ce, unde, când, cum) + data exactă a săvârșirii sunt trecute (art. 17).' },
         { critical: false, text: 'Articolele de prevedere și sancționare corespund actului normativ actualizat (fără fapte duplicate pe același PV!).' },
         { critical: true, text: 'Obiecțiunile contravenientului sunt consemnate exact („Nu are obiecțiuni” sau textul lui, art. 16 alin. 7).' },
-        { critical: true, text: 'Dacă lipsește sau refuză să semneze: martor asistent civil (NU colegul!) sau motiv obiectiv concret (art. 19).' },
-        { critical: true, text: 'Semnătura agentului constatator pe TOATE cele 3 exemplare + înmânare Ex. 2 și Înștiințare de plată (½ în 15 zile).' }
+        { critical: true, text: 'Art. 19 alin. (1)–(4). Consemnează absența, refuzul sau imposibilitatea de a semna. Include datele din act și semnătura martorului, care nu poate fi alt agent constatator. Dacă lipsește martorul, motivează concret. Doar pentru refuz sau imposibilitate, înregistrarea audio-video a instituției permite consemnarea fără martor.' },
+        { critical: true, text: 'Verifică semnăturile pe fiecare pagină. Consemnează separat primirea copiei. Completează plata doar pentru amendă și verifică derogările.' }
       ]
     },
     {
@@ -366,8 +367,8 @@
       steps: [
         { critical: true, text: 'Desigilează muștiucul de unică folosință în fața conducătorului auto (pe BodyCam) și verifică metrologia aparatului.' },
         { critical: false, text: 'Așteaptă 15 minute dacă șoferul declară că tocmai a folosit apă de gură / a mâncat / a fumat.' },
-        { critical: true, text: '0,01–0,40 mg/l aer: CONTRAVENȚIE (9–20 pct + 90 zile suspendare + dovadă FĂRĂ drept de circulație). Întreabă dacă solicită sânge (art. 88 alin. 3)!' },
-        { critical: true, text: '>0,40 mg/l aer sau DrugTest POZITIV: NU faci PV contravențional! Conduci la unitatea medicală pentru recoltare 2 probe biologice + dovadă FĂRĂ drept de circulație.' },
+        { critical: true, text: 'Art. 88 alin. (5) și (5¹). La cel mult 0,10 mg/l se poate cere retestare după 15–20 de minute, cu reținerea rezultatului mai mic. La 0,11–0,40 mg/l inclusiv se poate cere recoltarea mostrelor biologice.' },
+        { critical: true, text: 'Art. 38 alin. (3)–(4). Recoltarea este obligatorie inclusiv peste 0,40 mg/l în aer, la refuzul sau imposibilitatea testării, la indicarea substanțelor psihoactive și la rezultat pozitiv chiar până la 0,40 mg/l în accidente cu victime. Art. 336 alin. (1) CP privește peste 0,80 g/l în sânge. Nu deduce valoarea din sânge din testul de aer.' },
         { critical: true, text: 'Refuz etilotest → conducere spital pentru sânge. Refuz mostre biologice → INFRACȚIUNE art. 337 CP (consemnează pe BodyCam + martor!).' },
         { critical: false, text: 'Atașează bonul imprimat al etilotestului/drugtestului la PV sau la dosarul penal și sigilează trusa standard de recoltare.' }
       ]
@@ -392,7 +393,7 @@
         { critical: true, text: 'Verifică imediat nr. de înmatriculare (cap tractor + remorcă) în Inspectorul Pădurii / SUMAL 2.0!' },
         { critical: true, text: 'Confruntă cele 3 fotografii din SUMAL cu încărcătura reală, ora generării avizului, traseul GPS, specia și volumul.' },
         { critical: true, text: 'La lipsă aviz / diferențe vizibile / fotografii neconforme: imobilizează transportul și cheamă Ocolul Silvic / Garda Forestieră pentru cubaj legal.' },
-        { critical: true, text: 'Verifică pragul penal din Codul Silvic (ex. >10 m³ fără proveniență = INFRACȚIUNE, nu contravenție!).' },
+        { critical: true, text: 'Verifică întâi Codul silvic și eventualul cumul. Legea 171/2010 art. 19 alin. (2) lit. a) vizează transportul fără documente între 0,1 și 5 m³, dacă fapta nu constituie infracțiune. Verifică tranșa, autorul și confiscarea.' },
         { critical: true, text: 'Sub pragul penal: întocmește „🌲 PV Silvic (L. 171/2010)” cu cubaj pe specii, proprietarul lemnului (art. 19 alin. 10^1) și confiscare.' },
         { critical: true, text: 'Predă lemnul confiscat în custodie Ocolului Silvic pe bază de PV predare-primire (și verifică reținerea vehiculului!).' }
       ]
@@ -404,8 +405,8 @@
         { critical: true, text: 'Intră defensiv cu BodyCam activ, separă imediat victima de agresor și verifică dacă sunt copii sau arme în locuință.' },
         { critical: false, text: 'Solicită echipaj medical dacă victima are leziuni și informeaz-o despre certificatul medico-legal.' },
         { critical: true, text: 'Completează OBLIGATORIU Formularul de Evaluare a Riscului împreună cu victima (separat de agresor!).' },
-        { critical: true, text: 'Dacă rezultă risc iminent (≥2 DA la Q1–7 sau ≥4 DA la Q8–21): emite Ordinul de Protecție Provizoriu (5 zile) — evacuare, distanță, fără contact, predare arme.' },
-        { critical: true, text: 'Aduce la cunoștința agresorului (pe BodyCam + semnătură) că încălcarea OPP este INFRACȚIUNE (art. 47 L. 217/2003).' },
+        { critical: true, text: 'Folosește formularul oficial aplicabil violenței domestice. În modelul ANES, pragul este de minimum două răspunsuri DA la întrebările 1–7 sau, dacă acesta nu e atins, minimum șase la 8–21. Verifică și constatările polițistului.' },
+        { critical: true, text: 'Art. 47 din Legea 217/2003. Verifică măsura concretă dispusă, comunicarea și perioada de aplicare. Distinge ordinul instanței (alin. 1) de ordinul provizoriu (alin. 2). Verifică forma în vigoare și eventualele agravante.' },
         { critical: true, text: 'Dacă sunt minori afectați anunță DGASPC; transmite OPP + probele parchetului în max. 24 de ore!' }
       ]
     },
@@ -423,12 +424,12 @@
     },
     {
       id: 'chk-legitimare-sediu', icon: '🛡️', branch: ['all', 'op', 'igjr', 'igpf'],
-      title: '8. Legitimare, Control Corporal & Conducere la Sediu', ref: 'Legea 218/2002 art. 31–36 · Legea 550/2004', pvModel: 'op',
+      title: '8. Legitimare, Control Corporal & Conducere la Sediu', ref: 'Legea 218/2002 art. 34–43 · Legea 550/2004', pvModel: 'op',
       steps: [
         { critical: true, text: 'Pornește BodyCam, prezintă-te (grad, nume, unitate) și comunică motivul legal al legitimării.' },
         { critical: false, text: 'Verifică identitatea și eventualele alerte (persoane urmărite / mandate / OPP activ).' },
-        { critical: true, text: 'Control corporal preventiv efectuat de regulă de personal de același sex, strict pentru siguranță/obiecte ilicite.' },
-        { critical: true, text: 'La conducerea la sediu: consemnează ora exactă a sosirii, starea persoanei, verificările și ora plecării (max. 8h / extins 12h).' },
+        { critical: true, text: 'Art. 35 alin. (1)–(4) și (10) din Legea 218/2002. Verifică scopul și condițiile. Controlul corporal îl efectuează o persoană de același sex. Consemnează rezultatul în PV, semnăturile, predarea copiei și eventualul refuz de semnare ori primire.' },
+        { critical: true, text: 'Art. 40. Înregistrează PV cu motivele, măsurile, exercitarea drepturilor art. 38, controlul, constrângerea, urmele de violență la început și final, ora inițierii deplasării și ora finalizării. Verifică semnăturile, predarea copiei și consemnarea refuzurilor.' },
         { critical: true, text: 'Dacă ai folosit forța / cătușele / spray-ul: întocmește obligatoriu raportul de utilizare a mijloacelor din dotare!' }
       ]
     },
@@ -437,7 +438,7 @@
       title: '9. Control Materii Explozive / Pirotehnice & Arme', ref: 'Legea 126/1995 art. 37–38 · Legea 295/2004 · CP art. 342/372', pvModel: 'op',
       steps: [
         { critical: true, text: 'Asigură distanța de siguranță față de surse de foc/scântei; la explozivi industriali/muniție neexplodată → evacuează și cheamă pirotehniști!' },
-        { critical: true, text: 'Verifică pe eticheta CE categoria pirotehnică: F1 (contravenție dacă loc/oră interzisă) vs F2, F3, F4, P1, T1/T2 (⛔ INFRACȚIUNE art. 37!).' },
+        { critical: true, text: 'Art. 34 alin. (5) din Legea 126/1995 exclude F1 de la interdicțiile alin. (2). Verifică instrucțiunile de securitate ale producătorului și faptele distincte de la art. 37 alin. (1).' },
         { critical: true, text: 'Fotografiază etichetele, numără articolele pe categorii/sortimente și sigilează în ambalaj sigur (carton, ferit de șocuri).' },
         { critical: true, text: 'La arme: verifică permisul (serie, valabilitate viză, tip armă); fără drept = art. 342 CP + anunțare imediată SAESP!' }
       ]
@@ -458,9 +459,9 @@
       title: '11. Misiune Competiție Sportivă / Adunare Publică', ref: 'Legea 4/2008 · Legea 60/1991 · Legea 550/2004', pvModel: 'igjr',
       steps: [
         { critical: true, text: 'Verifică perimetrul de acces: interzis alcool, sticle, obiecte contondente, materiale pirotehnice, bannere interzise.' },
-        { critical: true, text: 'Pentru pirotehnice F2–F4 / P1 / torțe: sesizare penală art. 37 L. 126/1995 + predare probe video.' },
-        { critical: true, text: 'La contravenții pe stadion (L. 4/2008): consemnează în „⚔️ PV Jandarmerie” sancțiunea complementară de interdicție acces (6 luni–3 ani)!' },
-        { critical: true, text: 'În caz de violențe colective la adunări publice: efectuează cele 3 somații legale clare înainte de intervenția în forță!' }
+        { critical: true, text: 'Pentru F2–F4, T1, T2, P1 și P2 verifică operațiunea enumerată la art. 37 alin. (2), lipsa dreptului și excepțiile legale. Categoria singură nu stabilește infracțiunea.' },
+        { critical: true, text: 'Verifică litera de la art. 22. Interdicția de acces de la lit. c) este de șase luni, iar cea de la lit. d) de un an, la competiții sau jocuri de același gen.' },
+        { critical: true, text: 'Adunare publică. Verifică aprobarea, avertizarea, cele două somații și timpul de dispersare sau temeiul excepției (art. 19–22).' }
       ]
     },
     {
@@ -490,16 +491,16 @@
   var QUIZ = [
     { id: 'q1', cat: 'pv', q: 'Care dintre următoarele omisiuni atrage NULITATEA ABSOLUTĂ a PV conform OG 2/2001 art. 17?',
       options: ['Lipsa ocupației contravenientului', 'Lipsa datei săvârșirii faptei sau a semnăturii agentului constatator', 'Lipsa numărului de telefon'], correct: 1,
-      explain: 'Art. 17 OG 2/2001 prevede expres nulitatea absolută pentru lipsa: numelui agentului, numelui/denumirii contravenientului, faptei săvârșite, datei comiterii și semnăturii agentului.' },
+      explain: 'Art. 17. Verifică numele și prenumele agentului, identitatea persoanei fizice (nume, prenume și CNP dacă i-a fost atribuit) ori denumirea și sediul persoanei juridice, fapta, data comiterii și semnătura agentului. Lipsa uneia dintre aceste mențiuni atrage nulitatea, constatabilă și din oficiu.' },
     { id: 'q2', cat: 'pv', q: 'Contravenientul refuză să semneze PV-ul. Poate semna colegul tău din patrulă ca martor asistent?',
       options: ['Da, dacă are bodycam pornit', 'Nu — art. 19 alin. (2) OG 2/2001 interzice ca martorul să fie un alt agent constatator', 'Da, dacă amenda e sub 1.000 lei'], correct: 1,
-      explain: 'Art. 19 alin. (2) OG 2/2001 interzice expres ca un alt agent constatator să aibă calitatea de martor. Dacă nu există martor civil, se consemnează concret motivele obiective.' },
+      explain: 'Art. 19 alin. (1)–(4). Consemnează absența, refuzul sau imposibilitatea de a semna. Include datele din act și semnătura martorului, care nu poate fi alt agent constatator. Dacă lipsește martorul, motivează concret. Doar pentru refuz sau imposibilitate, înregistrarea audio-video a instituției permite consemnarea fără martor.' },
     { id: 'q3', cat: 'pv', q: 'Un minor de 15 ani comite o contravenție cu amendă legală 1.000–2.000 lei. Cât este minimul legal și cât poate plăti în 15 zile?',
       options: ['Nu răspunde contravențional sub 16 ani', 'Minim 500 lei (limitele la ½), iar ½ din minim în 15 zile = 250 lei', 'Minim 1.000 lei, plătit de părinți'], correct: 1,
       explain: 'Conform OG 2/2001 art. 11 alin. (2) și (3), între 14 și 18 ani limitele se reduc la jumătate (500–1.000 lei), deci ½ din minim în 15 zile este 250 lei.' },
     { id: 'q4', cat: 'pv', q: 'În ce termen maxim trebuie comunicat un PV neînmânat pe loc pentru a nu se prescrie executarea sancțiunii?',
       options: ['15 zile', '2 luni de la data aplicării sancțiunii (art. 14 / 25 OG 2/2001)', '6 luni'], correct: 1,
-      explain: 'Aplicarea sancțiunii se prescrie în 6 luni de la faptă (art. 13), dar executarea se prescrie dacă PV-ul nu a fost comunicat în cel mult 2 luni de la aplicare (art. 14 alin. 1).' },
+      explain: 'Art. 14 privește prescripția executării. Distinge obligația de comunicare și punctul de plecare al termenului din art. 25 și 26 alin. (3). Refuzul primirii înregistrat în condițiile art. 25 alin. (1¹) valorează comunicare pe loc.' },
     { id: 'q5', cat: 'pv', q: 'Poți sancționa de două ori exact aceeași faptă contravențională în cadrul aceluiași PV?',
       options: ['Da, pentru a dubla amenda', 'Nu — pe același PV (concurs, art. 10) se pot reține doar fapte DISTINCTE', 'Da, dacă contravenientul e recidivist'], correct: 1,
       explain: 'Principiul „non bis in idem” și art. 10 OG 2/2001 permit cumulul sancțiunilor doar pentru contravenții distincte săvârșite de aceeași persoană.' },
@@ -509,10 +510,10 @@
       explain: 'Conform art. 111 alin. (3) OUG 195/2002, pentru conducerea sub influența alcoolului se eliberează ÎNTOTDEAUNA dovadă FĂRĂ drept de circulație.' },
     { id: 'q7', cat: 'rutier', q: 'Un șofer depășește viteza legală cu +55 km/h (ex. 105 km/h în localitate). Ce sancțiune și ce dovadă primește?',
       options: ['Clasa III (6–8 pct), suspendare 60 zile, dovadă fără drept', 'Clasa IV (9–20 pct), suspendare 90 zile, dovadă CU drept de circulație 15 zile', 'Dosar penal art. 334 CP'], correct: 1,
-      explain: 'Depășirea cu >50 km/h atrage Clasa IV (9–20 pct) + suspendare 90 zile (120 zile la >70 km/h) + dovadă CU drept de circulație 15 zile.' },
-    { id: 'q8', cat: 'rutier', q: 'Șoferul are 0,28 mg/l în aerul expirat și solicită recoltarea de probe biologice de sânge (art. 88 alin. 3 OUG 195/2002). Cum procedezi?',
-      options: ['Refuzi, deoarece sub 0,40 mg/l nu are dreptul', 'Îl conduci la unitatea medicală pentru recoltare și nu finalizezi PV-ul până la rezultatul IML', 'Întocmești PV-ul pe loc și îi spui să meargă singur la spital'], correct: 1,
-      explain: 'Art. 88 alin. (3) OUG 195/2002 conferă conducătorului auto dreptul expres de a solicita recoltarea de mostre biologice și între 0,01–0,40 mg/l!' },
+      explain: 'Pentru +55 km/h se verifică art. 102 alin. (3) lit. e). Peste 70 km/h se aplică alin. (4) lit. a), suspendare de 120 zile și dovadă fără drept potrivit art. 111 alin. (3).' },
+    { id: 'q8', cat: 'rutier', q: 'Șoferul are 0,28 mg/l în aerul expirat și solicită recoltarea de probe biologice de sânge (art. 88 alin. 5 OUG 195/2002). Cum procedezi?',
+      options: ['Refuzi, deoarece sub 0,40 mg/l nu are dreptul', 'Dai curs cererii de recoltare la unitatea medicală', 'Întocmești PV-ul pe loc și îi spui să meargă singur la spital'], correct: 1,
+      explain: 'Art. 88 alin. (5) și (5¹). La cel mult 0,10 mg/l se poate cere retestare după 15–20 de minute, cu reținerea rezultatului mai mic. La 0,11–0,40 mg/l inclusiv se poate cere recoltarea mostrelor biologice.' },
     { id: 'q9', cat: 'rutier', q: 'Când este obligatorie echiparea cu anvelope de iarnă în România conform OUG 195/2002?',
       options: ['Strict între 1 noiembrie și 31 martie, indiferent de vreme', 'Ori de câte ori drumul public este acoperit cu zăpadă, gheață sau polei', 'Doar pe drumurile montane'], correct: 1,
       explain: 'Art. 102 alin. (1) pct. 28 leagă obligația de STAREA CAROSABILULUI (zăpadă, gheață, polei), nu de un interval calendaristic fix.' },
@@ -532,27 +533,27 @@
       explain: '≥2 răspunsuri DA la întrebările 1–7 indică risc iminent conform Ordinului MAI 146/2018 & Legii 217/2003 → emitere OPP valabil 5 zile.' },
     { id: 'q14', cat: 'op', q: 'Agresorul evacuat prin Ordin de Protecție Provizoriu revine la ușa victimei a doua zi. Ce faptă săvârșește?',
       options: ['Contravenție Legea 61/1991', 'INFRACȚIUNE — art. 47 Legea 217/2003 (încălcarea ordinului de protecție, 6 luni–5 ani)', 'Nu e faptă dacă e proprietarul apartamentului'], correct: 1,
-      explain: 'Nerespectarea oricărei măsuri din OPP/OP constituie infracțiune (art. 47 Legea 217/2003), indiferent de dreptul de proprietate asupra locuinței.' },
+      explain: 'Art. 47 din Legea 217/2003. Verifică măsura concretă dispusă, comunicarea și perioada de aplicare. Distinge ordinul instanței (alin. 1) de ordinul provizoriu (alin. 2). Verifică forma în vigoare și eventualele agravante.' },
     { id: 'q15', cat: 'op', q: 'Care este durata maximă a conducerii la sediul poliției pentru stabilirea identității conform art. 36 din Legea 218/2002?',
-      options: ['24 de ore', '8 ore (cu posibilitatea prelungirii motivate până la cel mult 12 ore)', '2 ore'], correct: 1,
-      explain: 'Art. 36 din Legea 218/2002 limitează măsura conducerii la sediu la max. 8 ore (extensibil motivat până la 12 ore dacă identitatea nu a putut fi stabilită).' },
+      options: ['24 de ore', '8 ore, cel mult 12 ore dacă identitatea nu a fost stabilită', '2 ore'], correct: 1,
+      explain: 'Art. 36 alin. (1), (4), (4¹) și (5) din Legea 218/2002. Verifică temeiul conducerii la sediul poliției. Acționează de îndată, în maximum 8 ore de la inițierea deplasării. Numai dacă identitatea nu a putut fi stabilită se poate ajunge la maximum 12 ore de la același moment.' },
 
     { id: 'q16', cat: 'special', q: 'O persoană deține și aprinde fără autorizație petarde/baterii categoria F3 sau P1 (Legea 126/1995). Ce încadrare are?',
       options: ['Contravenție Legea 61/1991', 'INFRACȚIUNE — art. 37 Legea 126/1995 (operațiuni fără drept cu articole pirotehnice interzise publicului)', 'Contravenție 200 lei'], correct: 1,
-      explain: 'Categoriile F2–F4, P1, T1/T2 sunt destinate pirotehnicienilor; operațiunile fără drept ale persoanelor neautorizate constituie infracțiune (art. 37 L. 126/1995).' },
+      explain: 'Pentru F2–F4, T1, T2, P1 și P2 verifică operațiunea enumerată la art. 37 alin. (2), lipsa dreptului și excepțiile legale. Categoria singură nu stabilește infracțiunea.' },
     { id: 'q17', cat: 'special', q: 'La oprirea unui camion cu lemn fără aviz SUMAL 2.0, ce obligație expresă ai în PV Silvic conform art. 19 alin. (10^1) Legea 171/2010?',
       options: ['Doar să scrii numărul camionului', 'Să stabilești și să consemnezi cine este proprietarul materialelor lemnoase confiscate (sau motivul dacă nu poate fi identificat)', 'Să îl sancționezi pe PV de Poliție Rutieră'], correct: 1,
-      explain: 'Art. 19 alin. (10^1) L. 171/2010 obligă agentul să stabilească proprietarul lemnului confiscat și să îl menționeze în PV Silvic; totodată trebuie verificat pragul penal (>10 m³) și cubajul cu personal silvic!' },
+      explain: 'Identifică proprietarul sau consemnează motivele imposibilității identificării conform art. 19 alin. (10¹). Verifică întâi Codul silvic și eventualul cumul. Legea 171/2010 art. 19 alin. (2) lit. a) vizează transportul fără documente între 0,1 și 5 m³, dacă fapta nu constituie infracțiune. Verifică tranșa, autorul și confiscarea.' },
     { id: 'q18', cat: 'special', q: 'Ce indică o amprentă PENTAGONALĂ de ciocan silvic găsită pe cioata unui arbore în pădure?',
-      options: ['Tăiere legală autorizată prin APV', 'Cioată de arbore tăiat ILEGAL (delict silvic constatat de controlori)', 'Limită de parchet'], correct: 1,
-      explain: 'Amprenta rotundă = marcare legală; pătrată = limită parchet; pentagonală = delict silvic (tăiere ilegală); triunghiulară = inspectori Garda Forestieră.' },
+      options: ['Autorizație de exploatare', 'Necesitatea verificării unei tăieri fără drept sau a prejudiciilor de exploatare', 'Limită de parchet'], correct: 1,
+      explain: 'Verifică documentele și împrejurările marcării conform art. 14 din regulamentul aprobat prin Ordinul 1346/2011.' },
 
     { id: 'q19', cat: 'arme', q: 'La ieșirea din România a unui minor român însoțit de un bunic (însoțitor major), mai trebuie prezentat cazierul judiciar pe hârtie?',
-      options: ['Da, obligatoriu în original și legalizat', 'Nu — polițistul de frontieră verifică electronic în bazele de date, rămânând obligatorie declarația notarială a ambilor părinți', 'Nu este necesară nicio declarație'], correct: 1,
+      options: ['Da, obligatoriu în original și legalizat', 'Nu — polițistul de frontieră verifică electronic în bazele de date, iar condițiile privind acordul se verifică în funcție de caz', 'Nu este necesară nicio declarație'], correct: 1,
       explain: 'Conform modificărilor Legii 248/2005, cazierul judiciar al însoțitorului se consultă electronic de către polițistul de frontieră, nefiind necesară prezentarea în format fizic.' },
-    { id: 'q20', cat: 'arme', q: 'Înainte de intervenția în forță pentru dispersarea unei adunări publice violente (Legea 60/1991), câte somații legale trebuie efectuate?',
-      options: ['Una singură', 'Trei somații legale clare (ultima însoțită de semnal luminos/acustic)', 'Nicio somație'], correct: 1,
-      explain: 'Art. 20–22 din Legea 60/1991 impun efectuarea a 3 somații legale clare prin mijloace de amplificare (cu excepția atacului nemijlocit asupra forțelor de ordine).' }
+    { id: 'q20', cat: 'arme', q: 'Ce presupune procedura obișnuită de dispersare, în afara excepțiilor din Legea 60/1991?',
+      options: ['O singură somație', 'Avertizare, prima somație și ultima somație', 'Nicio avertizare'], correct: 1,
+      explain: 'Avertizarea este distinctă de cele două somații. Vezi art. 19–22 și excepția de la art. 20 alin. (2).' }
   ];
 
   return {

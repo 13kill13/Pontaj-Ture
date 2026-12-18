@@ -18,11 +18,59 @@
       if (OperativeModule.isVerified()) OperativeModule.setSubtab(tab);
     }])
   ];
+  const words = s=>fold(s).replace(/\b([a-z])\.(?=[a-z]\.)/g,'$1').replace(/\b(legi|legea|lege|legae|legile)\b/g,'lege').match(/[a-z0-9]+/g)||[];
+  function near(a,b){
+    if(a===b)return 0;
+    if(b.startsWith(a))return 1;
+    if(a.length<3 || /^\d+$/.test(a))return 99;
+    if(b.includes(a))return 2;
+    if(Math.abs(a.length-b.length)>1)return 99;
+    let i=0;
+    while(i<a.length && a[i]===b[i])i++;
+    if(a.length!==b.length)return (a.length>b.length?a.slice(i+1)===b.slice(i):b.slice(i+1)===a.slice(i))?4:99;
+    if(a.slice(i+1)===b.slice(i+1))return 4;
+    return a[i]===b[i+1] && a[i+1]===b[i] && a.slice(i+2)===b.slice(i+2)?3:99;
+  }
+  function ranked(query){
+    const terms=words(query);
+    if(!terms.length)return [];
+    const rows=[...links.slice(0,-4),['Comunitate · chat, idei, cereri, schimb de locuri',()=>$('community-open').click()],
+      ['Ia o bere · donație Revolut',()=>window.open('https://revolut.me/gheorgr7sb','_blank','noopener')]];
+    for(const tab of document.querySelectorAll('#settings-modal .set-tab')){
+      rows.push(['Setări · '+tab.textContent,()=>{$('settings-btn').click();tab.click()}]);
+    }
+    for(const el of document.querySelectorAll('section[id]:not(#sec-operativ) a[href^="https"],#sec-export button,#sec-calendar button[id]')){
+      if(el.closest('#sec-operativ,dialog,.modal-overlay') || el.disabled)continue;
+      const title=el.title || el.textContent.trim();
+      if(title.length>=4)rows.push([title,()=>el.click()]);
+    }
+    if(window.OperativeModule?.isVerified()){
+      const op=fn=>()=>{if(!OperativeModule.isVerified())return;goToSection('sec-operativ');fn()};
+      rows.push(...links.slice(-4),['Ciorne PV · documente în lucru',op(()=>OperativeModule.setSubtab('activity'))]);
+      for(const act of OperativeLaws.ACTS)rows.push([act.code+' · '+act.title,op(()=>OperativeModule.findLaw(act.id)),act.summary]);
+      for(const o of OperativeLaws.getAllOffenses())rows.push([o.title+' · '+o.law,op(()=>OperativeModule.findLaw(null,o.title)),[o.prevArt,o.sancArt,o.keywords,o.classification,o.complementary].join(' ')]);
+      for(const ch of OperativeGuides.CHAPTERS)rows.push(['Ghid · '+ch.title,op(()=>OperativeModule.openGuideChapter(ch.id)),JSON.stringify(ch)]);
+      for(const pr of OperativeGuides.CHECKLISTS)rows.push(['În teren · '+pr.title,op(()=>OperativeModule.openChecklist(pr.id)),JSON.stringify(pr.steps)]);
+      for(const label of ['VIN · serie șasiu','CNP · cod numeric personal','MRZ · pașaport','Viteză radar'])rows.push([label,op(()=>OperativeModule.setSubtab('verify'))]);
+    }
+    const scored=[];
+    for(const row of new Map(rows.map(row=>[row[0],row])).values()){
+      const title=words(row[0]),more=words(typeof row[1]==='function'?String(row[2]||''):'');
+      let score=0;
+      for(const term of terms){
+        let cost=Math.min(99,...title.map(w=>near(term,w)));
+        if(cost>0 && more.includes(term))cost=Math.min(cost,2);
+        score+=cost;
+      }
+      if(score<99)scored.push({row,score});
+    }
+    return scored.sort((a,b)=>a.score-b.score).map(x=>x.row);
+  }
   function results(){
     const q = fold(search.value.trim());
     const list = $('hub-links');
     list.replaceChildren();
-    for(const [name,target,menus] of (q ? links.filter(([n])=>fold(n).includes(q)) : links.slice(0,8))){
+    for(const [name,target,menus] of (q ? ranked(q) : links.slice(0,8))){
       const button = document.createElement('button');
       button.textContent = name;
       button.onclick = () => {
@@ -68,7 +116,33 @@
     fab.hidden = document.body.classList.contains('view-tabs') && getAppView() !== 'calendar';
     if(fab.hidden) {tools.classList.remove('editing');if(ui.paint){ui.paint=false;renderPaintState()}}
   }
-  fab.onclick = ()=>{
+  let drag, moved=false;
+  function place(x,y){
+    Object.assign(fab.style,{left:Math.max(4,Math.min(innerWidth-fab.offsetWidth-4,x))+'px',top:Math.max(4,Math.min(innerHeight-fab.offsetHeight-4,y))+'px',bottom:'auto',right:'auto'});
+  }
+  function restore(){
+    try{const pos=JSON.parse(localStorage.getItem('pt-fab'));if(pos)place(pos.x,pos.y)}catch{}
+  }
+  fab.title='Trage pentru a muta butonul';
+  fab.onpointerdown=e=>{
+    moved=false;
+    drag={x:e.clientX,y:e.clientY,left:fab.offsetLeft,top:fab.offsetTop};
+    fab.setPointerCapture(e.pointerId);
+  };
+  fab.onpointermove=e=>{
+    if(!drag)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.hypot(dx,dy)>6)moved=true;
+    if(moved)place(drag.left+dx,drag.top+dy);
+  };
+  fab.onpointerup=fab.onpointercancel=()=>{
+    drag=null;
+    if(moved)try{localStorage.setItem('pt-fab',JSON.stringify({x:fab.offsetLeft,y:fab.offsetTop}))}catch{}
+  };
+  window.addEventListener('resize',restore);
+  requestAnimationFrame(restore);
+  fab.onclick = e=>{
+    if(moved && e.detail){moved=false;return}
     if(ui.paint){ui.paint=false; renderPaintState();tools.classList.remove('editing');refresh();return}
     filter.value='';filter.oninput();
     tools.classList.toggle('editing');

@@ -20,12 +20,15 @@
   };
 
   /* ---------- Stocare locală ciorne & jurnal anonimizat (strict pe dispozitiv) ---------- */
+  function scoped(key){
+    return typeof currentUser!=='undefined' && currentUser?.id && !currentUser._p ? key+':'+currentUser.id : key;
+  }
   function loadDrafts() {
-    try { return JSON.parse(localStorage.getItem(DRAFTS_KEY) || '[]') || []; } catch (e) { return []; }
+    try { return JSON.parse(localStorage.getItem(scoped(DRAFTS_KEY)) || '[]') || []; } catch (e) { return []; }
   }
   function saveDrafts(arr) {
     try {
-      localStorage.setItem(DRAFTS_KEY, JSON.stringify(arr));
+      localStorage.setItem(scoped(DRAFTS_KEY), JSON.stringify(arr));
       return true;
     } catch (e) {
       if (typeof uiToast === 'function') uiToast('Nu am putut salva ciornele. Verifică spațiul disponibil și accesul la stocarea locală.', 'err');
@@ -33,10 +36,10 @@
     }
   }
   function loadLog() {
-    try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]') || []; } catch (e) { return []; }
+    try { return JSON.parse(localStorage.getItem(scoped(LOG_KEY)) || '[]') || []; } catch (e) { return []; }
   }
   function saveLog(arr) {
-    try { localStorage.setItem(LOG_KEY, JSON.stringify((arr || []).slice(0, 200))); } catch (e) {}
+    try { localStorage.setItem(scoped(LOG_KEY), JSON.stringify((arr || []).slice(0, 200))); } catch (e) {}
   }
 
   function savePvDraft(pvObj, totObj, status) {
@@ -134,23 +137,23 @@
       modal.onclick = function (e) { if (e.target === modal) $('op-art-close').click(); };
       document.body.appendChild(modal);
     }
-    var minL = offense.pointsMin ? Math.round(offense.pointsMin * pvVal) : (offense.minLei || 0);
-    var maxL = offense.pointsMax ? Math.round(offense.pointsMax * pvVal) : (offense.maxLei || 0);
-    var applied = /^Legea (?:nr\. )?61\/1991/.test(offense.law) && !/pct\.\s*6\b/.test(offense.prevArt);
-    var halfL = (offense.halfIn15Days && minL > 0) ? Math.round(minL / 2) : 0;
+    var minL = offense.pointsMin ? (offense.pointsMin * pvVal) : (offense.minLei || 0);
+    var maxL = offense.pointsMax ? (offense.pointsMax * pvVal) : (offense.maxLei || 0);
+    var applied = !!offense.halfBasis || /^Legea (?:nr\. )?61\/1991/.test(offense.law) && !/pct\.\s*6\b/.test(offense.prevArt);
+    var halfL = (offense.halfIn15Days && minL > 0) ? (minL / 2) : 0;
 
     var badge = offense.isCrimeAlert
       ? '<span class="op-art-badge crime">⛔ INFRACȚIUNE · SESIZARE PENALĂ</span>'
       : (offense.isGuideNote
-        ? '<span class="op-art-badge guide">📖 REGULĂ DE PROCEDURĂ · OG 2/2001</span>'
+        ? '<span class="op-art-badge guide">Orientare · fără amendă automată</span>'
         : '<span class="op-art-badge contra">⚖️ CONTRAVENȚIE</span>');
 
     var kpis = '';
     if (!offense.isCrimeAlert && !offense.isGuideNote) {
       kpis = '<div class="op-art-kpis">' +
-        '<div class="op-akpi"><span>Cuantum amendă</span><b>' + esc(offense.pointsMin ? (offense.pointsMin + '–' + offense.pointsMax + ' pct. (' + minL + '–' + maxL + ' lei)') : (minL + '–' + maxL + ' lei')) + '</b></div>' +
-        '<div class="op-akpi ok"><span>Plată redusă în 15 zile</span><b>' + (applied ? '½ din suma aplicată · art. 6¹' : halfL ? (halfL + ' lei') : 'Conform legii') + '</b></div>' +
-        '<div class="op-akpi warn"><span>Minor 14–18 ani (art. 11)</span><b>' + (minL > 0 ? (Math.round(minL / 2) + '–' + Math.round(maxL / 2) + ' lei') : 'Vezi regula') + '</b></div>' +
+        '<div class="op-akpi"><span>Amendă de bază</span><b>' + esc(offense.pointsMin ? (offense.pointsMin + '–' + offense.pointsMax + ' pct. (' + minL + '–' + maxL + ' lei)') : (minL + '–' + maxL + ' lei')) + '</b></div>' +
+        '<div class="op-akpi ok"><span>Plată redusă în 15 zile</span><b>' + (applied ? '½ din suma aplicată' : halfL ? (halfL + ' lei') : 'Nu se calculează') + '</b></div>' +
+        '<div class="op-akpi warn"><span>Minor 14–18 ani (art. 11)</span><b>' + (minL > 0 ? ((minL / 2) + '–' + (maxL / 2) + ' lei') : 'Vezi regula') + '</b></div>' +
         (offense.penalPoints ? '<div class="op-akpi"><span>Puncte penalizare</span><b>' + offense.penalPoints + ' pct.</b></div>' : '') +
       '</div>';
     }
@@ -162,7 +165,9 @@
           '<button type="button" class="modal-close" id="op-art-close" aria-label="Închide">✕</button>' +
         '</div>' +
         '<h3 class="op-art-title">' + esc(offense.title) + '</h3>' +
+        (offense.reviewNote ? '<p class="hint">'+esc(offense.reviewNote)+'</p>' : '') +
         kpis +
+        (offense.pjMin ? '<p>Persoană juridică · '+offense.pjMin+'–'+offense.pjMax+' lei</p>' : '') +
         (offense.isGuideNote || offense.isCrimeAlert ? '' : '<p class="article-sanction">Sancțiune · <strong>' + esc(offense.sancArt) + '</strong></p>') +
         '<details class="op-options"'+ (offense.isGuideNote || offense.isCrimeAlert ? ' open' : '') + '><summary>Condiții de aplicare</summary>' +
           '<p>' + esc(offense.legalSummary || offense.classification) + '</p>' +
@@ -182,8 +187,10 @@
             ((!offense.isCrimeAlert && !offense.isGuideNote)
               ? '<button type="button" class="mini-btn" id="op-art-add">Adaugă și rămâi aici</button>' +
                 '<button type="button" class="mini-btn primary" id="op-art-open">Deschide PV</button>'
-              : (offense.isCrimeAlert ? '<span class="op-crime-note">⛔ NU se întocmește PV contravențional — folosește PV Infracțiune Flagrantă din 📑 Tipizate!</span>' : '')) +
+              : (offense.isCrimeAlert ? '<span class="op-crime-note">Verifică sesizarea penală și condițiile de flagranță separat.</span>' : '')) +
           '</div>' +
+          (offense.evidenceUrl ? '<a class="mini-btn" href="'+esc(offense.evidenceUrl)+'" target="_blank" rel="noopener">Sursa instituției ↗</a>' : '') +
+          (offense.actId === 'oug195' ? '<a class="mini-btn" href="https://bpr.politiaromana.ro/files/pages_files/REGULAMENTUL_de_aplicare_a_OUG_195.pdf" target="_blank" rel="noopener">Regulament ↗</a>' : '') +
           '<a class="mini-btn" href="' + esc(offense.lawUrl) + '" target="_blank" rel="noopener" style="text-decoration:none">📖 Text oficial pe legislatie.just.ro ↗</a>' +
         '</div>' +
       '</div>';
@@ -320,14 +327,16 @@
     var warnsCount = logs.filter(function (x) { return x.sanction === 'Avertisment'; }).length;
     var finesCount = logs.filter(function (x) { return x.sanction === 'Amendă'; }).length;
 
+    var finished=drafts.filter(d=>d.status==='finalizat');
+    drafts=drafts.filter(d=>d.status!=='finalizat');
     var draftsHtml = drafts.length ? drafts.map(function (d) {
       return '<div class="op-draft-card">' +
         '<div class="op-draft-top">' +
           '<div>' +
             '<span class="op-st-pill ' + (d.status === 'finalizat' ? 'approved' : 'pending') + '">' + (d.status === 'finalizat' ? '✓ Finalizat' : '📝 În lucru') + '</span> ' +
-            '<b>PV ' + esc(d.seriesNr) + '</b> · ' + esc(d.personLabel) +
+            '<b>'+esc(d.model.toUpperCase())+' · PV ' + esc(d.seriesNr) + '</b> · ' + esc(d.personLabel) +
           '</div>' +
-          '<small class="hint" style="margin:0">' + esc(fmtDateShort(d.updatedAt)) + '</small>' +
+          '<span>Pasul '+Number(d.pv._step||1)+' · '+Number(d.pv._progress||0)+'% <progress max="100" value="'+Number(d.pv._progress||0)+'"></progress></span><small class="hint" style="margin:0">' + esc(fmtDateShort(d.updatedAt)) + '</small>' +
         '</div>' +
         '<div class="hint" style="margin:0">' + d.itemsCount + (d.itemsCount === 1 ? ' faptă' : ' fapte') + ' · Total: <b>' + (d.totalFine ? (d.totalFine + ' lei') : 'Avertisment / 0 lei') + '</b></div>' +
         '<div class="row wrap-row" style="gap:6px">' +
@@ -354,11 +363,11 @@
         '<h3>📝 PV-uri în lucru (ciorne strict locale pe acest dispozitiv)</h3>' +
         '<div class="row wrap-row" style="gap:6px">' +
           '<button type="button" class="mini-btn primary" id="op-act-new-pv">+ PV Nou în Asistentul PV</button>' +
-          (drafts.length ? '<button type="button" class="mini-btn danger" id="op-act-wipe-drafts">🗑️ Șterge toate ciornele (GDPR)</button>' : '') +
+          (drafts.length || finished.length ? '<button type="button" class="mini-btn danger" id="op-act-wipe-drafts">🗑️ Șterge toate ciornele (GDPR)</button>' : '') +
         '</div>' +
       '</div>' +
       '<p class="hint" style="margin:0">Ciornele rămân strict în memoria browserului de pe dispozitivul tău (nu se trimit niciodată în cloud). Șterge ciornele cu date personale după încheierea turei!</p>' +
-      '<div class="op-draft-list">' + draftsHtml + '</div>' +
+      '<div class="op-draft-list">' + draftsHtml + '</div><details><summary>Finalizate ('+finished.length+')</summary>'+finished.map(d=>'<p>'+esc(d.seriesNr)+' · '+esc(d.model)+' <button class="mini-btn" data-toggle-draft="'+esc(d.id)+'">Redeschide</button> <button class="mini-btn" data-del-draft="'+esc(d.id)+'">Șterge</button></p>').join('')+'</details>' +
     '</div>' +
     '<div class="op-wiz-card">' +
       '<div class="row wrap-row" style="justify-content:space-between;align-items:center">' +
@@ -379,7 +388,7 @@
     var np = $('op-act-new-pv');
     if (np) np.onclick = function () { if (onNewPv) onNewPv(); };
     var wd = $('op-act-wipe-drafts');
-    if (wd) wd.onclick = function () { if (!confirm('Ștergi definitiv toate ciornele locale?') || !saveDrafts([])) return; uiToast('🗑️ Toate ciornele locale au fost șterse.', 'ok'); if (window.OperativeModule) OperativeModule.render(); };
+    if (wd) wd.onclick = function () { if (!confirm('Ștergi definitiv toate ciornele locale?') || !saveDrafts([])) return; OperativeModule.detachDraft(); uiToast('🗑️ Toate ciornele locale au fost șterse.', 'ok'); if (window.OperativeModule) OperativeModule.render(); };
     host.querySelectorAll('[data-resume-draft]').forEach(function (b) {
       b.onclick = function () {
         var d = loadDrafts().find(function (x) { return x.id === b.dataset.resumeDraft; });
@@ -390,14 +399,24 @@
       b.onclick = function () {
         var arr = loadDrafts();
         var d = arr.find(function (x) { return x.id === b.dataset.toggleDraft; });
-        if (d) { d.status = d.status === 'finalizat' ? 'in_lucru' : 'finalizat'; saveDrafts(arr); }
+        if(d){
+          if(d.status!=='finalizat'){
+            var issues=OperativeModule.checkDraft(d);
+            if(issues.length && !confirm(issues.map(x=>'Pasul '+x.step+' · '+x.message).join('\n')+'\nFinalizezi cu verificări restante? Anulează pentru corectare.')){
+              d.pv._step=issues[0].step; onResumeDraft(d);
+              document.querySelector(issues[0].target)?.focus();return;
+            }
+          }
+          d.status=d.status==='finalizat'?'in_lucru':'finalizat';
+          if(saveDrafts(arr)) OperativeModule.detachDraft(d.id);
+        }
         if (window.OperativeModule) OperativeModule.render();
       };
     });
     host.querySelectorAll('[data-del-draft]').forEach(function (b) {
       b.onclick = function () {
         if (!confirm('Ștergi această ciornă de pe dispozitiv?')) return;
-        saveDrafts(loadDrafts().filter(function (x) { return x.id !== b.dataset.delDraft; }));
+        if(saveDrafts(loadDrafts().filter(x=>x.id!==b.dataset.delDraft))) OperativeModule.detachDraft(b.dataset.delDraft);
         if (window.OperativeModule) OperativeModule.render();
       };
     });
@@ -418,6 +437,7 @@
 
   window.OperativeActivity = {
     loadDrafts: loadDrafts,
+    deleteDraft: id=>saveDrafts(loadDrafts().filter(d=>d.id!==id)),
     savePvDraft: savePvDraft,
     logActivityAnon: logActivityAnon,
     isGuideHidden: isGuideHidden,

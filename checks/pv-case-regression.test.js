@@ -84,3 +84,117 @@ assert.equal(unsaved._draftId,undefined);
 assert.equal(messages.length,1);
 assert.equal(drafts.loadDrafts()[0].id,entry.id);
 console.log('Ciorne OK · actualizare, exemplar, eroare de stocare');
+
+// Verificăm exact catalogul și funcțiile folosite de asistent, inclusiv fluxul din tipizate.
+global.window = { OperativeData:data };
+const catalog = laws.getAllOffenses();
+const byId = new Map(catalog.map(o=>[o.id,o]));
+const scanners = require('../modules/operative-scanners');
+Object.assign(sandbox,{D:()=>data,S:()=>scanners,loadAgent:()=>({}),allOffenses:()=>catalog});
+sandbox.opState.branch='igpf';
+for(const name of ['todayRo','nowTimeRo','makeFreshPv','parsePvDate','ageAtOffense','addOffenseToPv','reviewPv']){
+  const start = src.indexOf('  function '+name+'(');
+  assert.notEqual(start,-1,name);
+  vm.runInContext(src.slice(start,src.indexOf('\n  }',start)+4),sandbox);
+}
+function fresh(id){
+  const form = sandbox.opState.pv = sandbox.makeFreshPv();
+  if(id) assert.equal(sandbox.addOffenseToPv(id,true),true,id);
+  return form;
+}
+const warningsFor=key=>sandbox.reviewPv().some(x=>x.target.includes(key));
+assert.equal(byId.size,catalog.length);
+for(const o of catalog){
+  fresh();
+  const canAdd = !o.isGuideNote && !o.isCrimeAlert;
+  assert.equal(sandbox.addOffenseToPv(o.id,true),canAdd,o.id);
+  if(!canAdd) continue;
+  assert.ok(o.prevArt && o.sancArt && o.lawUrl,o.id);
+  assert.ok((o.minLei>0 && o.maxLei>=o.minLei) || (o.pointsMin>0 && o.pointsMax>=o.pointsMin),o.id);
+  assert.equal(sandbox.opState.pv.hasComplementary,false);
+  assert.ok(total().totalFine>0,o.id);
+  assert.ok(!sandbox.reviewPv().some(x=>x.message.includes('Date vechi')),o.id);
+}
+for (const tpl of laws.TIPIZATE.filter(t=>t.samplePv)){
+  const form=fresh();
+  Object.assign(form,tpl.samplePv);
+  assert.ok(scanners.parseCNP(form.cnp).valid,tpl.id);
+  sandbox.ageAtOffense(form);
+  if(tpl.id==='tpl-pv-minor') assert.equal(form.age,16);
+  for(const id of tpl.samplePv.offenseIds) assert.ok(sandbox.addOffenseToPv(id,true),tpl.id);
+}
+let form=fresh('rut-viteza-41-50');
+assert.equal(form.model,'rutiera');
+assert.equal(total().totalFine,1946.25);
+assert.equal(total().totalPenalPts,6);
+assert.ok(warningsFor('pointValue'));
+form.pointValue=202.50;
+form.items[0].amountLei=1822.50;
+assert.equal(total().totalHalf15,911.25);
+for(const [id,days,without] of [['rut-viteza-peste-50',90,false],['rut-viteza-peste-70',120,true],['rut-telefon-simultan',30,false],['rut-rosu-pagube',60,false]]){
+  form=fresh(id);
+  assert.equal(byId.get(id).withoutDriving,without);
+  assert.equal(byId.get(id).suspensionDays,days);
+  assert.ok(warningsFor('suspendDays'));
+  form.items[0].mode='avertisment';
+  assert.ok(warningsFor('mode'));
+}
+for(const [k,l] of [...'abcdefg'].entries()){
+  form=fresh(k?'l126-art34-'+l:'l126-pirotehnice-contr');
+  assert.equal(form.items[0].prevArt,'art. 34 alin. (2) lit. '+l+')');
+  assert.equal(form.items[0].sancArt,'art. 38 alin. (1) lit. c)');
+  form.items[0].amountLei=4800;
+  assert.equal(total().totalHalf15,2400);
+  form.personType='pj';
+  assert.equal(total().totalFine,6000);
+  assert.equal(total().totalHalf15,3000);
+}
+form=fresh('oug92-abandonare-deseuri');
+form.personType='pj';
+assert.equal(total().totalFine,50000);
+form=fresh('isu-fara-autorizatie');
+assert.equal(total().totalHalf15,0);
+form.items[0].mode='avertisment';
+assert.ok(warningsFor('fireException'));
+form.fireException=true;
+assert.ok(!warningsFor('fireException'));
+form=fresh('silv-transport-fara-aviz-2');
+form.silvicVolume='3,01 m³';
+assert.ok(warningsFor('silvicVolume'));
+form.silvicVolume='1,01 m³';
+assert.ok(!warningsFor('silvicVolume'));
+form=fresh('op-injurii');
+assert.ok(!sandbox.addOffenseToPv('op-injurii-scandal',true));
+form.items[0].sancArt='art. greșit';
+assert.ok(warningsFor('prevArt'));
+form.noCnp=true;
+form.birthDate='03.04.2008';
+for(const [actDate,status] of [['02.04.2022','under14'],['03.04.2022','14to18'],['02.04.2026','14to18'],['03.04.2026','adult']]){
+  form.actDate=actDate;
+  sandbox.ageAtOffense(form);
+  assert.equal(form.minorStatus,status);
+  assert.equal(warningsFor('guardian'),status==='14to18');
+  if(status==='under14') assert.equal(total().totalFine,0);
+}
+assert.equal(sandbox.parsePvDate('31.02.2026'),null);
+assert.ok(sandbox.addOffenseToPv('l50-constructii-fara-autorizatie',true));
+assert.ok(total().partial);
+assert.equal(total().totalHalf15,0);
+console.log('Operativ · '+catalog.length+' fișe, tipizate, praguri rutiere, PF/PJ, vârsta la data faptei și avertismente OK');
+
+assert.equal(new Set(laws.PFR).size,16);
+for(const id of laws.PFR)assert.ok(laws.ACTS.some(a=>a.id===id && a.url.startsWith('https://legislatie.just.ro/')),id);
+const locked=sandbox.makeFreshPv();
+Object.assign(locked,{model:'silvic',modelLocked:true});
+sandbox.opState.pv=locked;
+assert.equal(sandbox.addOffenseToPv('rut-viteza-peste-70',true),true);
+assert.equal(locked.model,'rutiera');
+const store=new Map();
+ctx.localStorage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)};
+ctx.currentUser={id:'a'};
+drafts.savePvDraft({items:[],_step:2},null);
+ctx.currentUser={id:'b'};
+assert.equal(drafts.loadDrafts().length,0);
+ctx.currentUser={id:'a'};
+assert.equal(drafts.loadDrafts()[0].pv._step,2);
+console.log('PFR, alegere automată model și ciorne separate pe cont OK');
