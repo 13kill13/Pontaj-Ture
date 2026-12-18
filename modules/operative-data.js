@@ -241,7 +241,7 @@
       penalty ? penalty + ' puncte de penalizare.' : 'Verifică separat măsurile tehnico-administrative.';
     return {
       id:'rut-'+id, cat:'rutier', actId:'oug195', branch:['rutiera','op','igpf'], defaultModel:'rutiera',
-      law:'OUG 195/2002', lawUrl:'https://legislatie.just.ro/Public/DetaliiDocument/74028',
+      law:'OUG 195/2002', lawUrl:'https://legislatie.just.ro/Public/DetaliiDocument/315458',
       prevArt:prev, sancArt:'art. '+sanction, title:title, keywords:title+' rutieră '+details,
       pointsMin:range[0], pointsMax:range[1], penalPoints:penalty, noWarning:!!days,
       suspensionDays:days, withoutDriving:without, person:'pf', halfIn15Days:true,
@@ -252,7 +252,6 @@
       legalSummary:details, fieldGuide:details+' '+measure+(days?' Avertisment exclus prin art. 95 alin. (1¹).':''),
       complementary:measure, retainsDoc:days?'Permis':'Verifică art. 112 după caz.',
       pvDescTemplate:title+' — ___', source:'OUG 195/2002 și Regulamentul aprobat prin HG 1391/2006',
-      reviewNote:'Comparat cu ediția Brigăzii Rutiere din 2024. Verifică forma aplicabilă și valoarea punctului la data faptei.'
     };
   }
   function speed(id,interval,sanction,cls,points,days) {
@@ -535,8 +534,8 @@
       branch: ["op", "igjr", "igsu"],
       defaultModel: "op",
       law: "OUG 34/2008",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocumentAfis/214209",
-      prevArt: "art. 32 alin. (1) lit. a)",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/90817",
+      prevArt: "art. 3 alin. (1) lit. e) și art. 32 alin. (1) lit. a)",
       sancArt: "art. 32 alin. (1) lit. a)",
       title: "Apelarea abuzivă a numărului 112",
       classification: "Contravenție · Urgențe 112",
@@ -544,7 +543,7 @@
       competenceApply: "Agentul constatator",
       minLei: 1000,
       maxLei: 2000,
-      halfIn15Days: false,
+      halfIn15Days: true,
       minorRule: "Pentru 14–18 ani verifică limitele reduse conform art. 11 OG 2/2001.",
       complementary: "Verifică separat repetarea, sancțiunea alternativă și competența agentului conform art. 32.",
       retainsDoc: "Nu.",
@@ -555,7 +554,7 @@
       actId: "oug34",
       legalSummary: "Contravenție · Urgențe 112 — Apelarea abuzivă a numărului 112. Temei: art. 32 alin. (1) lit. a) / art. 32 alin. (1) lit. a) din OUG 34/2008.",
       fieldGuide: "Verifică competența (Verifică instituția și competența potrivit art. 32 din OUG 34/2008.), consemnează exact locul, data/ora și descrierea concretă a faptei în PV, respectând OG 2/2001 art. 16–19.",
-      reviewNote: "Limite confirmate de IPJ Sălaj. Verifică litera, repetarea și plata în forma actuală a art. 32."
+      paymentRule: "Art. 32 alin. (5) și art. 28 alin. (1) OG 2/2001. Derogarea de la alin. (6) privește numai lit. c) și d)."
     },
     {
       id: "igjr-stadion-pirotehnice",
@@ -588,7 +587,7 @@
       law: "Legea 307/2006",
       keywords: "isu pompieri autorizatie incendiu psi 307/2006",
       title: "Funcționare fără autorizație de securitate la incendiu",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocumentAfis/307734",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/309352",
       prevArt: "art. 30¹ alin. (1)",
       sancArt: "art. 45 pct. V lit. b)",
       legalSummary: "Verifică încadrarea construcției și calitatea beneficiarului. Delimitează autorizația de avizul de la lit. a). Art. 47 alin. (6) exclude plata redusă. Alin. (7)–(8) permit avertisment pentru funcționarea fără autorizație doar dacă măsurile sunt integral realizate și funcționale.",
@@ -605,7 +604,6 @@
       pvDescTemplate: "Funcționare fără autorizație de securitate la incendiu — ___",
       source: "Legea 307/2006 · art. 30¹ alin. (1)",
       conditionalWarning: true,
-      reviewNote: "Formă consultată din martie 2026. Reconfirmă modificările ulterioare."
     },
     {
       id: "isu-cai-evacuare",
@@ -615,7 +613,7 @@
       branch: ["igsu"],
       defaultModel: "igsu",
       law: "HG 537/2007",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocumentAfis/82739",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/82739",
       keywords: "isu evacuare stingatoare psi 537/2007 blocare incendiu",
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
@@ -636,7 +634,7 @@
       law: "HG 537/2007",
       keywords: "ardere miristi vegetatie foc incendiu isu 537/2007",
       title: "Arderea resturilor vegetale fără permis și fără măsuri de protecție",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocumentAfis/82739",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/82739",
       prevArt: "art. 1 pct. 3 lit. s)",
       sancArt: "art. 1 pct. 3",
       legalSummary: "Consemnează materialul combustibil, lipsa permisului de lucru cu foc și lipsa măsurilor de prevenire a propagării. Nu extinde automat la orice ardere de miriște. Verifică regimul de mediu și eventualele infracțiuni.",
@@ -711,7 +709,7 @@
       branch: ["op", "igjr", "igpf"],
       defaultModel: "op",
       law: "Legea 295/2004 & Cod Penal art. 342",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/279870",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/53150",
       keywords: "arme munitii cutit spray 372 342 295/2004 saesp",
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",

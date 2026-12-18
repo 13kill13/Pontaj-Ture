@@ -32,10 +32,10 @@
     { id:'l143', cat:'penal', icon:'⚖️', code:'Legea 143/2000', title:'Trafic și consum ilicit de droguri', url:'https://legislatie.just.ro/Public/DetaliiDocument/295513', summary:'Distinge operațiunea și destinația pentru consum propriu.' },
     { id:'l254', cat:'penal', icon:'⚖️', code:'Legea 254/2013', title:'Executarea pedepselor și măsurilor privative de libertate', url:'https://legislatie.just.ro/Public/DetaliiDocument/150699', summary:'Verifică forma în vigoare și condițiile speciale.' },
     { id:'aer', cat:'altele', icon:'✈️', code:'Codul aerian (Legea 21/2020)', title:'Aeronave fără pilot', url:'https://legislatie.just.ro/Public/DetaliiDocumentAfis/223897', summary:'Text inițial. Verifică forma consolidată și reglementările europene aplicabile.' },
-    {id:'oug34',cat:'op',icon:'☎',code:'OUG 34/2008',title:'Sistemul național unic pentru apeluri de urgență',url:'https://legislatie.just.ro/Public/DetaliiDocumentAfis/214209',summary:'Verifică separat apelarea abuzivă și alertarea falsă.'},
+    {id:'oug34',cat:'op',icon:'☎',code:'OUG 34/2008',title:'Sistemul național unic pentru apeluri de urgență',url:'https://legislatie.just.ro/Public/DetaliiDocument/90817',summary:'Verifică separat apelarea abuzivă și alertarea falsă.'},
     { id: 'og2', cat: 'procedura', icon: '⚖️', code: 'OG 2/2001', title: 'Regimul juridic al contravențiilor', url: 'https://legislatie.just.ro/Public/DetaliiDocument/29779', summary: 'Actul-cadru pentru întocmirea PV, nulitate absolută (art. 17), martor asistent (art. 19), minori (art. 11), ½ în 15 zile (art. 28) și plângere (art. 31).' },
     { id: 'l61', cat: 'op', icon: '🛡️', code: 'Legea 61/1991 (r)', title: 'Norme de conviețuire socială, ordine și liniște publică', url: 'https://legislatie.just.ro/Public/DetaliiDocument/310735', summary: 'Tulburarea liniștii publice, refuz de legitimare, injurii, consum alcool în spații publice, apelare abuzivă, petreceri zgomotoase.' },
-    { id: 'oug195', cat: 'rutier', icon: '🚗', code: 'OUG 195/2002', title: 'Circulația pe drumurile publice (Codul Rutier)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/74028', summary: 'Clasele de sancțiuni I–V, viteză, oprire/staționare, anvelope iarnă, folii, pietoni, puncte penalizare, reținere permis/certificat, alcoolemie contravențională.' },
+    { id: 'oug195', cat: 'rutier', icon: '🚗', code: 'OUG 195/2002', title: 'Circulația pe drumurile publice (Codul Rutier)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/315458', summary: 'Clasele de sancțiuni I–V, viteză, oprire/staționare, anvelope iarnă, folii, pietoni, puncte penalizare, reținere permis/certificat, alcoolemie contravențională.' },
     { id: 'l132', cat: 'rutier', icon: '📄', code: 'Legea 132/2017', title: 'Asigurarea obligatorie RCA', url: 'https://legislatie.just.ro/Public/DetaliiDocument/304493', summary: 'Circulația fără poliță RCA valabilă — amendă fixă + reținere certificat de înmatriculare și plăcuțe.' },
     { id: 'og15', cat: 'rutier', icon: '🛣️', code: 'OG 15/2002', title: 'Tariful de utilizare a rețelei de drumuri (Rovinietă)', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/301686', summary: 'Circulația fără rovinietă / TollRo valabilă pe drumurile naționale și autostrăzi.' },
     { id: 'oug105', cat: 'frontiera', icon: '🛂', code: 'OUG 105/2001', title: 'Frontiera de stat a României', url: 'https://legislatie.just.ro/Public/DetaliiDocument/29296', summary: 'Regimul zonei de frontieră, fâșiei de protecție, PTF, avize de activitate, documente și control la trecerea frontierei.' },
@@ -43,11 +43,11 @@
     { id: 'l248', cat: 'frontiera', icon: '✈️', code: 'Legea 248/2005', title: 'Libera circulație a cetățenilor români în străinătate', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/63704', summary: 'Condiții de ieșire din țară pentru cetățeni români și minori însoțiți / neînsoțiți.' },
     { id: 'l171', cat: 'silvic', icon: '🌲', code: 'Legea 171/2010', title: 'Stabilirea și sancționarea contravențiilor silvice (Materiale lemnoase & SUMAL 2.0)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/293248', summary: 'Transportul și deținerea materialelor lemnoase fără proveniență legală / aviz SUMAL 2.0, diferențe de volum, tăieri ilegale, confiscare lemn și reținere mijloc de transport (PV Silvic dedicat!).' },
     { id: 'l126', cat: 'altele', icon: '🧨', code: 'Legea 126/1995', title: 'Regimul materiilor explozive și articolelor pirotehnice', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/307799', summary: 'Regimul materiilor explozive, petardelor și articolelor pirotehnice (categorii F1–F4, P1, T1): distincție între contravenții (art. 38) și infracțiuni (art. 37).' },
-    { id: 'l295', cat: 'altele', icon: '🎯', code: 'Legea 295/2004', title: 'Regimul armelor și al munițiilor', url: 'https://legislatie.just.ro/Public/DetaliiDocument/279870', summary: 'Deținerea, portul, păstrarea, viza permisului de armă letală/neletală și distincția față de infracțiunea de nerespectare a regimului armelor (art. 342 CP).' },
+    { id: 'l295', cat: 'altele', icon: '🎯', code: 'Legea 295/2004', title: 'Regimul armelor și al munițiilor', url: 'https://legislatie.just.ro/Public/DetaliiDocument/53150', summary: 'Deținerea, portul, păstrarea, viza permisului de armă letală/neletală și distincția față de infracțiunea de nerespectare a regimului armelor (art. 342 CP).' },
     { id: 'l217', cat: 'op', icon: '🏠', code: 'Legea 217/2003 (r)', title: 'Prevenirea și combaterea violenței domestice (Ordin protecție provizoriu)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/44014', summary: 'Formularul de evaluare a riscului, emiterea Ordinului de Protecție Provizoriu (5 zile) de către polițist și sancționarea încălcării acestuia (infracțiune art. 47).' },
     { id: 'l4', cat: 'op', icon: '🏟️', code: 'Legea 4/2008', title: 'Prevenirea violenței cu ocazia competițiilor sportive', url: 'https://legislatie.just.ro/Public/DetaliiDocument/311788', summary: 'Interdicții pe stadioane, acces cu pirotehnice/alcool, pătrundere pe suprafața de joc, sancțiune complementară interdicție acces.' },
-    {id:'hg537',cat:'isu',icon:'🔥',code:'HG 537/2007',title:'Contravenții la normele de prevenire și stingere a incendiilor',url:'https://legislatie.just.ro/Public/DetaliiDocumentAfis/82739',summary:'Verifică încadrarea concretă și limitele prevăzute de hotărâre.'},
-    { id: 'l307', cat: 'isu', icon: '🔥', code: 'Legea 307/2006', title: 'Apărarea împotriva incendiilor (PSI / ISU)', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/307734', summary: 'Ardere vegetație/miriști, blocare căi de evacuare, lipsă autorizație PSI, fumat în zone cu risc.' },
+    {id:'hg537',cat:'isu',icon:'🔥',code:'HG 537/2007',title:'Contravenții la normele de prevenire și stingere a incendiilor',url:'https://legislatie.just.ro/Public/DetaliiDocument/82739',summary:'Verifică încadrarea concretă și limitele prevăzute de hotărâre.'},
+    { id: 'l307', cat: 'isu', icon: '🔥', code: 'Legea 307/2006', title: 'Apărarea împotriva incendiilor (PSI / ISU)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/309352', summary: 'Ardere vegetație/miriști, blocare căi de evacuare, lipsă autorizație PSI, fumat în zone cu risc.' },
     { id: 'oug92', cat: 'silvic', icon: '♻️', code: 'OUG 92/2021', title: 'Regimul deșeurilor (abandonare, incendiere, îngropare)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/297183', summary: 'Abandonarea, aruncarea sau eliminarea deșeurilor în afara spațiilor autorizate, precum și infracțiunea de incendiere/îngropare deșeuri (art. 66).' },
     { id: 'l50', cat: 'silvic', icon: '🏗️', code: 'Legea 50/1991', title: 'Autorizarea executării lucrărilor de construcții', url: 'https://legislatie.just.ro/Public/DetaliiDocument/311797', summary: 'Executarea ori desființarea lucrărilor de construcții fără autorizație sau cu nerespectarea acesteia.' },
     { id: 'oug55', cat: 'altele', icon: '🐕', code: 'OUG 55/2002', title: 'Regimul de deținere al câinilor periculoși sau agresivi', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/155865', summary: 'Acces fără lesă și botniță în spații publice, lipsă înregistrare la poliție.' },
@@ -136,8 +136,8 @@
       branch: ["op", "igjr", "igsu"],
       defaultModel: "op",
       law: "OUG 34/2008",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocumentAfis/214209",
-      prevArt: "art. 32 alin. (1) lit. b)",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/90817",
+      prevArt: "art. 3 alin. (1) lit. b) și art. 32 alin. (1) lit. b)",
       sancArt: "art. 32 alin. (1) lit. b)",
       title: "Alertarea falsă a agențiilor specializate de intervenție",
       classification: "Contravenție privind sistemul național unic pentru apeluri de urgență",
@@ -147,14 +147,14 @@
       competenceApply: "Agentul constatator",
       minLei: 2000,
       maxLei: 4000,
-      halfIn15Days: false,
+      halfIn15Days: true,
       minorRule: "Pentru 14–18 ani verifică limitele reduse conform art. 11 OG 2/2001.",
       complementary: "Verifică separat repetarea, sancțiunea alternativă și competența agentului conform art. 32.",
       retainsDoc: "Nu se rețin documente.",
       pvDescTemplate: "La data de ___ ora ___ a fost folosit numărul ___ pentru ___. Descrierea concretă, conținutul comunicării, verificările efectuate și probele ___.",
       source: "legislatie.just.ro — OUG 34/2008 art. 32",
       keywords: "112 apel abuziv alertare falsa gluma urgenta deplasare echipaj",
-      reviewNote: "Limite confirmate de IPJ Sălaj. Verifică litera, repetarea și plata în forma actuală a art. 32."
+      paymentRule: "Art. 32 alin. (5) și art. 28 alin. (1) OG 2/2001. Derogarea de la alin. (6) privește numai lit. c) și d)."
     },
     {
       id: 'op-alcool-public', cat: 'op', actId: 'l61', branch: ['op', 'igjr', 'igpf'], defaultModel: 'op',
@@ -205,7 +205,7 @@
       branch: ["rutiera", "op"],
       defaultModel: "rutiera",
       law: "OUG 195/2002",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/74028",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/315458",
       keywords: "bicicleta trotineta electrica casca trotuar trecere pietoni pasager minor",
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
@@ -781,7 +781,7 @@
       law: "Legea 295/2004 (r)",
       keywords: "arma arme munitie permis arma viza pastrare dulap metalic saesp pistol vanatoare 295/2004",
       title: "Armă letală · titular cu drept de deținere",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/279870",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/53150",
       prevArt: "art. 26 alin. (1) și art. 129 pct. 11",
       sancArt: "art. 130 alin. (1) lit. d)",
       legalSummary: "Verifică dreptul de deținere, locul, condițiile de păstrare a armei, componentelor și muniției și accesul persoanelor neautorizate.",
@@ -791,7 +791,7 @@
       competenceApply: "Lucrători MAI desemnați conform art. 131.",
       minLei: 2001,
       maxLei: 5000,
-      halfIn15Days: false,
+      halfIn15Days: true, halfBasis: "art. 132",
       minorRule: "Verifică art. 11 OG 2/2001.",
       complementary: "Anularea dreptului potrivit art. 130 alin. (2) lit. b).",
       retainsDoc: "Verifică separat.",
@@ -799,7 +799,6 @@
       source: "Legea 295/2004 (r) · art. 26 alin. (1) și art. 129 pct. 11",
       person: "pf",
       requiresMeasure: true,
-      reviewNote: "Text comparat cu PDF-ul Poliției Române. Verifică actualizările și art. 132 înainte de stabilirea plății."
     },
     {
       id: "l295-port-pastrare",
@@ -810,7 +809,7 @@
       law: "Legea 295/2004 (r)",
       keywords: "arma arme munitie permis arma viza pastrare dulap metalic saesp pistol vanatoare 295/2004",
       title: "Armă letală · titular cu drept de port și folosire",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/279870",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/53150",
       prevArt: "art. 31 alin. (1) și art. 129 pct. 14",
       sancArt: "art. 130 alin. (1) lit. e)",
       legalSummary: "Verifică păstrarea în siguranță a armei și muniției înscrise în permis și măsurile împotriva accesului neautorizat.",
@@ -820,7 +819,7 @@
       competenceApply: "Lucrători MAI desemnați conform art. 131.",
       minLei: 5001,
       maxLei: 10000,
-      halfIn15Days: false,
+      halfIn15Days: true, halfBasis: "art. 132",
       minorRule: "Verifică art. 11 OG 2/2001.",
       complementary: "Anularea dreptului potrivit art. 130 alin. (2) lit. b).",
       retainsDoc: "Verifică separat.",
@@ -828,7 +827,6 @@
       source: "Legea 295/2004 (r) · art. 31 alin. (1) și art. 129 pct. 14",
       person: "pf",
       requiresMeasure: true,
-      reviewNote: "Text comparat cu PDF-ul Poliției Române. Verifică actualizările și art. 132 înainte de stabilirea plății."
     },
     {
       id: "l295-neletale",
@@ -839,7 +837,7 @@
       law: "Legea 295/2004 (r)",
       keywords: "arma arme munitie permis arma viza pastrare dulap metalic saesp pistol vanatoare 295/2004",
       title: "Arme neletale D și E · păstrare",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/279870",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/53150",
       prevArt: "art. 61 și art. 129 pct. 28",
       sancArt: "art. 130 alin. (1) lit. b)",
       legalSummary: "Precizează categoria D sau E, locul păstrării și condițiile privind accesul neautorizat și prevenirea vătămărilor accidentale.",
@@ -849,7 +847,7 @@
       competenceApply: "Lucrători MAI desemnați conform art. 131.",
       minLei: 501,
       maxLei: 1000,
-      halfIn15Days: false,
+      halfIn15Days: true, halfBasis: "art. 132",
       minorRule: "Verifică art. 11 OG 2/2001.",
       complementary: "Verifică separat celelalte măsuri.",
       retainsDoc: "Verifică separat.",
@@ -857,7 +855,6 @@
       source: "Legea 295/2004 (r) · art. 61 și art. 129 pct. 28",
       person: "pf",
       requiresMeasure: false,
-      reviewNote: "Text comparat cu PDF-ul Poliției Române. Verifică actualizările și art. 132 înainte de stabilirea plății."
     },
     {
       id: "cp-art342-arme",
@@ -1046,7 +1043,7 @@
       branch: ["rutiera", "op"],
       defaultModel: "rutiera",
       law: "OUG 195/2002",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/74028",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/315458",
       keywords: "viteza radar depasire limita 10 20 30 km/h clasa I II pistol radar metrologie 195/2002",
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
@@ -1572,12 +1569,132 @@
 
   // Referințe secundare publicate de instituții. PDF-urile sunt ediții datate.
   var evidence = {
-    oug195:'https://bpr.politiaromana.ro/files/pages_files/ORDONANTA_DE_URGENTA_nr._195_din_12_decembrie_2002.pdf',
-    oug34:'https://sj.politiaromana.ro/ro/comunicate/apelul-la-112-nu-este-o-solutie-pentru-probleme-personale-apelarea-abuziva-se-sanctioneaza',
-    l295:'https://politiaromana.ro/files/pages_files/LEGE_nr._295_din_28_iunie_2004_rep..pdf#page=145',
+    oug34:'https://ot.politiaromana.ro/ro/stiri/sanctionati-pentru-apelare-abuziva-la-112',
     l217:'https://old.anes.gov.ro/wp-content/uploads/2021/09/LEGEA-217-2003-republicata.pdf',
     l248:'https://www.politiadefrontiera.ro/ro/main/pg-conditii-de-calatorie-pentru-minori-59.html'
   };
+
+  // Fișele adaugă rubrici de lucru. Datele observate sunt completate exclusiv de utilizator.
+  const regulation = 'https://bpr.politiaromana.ro/files/pages_files/REGULAMENT_din_4_octombrie_2006.pdf';
+  const profiles = {};
+  function profile(id, facts, decision, options) {
+    profiles[id]=Object.assign({facts:facts.split('|'),decision},options);
+  }
+  profile('rut-centura','Vehicul și locul conducătorului|Dotarea cu centură și modul de observare în mers|Excepții verificate',
+    'Verifică art. 97 alin. (4)–(5) din regulament, inclusiv manevra de mers înapoi și certificatul medical. Punctele de penalizare privesc conducătorul.');
+  profile('rut-centura-pasager','Pasager identificat și loc ocupat|Centură disponibilă și conduita observată în mers|Vârsta și excepțiile verificate',
+    'Nu transfera puncte de penalizare șoferului pentru pasagerul adult. Pentru un minor verifică separat obligațiile conducătorului din art. 36 alin. (1²) și regulamentul, art. 97.');
+  profile('rut-telefon','Vehicul și deplasare|Modul concret de folosire a telefonului|Verificarea dispozitivului mâini libere|Cum a fost observată fapta',
+    'Dacă s-a încălcat simultan o altă regulă, verifică varianta specială de la art. 100 alin. (3) lit. h). Nu dubla aceeași folosire.');
+  profile('rut-telefon-simultan','Folosirea telefonului în mers fără dispozitiv mâini libere|A doua regulă și temeiul ei|Elemente care dovedesc simultaneitatea',
+    'Simpla succesiune a două conduite nu dovedește simultaneitatea. Individualizează cealaltă abatere și verifică separat concursul.');
+  for(const [suffix,lo,hi] of [['10-20',10,20],['21-30',21,30],['31-40',31,40],['41-50',41,50],['peste-50',51,70],['peste-70',71,null]]){
+    profile('rut-viteza-'+suffix,'Sector, sens și categorie de vehicul|Sursa limitei aplicabile|Referința înregistrării și identificarea conducătorului',
+      'Diferența trebuie să fie '+(hi?lo+'–'+hi+' km/h inclusiv':'strict peste 70 km/h')+'. Verifică semnalizarea și limita categoriei conform art. 49–50. Consemnează mijlocul folosit conform art. 109 alin. (2).',{speedBand:[lo,hi]});
+  }
+  profile('rut-rosu','Semafor, bandă și direcție|Momentul trecerii față de culoare și linia de oprire|Constatarea și urmările',
+    'Verifică reperul de oprire din art. 52 alin. (2) și eventualul semnal verde intermitent pentru direcția urmată. La pagube cauzate prin trecere schimbă fișa.');
+  profile('rut-rosu-pagube','Semafor și poziția față de linia de oprire|Dinamica impactului și legătura cu trecerea pe roșu|Vehicule și bunuri avariate',
+    'Verifică existența exclusivă a pagubelor materiale. Identifică asigurătorul conform art. 180 alin. (1) din regulament. La victime oprește această încadrare.',{damageOnly:true});
+  profile('rut-prioritate','Intersecția și lipsa dirijării|Drumuri și direcțiile ambelor vehicule|Situația concretă în care cel din dreapta a fost împiedicat',
+    'Verifică ierarhia drumurilor și excepțiile art. 135 din regulament. La accident numai cu pagube verifică art. 102 alin. (3) lit. g).');
+  profile('rut-prioritate-pietoni','Trecere, marcaje și semnal|Poziția pietonului pe sensul vehiculului|Traiectoria și conduita observată',
+    'Coroborează cu art. 72 alin. (2). Precizează dacă pietonul traversa regulamentar pe sensul vehiculului. La pagube cauzate verifică art. 102 alin. (3) lit. g).');
+  profile('rut-depasire','Vehicul depășit|Indicator, marcaj și poziția manevrei|Traiectorii și probe',
+    'Verifică elementele depășirii din art. 45. Distinge circulația mai rapidă pe altă bandă. Dacă manevra a produs pagube schimbă fișa.');
+  profile('rut-depasire-pagube','Marcaj și indicator de trecere|Vehicul depășit și dinamica impactului|Pagube materiale și legătura de cauzalitate',
+    'Verifică lipsa victimelor. Art. 111 alin. (1) lit. c) prevede reținerea permisului. Ediția consultată nu enumeră lit. g) în alin. (3) sau (5). Confirmă regimul dovezii înainte de emitere.',{damageOnly:true,verifyProof:true});
+  profile('rut-alcool-contraventie','Vehicul și împrejurările conducerii|Orele și rezultatele testelor în mg/l|Solicitări, mostre și rezultate relevante|Elementele care exclud infracțiunea',
+    'Până la 0,10 mg/l inclusiv se poate solicita retestarea în 15–20 minute. Contează valoarea mai mică. La 0,11–0,40 mg/l inclusiv se pot solicita mostre (art. 88 alin. (5) și (5¹)). Peste 0,40 mg/l sau în cazurile de la art. 38 alin. (3)–(4) verifică recoltarea obligatorie. Nu deduce alcoolemia din sânge din aerul expirat.');
+  profile('rut-lipsa-itp','Categorie și număr de înregistrare|Data expirării ITP și sursa verificării|Conducerea pe drumul public',
+    'La vehicul înmatriculat verifică suspendarea înmatriculării. Nu aplica simultan cele două fișe ITP aceleiași situații.',{talon:'a'});
+  profile('rut-itp-expirat','Număr de înmatriculare|Expirarea ITP și confirmarea suspendării în evidență|Locul și momentul conducerii',
+    'Verifică dacă suspendarea mai exista la control, inclusiv o eventuală ITP ulterioară. Distinge înregistrarea de înmatriculare.',{talon:'y'});
+  profile('rut-oprire-stationare','Indicator și zonă de acțiune|Poziția și durata imobilizării voluntare|Împrejurări și excepții',
+    'Art. 63 alin. (1)–(2) delimitează oprirea de staționare. Peste cinci minute la Oprirea interzisă verifică art. 143 lit. a), distinct de lit. b).');
+  profile('rut-stationare','Semnalizarea de interzicere a staționării|Poziția vehiculului și zona de acțiune|Intervalul observării și caracterul voluntar',
+    'Documentează depășirea a cinci minute. Exact cinci minute nu constituie staționare. Verifică excepțiile art. 63 alin. (2).');
+  profile('rut-pietoni-traversare','Locul și traseul traversării|Amenajarea, semnalizarea și distanța până la trecere|Condițiile de vizibilitate și asigurare',
+    'În lipsa locurilor amenajate verifică excepția de la colțul străzii în localitate. Nu cere permis sau date auto pietonului.');
+  profile('rut-anvelope-iarna','Categoria autoturismului|Sectorul acoperit cu zăpadă, gheață sau polei|Anvelope, marcaje și roți verificate',
+    'Consemnează starea efectivă a drumului, indiferent de lună. Pentru transport greu sau de persoane verifică separat echiparea prevăzută la pct. 28.',{talon:'h¹'});
+  profile('rut-folii-geamuri','Persoana care a aplicat tratamentul sau folia|Suprafața vitrată și tipul intervenției|Marcaje, omologare și documentele examinate',
+    'Nu atribui automat aplicarea șoferului. Distinge pct. 35 de afișele de la pct. 36. Verifică separat art. 148 pct. 10 din regulament și condițiile reținerii certificatului.',{talon:'l',conditionalTalon:true});
+  profile('op-apel-112','Ore și număr de apeluri|Conținut relevant și elementele caracterului abuziv|Datele operatorului și verificarea identității apelantului',
+    'Documentează repetarea cu rea intenție fără urgență justificată ori apelul pentru injurii adresate operatorilor. Separă apelarea abuzivă de alertarea falsă și de comunicațiile de la lit. a¹). Mai multe apeluri nu echivalează cu o sancțiune anterioară.');
+  profile('op-112-abuziv','Evenimentul semnalat și agenția alertată|Ce a stabilit verificarea|Probe privind caracterul fals și intenția',
+    'Documentează intenția de a provoca nejustificat alarmarea sau intervenția agențiilor. Faptul că o urgență nu s-a confirmat nu dovedește singur caracterul fals.');
+  profile('isu-fara-autorizatie','Obiectiv, destinație și suprafață|Temeiul încadrării în categoria supusă autorizării|Beneficiarul și dovada funcționării|Verificarea autorizației și a măsurilor de securitate',
+    'Distinge lipsa autorizației de lipsa avizului. Pentru excepția de avertisment documentează realizarea integrală și funcționarea măsurilor. Nu presupune că oprirea activității este automată.');
+  profile('isu-ardere-miristi','Materiale și suprafață afectată|Persoana care a inițiat arderea|Cum s-a constatat lipsa permisului de lucru cu foc|Măsurile lipsă și riscul de propagare la vecinătăți',
+    'Verifică ambele condiții ale lit. s). Identifică separat regimul de mediu aplicabil miriștii ori deșeurilor. Nu cumula automat sancțiuni.');
+  profile('l295-pastrare-viza-arma','Permis și drept de deținere|Arme, componente sau muniții înscrise|Loc și condiții de păstrare|Cum era posibil accesul neautorizat',
+    'Art. 129 pct. 11 trimite și la art. 26 alin. (2). Fișa privește păstrarea de la alin. (1), distinctă de scoaterea din incintă. Individualizează anularea dreptului.');
+  profile('l295-port-pastrare','Permis și drept de port și folosire|Armă sau muniție înscrisă|Împrejurările păstrării și accesul persoanelor neautorizate',
+    'Art. 129 pct. 14 include și art. 31 alin. (2)–(3). Pentru locul de păstrare sau portul efectiv selectează alineatul incident. Această fișă privește alin. (1).');
+  profile('l295-neletale','Încadrarea armei în categoria D ori E|Domiciliul, reședința sau locul de rezidență|Măsuri lipsă, acces neautorizat sau risc de vătămare accidentală',
+    'Verifică anexa legii. Pct. 28 nu figurează în enumerările art. 130 alin. (2) din ediția consultată. Nu prelua automat anularea sau confiscarea de la alte fapte.');
+
+  function withCase(record) {
+    const profile=profiles[record.id];
+    if(!profile)return record;
+    const o={...record,...profile,checked:true};
+    o.pvDescTemplate=o.facts.map(key=>key+' — ___').join('. ')+'.';
+    o.fieldGuide=o.decision;
+    if(o.actId==='oug195'){
+      o.edition='OUG 195/2002 · 06.11.2026. Regulament · ediția Brigăzii Rutiere din 22.08.2024. Verifică forma aplicabilă la data faptei.';
+      o.competenceApply=o.competenceConst='Art. 109 alin. (1) din OUG 195/2002. Verifică atribuțiile polițistului rutier, ale polițistului de frontieră în punctul de trecere ori limitele Legii 155/2010 pentru poliția locală.';
+      o.additionalSources=[[regulation,'Regulament · art. 180–181'],['https://ms.politiaromana.ro/ro/stiri-si-media/comunicate/de-la-1-iulie-2026-se-modifica-valoarea-punctului-amenda','Punct-amendă · 01.07.2026']];
+      if(o.verifyProof){
+        o.reviewNote='Confirmă regimul dovezii pentru art. 102 alin. (3) lit. g) din forma aplicabilă.';
+        o.complementary='Suspendare de bază 90 de zile și reținerea permisului conform art. 111 alin. (1) lit. c). Verifică separat dovada.';
+      }else if(o.suspensionDays && !o.withoutDriving){
+        o.complementary='Suspendare de bază '+o.suspensionDays+' de zile. Reține permisul. Art. 111 alin. (1) lit. c) și alin. (5) prevăd dovadă cu drept de circulație pentru 15 zile.';
+      }
+      if(o.damageOnly || o.id==='rut-alcool-contraventie'){
+        o.testNotice='Art. 106¹ alin. (1) lit. '+(o.damageOnly?'b':'a')+') și alin. (3). Test obligatoriu până la expirarea suspendării. Neprezentarea sau nepromovarea în termen prelungește perioada cu 30 de zile.';
+        o.fieldGuide+=' '+o.testNotice;
+        o.additionalSources.push(['https://vs.politiaromana.ro/ro/stiri/important-01-07-2026-test-verificare-a-cunoasterii-regulilor-de-circulatie','IPJ Vaslui · test obligatoriu']);
+      }
+      if(o.talon){
+        o.certificate=!o.conditionalTalon;
+        o.retainsDoc='Certificat de înmatriculare sau de înregistrare, după caz.';
+        o.complementary=(o.conditionalTalon?'Verifică îndeplinirea condițiilor de reținere a certificatului':'Reținerea certificatului')+' conform art. 112 alin. (1) lit. '+o.talon+') și alin. (2). Dovadă '+(o.talon==='h¹'?'fără drept de circulație.':'cu drept de circulație 15 zile.')+' Verifică separat orice interdicție de circulație. Litera nu apare în lista de la alin. (3) privind retragerea plăcuțelor.';
+      }
+    }else if(o.actId==='l295'){
+      o.edition='Legea 295/2004 · forma din 27.03.2026. Art. 129–132.';
+      o.competenceApply=o.competenceConst='Art. 131 · lucrători MAI anume desemnați.';
+      o.decision+=' Art. 132 din 27.03.2026. În 15 zile de la înmânare sau comunicare se poate achita jumătate din amenda aplicată. Pentru date anterioare verifică forma aplicabilă.';
+      o.fieldGuide=o.decision;
+    }else if(o.actId==='oug34'){
+      o.edition='OUG 34/2008 · forma din 26.05.2023. Art. 3 alin. (1) și art. 32 alin. (1), (2), (5) și (6).';
+      o.competenceApply=o.competenceConst='Art. 32 alin. (2) · persoane MAI împuternicite expres, pe baza datelor primite de la administratorul SNUAU.';
+      o.facts=[...o.facts,'Referința datelor primite de la administratorul SNUAU'];
+      o.pvDescTemplate=o.facts.map(key=>key+' — ___').join('. ')+'.';
+      o.decision+=' '+o.competenceConst+' '+o.paymentRule;
+      o.fieldGuide=o.decision;
+      o.legalSummary=o.title+'. Verifică dacă există o sancțiune anterioară pentru aceeași contravenție în intervalul legal de un an.';
+      o.complementary='Alternativa activității în folosul comunității se verifică separat. Agentul nu o aplică în locul instanței.';
+    }else if(o.id==='isu-fara-autorizatie'){
+      o.edition='Legea 307/2006 · 08.05.2026 și informarea ISU Vrancea. Verifică data intrării în vigoare și modificările ulterioare.';
+      o.evidenceUrl='https://isuvn.igsu.ro/comunicate-de-presa/noi-obligatii-privind-securitatea-la-incendiu.-isu-vrancea-informeaza-populatia-autoritatile-locale-si-operatorii-economici-asupra-modificarilor-legislative-recente-762';
+      o.fieldGuide+=' Art. 47 alin. (6)–(8). Pentru această fișă nu calcula plata la jumătate.';
+    }else{
+      o.edition='ISU Botoșani și ISU Bacău · ardere fără permis și fără măsuri de protecție.';
+      o.additionalSources=[['https://isubc.igsu.ro/comunicate-de-presa/conferinta-de-presa-638','ISU Bacău · ardere']];
+    }
+    return o;
+  }
+
+  function repeated112(o){
+    const abuse=o.id==='op-apel-112';
+    const facts=[...o.facts,'Actul anterior, data aplicării sancțiunii și verificarea intervalului de un an'];
+    return {...o,id:o.id+'-repetare',base112:o.id,title:o.title+' · repetare în interval de un an',
+      facts,pvDescTemplate:facts.map(f=>f+' — ___').join('. ')+'.',
+      minLei:abuse?2000:4000,maxLei:abuse?4000:8000,sancArt:o.sancArt+' teza a II-a',
+      decision:'Verifică identitatea persoanei și data aplicării sancțiunii anterioare. '+o.decision,
+      fieldGuide:'Verifică data aplicării sancțiunii anterioare pentru aceeași contravenție. '+o.fieldGuide};
+  }
 
   function getAllOffenses() {
     var base = (typeof window !== 'undefined' && window.OperativeData && window.OperativeData.OFFENSES)
@@ -1591,9 +1708,10 @@
     EXTRA_OFFENSES.forEach(function (o) {
       if (!seen[o.id]) { seen[o.id] = 1; out.push(o); }
     });
-    return out.map(function (o) {
+    return out.flatMap(function (o) {
       var url = o.id === 'isu-ardere-miristi' ? 'https://bt.prefectura.mai.gov.ro/wp-content/uploads/sites/25/2026/04/ISU-BT-_-Prevenirea-situatiilor-de-urgenta-vegetatie-uscata.pdf#page=4' : evidence[o.actId];
-      return url ? Object.assign({},o,{evidenceUrl:url}) : o;
+      const item=withCase(url ? Object.assign({},o,{evidenceUrl:url}) : o);
+      return ['op-112-abuziv','op-apel-112'].includes(o.id)?[item,repeated112(item)]:[item];
     });
   }
 

@@ -25,19 +25,36 @@
       ov.innerHTML = '<div class="dlg" role="dialog" aria-modal="true"></div>';
       const box = ov.firstChild;
       const prevFocus = document.activeElement;
-      const close = v => { ov.classList.remove('in'); setTimeout(() => ov.remove(), 180); if (prevFocus && prevFocus.focus) setTimeout(() => prevFocus.focus(), 120); resolve(v); };
-      build(box, close);
+      let closed=false;
+      const close=v=>{
+        if(closed)return;
+        closed=true;
+        ov.remove();
+        if(prevFocus?.isConnected)prevFocus.focus({preventScroll:true});
+        resolve(v);
+      };
+      build(box,close);
+      box.setAttribute('aria-label',box.querySelector('.dlg-text').textContent);
       document.body.appendChild(ov);
-      requestAnimationFrame(() => ov.classList.add('in'));
-      ov.addEventListener('mousedown', e => { if (e.target === ov) close(null); });
-      ov.addEventListener('keydown', e => { if (e.key === 'Escape') close(null); });
+      const controls=Array.from(box.querySelectorAll('input,button'));
+      controls[0].focus({preventScroll:true});
+      requestAnimationFrame(()=>ov.classList.add('in'));
+      ov.addEventListener('mousedown',e=>{if(e.target===ov)close(null);});
+      ov.addEventListener('keydown',e=>{
+        e.stopPropagation();
+        if(e.key==='Escape')close(null);
+        if(e.key==='Tab'){
+          e.preventDefault();
+          controls[(controls.indexOf(document.activeElement)+(e.shiftKey?-1:1)+controls.length)%controls.length].focus();
+        }
+      });
     });
   }
   window.uiConfirm = function (text, okLabel) {
     return dialog((box, close) => {
       box.innerHTML = '<p class="dlg-text">' + esc(text) + '</p><div class="dlg-actions"><button class="btn-quiet" data-r="0">Anulează</button><button class="btn-danger" data-r="1">' + esc(okLabel || 'Da') + '</button></div>';
       box.querySelectorAll('button').forEach(b => b.onclick = () => close(b.dataset.r === '1'));
-      box.querySelector('[data-r="1"]').focus();
+
     }).then(v => v === true);
   };
   // Alegere între mai multe variante: întoarce indexul ales sau null.
@@ -45,7 +62,7 @@
     return dialog((box, close) => {
       box.innerHTML = '<p class="dlg-text">' + esc(text) + '</p><div class="dlg-actions col">' + labels.map((l, i) => '<button class="' + (i === 0 ? 'btn-main' : 'btn-quiet') + '" data-i="' + i + '">' + esc(l) + '</button>').join('') + '</div>';
       box.querySelectorAll('button').forEach(b => b.onclick = () => close(Number(b.dataset.i)));
-      box.querySelector('button').focus();
+
     });
   };
   window.uiPrompt = function (title, value, okLabel) {
@@ -55,7 +72,7 @@
       box.querySelector('[data-r="0"]').onclick = () => close(null);
       box.querySelector('[data-r="1"]').onclick = () => close(inp.value);
       inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); close(inp.value); } };
-      setTimeout(() => { inp.focus(); inp.select(); }, 30);
+      inp.select();
     });
   };
 })();

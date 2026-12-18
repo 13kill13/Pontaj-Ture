@@ -165,6 +165,7 @@
           '<button type="button" class="modal-close" id="op-art-close" aria-label="Închide">✕</button>' +
         '</div>' +
         '<h3 class="op-art-title">' + esc(offense.title) + '</h3>' +
+        (offense.edition ? '<p class="hint">'+esc(offense.edition)+'</p>':'')+
         (offense.reviewNote ? '<p class="hint">'+esc(offense.reviewNote)+'</p>' : '') +
         kpis +
         (offense.pjMin ? '<p>Persoană juridică · '+offense.pjMin+'–'+offense.pjMax+' lei</p>' : '') +
@@ -173,6 +174,7 @@
           '<p>' + esc(offense.legalSummary || offense.classification) + '</p>' +
         '</details>' +
         '<details class="op-options"><summary>Pași în teren</summary>' +
+          (offense.facts?'<ol>'+offense.facts.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ol>':'')+
           '<p>' + esc(offense.fieldGuide || 'Verifică competența, consemnează exact locul, data și fapta concretă.') + '</p>' +
         '</details>' +
         '<details class="op-options"><summary>Competență, minori și măsuri</summary><div class="op-det-grid">' +
@@ -189,6 +191,7 @@
                 '<button type="button" class="mini-btn primary" id="op-art-open">Deschide PV</button>'
               : (offense.isCrimeAlert ? '<span class="op-crime-note">Verifică sesizarea penală și condițiile de flagranță separat.</span>' : '')) +
           '</div>' +
+          (offense.additionalSources||[]).map(([url,title])=>'<a class="mini-btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(title)+' ↗</a>').join('')+
           (offense.evidenceUrl ? '<a class="mini-btn" href="'+esc(offense.evidenceUrl)+'" target="_blank" rel="noopener">Sursa instituției ↗</a>' : '') +
           (offense.actId === 'oug195' ? '<a class="mini-btn" href="https://bpr.politiaromana.ro/files/pages_files/REGULAMENTUL_de_aplicare_a_OUG_195.pdf" target="_blank" rel="noopener">Regulament ↗</a>' : '') +
           '<a class="mini-btn" href="' + esc(offense.lawUrl) + '" target="_blank" rel="noopener" style="text-decoration:none">📖 Text oficial pe legislatie.just.ro ↗</a>' +
@@ -204,7 +207,7 @@
       if(history.state?.articleId) history.back();
     };
     var ba = $('op-art-add');
-    if (ba) ba.onclick = function () { modal.style.display = 'none'; if (onAddPv) onAddPv(offense.id); if(history.state?.articleId) history.back(); };
+    if (ba) ba.onclick = function () { modal.style.display = 'none'; if(history.state?.articleId){const {articleId,...page}=history.state;history.replaceState(page,'',location.href);} if (onAddPv) onAddPv(offense.id); };
     var bo = $('op-art-open');
     if (bo) bo.onclick = function () { modal.style.display = 'none'; if (onAddOpen) onAddOpen(offense.id); };
   }
@@ -338,7 +341,7 @@
           '</div>' +
           '<span>Pasul '+Number(d.pv._step||1)+' · '+Number(d.pv._progress||0)+'% <progress max="100" value="'+Number(d.pv._progress||0)+'"></progress></span><small class="hint" style="margin:0">' + esc(fmtDateShort(d.updatedAt)) + '</small>' +
         '</div>' +
-        '<div class="hint" style="margin:0">' + d.itemsCount + (d.itemsCount === 1 ? ' faptă' : ' fapte') + ' · Total: <b>' + (d.totalFine ? (d.totalFine + ' lei') : 'Avertisment / 0 lei') + '</b></div>' +
+        '<div class="hint" style="margin:0">' + (d.pv?.items?.[0]?.title?esc(d.pv.items[0].title)+' · ':'') + d.itemsCount + (d.itemsCount === 1 ? ' faptă' : ' fapte') + ' · Total: <b>' + (d.totalFine ? (d.totalFine + ' lei') : 'Avertisment / 0 lei') + '</b></div>' +
         '<div class="row wrap-row" style="gap:6px">' +
           '<button type="button" class="mini-btn primary" data-resume-draft="' + esc(d.id) + '">▶ Deschide în Asistentul PV</button>' +
           '<button type="button" class="mini-btn" data-toggle-draft="' + esc(d.id) + '">' + (d.status === 'finalizat' ? '↩ Mută în lucru' : '✓ Marchează finalizat') + '</button>' +

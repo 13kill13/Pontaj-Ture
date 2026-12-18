@@ -227,18 +227,8 @@
         var opens = (a.dataset.open || '').split(',').filter(Boolean);
         var targetView = a.dataset.view;
         if (document.body.classList.contains('view-tabs') && targetView) {
-          // A doua apăsare pe categoria deja activă duce automat la primul tab din acea categorie!
-          if (targetView === activeView) {
-            if (targetView === 'operativ' && window.OperativeModule && OperativeModule.resetToFirstTab) {
-              OperativeModule.resetToFirstTab();
-            } else if (targetView === 'calendar') {
-              var calCard = document.querySelector('#sec-calendar .cal-card');
-              window.scrollTo({ top: 0, behavior: prefs.motion && !reduce ? 'smooth' : 'auto' });
-
-            } else {
-              if (opens.length && typeof applyMenuOpen === 'function') applyMenuOpen(opens[0], true);
-              window.scrollTo({ top: 0, behavior: prefs.motion && !reduce ? 'smooth' : 'auto' });
-            }
+          if (targetView === activeView && window.openSectionChoices) {
+            openSectionChoices(targetView);
             return;
           }
           setView(targetView, { openIds: opens });

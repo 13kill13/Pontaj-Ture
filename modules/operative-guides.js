@@ -83,7 +83,7 @@
     {
       id: 'ch-rutier-praguri', cat: 'rutier', icon: '🚔', branch: ['all', 'rutiera', 'op'],
       title: '3. Codul Rutier în Teren — Clase I–V, Viteză, Alcool, DrugTest & Dovadă Înlocuitoare',
-      legalRef: 'OUG 195/2002 (art. 88, 98–112) · HG 1391/2006 (Anexa 1A) · Cod Penal art. 334–338',
+      legalRef: 'OUG 195/2002 (art. 88, 98–112) · Regulament HG 1391/2006, art. 180–181 · Cod Penal art. 334–338',
       summary: 'Toate pragurile critice din trafic într-un singur loc: clasele de amendă (valoare punct 2026), tabelul de viteză, delimitarea alcool contravenție vs infracțiune și regimul dovezii înlocuitoare.',
       rules: [
         'Valoarea punctului-amendă (art. 98 OUG 195/2002): 5% din salariul minim brut pe economie (~216,25 lei în 2026; verifică HG în vigoare). Clasele PF: Cl. I (2–3 pct), Cl. II (4–5 pct), Cl. III (6–8 pct), Cl. IV (9–20 pct); PJ: Cl. V (21–100 pct).',

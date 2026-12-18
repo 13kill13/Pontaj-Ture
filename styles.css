@@ -2734,16 +2734,9 @@ details:is(.op-options,.ledger-more,.ledger-actions,.copy-help)[open]>summary:be
 #sec-operativ .pv-context details {border:0}
 #sec-operativ .pv-context details[open] {display:grid;gap:6px}
 #sec-operativ .pv-context {padding:0 6px}
-#sec-operativ .op-rail .op-options:not([open]) {border:0}
-#sec-operativ .op-rail .op-options[open] {max-height:52dvh;overflow:auto}
 #official-copy {color:var(--accent-dk);font-weight:650;font-size:14px}
 @media(max-width:900px){
- #sec-operativ .op-rail {grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
  #sec-operativ .op-subtabs {grid-column:1/-1}
- #sec-operativ .op-rail>.op-options:not([open]) {grid-column:3;grid-row:2;margin-top:-44px}
- #sec-operativ .op-rail:has([data-st=admin])>.op-options:not([open]) {margin:0;grid-column:1/-1;grid-row:auto}
- #sec-operativ .op-rail>.op-options[open] {grid-column:1/-1}
- #sec-operativ .op-rail>.op-options>summary {font-size:11px;padding:4px}
  #sec-operativ .op-wiz-card {gap:12px}
  #sec-operativ .op-wiz-steps {margin-bottom:0}
 }
@@ -2759,8 +2752,6 @@ details:is(.op-options,.ledger-more,.ledger-actions,.copy-help)[open]>summary:be
 #sec-operativ .op-wiz-card input[type=search] {width:100%;padding:12px}
 #sec-operativ .op-subtabs {margin:0}
 @media(max-width:900px){
- #sec-operativ .op-rail>.op-options>summary {display:flex;align-items:center;justify-content:center;min-height:42px}
- #sec-operativ .op-rail>.op-options:not([open]) {padding:0}
  #sec-operativ .op-rail {margin-bottom:4px}
  #sec-operativ .op-inner-seg {min-height:40px}
  #sec-operativ .op-options>summary {padding-block:7px}
@@ -2837,3 +2828,43 @@ details:is(.op-options,.ledger-more,.ledger-actions,.copy-help)[open]>summary:be
 .pv-storage {display:block;margin:4px 0 10px;line-height:1.55;color:var(--text-muted)}
 #sec-operativ .op-qg-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}
 #sec-operativ .op-qg-item {min-width:0;line-height:1.5;overflow-wrap:anywhere}
+
+.dlg-overlay{z-index:30000;grid-template-columns:minmax(0,1fr)}
+.dlg{max-height:calc(100dvh - 36px);overflow-y:auto;overscroll-behavior:contain}
+.dlg-text{white-space:pre-line;overflow-wrap:anywhere}
+.dlg-actions.col button{text-align:left;white-space:normal;overflow-wrap:anywhere;flex-shrink:0;min-height:44px}
+#sec-operativ .op-structure{display:grid;gap:4px;padding:10px 12px;text-align:left;background:var(--bg-card);color:var(--accent-dk);border:1px solid currentColor;border-radius:12px;cursor:pointer;overflow-wrap:anywhere;min-width:0}
+#sec-operativ .op-structure:hover{background:var(--bg-input)}
+#sec-operativ .op-inner-seg{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+#sec-operativ .op-inner-seg>*{max-width:100%;white-space:normal}
+#pv-quick-add-sel{width:100%;min-width:0;max-width:100%}
+.pv-specific{padding:12px 14px;border-inline-start:3px solid var(--accent);border-radius:8px;background:var(--bg-input);line-height:1.55;overflow-wrap:anywhere;margin:10px 0}
+.pv-specific p{margin:5px 0}
+.pv-specific summary{cursor:pointer;font-weight:600}
+@media(min-width:901px){
+ #sec-operativ .op-rail{max-height:calc(100dvh - 142px);overflow:auto}
+}
+@media(max-width:900px){
+ #sec-operativ .op-rail{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:stretch}
+}
+
+body.view-tabs #nav-track a.active .nav-ico::after{content:" ▾";font-size:11px}
+#nav-track a.active{position:relative}
+@media(max-width:700px){body.view-tabs #nav-track a.active::before{content:"▾";position:absolute;top:3px;right:4px;font-size:10px}body.view-tabs #nav-track a.active .nav-ico::after{content:none}}
+
+#sec-operativ #op-help-panel[hidden]{display:none}
+#pv-switch{min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere;line-height:1.35;color:var(--accent-dk)}
+#sec-operativ .pv-storage{margin:0;white-space:nowrap;font-size:12px}
+#sec-operativ .pv-context{padding:0;flex-wrap:wrap;gap:6px}
+#sec-operativ .pv-context details[open]{flex-basis:100%}
+#sec-operativ .op-structure small{font-size:12px}
+#sec-operativ .op-structure strong{font-size:13px}
+#sec-operativ .op-structure{gap:2px;padding:7px 10px}
+#sec-operativ .op-rail .mini-btn{white-space:normal}
+#sec-operativ .op-form-grid>*{min-width:0}
+#sec-operativ .op-wiz-card input:not([type=checkbox],[type=radio]),#sec-operativ .op-wiz-card select{min-width:0;max-width:100%}
+@media(max-width:600px){
+ #sec-operativ #pv-switch{flex:1}
+ #sec-operativ .pv-context .op-options:not([open]) summary{padding:8px 0}
+ #sec-operativ .op-wiz-steps{margin-block:4px}
+}

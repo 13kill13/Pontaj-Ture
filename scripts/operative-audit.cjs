@@ -20,6 +20,17 @@ for(const o of list){
   const amount=!calc?'—':o.pointsMin?o.pointsMin+'–'+o.pointsMax+' puncte-amendă':o.minLei+'–'+o.maxLei+' lei'+(o.pjMin?' / PJ '+o.pjMin+'–'+o.pjMax:'');
   rows.push('| '+[o.title,'['+o.law+']('+(o.evidenceUrl||o.lawUrl)+')',o.prevArt,o.sancArt,amount,(calc?'Calcul':o.isCrimeAlert?'Alertă penală':'Ghid')+(o.reviewNote?' · '+o.reviewNote:'')].map(a=>String(a||'—').replaceAll('|',' / ').replaceAll('\n',' ')).join(' | ')+' |');
 }
+const details=list.filter(o=>o.checked);
+rows.push('','## Verificarea celor '+details.filter(o=>!o.base112).length+' de fișe și a celor două variante pentru repetare','',
+  'Pentru concurs vezi [OG 2/2001, art. 10, 20 și 29](https://legislatie.just.ro/Public/DetaliiDocument/29779). Separarea ciornelor nu stabilește numărul legal de procese-verbale. Verifică data faptelor, persoana, simultaneitatea constatării, agentul și dispozițiile speciale.',
+  'Pentru arderea fără permis, verificarea s-a bazat pe comunicările ISU. Textul integral al HG 537/2007 trebuie confruntat înainte de folosire.');
+for(const o of details){
+  const sources=[[o.lawUrl,o.law],[o.evidenceUrl,'Document instituțional'],...(o.additionalSources||[])].filter(([url])=>url);
+  rows.push('','### '+o.title,'',o.edition,'',o.prevArt+' → '+o.sancArt+'.',o.decision,'',
+    '- Date pentru PV — '+o.facts.join(' · '),'- Competență — '+o.competenceConst,
+    '- Măsuri — '+[o.complementary,o.testNotice,o.reviewNote].filter(Boolean).join(' '),
+    '- Surse — '+sources.map(([url,label])=>'['+label+']('+url+')').join(' · '));
+}
 rows.push('','## Inventar PFR','','Tabelul furnizat nu indică data consolidării. Prezența actului în listă nu conferă o competență generală asupra tuturor faptelor din act.','');
 for(const id of law.PFR){
   const a=law.ACTS.find(x=>x.id===id);

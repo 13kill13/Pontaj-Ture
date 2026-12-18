@@ -66,11 +66,52 @@
     }
     return scored.sort((a,b)=>a.score-b.score).map(x=>x.row);
   }
+  function shortcuts(view){
+    const section=(title,id,menus)=>[title,()=>goToSection(id,menus)];
+    switch(view){
+      case 'calendar':return [
+        ['Raportul lunii',()=>$('direct-edit').click()],
+        ['Adaugă sau modifică ture',()=>{if(!ui.paint && !$('wb-tools').classList.contains('editing'))fab.click()}],
+        ['Compară prin QR',()=>$('btn-compare-io').click()],
+        ['Cerere de concediu sau recuperare',()=>CalendarExtras.openRequestsModal()],
+        ['Fișă de pontaj',()=>Professions.openTimesheetPrint()]];
+      case 'program':return [
+        section('Tipul programului','menu-tip-body',['gen','tip']),
+        section('Perioada','menu-per-body',['gen','per']),
+        section('Catalog de ture','menu-cat-body',['gen','cat'])];
+      case 'calcule':return [
+        section('Report ore','sec-calc',['nextbox']),section('Ture libere','calc-section',['calc']),
+        section('Weekend și sărbători','sdsl-section',['sdsl']),section('Salariu','sec-salariu',['salariu']),
+        ['Studio de calcul',()=>$('calc-studio-btn').click()]];
+      case 'resurse':return [
+        section('Zile libere','sec-zile',['holidays']),section('Legislație pe domenii','sec-info',['sectors']),
+        section('Ore suplimentare','sec-legi',['overtime']),section('Articole și ghiduri','sec-articole',['articole'])];
+      case 'operativ':
+        if(!window.OperativeModule?.isVerified())return [['Acces Operativ',()=>OperativeModule.openAccessModal()]];
+        return [['PV nou sau continuă',()=>OperativeModule.chooseDocument()],
+          ['Structură',()=>$('op-structure')?.click()],
+          ...[['pv','Asistent PV'],['leg','Legislație'],['proc','Proceduri'],['verify','Verificări'],['tipizate','Modele PV']].map(([tab,name])=>[name,()=>OperativeModule.setSubtab(tab)])];
+      case 'mai-mult':return [
+        ['Fișă de pontaj',()=>Professions.openTimesheetPrint()],['Export tabel lunar',()=>Professions.exportCsv()],
+        section('Export calendar','menu-ics-body',['ics']),['Trimite unui coleg',()=>openShareModal()],
+        section('Instalează aplicația','menu-telefon-body',['telefon'])];
+      default:return [];
+    }
+  }
+  window.openSectionChoices=async view=>{
+    const choices=shortcuts(view);
+    if(!choices.length)return;
+    const index=await uiChoice('Acțiuni rapide · '+document.querySelector('#nav-track a.active span:last-child').textContent.trim(),
+      [...choices.map(row=>row[0]),'Începutul paginii','Anulează']);
+    if(getAppView()!==view)return;
+    if(index===choices.length)window.scrollTo({top:0});
+    else if(choices[index])choices[index][1]();
+  };
   function results(){
     const q = fold(search.value.trim());
     const list = $('hub-links');
     list.replaceChildren();
-    for(const [name,target,menus] of (q ? ranked(q) : links.slice(0,8))){
+    for(const [name,target,menus] of (q ? ranked(q) : shortcuts(window.getAppView?.() || 'calendar'))){
       const button = document.createElement('button');
       button.textContent = name;
       button.onclick = () => {

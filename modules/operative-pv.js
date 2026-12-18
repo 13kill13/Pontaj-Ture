@@ -124,7 +124,7 @@
 
   function loadPvTemplate(tpl, isBlank) {
     if (!tpl) return;
-    if (hasPvWorkInProgress() && !confirm('Modelul va înlocui datele din formularul în lucru. Continui?')) return;
+    if(!preserveCurrent())return;
     opState.pv = makeFreshPv();
     var p = opState.pv;
     p.modelLocked = true;
@@ -157,7 +157,7 @@
 
   function resumePvDraft(draft) {
     if (!draft || !draft.pv) return;
-    autoDraft();
+    if(draft.id!==opState.pv._draftId && !preserveCurrent())return;
     opState.pv = Object.assign(makeFreshPv(), JSON.parse(JSON.stringify(draft.pv)));
     opState.pv.modelLocked = true;
     opState.pvBlankMode = false;
@@ -179,7 +179,9 @@
     return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
   }
   function plusDaysRo(days) {
-    var d = new Date(Date.now() + days * 86400000);
+    var d=parsePvDate(opState.pv.date);
+    if(!d)return '................';
+    d.setDate(d.getDate()+days);
     return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
   }
 
@@ -212,7 +214,7 @@
       citizenship: 'Română', nationality: 'Română',
       // PJ
       companyName: '', regCom: '', cui: '', companyRep: '',
-      // Brigada Rutieră / Poliția Rutieră (Anexa 1A HG 1391/2006)
+      // Brigada Rutieră / Poliția Rutieră (art. 180–181 din regulament)
       plateNo: '', carMake: '', vehOwner: '', licenseCat: '', licenseNo: '', licenseIssuedBy: '',
       roadDirection: '',
       radarDevice: '', radarCert: '', radarValue: '',
@@ -256,7 +258,7 @@
       confArt: '', confLaw: '', confItems: '', confOwner: '', confOwnerAddr: '', confOwnerCnp: '', confDeposit: '',
       hasComplementary: false,
       compArt: '', compLaw: '', compMeasures: '', compReason: '',
-      dovadaMode: 'cu15', // cu15 | fara
+      dovadaMode: '', // cu15 | fara
       dovadaSeries: '', dovadaNumber: ''
     };
   }
@@ -308,39 +310,116 @@
     doc._copy = opState.copy || 1;
     var entry = OperativeActivity.savePvDraft(doc,computePvTotals(),'in_lucru');
     if (!entry) return false;
+    const prev=window.history?.state;
+    if(prev?.ptView==='operativ' && prev.opRoute?.pvView==='wizard' && prev.opRoute.subtab==='pv' && !prev.opRoute.draftKey && !restoring && opState.subtab==='pv' && opState.pvView==='wizard'){
+      history.replaceState({...prev,opRoute:{...prev.opRoute,draftKey:doc._draftId}},'',location.href);
+    }
     if(silent!==true) uiToast('Ciornă salvată local.', 'ok');
     return true;
   }
-  async function startNewPvFlow(preferredModel) {
+  const modelNames={op:'Ordine publică',rutiera:'Rutieră',igpf:'Poliția de Frontieră',igjr:'Jandarmerie',igsu:'Situații de urgență',silvic:'Silvic',general:'General'};
+  function documentName(p){
+    return (modelNames[p.model]||p.model)+' · '+(p.series||'PV')+' '+(p.number||'fără număr');
+  }
+  function preserveCurrent(){
+    if(!hasPvWorkInProgress() || (opState.pv._sample&&!opState.pv._edited&&!opState.pv._draftId))return true;
+    return saveCurrentDraft(true);
+  }
+  function freshDocument(model){
     stopCamera();
-    if (hasPvWorkInProgress()) {
-      var pick = typeof uiChoice === 'function'
-        ? await uiChoice(
-            'Ai deja un Proces-Verbal în lucru. Ce dorești să faci cu el înainte de a începe un PV nou?',
-            ['💾 Salvează ciorna local și începe un PV nou', '🗑️ Șterge PV-ul curent și începe PV nou']
-          )
-        : (confirm('Salvezi PV-ul curent în lucru înainte de a începe unul nou?') ? 0 : 1);
-      if (pick === null || pick === undefined) return;
-      if (pick === 0) {
-        if (!saveCurrentDraft()) return;
-      } else if (pick === 1) {
-        if(opState.pv._draftId && !OperativeActivity.deleteDraft(opState.pv._draftId))return;
-        if (typeof uiToast === 'function') uiToast('🗑️ PV-ul anterior a fost șters din memorie.', 'ok');
+    const p=makeFreshPv();
+    if(model && D().PV_MODELS[model]){
+      p.model=model;
+      p.modelLocked=true;
+      p.series=D().PV_MODELS[model].defaultSeries||'PV';
+    }
+    Object.assign(opState,{pv:p,copy:1,pvStep:1,pvBlankMode:false});
+  }
+  async function chooseDocument(){
+      if(!isVerified())return;
+      const docs=OperativeActivity.loadDrafts().filter(d=>d.status!=='finalizat');
+      const pick=await uiChoice('Continuă un document sau începe altul', ['＋ PV nou',...docs.map(d=>(d.id===opState.pv._draftId?'✓ ':'')+documentName(d.pv)+' · '+(d.pv._progress||0)+'% · '+(d.pv.items[0]?.title||'Pasul '+(d.pv._step||1))), 'Anulează']);
+      if(!isVerified())return;
+      if(pick===0)startNewPvFlow();
+      else if(docs[pick-1])resumePvDraft(docs[pick-1]);
+  }
+  function startNewPvFlow(preferredModel){
+    if(!preserveCurrent())return false;
+    freshDocument(preferredModel);
+    opState.subtab='pv';opState.pvView='wizard';
+    saveUiSess();renderOperative();
+    return true;
+  }
+  function offensePlan(p,off,branch){
+    const fixed=['rutiera','silvic','igsu'];
+    const eligible=o=>fixed.includes(o.defaultModel)?[o.defaultModel]:
+      [...new Set([o.defaultModel,...(o.branch||[]).filter(x=>!fixed.includes(x)&&D().PV_MODELS[x])])];
+    const models=off?eligible(off):[p.model];
+    const model=models.includes(branch)?branch:models[0];
+    const variants=[['rut-telefon','rut-telefon-simultan'],['rut-rosu','rut-rosu-pagube'],['rut-depasire','rut-depasire-pagube'],['op-injurii','op-injurii-scandal']];
+    const duplicate=off && p.items.some(it=>it.offenseId===off.id || (off.base112 && it.offenseId===off.base112) ||
+      it.offenseId===off.id+'-repetare' || variants.some(ids=>ids.includes(it.offenseId) && ids.includes(off.id)));
+    const role=id=>id==='rut-centura-pasager'?'pasager':id==='rut-pietoni-traversare'?'pieton':id?.startsWith('rut-') && id!=='rut-folii-geamuri'?'conducător':null;
+    const differentRole=role(off?.id) && p.items.some(it=>role(it.offenseId) && role(it.offenseId)!==role(off.id));
+    const compatible=!differentRole && models.includes(p.model) && !duplicate && (!off?.person || off.person===p.personType) &&
+      p.items.every(it=>{
+        if(it.offenseId==='custom')return true;
+        const old=allOffenses().find(o=>o.id===it.offenseId);
+        return old && !old.isGuideNote && !old.isCrimeAlert && eligible(old).includes(p.model);
+      });
+    return {model,compatible,duplicate};
+  }
+  var choosingOffense=false;
+  async function chooseOffense(id,where){
+    if(choosingOffense || !isVerified())return false;
+    const off=id==='custom'?null:allOffenses().find(o=>o.id===id);
+    if(id!=='custom' && (!off || off.isCrimeAlert || off.isGuideNote))return false;
+    const previous=opState.pv;
+    const plan=offensePlan(previous,off,opState.branch==='all'?loadAccess()?.branch:opState.branch);
+    if(off && opState.branch!=='all' && plan.model===opState.branch && previous.model!==plan.model)plan.compatible=false;
+    const started=hasPvWorkInProgress() || !!previous._draftId;
+    let separate=started && !plan.compatible;
+    choosingOffense=true;
+    try{
+      if(started && plan.compatible){
+        const pick=await uiChoice((off?.title || 'Faptă liberă')+'\n\n'+documentName(previous)+'\nArt. 20 alin. (1) OG 2/2001 cere un singur PV pentru contravențiile aceleiași persoane constatate în același timp de același agent. Alege un PV separat pentru alt caz sau dacă se aplică o regulă specială.',[
+          'Adaugă în acest PV','Începe alt PV · '+modelNames[plan.model],'Anulează']);
+        if(pick!==0 && pick!==1)return false;
+        separate=pick===1;
+      }else if(started && plan.duplicate){
+        const pick=await uiChoice('Această încadrare sau o variantă a ei este deja în document. Pentru o faptă distinctă poți începe un PV separat.', ['Deschide PV-ul existent','PV nou pentru altă faptă','Anulează']);
+        if(pick===0){
+          Object.assign(opState,{subtab:'pv',pvView:'wizard',pvStep:3,pvBlankMode:false});renderOperative();return true;
+        }
+        if(pick!==1)return false;
       }
-    }
-    opState.pv = makeFreshPv();
-    opState.copy = 1;
-    if (preferredModel && D().PV_MODELS[preferredModel]) {
-      opState.pv.modelLocked = true; opState.pv.model = preferredModel;
-      opState.pv.series = D().PV_MODELS[preferredModel].defaultSeries || opState.pv.series;
-    }
-    opState.pvBlankMode = false;
-    opState.pvStep = 1;
-    opState.subtab = 'pv';
-    opState.pvView = 'wizard';
-    saveUiSess();
-    renderOperative();
-    if (typeof uiToast === 'function') uiToast('➕ Proces-Verbal nou pregătit (Pas 1).', 'ok');
+      if(!isVerified() || previous!==opState.pv)return false;
+      const back={pv:JSON.parse(JSON.stringify(previous)),copy:opState.copy,pvStep:opState.pvStep,pvBlankMode:opState.pvBlankMode,subtab:opState.subtab,pvView:opState.pvView};
+      if(separate){
+        if(!preserveCurrent())return false;
+        freshDocument(plan.model);
+      }else if(!started && off && (!plan.compatible || !previous.modelLocked)){
+        previous.model=plan.model;
+        previous.series=D().PV_MODELS[plan.model].defaultSeries || 'PV';
+      }
+      const p=opState.pv;
+      if(off?.person && !p.items.length && !hasPvWorkInProgress())p.personType=off.person;
+      p.modelLocked=true;p._edited=true;
+      if(off){
+        if(!addOffenseToPv(id,true,p.model)){Object.assign(opState,back);return false;}
+      }else addCustomOffenseToPv(true);
+      opState.pvBlankMode=false;
+      opState.pvStep=where==='quick'?3:firstMissing(p);
+      if(where!=='stay'){opState.subtab='pv';opState.pvView='wizard';}
+      if(!saveCurrentDraft(true)){
+        Object.assign(opState,back);
+        renderOperative();return false;
+      }
+      renderOperative();
+      if(separate || where==='stay')uiToast((separate?'PV separat · ':'Adăugat · ')+documentName(p)+(separate?' · Cel anterior este în „În lucru”.':''),'ok');
+      if(where==='quick')document.querySelector('.op-pv-item:last-of-type')?.scrollIntoView({block:'nearest'});
+      return true;
+    }finally{choosingOffense=false;}
   }
 
   function wipePersonData() {
@@ -349,6 +428,7 @@
      'idSeries','idNumber','idIssuedBy','cnp','companyName','regCom','cui','companyRep','plateNo','carMake','vehOwner','licenseCat','licenseNo','licenseIssuedBy',
      'witName','witCity','witStr','witNr','witBl','witCounty','witIdSeries','witIdNr','witIdIssuer','witCnp',
      'transName','transCity','transStr','transNr','confOwner','confOwnerAddr','confOwnerCnp','silvicOwner'].forEach(function (k) { p[k] = ''; });
+    p.technicalRecord=false;p.technicalRef='';p.items.forEach(it=>{Object.keys(it).filter(k=>/^fact\d+$/.test(k)).forEach(k=>delete it[k]);delete it.transferred;});
     p.objections = ''; p.hasObjections = false; p.receiptMode = ''; p.recorded = false;
     p.absentOrRefuses = false; p.presentAndSigns = true; p.hasWitness = false; p.noWitnessReason = '';
     p.noCnp = false; p.travelDoc = false;
@@ -384,7 +464,7 @@
       renderOperative();
     }
   }
-  function addOffenseToPv(offId, silent) {
+  function addOffenseToPv(offId, silent, chosenModel) {
     var off = allOffenses().find(function (x) { return x.id === offId; });
     if (!off) return false;
     if (off.isCrimeAlert) {
@@ -402,18 +482,13 @@
       return false;
     }
     var preferred = opState.branch !== 'all' ? opState.branch : (loadAccess() || {}).branch;
-    var model = ['rutiera','silvic','igsu'].includes(off.defaultModel) ? off.defaultModel :
-      (D().PV_MODELS[preferred] && (off.branch || []).includes(preferred) ? preferred : off.defaultModel);
-    var special = ['rutiera','silvic','igsu'];
-    if (p.items.length && model && model!==p.model && (special.includes(model) || special.includes(p.model))) {
-      uiToast('Model incompatibil. Începe un PV nou pentru această faptă.', 'err');
-      return false;
-    }
-    if (!p.items.length && D().PV_MODELS[model] && p.model !== model) {
-      p.modelLocked = true;
-      p.model = model;
-      if(model!=='silvic' && (special.includes(model) || (off.branch || []).length===1)) opState.branch=model;
-      p.series = D().PV_MODELS[model].defaultSeries || p.series || 'PV';
+    var plan=offensePlan(p,off,preferred);
+    var model=chosenModel || plan.model;
+    if(p.items.length && !plan.compatible)return false;
+    if(!p.items.length && D().PV_MODELS[model] && p.model!==model){
+      p.modelLocked=true;
+      p.model=model;
+      p.series=D().PV_MODELS[model].defaultSeries||'PV';
     }
     var b = offenseBounds(off, p.minorStatus);
     var item = {
@@ -445,7 +520,7 @@
     }
     return true;
   }
-  function addCustomOffenseToPv() {
+  function addCustomOffenseToPv(silent) {
     var p = opState.pv;
     p.items.push({
       uid: 'it_' + Date.now(),
@@ -458,7 +533,7 @@
       amountLei: 0, halfIn15Days: false,
       desc: ''
     });
-    renderOperative();
+    if(!silent)renderOperative();
   }
   function halfApplied(it) {
     return !!it.halfBasis || /^Legea (?:nr\. )?61\/1991/.test(it.law) && !/pct\.\s*6\b/.test(it.prevArt);
@@ -718,14 +793,14 @@
           '<div class="pv-signs" style="grid-template-columns:1fr 1fr"><div><b>Factor poștal</b><br><br>_____________________</div><div><b>Martor</b><br><br>_____________________</div></div>' +
         '</div>';
     }
-    if (exNum === 3 && mdl.hasDovadaInlocuitoare && (p.hasComplementary || p.retPermis || p.retTalon || p.retPlacute || blank)) {
+    if (exNum === 3 && mdl.hasDovadaInlocuitoare && (p.retPermis || p.retTalon || p.retPlacute || blank)) {
       return '<div class="pv-cut">✂ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -</div>' +
         '<div class="pv-slip">' +
-          (mk ? '<div class="pv-slip-tag">👤 SE ÎNMÂNEAZĂ CONTRAVENIENTULUI (înlocuiește documentul reținut — art. 111 OUG 195/2002)</div>' : '') +
-          '<h4>DOVADĂ ÎNLOCUITOARE (POLIȚIA RUTIERĂ · ART. 111 OUG 195/2002)</h4>' +
+          (mk ? '<div class="pv-slip-tag">👤 SE ÎNMÂNEAZĂ CONTRAVENIENTULUI (înlocuiește documentul reținut — art. 111 sau 112 OUG 195/2002)</div>' : '') +
+          '<h4>DOVADĂ ÎNLOCUITOARE (POLIȚIA RUTIERĂ · ART. 111 / 112 OUG 195/2002)</h4>' +
           '<p>Seria ' + fld(p.dovadaSeries, '....', blank, '', false) + ' nr. ' + fld(p.dovadaNumber, '........', blank, '', false) + ' · Eliberată la data de ' + fld(p.date, '............', blank, '', false) + ', ora ' + fld(p.time, '......', blank, '', false) + ' pentru ' + fld(p.fullName, '............................', blank, '', false) + ', C.N.P. ' + cnpBoxesHtml(p.cnp, blank, false, false) + ', permis cat. ' + fld(p.licenseCat, '....', blank, '', false) + ' nr. ' + fld(p.licenseNo, '............', blank, '', false) + ' / vehicul nr. ' + fld(p.plateNo, '............', blank, '', false) + '.</p>' +
           '<p>Document(e) reținut(e): ' + chkBox(p.retPermis, blank) + ' Permis conducere &nbsp; ' + chkBox(p.retTalon, blank) + ' Certificat înmatriculare &nbsp; ' + chkBox(p.retPlacute, blank) + ' Plăcuțe nr. înmatriculare.</p>' +
-          '<p>Regim circulație: ' + chkBox(p.dovadaMode !== 'fara', blank) + ' <b>CU DREPT DE CIRCULAȚIE 15 ZILE</b> (valabilă până la ' + (blank ? '................' : plusDaysRo(15)) + ') &nbsp; | &nbsp; ' + chkBox(p.dovadaMode === 'fara', blank) + ' <b>FĂRĂ DREPT DE CIRCULAȚIE</b>.</p>' +
+          '<p>Regim circulație: ' + chkBox(p.dovadaMode === 'cu15', blank) + ' <b>CU DREPT DE CIRCULAȚIE 15 ZILE</b> (valabilă până la ' + (blank ? '................' : p.dovadaMode==='cu15'?plusDaysRo(15):'—') + ') &nbsp; | &nbsp; ' + chkBox(p.dovadaMode === 'fara', blank) + ' <b>FĂRĂ DREPT DE CIRCULAȚIE</b>.</p>' +
           '<div class="pv-signs" style="grid-template-columns:1fr 1fr"><div><b>Agent constatator</b><br><br>_____________________</div><div><b>Am primit dovada (Contravenient)</b><br><br>_____________________</div></div>' +
         '</div>';
     }
@@ -734,9 +809,12 @@
 
   /* ---------- MODEL STRUCTURAL DISTINCT 1: Brigada Rutieră / Poliția Rutieră (Anexa nr. 1A HG 1391/2006) ---------- */
   function buildRutieraExemplarHtml(exNum, blank, mk, p, mdl, tot) {
+    var pedestrian=!blank && p.items.length>0 && p.items.every(it=>it.offenseId==='rut-pietoni-traversare');
+    var nonDriver=!blank && p.items.length>0 && p.items.every(it=>['rut-centura-pasager','rut-pietoni-traversare','rut-folii-geamuri'].includes(it.offenseId));
+    var speeds=p.items.filter(it=>it.offenseId?.startsWith('rut-viteza-'));
     var pvVal = Number(opState.pv.pointValue) || Number(opState.pointValue) || 216.25;
     var descList = blank ? '' : p.items.map(function (it, idx) {
-      return (p.items.length > 1 ? ((idx + 1) + ') ') : '') + (it.desc || it.title);
+      return (p.items.length > 1 ? ((idx + 1) + ') ') : '') + caseSummary(it);
     }).join(' ');
     var rowsHtml = '';
     if (blank || !p.items.length) {
@@ -758,13 +836,13 @@
         '</tr>';
       }).join('');
     }
-    var hasTechMeasures = p.retPermis || p.retTalon || p.retPlacute || p.hasComplementary;
+    var hasTechMeasures = p.retPermis || p.retTalon || p.retPlacute;
     var body =
       '<div class="pv-page pv-model-rutiera' + (mk ? ' pv-with-markers' : ' pv-clean') + '">' +
         '<div class="pv-tricolor"><i></i><i></i><i></i></div>' +
         (mk ? exemplarCustodyBanner(exNum, mdl) : '') +
         '<div class="pv-official-top">' +
-          '<div class="pv-hdr">ROMÂNIA<br>MINISTERUL AFACERILOR INTERNE<br>INSPECTORATUL GENERAL AL POLIȚIEI ROMÂNE<br>DIRECȚIA RUTIERĂ · BRIGADA / SERVICIUL RUTIER<br><small>Anexa nr. 1A la Regulamentul O.U.G. nr. 195/2002 (HG 1391/2006)</small></div>' +
+          '<div class="pv-hdr">ROMÂNIA<br>MINISTERUL AFACERILOR INTERNE<br>INSPECTORATUL GENERAL AL POLIȚIEI ROMÂNE<br>DIRECȚIA RUTIERĂ · BRIGADA / SERVICIUL RUTIER<br><small>Simulare rutieră · art. 180–181 din regulament</small></div>' +
           '<div class="pv-series-box">' +
             '<div class="pv-ex-num">Exemplar nr. ' + exNum + ' · RUTIERĂ</div>' +
             '<div class="pv-sn-line">Seria ' + fld(p.series, '....', blank, 'Seria', mk) + ' Nr. <strong class="pv-red">' + fld(p.number, '000000', blank, 'Număr PV', mk) + '</strong></div>' +
@@ -774,19 +852,19 @@
         '<p>Încheiat astăzi ' + fld(p.date, '..................', blank, 'Data', mk) + ', ora ' + fld(p.time, '........', blank, 'Ora', mk) + ', în localitatea ' + fld(p.locality, '........................', blank, 'Localitate', mk) + ', județul / sectorul ' + fld(p.county, '..................', blank, 'Județ/Sector', mk) + '.</p>' +
         '<p><b>Agent constatator:</b> ' + fld(p.agentName, '............................................', blank, 'Grad, nume și prenume agent (art. 17!)', mk) + ' din cadrul ' + fld(p.agentUnit, '....................................', blank, 'Brigada / Serviciul Rutier', mk) + ', constat că:</p>' +
         '<div class="pv-spec-box">' +
-          '<b>1. DATE CONTRAVENIENT (Anexa 1A — Rutieră):</b> ' +
+          '<b>1. DATE CONTRAVENIENT (Rutieră):</b> ' +
           (p.personType === 'pj'
             ? ('Persoana juridică ' + fld(p.companyName, '................................', blank, 'Denumire firmă', mk) + ', CUI ' + fld(p.cui, '............', blank, 'CUI', mk) + ', sediu ' + fld(p.domCity, '..................', blank, 'Sediu', mk) + ' str. ' + fld(p.domStr, '..................', blank, '', false) + ', reprezentată de ' + fld(p.companyRep, '........................', blank, '', false))
             : ('Dl./Dna. ' + fld(p.fullName, '......................................', blank, 'Nume și prenume (art. 17!)', mk) + ', C.N.P. ' + cnpBoxesHtml(p.cnp, blank, mk, true) + ', act identitate ' + fld(p.idType, '....', blank, 'Tip act', mk) + ' seria ' + fld(p.idSeries, '....', blank, 'Serie', mk) + ' nr. ' + fld(p.idNumber, '........', blank, 'Nr.', mk) + ' eliberat de ' + fld(p.idIssuedBy, '..............', blank, '', false) + '<br>' +
                'Domiciliul: ' + fld(p.domCity, '....................', blank, 'Localitate', mk) + ', str. ' + fld(p.domStr, '....................', blank, 'Stradă', mk) + ' nr. ' + fld(p.domNr, '....', blank, '', false) + ' bl. ' + fld(p.domBl, '....', blank, '', false) + ' sc./ap. ' + fld(p.domApt, '......', blank, '', false) + ', jud./sect. ' + fld(p.domCounty, '..............', blank, 'Județ', mk) + '<br>' +
                '<b>Ocupația:</b> ' + fld(p.occupation, '........................', blank, '', false) + ' &nbsp;·&nbsp; <b>Locul de muncă:</b> ' + fld(p.workplace, '............................', blank, '', false) + '<br>' +
-               '<b>Permis de conducere:</b> cat. ' + fld(p.licenseCat, '........', blank, 'Categorii permis', mk) + ', nr. ' + fld(p.licenseNo, '................', blank, 'Nr. permis', mk) + ', eliberat de ' + fld(p.licenseIssuedBy, '..................', blank, '', false))) +
+               (nonDriver?'<s>Permis de conducere</s>':'<b>Permis de conducere:</b> cat. ' + fld(p.licenseCat, '........', blank, 'Categorii permis', mk) + ', nr. ' + fld(p.licenseNo, '................', blank, 'Nr. permis', mk) + ', eliberat de ' + fld(p.licenseIssuedBy, '..................', blank, '', false)))) +
         '</div>' +
         '<div class="pv-spec-box">' +
           '<b>2. AUTOVEHICUL / TRAMVAI & MIJLOC TEHNIC OMOLOGAT:</b><br>' +
-          'Marca / tipul: ' + fld(p.carMake, '....................', blank, 'Marca auto', mk) + ' · Nr. înmatriculare: <b>' + fld(p.plateNo, '................', blank, 'Nr. înmatriculare', mk) + '</b> · Proprietar / Deținător: ' + fld(p.vehOwner, '............................', blank, '', false) + '<br>' +
+          (pedestrian?'<s>Vehicul</s><br>':'Marca / tipul: ' + fld(p.carMake, '....................', blank, 'Marca auto', mk) + ' · Nr. înmatriculare: <b>' + fld(p.plateNo, '................', blank, 'Nr. înmatriculare', mk) + '</b> · Proprietar / Deținător: ' + fld(p.vehOwner, '............................', blank, '', false) + '<br>' ) +
           'Drum / Stradă / Km / Sens deplasare: ' + fld(p.actPlace, '................................', blank, 'Loc/Drum/Km', mk) + (p.roadDirection || blank ? (' · Sens: ' + fld(p.roadDirection, '........................', blank, '', false)) : '') + '<br>' +
-          'Mijloc tehnic certificat & verificat metrologic (Radar / Etilotest): Aparat ' + fld(p.radarDevice, '........................', blank, '', false) + ' · Buletin metrologic (BVM) ' + fld(p.radarCert, '................', blank, '', false) + ' · Valoare măsurată: <b>' + fld(p.radarValue, '........................', blank, '', false) + '</b>.' +
+          (pedestrian?'<s>Mijloc tehnic</s>':'Mijloc tehnic certificat & verificat metrologic (Radar / Etilotest): Aparat ' + fld(p.radarDevice, '........................', blank, '', false) + ' · Buletin metrologic (BVM) ' + fld(p.radarCert, '................', blank, '', false) + ' · Valoare măsurată: <b>' + fld(speeds.length && !p.items.some(it=>it.offenseId==='rut-alcool-contraventie')?speeds.map(it=>it.measuredKmh||'___').join(', ')+' km/h':p.radarValue, '........................', blank, '', false) + '</b>.' ) +
         '</div>' +
         '<p><b>3. DESCRIEREA FAPTEI:</b> În ziua de ' + fld(p.actDate, '................', blank, 'Data faptei (art. 17!)', mk) + ', ora ' + fld(p.actTime, '......', blank, 'Ora', mk) + ', a săvârșit următoarele fapte: ' +
           fld(descList, '........................................................................................................................................................................', blank, 'Descrierea faptei (Pas 3 — art. 17!)', mk) + '</p>' +
@@ -804,7 +882,7 @@
             '<span>' + chkBox(p.hasComplementary && !p.retPermis && !p.retTalon && !p.retPlacute, blank) + ' Alte măsuri: ' + fld(p.hasComplementary ? p.compMeasures : '', '........................', blank, '', false) + '</span>' +
           '</div>' +
           '<div style="margin-top:4px">Dovadă înlocuitoare eliberată: Seria ' + fld(hasTechMeasures ? p.dovadaSeries : '', '....', blank, '', false) + ' Nr. ' + fld(hasTechMeasures ? p.dovadaNumber : '', '........', blank, '', false) + ' · ' +
-            chkBox(hasTechMeasures && p.dovadaMode !== 'fara', blank) + ' CU drept de circulație 15 zile &nbsp; ' +
+            chkBox(hasTechMeasures && p.dovadaMode === 'cu15', blank) + ' CU drept de circulație 15 zile &nbsp; ' +
             chkBox(hasTechMeasures && p.dovadaMode === 'fara', blank) + ' FĂRĂ drept de circulație.</div>' +
         '</div>' +
         (!blank && (!tot.totalHalf15 || !p.commitHalf15) ? '<p class="pv-unused">Plată redusă</p>' : '<p><b>Plată amendă:</b> Contravenientul poate achita în <b>15 zile</b> suma redusă de la înmânare sau comunicare (<b>' + fld((tot.totalHalf15 > 0 && p.commitHalf15) ? (tot.totalHalf15 + ' lei') : '', '.......... lei', blank, '', false) + '</b>) prin ghișeul.ro / Trezorerie cont ' + fld(p.treasuryAccount, '........................', blank, 'Cont Trezorerie', mk) + '.</p>') +
@@ -822,7 +900,7 @@
           '<div><b>Martor asistent</b>' + (mk ? '<small class="pv-sign-note">(altul decât colegul)</small>' : '') + '<br><br>_____________________</div>' +
         '</div>' +
         buildSlipsHtml(exNum, blank, mk, p, mdl, tot) +
-        ((mk || blank) ? '<div class="pv-watermark">MODEL ORIENTATIV BRIGADA RUTIERĂ (Anexa 1A HG 1391/2006) · Pontaj Ture · Nu înlocuiește tipizatul cu regim special</div>' : '') +
+        ((mk || blank) ? '<div class="pv-watermark">MODEL ORIENTATIV BRIGADA RUTIERĂ (art. 180–181 din regulament) · Pontaj Ture · Nu înlocuiește tipizatul cu regim special</div>' : '') +
       '</div>';
     return body;
   }
@@ -831,7 +909,7 @@
   function buildSilvicExemplarHtml(exNum, blank, mk, p, mdl, tot) {
     var prevList = blank ? '' : legalList(p.items,false);
     var sancList = blank ? '' : legalList(p.items,true);
-    var descList = blank ? '' : p.items.map(function (it, idx) { return (p.items.length > 1 ? ((idx + 1) + ') ') : '') + (it.desc || it.title); }).join(' ');
+    var descList = blank ? '' : p.items.map(function (it, idx) { return (p.items.length > 1 ? ((idx + 1) + ') ') : '') + caseSummary(it); }).join(' ');
     var sancSummary = blank ? '' : (tot.totalFine > 0 ? ('AMENDĂ ' + tot.totalFine + ' lei' + (tot.warnings ? (' + ' + tot.warnings + ' AVERTISMENT') : '')) : (tot.warnings ? 'AVERTISMENT' : ''));
     return '<div class="pv-page pv-model-silvic' + (mk ? ' pv-with-markers' : ' pv-clean') + '">' +
       '<div class="pv-tricolor"><i></i><i></i><i></i></div>' +
@@ -899,7 +977,7 @@
   function buildIsuExemplarHtml(exNum, blank, mk, p, mdl, tot) {
     var prevList = blank ? '' : legalList(p.items,false);
     var sancList = blank ? '' : legalList(p.items,true);
-    var descList = blank ? '' : p.items.map(function (it, idx) { return (p.items.length > 1 ? ((idx + 1) + ') ') : '') + (it.desc || it.title); }).join(' ');
+    var descList = blank ? '' : p.items.map(function (it, idx) { return (p.items.length > 1 ? ((idx + 1) + ') ') : '') + caseSummary(it); }).join(' ');
     var sancSummary = blank ? '' : (tot.totalFine > 0 ? ('AMENDĂ ' + tot.totalFine + ' lei' + (tot.warnings ? (' + ' + tot.warnings + ' AVERTISMENT') : '')) : (tot.warnings ? 'AVERTISMENT' : ''));
     return '<div class="pv-page pv-model-isu' + (mk ? ' pv-with-markers' : ' pv-clean') + '">' +
       '<div class="pv-tricolor"><i></i><i></i><i></i></div>' +
@@ -951,7 +1029,7 @@
     var prevList = blank ? '' : legalList(p.items,false);
     var sancList = blank ? '' : legalList(p.items,true);
     var descList = blank ? '' : p.items.map(function (it, idx) {
-      return (p.items.length > 1 ? ((idx + 1) + ') ') : '') + (it.desc || it.title);
+      return (p.items.length > 1 ? ((idx + 1) + ') ') : '') + caseSummary(it);
     }).join(' ');
     var sancSummary = blank ? '' : (
       tot.totalFine > 0
@@ -1035,10 +1113,11 @@
   function caseState(p) {
     var absent = p.absentOrRefuses && p.absentReason === 'nu este de față';
     var recorded = p.absentOrRefuses && !absent && !!p.recorded;
-    var witness = p.absentOrRefuses && !recorded && p.hasWitness;
+    var technical = absent && p.model==='rutiera' && p.technicalRecord && !!p.technicalRef?.trim();
+    var witness = p.absentOrRefuses && !recorded && !technical && p.hasWitness;
     var fine = p.items.some(function(it){return it.mode === 'amenda';});
-    return {absent:absent,recorded:recorded,witness:witness,
-      reason:p.absentOrRefuses && !recorded && !p.hasWitness,
+    return {absent:absent,recorded:recorded,witness:witness,technical:technical,
+      reason:p.absentOrRefuses && !recorded && !technical && !p.hasWitness,
       warning:!fine && p.items.length > 0, fine:fine,
       received:!absent && p.receiptMode === 'received'};
   }
@@ -1047,6 +1126,7 @@
     var sign = c.absent ? 'Persoana lipsește. Consemnează absența. Nu îi atribui declarații sau semnătură.' :
       !p.absentOrRefuses ? 'Persoana semnează. Verifică semnăturile pe fiecare pagină și consemnează obiecțiunile formulate.' :
       'Consemnează de ce persoana nu semnează (' + p.absentReason + ').';
+    if(c.technical)sign+=' Menționează mijlocul tehnic și identificarea conducătorului, art. 109 alin. (2)–(3) și art. 181 din regulament. Nu cere confirmarea faptelor de către martori.';
     if (c.recorded) sign += ' Menționează înregistrarea instituției care confirmă împrejurarea (art. 19 alin. 4).';
     else if (c.witness) sign += ' Verifică identitatea și semnătura martorului. Alt agent constatator nu poate fi martor.';
     else if (c.reason) sign += ' Explică motivul lipsei martorului.';
@@ -1087,6 +1167,7 @@
         var line = sheet.querySelector('.pv-slip p:nth-of-type(2)');
         if(line && (c.warning || p.paidOnSpot)) line.textContent = 'Am primit copia procesului-verbal seria ' + p.series + ' nr. ' + p.number + '.';
       }
+      if(c.technical)addInfo('Constatare în lipsă, art. 109 alin. (2)–(3) OUG 195/2002 · '+p.technicalRef);
       if (c.received && (p.model !== 'igpf' || n !== 2)) addInfo('Am primit copia procesului-verbal. Data __________ Semnătura __________');
       if(p.receiptMode === 'video' || p.receiptMode === 'refused'){
         var delivery = document.createElement('p');
@@ -1163,8 +1244,36 @@
       }
       if(it.offenseId !== 'custom' && (!current || current.isGuideNote || current.isCrimeAlert)) check('prevArt','Fișa veche nu mai are sancțiune automată. Reîncadrează fapta.');
       if(current) {
+        if(current.speedBand){
+          const speed=speedCheck(it,current);
+          if(speed.error)check('measuredKmh',speed.message);
+          missing(2,'radarDevice','Identifică aparatul folosit pentru măsurarea vitezei.');
+          missing(2,'radarCert','Verifică și identifică documentul metrologic.');
+        }
+        if(current.id==='rut-alcool-contraventie' && !['none','material'].includes(it.damage))check('damage','Precizează urmările. Dacă există victime, verifică procedura aplicabilă.');
+        if(current.damageOnly || (current.id==='rut-alcool-contraventie' && it.damage==='material')){
+          if(!it.insurer?.trim())check('insurer','Indică societatea de asigurări a vehiculului, art. 180 alin. (1) din regulament.');
+          if(it.damage!=='material')check('damage','Numai pentru pagube materiale. Dacă există victime verifică procedura aplicabilă.');
+        }
+        if(current.base112){
+          const prior=parsePvDate(it.priorDate),now=parsePvDate(p.actDate);
+          if(!prior || !now || prior>now)check('priorDate','Verifică data sancțiunii anterioare și data faptei.');
+          else {
+            const end=new Date(prior);end.setFullYear(end.getFullYear()+1);
+            if(now>=end || now.getTime()===prior.getTime())check('priorDate','Confirmă cronologia și termenul de un an. În afara intervalului folosește fișa de bază.');
+          }
+          if(!it.priorRef?.trim())check('priorRef','Identifică actul prin care s-a aplicat sancțiunea anterioară.');
+        }
+        if(current.facts && it.transferred && it.desc===it.transferred && it.desc!==current.facts.map((key,n)=>key+' — '+(it['fact'+n]?.trim()||'___')).join('. ')+'.')check('desc','Ai schimbat rubricile. Actualizează descrierea înainte de tipărire.');
+        if(current.id==='rut-alcool-contraventie'){
+          missing(2,'radarDevice','Precizează aparatul și identificatorul testului.');
+          missing(2,'radarCert','Verifică documentele metrologice ale aparatului.');
+          const reading=Number(String(p.radarValue||'').trim().replace(',','.').replace(/\s*mg\/l$/i,''));
+          if(!(reading>0 && reading<=.40))add(2,'[data-pv="radarValue"]','Verifică rezultatul în mg/l. Peste 0,40 verifică recoltarea, art. 38 alin. (3). Nu presupune automat o contravenție.');
+        }
+        if(current.actId==='l295' && parsePvDate(p.actDate)<new Date(2026,2,27))add(3,'[data-pv="actDate"]','Verifică forma art. 132 aplicabilă anterior datei de 27.03.2026.');
         if(current.reviewNote) check('law',current.reviewNote);
-        if(['rutiera','silvic','igsu'].includes(current.defaultModel) && p.model!==current.defaultModel) add(1,'[data-pv="model"]','Verifică modelul formularului pentru '+current.title+'.');
+        if(!offensePlan({...p,items:[],personType:current.person||p.personType},current,p.model).compatible) add(1,'[data-pv="model"]','Verifică modelul formularului pentru '+current.title+'.');
         if(current.person && current.person !== p.personType) check('law','Verifică persoana. Fișa este pentru persoană fizică.');
         if(current.halfIn15Days !== it.halfIn15Days || current.halfBasis !== it.halfBasis || current.pjMin !== it.pjMin || current.pjMax !== it.pjMax || (current.pointsMin || 0) !== it.pointsMin || (current.pointsMax || 0) !== it.pointsMax || (current.penalPoints || 0) !== it.penalPoints || current.law !== it.law) check('law','Date vechi sau modificate. Verifică punctele, persoana și plata redusă înainte de folosire.');
         if(current.conditionalWarning && it.mode === 'avertisment' && !p.fireException) add(4,'[data-pv-chk="fireException"]','Verifică excepția de la art. 47 alin. (8) Legea 307/2006.');
@@ -1176,9 +1285,16 @@
           missing(2,'silvicAviz','Consemnează verificarea documentelor de transport.');
         }
         if(current.suspensionDays) {
-          if(Number(p.suspendDays)!==current.suspensionDays) add(2,'[data-pv="suspendDays"]','Verifică durata de bază de '+current.suspensionDays+' zile și eventualul cumul.');
+          const duration=current.suspensionDays+(current.id==='rut-alcool-contraventie' && it.damage==='material'?30:0);
+          if(Number(p.suspendDays)!==duration) add(2,'[data-pv="suspendDays"]','Verifică durata de '+duration+' zile, majorările și cumulul.');
           if(!p.retPermis) add(2,'[data-pv-chk="retPermis"]','Verifică reținerea permisului conform art. 111 alin. (1) lit. c).');
-          if(!p.hasComplementary || current.withoutDriving !== (p.dovadaMode === 'fara')) add(4,'[data-pv-chk="hasComplementary"]',current.complementary);
+          if(!p.hasComplementary)add(4,'[data-pv-chk="hasComplementary"]',current.complementary);
+          else if(!p.dovadaMode || (!current.verifyProof && current.withoutDriving !== (p.dovadaMode === 'fara')))add(4,'[data-pv="dovadaMode"]',current.complementary);
+        }
+        if(current.talon && p.retTalon){
+          if(!p.hasComplementary)add(4,'[data-pv-chk="hasComplementary"]','Consemnează reținerea certificatului separat de suspendarea permisului.');
+          else if(!p.dovadaMode || (current.talon==='h¹')!==(p.dovadaMode==='fara'))add(4,'[data-pv="dovadaMode"]',current.complementary);
+          if(p.retPlacute)add(2,'[data-pv-chk="retPlacute"]','Precizează temeiul distinct pentru plăcuțe. Art. 112 alin. (3) nu enumeră acest caz.');
         }
         if(current.certificate && !p.retTalon) add(2,'[data-pv-chk="retTalon"]',current.complementary);
         if((current.stadium || current.cleanup || current.certificate || current.requiresMeasure) && !p.hasComplementary) add(4,'[data-pv-chk="hasComplementary"]',current.complementary);
@@ -1196,13 +1312,23 @@
     if(computePvTotals().partial) add(3,'.op-tot-bar','Regimuri de plată diferite. Verifică fiecare faptă și consemnează separat sumele aplicabile.');
     if(computePvTotals().totalHalf15 && !p.commitHalf15) add(4,'[data-pv-chk="commitHalf15"]','Verifică mențiunea despre plata redusă, art. 16 și 28.');
     if(computePvTotals().capped) add(3,'.op-tot-bar','Total plafonat. Verifică art. 10 și 29 din OG 2/2001 și eventualele derogări.');
+    if(p.model==='rutiera'){
+      missing(1,'time','Indică ora încheierii, art. 180 alin. (1) din regulament.');
+      if(p.personType==='pf' && !p.travelDoc){
+        missing(2,'idSeries','Verifică seria actului de identitate.');
+        missing(2,'idNumber','Verifică numărul actului de identitate.');
+      }
+      if(p.retPermis && p.retTalon)add(4,'[data-pv-chk="hasComplementary"]','Verifică și documentează separat regimul celor două dovezi. Simularea are o singură rubrică.');
+    }
     if(c.witness) {
+      if(p.model==='rutiera')missing(4,'witCnp','Pentru martorul asistent rutier verifică CNP și semnătură, art. 180 alin. (2).');
       missing(4,'witName','Completează numele martorului.');
       missing(4,'witIdSeries','Adaugă seria actului martorului.');
       missing(4,'witIdNr','Adaugă numărul actului martorului.');
       missing(4,'witCity','Verifică domiciliul martorului.');
     }
-    if(c.reason) missing(4,'noWitnessReason','Explică lipsa martorului.');
+    if(c.absent && p.model==='rutiera' && p.technicalRecord && !c.technical)missing(4,'technicalRef','Identifică înregistrarea și modul de stabilire a identității conducătorului.');
+    else if(c.reason) missing(4,'noWitnessReason','Explică lipsa martorului.');
     if(!c.absent) {
       missing(4,'receiptMode','Precizează înmânarea copiei.');
       if(p.hasObjections) missing(4,'objections','Transcrie obiecțiunile.');
@@ -1488,7 +1614,8 @@
 
   // The navigation trail contains only screen IDs, never document fields.
   function route() {
-    return {subtab:opState.subtab,pvView:opState.pvView,pvStep:opState.pvStep,copy:opState.copy,
+    return {draftKey:opState.subtab==='pv' && opState.pvView==='wizard'?opState.pv._draftId||null:null,
+      subtab:opState.subtab,pvView:opState.pvView,pvStep:opState.pvStep,copy:opState.copy,
       procMode:opState.procMode,catFilter:opState.catFilter,actFilter:opState.actFilter,
       guideCat:opState.guideCat,openGuideId:opState.openGuideId,pvBlankMode:opState.pvBlankMode};
   }
@@ -1497,7 +1624,16 @@
     stopCamera();
     restoring = true;
     try {
-      if (state.opRoute) Object.keys(route()).forEach(function(k){opState[k] = state.opRoute[k];});
+      if (state.opRoute) {
+        const key=state.opRoute.draftKey;
+        if(key && key!==opState.pv._draftId){
+          if(!isVerified() || !preserveCurrent())return;
+          const saved=OperativeActivity.loadDrafts().find(d=>d.id===key && d.status!=='finalizat');
+          if(!saved){opState.subtab='pv';opState.pvView='activity';renderOperative();return;}
+          opState.pv=Object.assign(makeFreshPv(),JSON.parse(JSON.stringify(saved.pv)),{modelLocked:true});
+        }
+        Object.keys(route()).forEach(k=>{if(k!=='draftKey')opState[k]=state.opRoute[k];});
+      }
       else opState.subtab = state.opSubtab || 'pv';
       renderOperative();
       if(state.articleId) Array.from(document.querySelectorAll('[data-open-art]')).find(function(el){return el.dataset.openArt===state.articleId;})?.click();
@@ -1552,8 +1688,8 @@
       opState.pv.model = approvedBranch;
       opState.pv.series = D().PV_MODELS[approvedBranch].defaultSeries;
     }
-    recordRoute();
     if (opState.subtab==='pv' && opState.pvView==='wizard') autoDraft();
+    recordRoute();
     var pvCount = opState.pv.items.length;
     var draftsCount = (window.OperativeActivity && OperativeActivity.loadDrafts) ? OperativeActivity.loadDrafts().filter(function (d) { return d.status !== 'finalizat'; }).length : 0;
     var pvBadgeCnt = draftsCount;
@@ -1563,20 +1699,9 @@
     if (!isAdm && opState.subtab === 'admin') opState.subtab = 'leg';
     saveUiSess();
 
-    var guideHidden = window.OperativeActivity && OperativeActivity.isGuideHidden && OperativeActivity.isGuideHidden();
-    var branchHtml = '<div class="op-branch-bar">' +
-      '<div class="row wrap-row" style="gap:8px;align-items:center">' +
-        '<label for="op-branch-sel"><b>Armă / Structură:</b></label>' +
-        '<select id="op-branch-sel">' +
-          D().BRANCHES.map(function (b) { return '<option value="' + b.id + '"' + (b.id === opState.branch ? ' selected' : '') + '>' + b.icon + ' ' + esc(b.name) + '</option>'; }).join('') +
-        '</select>' +
-      '</div>' +
-      '<div class="row wrap-row" style="gap:6px;align-items:center">' +
-        (guideHidden ? '<button type="button" class="mini-btn" id="op-qg-show" title="Afișează ghidul rapid de utilizare">📖 Ajutor</button>' : '') +
-        '<span class="op-offline-pill" title="Bază legislativă, Ghiduri, Tipizate și Completare PV 100% offline">✓ Offline · ' + allOffenses().length + ' articole · ' + (G().CHAPTERS.length || 12) + ' ghiduri · ' + esc(D().UPDATED_AT) + '</span>' +
-      '</div>' +
-    '</div>';
-
+    var selectedBranch=D().BRANCHES.find(b=>b.id===opState.branch) || D().BRANCHES[0];
+    var branchHtml='<button class="op-structure" id="op-structure" type="button" aria-haspopup="dialog"><small>Structură ▾</small><strong>'+esc(selectedBranch.name)+'</strong></button>'+
+      '<button class="mini-btn" id="op-help" type="button">Ajutor Operativ</button>';
     var guideHtml = (window.OperativeActivity && OperativeActivity.renderQuickGuideBanner) ? OperativeActivity.renderQuickGuideBanner() : '';
 
     var subtabsHtml = '<div class="cs-tabs op-subtabs">' +
@@ -1597,14 +1722,27 @@
     else bodyHtml = renderAccessTab(acc);
 
     host.innerHTML = '<div class="op-shell"><aside class="op-rail"><strong>Operativ</strong>' + subtabsHtml +
-      '<details class="op-options"><summary>Structură</summary>' + branchHtml + '</details></aside><div class="op-body">' + (guideHtml?'<details class="op-options"><summary>Ajutor · cum folosesc Operativ</summary>'+guideHtml+'</details>':'') + bodyHtml + '</div></div>';
+      branchHtml+'</aside><div class="op-body">'+(guideHtml?'<details id="op-help-panel" class="op-options" hidden><summary>Ghid rapid</summary><p>Ciornele se păstrează local. Roșu indică o verificare restantă, galben un câmp opțional, verde un câmp completat și gri un câmp inactiv. Procentul este orientativ.</p>'+guideHtml+'</details>':'')+bodyHtml+'</div></div>';
     bindOperativeEvents(host);
     var wizard=opState.subtab==='pv' && opState.pvView==='wizard';
     if(wizard){
+      const ids=opState.pv.items.map(it=>it.offenseId);
+      if(ids.length && opState.pv.model==='rutiera'){
+        const speed=ids.some(id=>id?.startsWith('rut-viteza-')),alcohol=ids.includes('rut-alcool-contraventie');
+        const noDriver=ids.every(id=>['rut-centura-pasager','rut-pietoni-traversare','rut-folii-geamuri'].includes(id));
+        if(noDriver)for(const k of ['licenseIssuedBy','suspendDays','retPermis']){
+          const input=host.querySelector('[data-pv="'+k+'"],[data-pv-chk="'+k+'"]');if(input)input.disabled=true;
+        }
+        const value=host.querySelector('[data-pv="radarValue"]');
+        if(value && speed && !alcohol){value.disabled=true;value.value='Viteza se completează la pasul 3';}
+        if(value && alcohol){value.placeholder='Ex. 0,24';value.parentElement.firstChild.textContent='Rezultat în aer expirat (mg/l)';}
+      }
       markFields(host);
-      host.querySelector('.pv-context')?.insertAdjacentHTML('afterend','<small class="pv-storage">Ciorne automate pe dispozitiv · '+draftProgress()+'% estimat · Roșu de verificat · Galben opțional · Verde completat · Gri inactiv</small>');
+      host.querySelector('.pv-context button')?.insertAdjacentHTML('afterend','<small class="pv-storage">Local · '+draftProgress()+'%</small>');
     }
     host.oninput=host.onchange=function(event){
+      if(event.type==='input' && event.target.tagName==='SELECT')return;
+      if(event.target.dataset.pv==='model')return;
       if(!wizard || !event.target.matches('[data-pv],[data-it-k],[data-pv-chk]')) return;
       opState.pv._edited=true;
       autoDraft();
@@ -1624,6 +1762,7 @@
           '<button type="button" class="' + (v === 'tipizate' ? 'on' : '') + '" data-pv-view="tipizate">Modele</button>' +
           '<button type="button" class="' + (v === 'activity' ? 'on' : '') + '" data-pv-view="activity">În lucru' + (draftsCount ? (' (' + draftsCount + ')') : '') + '</button>' +
         '</div>' +
+        (v==='wizard'?'':'<button type="button" id="pv-switch" class="mini-btn">PV nou sau continuă ▾</button>')+
         '<details class="op-options pv-more"><summary>Instrumente</summary>' +
           '<button type="button" class="mini-btn" id="pv-goto-leg" title="Caută și adaugă fapte din Legislație">⚖️ + Faptă din Legislație</button>' +
           '<button type="button" class="mini-btn" id="pv-goto-og2" title="Deschide ghidul anti-nulitate OG 2/2001">🎓 Ghid OG 2/2001</button>' +
@@ -1704,6 +1843,8 @@
       ? all.filter(function (o) { return matchLawText(offenseHaystack(o), qRaw); })
       : all;
 
+    const scoped=all.filter(o=>opState.branch==='all'||!o.branch||o.branch.includes(opState.branch));
+    const scopedActs=acts.filter(a=>opState.branch==='all'||scoped.some(o=>o.actId===a.id));
     var list = textMatchedAll.filter(function (o) {
       if (opState.branch !== 'all' && o.branch && o.branch.indexOf(opState.branch) < 0) return false;
       if (opState.catFilter !== 'all' && o.cat !== opState.catFilter) return false;
@@ -1720,7 +1861,8 @@
     var cats = (window.OperativeLaws && OperativeLaws.CATEGORIES) ? OperativeLaws.CATEGORIES : [];
 
     var catChips = cats.length ? ('<div class="op-cat-chips">' + cats.map(function (c) {
-      var cnt = c.id === 'all' ? all.length : all.filter(function (o) { return o.cat === c.id; }).length;
+      var cnt = c.id === 'all' ? scoped.length : scoped.filter(function (o) { return o.cat === c.id; }).length;
+      if(!cnt)return '';
       return '<button type="button" class="op-cat-chip' + (opState.catFilter === c.id ? ' on' : '') + '" data-cat-f="' + c.id + '">' +
         c.icon + ' ' + esc(c.name) + ' <small>' + cnt + '</small></button>';
     }).join('') + '</div>') : '';
@@ -1730,8 +1872,8 @@
     }
     var actSel = acts.length ? (
       '<select id="op-act-filter" class="op-act-sel" aria-label="Filtrează după act normativ">' +
-        '<option value="all">📘 Toate actele normative (' + acts.length + ' legi)</option>' +
-        acts.map(function (a) {
+        '<option value="all">📘 Toate actele (' + scopedActs.length + ')</option>' +
+        scopedActs.map(function (a) {
           return '<option value="' + a.id + '"' + (opState.actFilter === a.id ? ' selected' : '') + '>' + a.icon + ' ' + esc(a.code) + ' — ' + esc(a.title) + '</option>';
         }).join('') +
       '</select>'
@@ -1820,18 +1962,102 @@
       (opState.pv.items.length ? '<button type="button" class="mini-btn primary" id="op-go-pv">📝 PV · fapte (' + opState.pv.items.length + ') →</button>' : '') +
     '</div>' +
     '<details class="op-options"><summary>Filtre după categorie</summary>' + catChips + '</details>' +
-    '<details class="op-options"><summary>Bibliotecă · '+acts.length+' acte normative</summary>'+actDirectory(acts)+'</details>'+
-    '<details class="op-options"><summary>Poliția de Frontieră · 16 acte din tabelul de competențe</summary><p>Inventar orientativ. Competența se verifică pentru fiecare articol, loc și calitate a agentului. Selectarea unui act arată fișele tuturor structurilor.</p>'+actDirectory(acts.filter(a=>OperativeLaws.PFR.includes(a.id)))+'</details>'+
+    '<details class="op-options"><summary>Bibliotecă · toate structurile</summary>'+actDirectory(acts)+'</details>'+
+    (['igpf','all'].includes(opState.branch)?'<details class="op-options"><summary>Poliția de Frontieră · 16 acte din tabelul de competențe</summary><p>Inventar orientativ. Competența se verifică pentru fiecare articol, loc și calitate a agentului. Selectarea unui act arată fișele tuturor structurilor.</p>'+actDirectory(acts.filter(a=>OperativeLaws.PFR.includes(a.id)))+'</details>':'')+
     actInfoBanner +
     matchedActsHtml +
     hiddenWarnHtml +
-    '<div class="op-leg-count">Afișate <b>' + list.length + '</b> din ' + all.length + ' articole (' + acts.length + ' acte normative) · Fișe orientative. Verifică încadrarea în actul în vigoare.</div>' +
+    '<div class="op-leg-count">Afișate <b>' + list.length + '</b> din ' + scoped.length + ' fișe · ' + scopedActs.length + ' acte · Fișe orientative. Verifică încadrarea în actul în vigoare.</div>' +
     '<div class="op-off-list">' + cards + '</div>';
   }
 
   /* ---------- Sub-fila 2: Completare PV (5 pași + Slider + Scanare CI/MRZ + 3 Exemplare) ---------- */
+  function caseInputs(rule,it,idx){
+    if(!rule?.facts)return '';
+    function field(key,label,type){
+      return '<label>'+esc(label)+'<input type="'+(type||'text')+'" data-it-idx="'+idx+'" data-it-k="'+key+'" value="'+esc(it[key]||'')+'"></label>';
+    }
+    var extra='';
+    if(rule.speedBand){
+      extra=field('limitKmh','Limită aplicabilă (km/h)','number')+
+        field('measuredKmh','Viteză măsurată (km/h)','number')+
+        '<output data-speed="'+idx+'" aria-live="polite"></output>';
+    }
+    if(rule.damageOnly || rule.id==='rut-alcool-contraventie'){
+      extra=field('insurer','Societatea de asigurări · art. 180 alin. (1)')+
+        '<label>Urmări<select data-it-idx="'+idx+'" data-it-k="damage"><option value="">Alege…</option>'+(rule.damageOnly?'':'<option value="none" '+(it.damage==='none'?'selected':'')+'>Fără accident</option>')+'<option value="material" '+(it.damage==='material'?'selected':'')+'>Numai pagube materiale</option><option value="victim" '+(it.damage==='victim'?'selected':'')+'>Victime sau situație neclară</option></select></label>';
+    }
+    if(rule.base112)extra+=field('priorDate','Aplicarea sancțiunii anterioare · ZZ.LL.AAAA')+field('priorRef','Seria și numărul actului anterior');
+    return '<aside class="pv-specific"><b>Ce consemnezi</b><p>'+esc(rule.decision)+'</p>'+
+      (extra?'<div class="op-form-grid">'+extra+'</div>':'')+
+      '<details class="op-options"><summary>Completează descrierea pe rubrici</summary><div class="op-form-grid">'+
+      rule.facts.map((key,n)=>field('fact'+n,key)).join('')+
+      '</div><button type="button" class="mini-btn" data-write-facts="'+idx+'">Transferă în descriere</button></details>'+
+      '<details class="op-options"><summary>Temei și surse</summary><p>'+esc(rule.prevArt)+' → '+esc(rule.sancArt)+'</p><p>'+esc(rule.edition)+'</p>'+
+      [[rule.evidenceUrl,'Sursa instituției'],[rule.lawUrl,'Act normativ'],...(rule.additionalSources||[])].filter(x=>x[0]).map(([url,label])=>'<a class="mini-btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+' ↗</a>').join(' ')+'</details></aside>';
+  }
+
+  function caseMeasures(p,copy){
+    var catalog=new Map(allOffenses().map(o=>[o.id,o]));
+    return p.items.map(it=>{
+      var o=catalog.get(it.offenseId);
+      if(!o?.checked)return '';
+      var lines=[];
+      if(copy===1){
+        lines.push(o.prevArt+' → '+o.sancArt+'.');
+        if(!it.desc || /___/.test(it.desc))lines.push('Completează la pasul 3 — '+o.facts.join(' · ')+'.');
+        if(o.speedBand)lines.push(speedCheck(it,o).message);
+      }else if(copy===2){
+        lines.push(it.mode==='avertisment'?'Verifică mențiunea de avertisment pe copie.':'Compară suma aplicată cu primul exemplar.');
+        if(o.suspensionDays || o.talon)lines.push('Confruntă documentul reținut și regimul dovezii cu măsura comunicată.');
+        if(o.testNotice)lines.push(o.testNotice);
+        if(o.requiresMeasure)lines.push(o.complementary);
+      }else if(copy===3){
+        lines.push('Confruntă datele și probele — '+o.facts.join(' · ')+'.');
+        if(o.speedBand || o.id==='rut-alcool-contraventie')lines.push('Verifică identificatorul aparatului și referința măsurării.');
+        if(o.reviewNote)lines.push(o.reviewNote);
+      }
+      if(!copy || copy===3){
+      if(o.suspensionDays || o.talon || o.requiresMeasure || o.penalPoints) lines.push(o.complementary);
+      if(o.id==='rut-alcool-contraventie' && it.damage==='material')lines.push('Art. 103 alin. (9). Dacă fapta a provocat accidentul cu pagube exclusiv materiale, adaugă 30 de zile la cele 90 de bază.');
+      if(o.suspensionDays)lines.push('Verifică art. 103 alin. (2) pentru o nouă faptă în șase luni de la expirarea suspendării anterioare.');
+      if(o.testNotice)lines.push(o.testNotice);
+      }
+      if(!copy || copy===1){
+      if(o.noWarning)lines.push('Avertisment exclus prin art. 95 alin. (1¹).');
+      if(o.conditionalWarning)lines.push(o.fieldGuide);
+      if(o.actId==='oug34')lines.push(o.complementary);
+      if(o.actId==='l295')lines.push(o.fieldGuide);
+      if(o.reviewNote)lines.push(o.reviewNote);
+      if(it.mode==='amenda' && it.halfIn15Days)lines.push('Plată redusă pentru această faptă · '+reducedAmount(it,offenseBounds(it,p.minorStatus))+' lei. Verifică și totalul în caz de concurs.');
+      if(it.mode==='avertisment' && !o.noWarning)lines.push('Nu înscrie o sumă pentru avertisment. Verifică măsurile care rămân aplicabile.');
+      }
+      return lines.length?'<div class="pv-specific"><b>'+esc(o.title)+'</b><p>'+esc(lines.join(' '))+'</p></div>':'';
+    }).join('');
+  }
+
+  function speedCheck(item,rule){
+    if(!rule?.speedBand)return null;
+    const a=Number(item.limitKmh), b=Number(item.measuredKmh);
+    if(!Number.isInteger(a)||!Number.isInteger(b)||a<=0||b<=0)return {error:true,message:'Introdu limita și viteza măsurată în km/h.'};
+    const delta=b-a, [lo,hi]=rule.speedBand;
+    const error=delta<lo || (hi!==null && delta>hi);
+    return {error,message:'Diferență '+delta+' km/h. '+(error?'Nu corespunde tranșei. Schimbă fișa sau verifică valorile.':'Se încadrează în tranșa aleasă.')};
+  }
+
+  function caseSummary(it){
+    var facts=[];
+    if(it.offenseId?.startsWith('rut-viteza-') && it.limitKmh && it.measuredKmh)facts.push('Viteză măsurată '+it.measuredKmh+' km/h, limită '+it.limitKmh+' km/h, diferență '+(Number(it.measuredKmh)-Number(it.limitKmh))+' km/h');
+    if(it.damage==='material')facts.push('Accident cu pagube materiale');
+    if(it.damage==='material' && it.insurer)facts.push('Asigurător '+it.insurer);
+    if(it.priorDate || it.priorRef)facts.push('Sancțiune anterioară din '+(it.priorDate||'___')+', act '+(it.priorRef||'___'));
+    return [it.desc || it.title,...facts].join(' · ');
+  }
+
   function renderPvTab() {
     var p = opState.pv;
+    var pedestrian=p.items.length && p.items.every(it=>it.offenseId==='rut-pietoni-traversare');
+    var nonDriver=p.items.length && p.items.every(it=>['rut-centura-pasager','rut-pietoni-traversare','rut-folii-geamuri'].includes(it.offenseId));
     ageAtOffense(p);
     var mdl = D().PV_MODELS[p.model] || D().PV_MODELS.igpf;
     var tot = computePvTotals();
@@ -1846,8 +2072,8 @@
       steps.map(function (st) {
         return '<button type="button" class="op-step-btn' + (opState.pvStep === st[0] ? ' on' : '') + '" data-pv-step="' + st[0] + '">' + '<span>' + st[0] + '</span>' + esc(st[1]) + '</button>';
       }).join('') +
-      '</div><div class="pv-context"><strong>' + esc((p.series || 'PV') + ' ' + (p.number || '· în lucru') + '  ·  ' + p.model.toUpperCase()) + '</strong><details class="op-options"><summary>Acțiuni</summary>' +
-      '<button type="button" class="mini-btn primary" id="pv-new-btn" title="Începe un Proces-Verbal nou (cu opțiunea de a salva sau șterge PV-ul curent)">➕ PV nou</button>' +
+      '</div><div class="pv-context"><button type="button" id="pv-switch" class="mini-btn" aria-haspopup="dialog" title="PV nou sau continuă alt document"><strong>' + esc(documentName(p)) + '</strong> ▾</button><details class="op-options"><summary>Acțiuni</summary>' +
+      '<button type="button" class="mini-btn primary" id="pv-new-btn" title="Păstrează documentul curent și începe altul">➕ PV nou</button>' +
       '<button type="button" class="mini-btn" id="pv-quick-blank" title="Vezi/printează formularul gol necompletat">⬜ Model alb</button>' +
       '<button type="button" class="mini-btn danger" id="pv-wipe-pii" title="Șterge toate datele personale ale contravenientului">🗑️ Curăță date</button>' +
     '</details></div>';
@@ -1875,7 +2101,7 @@
           '<label>Județul / Sectorul <input type="text" data-pv="county" value="' + esc(p.county) + '" placeholder="ex. Sector 1 / Timiș / Arad" /></label>' +
           '<label class="full">Agent constatator (grad, nume, prenume) <input type="text" data-pv="agentName" value="' + esc(p.agentName) + '" placeholder="ex. Ag. șef pr. Popescu Ion" /></label>' +
           '<label>Unitatea / Structura <input type="text" data-pv="agentUnit" value="' + esc(p.agentUnit) + '" placeholder="ex. Brigada Rutieră / S.P.F. Nădlac" /></label>' +
-          '<label>Judecătoria competentă (plângere 15 zile) <input type="text" data-pv="court" value="' + esc(p.court) + '" placeholder="ex. Judecătoria Sector 1 / Arad" /></label>' +
+          '<label>Judecătoria competentă (plângere 15 zile)' + (p.model==='rutiera'?' · art. 118 alin. (1), locul constatării ori domiciliul/sediul contravenientului':'')+' <input type="text" data-pv="court" value="' + esc(p.court) + '" placeholder="ex. Judecătoria Sector 1 / Arad" /></label>' +
         '</div>' +
         '<label class="chk" style="margin-top:8px"><input type="checkbox" data-pv-chk="rememberAgent"' + (p.rememberAgent ? ' checked' : '') + ' /> Reține datele agentului/unității pe acest dispozitiv (nu și datele contravenienților)</label>' +
       '</div>';
@@ -1886,9 +2112,9 @@
           ? '<div class="op-alert warn">⚠️ MINOR 14–18 ani (' + p.age + ' ani): limitele minime și maxime ale amenzii se reduc automat la <b>JUMĂTATE</b> (OG 2/2001 art. 11 alin. (2) și (3))!</div>'
           : '');
       var specFieldsHtml = '';
-      if (mdl.hasRadarBlock) {
+      if (mdl.hasRadarBlock && !pedestrian) {
         specFieldsHtml +=
-          '<div class="op-spec-form full"><h4>🚔 Rubrici specifice Brigada Rutieră / Poliția Rutieră (Anexa 1A HG 1391/2006)</h4><div class="op-form-grid">' +
+          '<div class="op-spec-form full"><h4>🚔 Rubrici specifice Brigada Rutieră / Poliția Rutieră (art. 180–181 din regulament)</h4><div class="op-form-grid">' +
             '<label>Ocupația contravenientului<input type="text" data-pv="occupation" value="' + esc(p.occupation) + '" placeholder="ex. Șofer / Inginer / Fără ocupație" /></label>' +
             '<label>Locul de muncă<input type="text" data-pv="workplace" value="' + esc(p.workplace) + '" placeholder="ex. S.C. Exemplu S.R.L." /></label>' +
             '<label>Proprietar / Deținător autovehicul<input type="text" data-pv="vehOwner" value="' + esc(p.vehOwner) + '" placeholder="ex. Același / S.C. Leasing S.A." /></label>' +
@@ -2000,10 +2226,10 @@
           '<label>Bl. <input type="text" data-pv="domBl" value="' + esc(p.domBl) + '" /></label>' +
           '<label>Sc. / Apt. <input type="text" data-pv="domApt" value="' + esc(p.domApt) + '" placeholder="ex. A / 12" /></label>' +
           '<label class="full">Reședință / Punct de lucru (opțional) <input type="text" data-pv="resAddress" value="' + esc(p.resAddress) + '" /></label>' +
-          (mdl.hasAutoBlock
+          (mdl.hasAutoBlock && !pedestrian
             ? '<label>Nr. înmatriculare auto <input type="text" data-pv="plateNo" value="' + esc(p.plateNo) + '" placeholder="ex. B 123 ABC" /></label>' +
               '<label>Marcă vehicul <input type="text" data-pv="carMake" value="' + esc(p.carMake) + '" placeholder="ex. Dacia Logan / MAN TGA" /></label>' +
-              (mdl.hasSilvicBlock ? '' : (
+              (mdl.hasSilvicBlock || nonDriver ? '' : (
                 '<label>Categorie permis <input type="text" data-pv="licenseCat" value="' + esc(p.licenseCat) + '" placeholder="ex. B, BE" /></label>' +
                 '<label>Serie / Nr. permis <input type="text" data-pv="licenseNo" value="' + esc(p.licenseNo) + '" /></label>'
               ))
@@ -2029,7 +2255,8 @@
             '<b>Fapta #' + (idx + 1) + ': ' + esc(it.title) + '</b>' +
             '<button type="button" class="mini-btn danger" data-del-item="' + idx + '" title="Elimină fapta">✕</button>' +
           '</div>' +
-          (notice ? '<details class="op-options"><summary>Condiții și măsuri · '+esc(rule.prevArt)+'</summary><p>'+esc(notice)+'</p><a href="'+esc(rule.lawUrl)+'" target="_blank" rel="noopener">Act normativ ↗</a></details>' : '') +
+          caseInputs(rule,it,idx)+
+          (notice && !rule.checked ? '<details class="op-options"><summary>Condiții și măsuri · '+esc(rule.prevArt)+'</summary><p>'+esc(notice)+'</p><a href="'+esc(rule.lawUrl)+'" target="_blank" rel="noopener">Act normativ ↗</a></details>' : '') +
           '<div class="op-form-grid" style="margin:6px 0">' +
             '<label>Act normativ <input type="text" data-it-idx="' + idx + '" data-it-k="law" value="' + esc(it.law) + '" /></label>' +
             '<label>Prevăzut de art. <input type="text" data-it-idx="' + idx + '" data-it-k="prevArt" value="' + esc(it.prevArt) + '" /></label>' +
@@ -2082,7 +2309,7 @@
             '<option value="">Adaugă din catalog…</option>' +
             allOffenses().filter(function (o) { return !o.isCrimeAlert && !o.isGuideNote; }).map(function (o) {
               var used = !!addedIds[o.id];
-              return '<option value="' + o.id + '"' + (used ? ' disabled' : '') + '>' + (used ? '✓ [Deja în PV] ' : '') + esc(o.law + ' · ' + o.title) + '</option>';
+              return '<option value="' + o.id + '"' + '>' + (used ? 'Deja inclusă · ' : '') + esc(o.law + ' · ' + o.title) + '</option>';
             }).join('') +
           '</select>' +
           '<button type="button" class="mini-btn" id="pv-add-custom">+ Faptă liberă</button>' +
@@ -2097,7 +2324,7 @@
     } else if (opState.pvStep === 4) {
       var nullErrs = reviewPv(), c = caseState(p);
       body = '<div class="op-wiz-card">' +
-        '<h3>Semnare și mențiuni</h3>' +
+        '<h3>Semnare și mențiuni</h3>' + caseMeasures(p) +
         '<label>Semnarea procesului-verbal<select id="pv-sign-mode">' +
           ['Prezent și semnează','refuză să semneze','nu este de față','nu poate lua la cunoștință / semna'].map(function(r,i){
             return '<option value="' + i + '"' + ((i ? p.absentOrRefuses && p.absentReason === r : !p.absentOrRefuses) ? ' selected' : '') + '>' + esc(r) + '</option>';
@@ -2107,7 +2334,9 @@
           (p.absentOrRefuses
             ? '<div class="op-cond-box">' +
               (!c.absent ? '<label class="chk"><input type="checkbox" data-pv-chk="recorded"' + (c.recorded?' checked':'') + '> Refuzul sau imposibilitatea de a semna apare pe înregistrarea audio-video a instituției</label>' : '') +
-              (c.recorded ? '' : '<div class="op-form-grid">' +
+              (p.model==='rutiera' && c.absent ? '<label class="chk"><input type="checkbox" data-pv-chk="technicalRecord" '+(p.technicalRecord?'checked':'')+'> Constatare cu mijloc tehnic, conducător identificat · art. 109 alin. (2)–(3)</label>'+
+                (p.technicalRecord?'<label>Înregistrarea, mijlocul și cum a fost identificat conducătorul<input data-pv="technicalRef" value="'+esc(p.technicalRef||'')+'"></label>':''):'')+
+              (c.recorded || (p.model==='rutiera' && c.absent && p.technicalRecord) ? '' : '<div class="op-form-grid">' +
                   '<label class="chk" style="align-self:end"><input type="checkbox" data-pv-chk="hasWitness"' + (p.hasWitness ? ' checked' : '') + ' /> Există martor asistent (altul decât agentul)</label>' +
                 '</div>' +
                 (p.hasWitness
@@ -2164,7 +2393,7 @@
                 '<label class="full">Măsura complementară dispusă <input type="text" data-pv="compMeasures" value="' + esc(p.compMeasures) + '" /></label>' +
                 '<label class="full">Motiv (întrucât…) <input type="text" data-pv="compReason" value="' + esc(p.compReason) + '" /></label>' +
                 (mdl.hasDovadaInlocuitoare
-                  ? '<label>Dovadă înlocuitoare <select data-pv="dovadaMode"><option value="cu15"' + (p.dovadaMode === 'cu15' ? ' selected' : '') + '>CU drept de circulație 15 zile</option><option value="fara"' + (p.dovadaMode === 'fara' ? ' selected' : '') + '>FĂRĂ drept de circulație</option></select></label>' +
+                  ? '<label>Dovadă înlocuitoare <select data-pv="dovadaMode"><option value="">Verifică regimul…</option><option value="cu15"' + (p.dovadaMode === 'cu15' ? ' selected' : '') + '>CU drept de circulație 15 zile</option><option value="fara"' + (p.dovadaMode === 'fara' ? ' selected' : '') + '>FĂRĂ drept de circulație</option></select></label>' +
                     '<label>Seria dovadă <input type="text" data-pv="dovadaSeries" value="' + esc(p.dovadaSeries) + '" placeholder="ex. DR" /></label>' +
                     '<label>Număr dovadă <input type="text" data-pv="dovadaNumber" value="' + esc(p.dovadaNumber) + '" placeholder="ex. 0123456" /></label>'
                   : '') +
@@ -2208,6 +2437,7 @@
         '</div></details>' +
         (p.model === 'igpf' ? '<a id="official-copy" target="_blank" rel="noopener" href="PV%20Contraventie.pdf">Consultă scanul oficial IGPF ↗</a>' : '') +
         '<div class="quick-links" id="pv-copies">' + [1,2,3].map(function(i){return '<button class="mini-btn" type="button" data-copy="'+i+'">Exemplar '+i+'</button>';}).join('') + '</div>' +
+        '<div id="copy-checks"></div>' +
         '<div class="pv-advice" id="copy-advice"></div><p class="hint">Simulare pentru verificare. Compară cu formularul aprobat înainte de utilizare.</p><div class="pv-preview-wrap" id="pv-preview-wrap">' + buildAllExemplarsHtml(opState.pvBlankMode, opState.showMarkers) + '</div>' +
       '</div>';
     }
@@ -2498,20 +2728,26 @@
       p.absentOrRefuses = signMode.value !== '0';
       p.presentAndSigns = !p.absentOrRefuses;
       p.absentReason = p.absentOrRefuses ? signMode.selectedOptions[0].textContent : '';
-      p.recorded = false;
+      p.recorded = false; p.technicalRecord=false; p.hasWitness=false;
       p.receiptMode = '';
       renderOperative();
     };
-    var bsel = $('op-branch-sel');
-    if (bsel) bsel.onchange = function () {
-      opState.branch = bsel.value;
-      if (opState.branch !== 'all' && !opState.pv.items.length && !opState.pv.modelLocked) {
-        opState.pv.model = D().PV_MODELS[opState.branch] ? opState.branch : 'general';
-        opState.pv.series = D().PV_MODELS[opState.pv.model].defaultSeries;
-        opState.pv.modelLocked = false;
-      }
+    $('op-structure').onclick=async()=>{
+      const rows=D().BRANCHES;
+      const pick=await uiChoice('Structura filtrează legislația și procedurile. Documentele începute rămân neschimbate.',rows.map(b=>(opState.branch===b.id?'✓ ':'')+b.name+' · '+allOffenses().filter(o=>b.id==='all'||o.branch?.includes(b.id)).length+' fișe').concat('Anulează'));
+      if(!rows[pick] || !isVerified())return;
+      Object.assign(opState,{branch:rows[pick].id,catFilter:'all',actFilter:'all',query:'',guideQuery:'',guideCat:'all',favOnly:false});
+      if(!hasPvWorkInProgress() && !opState.pv.modelLocked)freshDocument();
+      if(!['leg','proc'].includes(opState.subtab))opState.subtab='leg';
+      opState.selectedCase=null;opState.openGuideId=null;
       renderOperative();
     };
+    $('op-help').onclick=()=>{
+      if(!$('op-help-panel')){OperativeActivity.setGuideHidden(false);renderOperative();}
+      const panel=$('op-help-panel');
+      if(panel){panel.hidden=!panel.hidden;panel.open=!panel.hidden;if(panel.open)panel.scrollIntoView({block:'nearest'});}
+    };
+    if($('pv-switch'))$('pv-switch').onclick=chooseDocument;
     host.querySelectorAll('.op-subtabs [data-st]').forEach(function (b) {
       b.onclick = function () {
         stopCamera();
@@ -2684,9 +2920,7 @@
         var off = allOffenses().find(function (x) { return x.id === el.dataset.openArt; });
         if (off && window.OperativeActivity && OperativeActivity.openArticleModal) {
           if (!restoring && history.state?.ptView === 'operativ') window.pushAppHistory({ptView:'operativ',opSubtab:'leg',opRoute:route(),articleId:off.id});
-          OperativeActivity.openArticleModal(off, Number(opState.pv.pointValue) || Number(opState.pointValue) || 216.25, addOffenseToPv, function (id) {
-            if(!addOffenseToPv(id, true))return; opState.subtab = 'pv'; opState.pvView = 'wizard'; opState.pvStep = firstMissing(opState.pv); opState.pvBlankMode = false; renderOperative();
-          });
+          OperativeActivity.openArticleModal(off, Number(opState.pv.pointValue) || Number(opState.pointValue) || 216.25, id=>chooseOffense(id,'stay'),id=>chooseOffense(id,'open'));
         }
       };
     });
@@ -2697,15 +2931,8 @@
     host.querySelectorAll('[data-fav]').forEach(function (b) {
       b.onclick = function () { var f = loadFavs(); if (f[b.dataset.fav]) delete f[b.dataset.fav]; else f[b.dataset.fav] = 1; saveFavs(f); renderOperative(); };
     });
-    host.querySelectorAll('[data-add-pv]').forEach(function (b) {
-      b.onclick = function () {
-        if (!addOffenseToPv(b.dataset.addPv,true)) return;
-        opState.subtab = 'pv'; opState.pvView = 'wizard'; opState.pvBlankMode = false;
-        opState.pvStep = firstMissing(opState.pv); renderOperative();
-      };
-    });
-    host.querySelectorAll('[data-add-open]').forEach(function (b) {
-      b.onclick = function () { if(!addOffenseToPv(b.dataset.addOpen, true))return; opState.subtab = 'pv'; opState.pvView = 'wizard'; opState.pvStep = firstMissing(opState.pv); opState.pvBlankMode = false; renderOperative(); };
+    host.querySelectorAll('[data-add-pv],[data-add-open]').forEach(b=>{
+      b.onclick=()=>chooseOffense(b.dataset.addPv || b.dataset.addOpen,'open');
     });
 
     // Completare PV
@@ -2741,6 +2968,14 @@
       var ev = (el.tagName === 'SELECT' || ['birthDate','actDate','pointValue'].includes(el.dataset.pv)) ? 'onchange' : 'oninput';
       el[ev] = function () {
         var k = el.dataset.pv;
+        if(k==='model' && opState.pv.model!==el.value && hasPvWorkInProgress()){
+          const next=el.value, previous=opState.pv;
+          el.value=previous.model;
+          uiChoice('Schimbi modelul documentului. Păstrăm '+documentName(previous)+' în lucru.', ['PV nou · '+modelNames[next],'Rămâi aici']).then(pick=>{
+            if(pick===0 && previous===opState.pv && isVerified())startNewPvFlow(next);
+          });
+          return;
+        }
         opState.pv[k] = el.value;
         if(k==='paymentReminder')opState.pv._ownPaymentDate=true;
         if(['receiptMode','absentReason','date'].includes(k) && !opState.pv._ownPaymentDate){
@@ -2753,7 +2988,7 @@
         }
         if(k === 'series' || k === 'number'){
           var current = opState.pv;
-          host.querySelector('.pv-context strong').textContent = (current.series || 'PV') + ' ' + (current.number || '· în lucru') + ' · ' + current.model.toUpperCase();
+          host.querySelector('.pv-context strong').textContent = documentName(current);
         }
         if (k === 'model') {
           opState.pv.modelLocked = true;
@@ -2835,8 +3070,8 @@
 
     // Pas 3: Concurs & Slider
     var qadd = $('pv-quick-add-sel');
-    if (qadd) qadd.onchange = function () { if (qadd.value) { addOffenseToPv(qadd.value); } };
-    var cadd = $('pv-add-custom'); if (cadd) cadd.onclick = addCustomOffenseToPv;
+    if(qadd)qadd.onchange=()=>{const id=qadd.value;qadd.value='';if(id)chooseOffense(id,'quick');};
+    var cadd = $('pv-add-custom'); if(cadd)cadd.onclick=()=>chooseOffense('custom','quick');
     host.querySelectorAll('[data-del-item]').forEach(function (b) {
       b.onclick = function () { opState.pv.items.splice(Number(b.dataset.delItem), 1); renderOperative(); };
     });
@@ -2847,12 +3082,31 @@
         renderOperative();
       };
     });
+    host.querySelectorAll('[data-write-facts]').forEach(btn=>btn.onclick=()=>{
+      const index=Number(btn.dataset.writeFacts),it=opState.pv.items[index];
+      const rule=allOffenses().find(o=>o.id===it.offenseId);
+      if(!rule?.facts)return;
+      if(it.desc && it.desc!==rule.pvDescTemplate && !confirm('Înlocuiești descrierea existentă cu datele din rubrici?'))return;
+      it.desc=rule.facts.map((key,n)=>key+' — '+(it['fact'+n]?.trim()||'___')).join('. ')+'.';
+      it.transferred=it.desc;
+      renderOperative();
+      host.querySelector('[data-it-idx="'+index+'"][data-it-k="desc"]')?.focus();
+    });
+    function updateSpeeds(){
+      host.querySelectorAll('[data-speed]').forEach(out=>{
+        const item=opState.pv.items[Number(out.dataset.speed)];
+        const result=speedCheck(item,allOffenses().find(o=>o.id===item.offenseId));
+        out.textContent=result.message;out.className=result.error?'bad':'ok';
+      });
+    }
+    updateSpeeds();
     host.querySelectorAll('[data-it-idx]').forEach(function (el) {
       var ev = el.tagName === 'SELECT' ? 'onchange' : 'oninput';
       el[ev] = function () {
         var it = opState.pv.items[Number(el.dataset.itIdx)];
         if (!it) return;
         it[el.dataset.itK] = el.value;
+        if(['limitKmh','measuredKmh'].includes(el.dataset.itK))updateSpeeds();
         if (el.dataset.itK === 'mode') renderOperative();
       };
     });
@@ -2893,9 +3147,15 @@
         var restricted = opState.pv.items.some(function(it) {
           if(it.offenseId==='custom') return false;
           var ref = allOffenses().find(function(x){return x.id===it.offenseId;});
-          return !ref || ref.isGuideNote || ref.isCrimeAlert || (it.mode==='avertisment' && (ref.noWarning || (ref.conditionalWarning && !opState.pv.fireException)));
+          return !ref || ref.isGuideNote || ref.isCrimeAlert ||
+            (ref.speedBand && speedCheck(it,ref).error) ||
+            (ref.damageOnly && it.damage!=='material') ||
+            (ref.id==='rut-alcool-contraventie' && !['none','material'].includes(it.damage)) ||
+            ref.halfBasis!==it.halfBasis || ref.halfIn15Days!==it.halfIn15Days ||
+            (ref.actId==='l295' && parsePvDate(opState.pv.actDate)<new Date(2026,2,27)) ||
+            (it.mode==='avertisment' && (ref.noWarning || (ref.conditionalWarning && !opState.pv.fireException)));
         });
-        if(restricted) {uiToast('Reverifică încadrarea sau avertismentul la pasul 3. Simularea cu marcaje rămâne disponibilă.','err');return;}
+        if(restricted || warnings.some(w=>w.target==='[data-pv="model"]' || w.target.includes('dovadaMode') || w.target.includes('priorDate')) || (opState.pv.retPermis && opState.pv.retTalon)) {uiToast('Reverifică fișa, urmările, plata și dovezile înainte de tipărire. Simularea cu marcaje rămâne disponibilă.','err');return;}
         if (warnings.length && !confirm('Mai sunt ' + warnings.length + ' verificări. Prima este „' + warnings[0].message + '” Continui cu tipărirea simulării?')) return;
       }
       var html = buildAllExemplarsHtml(opState.pvBlankMode, withMarkers);
@@ -2966,6 +3226,7 @@
           btn.classList.toggle('primary', Number(btn.dataset.copy) === i);
           btn.setAttribute('aria-pressed', Number(btn.dataset.copy) === i ? 'true' : 'false');
         });
+        $('copy-checks').innerHTML=opState.pvBlankMode?'':caseMeasures(opState.pv,i);
         var advice = $('copy-advice');
         if (advice) advice.textContent = opState.pvBlankMode ? 'Formular necompletat' : caseAdvice(opState.pv,i);
         var scan = $('official-copy');
@@ -3162,13 +3423,14 @@
       try {opState.pv=Object.assign(makeFreshPv(),JSON.parse(JSON.stringify(d.pv)));return reviewPv();}
       finally {opState.pv=previous;}
     },
+    chooseDocument:chooseDocument,
     isVerified: isVerified,
     grantVerified: saveAccess,
     openAccessModal: openAccessModal,
     syncSupabaseApproval: syncSupabaseApproval,
     render: renderOperative,
     wipePersonData: wipePersonData,
-    addOffenseToPv: addOffenseToPv,
+    addOffenseToPv: id=>chooseOffense(id,'open'),
     removeOffenseFromPv: removeOffenseFromPv,
     openChecklist:function(id){
       if(!isVerified())return;

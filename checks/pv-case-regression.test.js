@@ -92,7 +92,7 @@ const byId = new Map(catalog.map(o=>[o.id,o]));
 const scanners = require('../modules/operative-scanners');
 Object.assign(sandbox,{D:()=>data,S:()=>scanners,loadAgent:()=>({}),allOffenses:()=>catalog});
 sandbox.opState.branch='igpf';
-for(const name of ['todayRo','nowTimeRo','makeFreshPv','parsePvDate','ageAtOffense','addOffenseToPv','reviewPv']){
+for(const name of ['offensePlan','speedCheck','caseSummary','todayRo','nowTimeRo','makeFreshPv','parsePvDate','ageAtOffense','addOffenseToPv','reviewPv']){
   const start = src.indexOf('  function '+name+'(');
   assert.notEqual(start,-1,name);
   vm.runInContext(src.slice(start,src.indexOf('\n  }',start)+4),sandbox);
@@ -177,6 +177,10 @@ for(const [actDate,status] of [['02.04.2022','under14'],['03.04.2022','14to18'],
   if(status==='under14') assert.equal(total().totalFine,0);
 }
 assert.equal(sandbox.parsePvDate('31.02.2026'),null);
+// Un formular IGPF nu admite construcții. Testăm concursul distinct pe modelul OP comun.
+assert.equal(sandbox.addOffenseToPv('l50-constructii-fara-autorizatie',true),false);
+sandbox.opState.branch='op';
+form=fresh('op-injurii');
 assert.ok(sandbox.addOffenseToPv('l50-constructii-fara-autorizatie',true));
 assert.ok(total().partial);
 assert.equal(total().totalHalf15,0);
@@ -198,3 +202,29 @@ assert.equal(drafts.loadDrafts().length,0);
 ctx.currentUser={id:'a'};
 assert.equal(drafts.loadDrafts()[0].pv._step,2);
 console.log('PFR, alegere automată model și ciorne separate pe cont OK');
+
+const revised=catalog.filter(o=>o.checked && !o.base112);
+assert.equal(revised.length,31);
+for(const o of revised){
+  assert.ok(o.facts.length>=2 && o.decision && o.edition && o.lawUrl,o.id);
+  if(o.speedBand){
+    const [lo,hi]=o.speedBand;
+    for(const delta of [lo-1,lo,hi??100,(hi??100)+1]){
+      assert.equal(sandbox.speedCheck({limitKmh:50,measuredKmh:50+delta},o).error,delta<lo || (hi!==null && delta>hi),o.id);
+    }
+  }
+}
+let opDoc=fresh('op-liniste-noapte');
+assert.equal(sandbox.offensePlan(opDoc,byId.get('rut-centura'),'op').compatible,false);
+let roadDoc=fresh('rut-centura');
+assert.equal(sandbox.offensePlan(roadDoc,byId.get('rut-telefon'),'op').compatible,true);
+assert.equal(sandbox.offensePlan(roadDoc,byId.get('rut-centura-pasager'),'op').compatible,false);
+assert.equal(sandbox.offensePlan(roadDoc,byId.get('rut-pietoni-traversare'),'op').compatible,false);
+assert.equal(sandbox.offensePlan(roadDoc,byId.get('rut-centura'),'op').duplicate,true);
+assert.equal(sandbox.offensePlan(roadDoc,byId.get('op-liniste-noapte'),'op').compatible,false);
+for(const [id,amount,half] of [['l295-pastrare-viza-arma',4000,2000],['l295-port-pastrare',6000,3000],['l295-neletale',800,400],['op-apel-112',1600,500],['op-112-abuziv-repetare',6500,2000]]){
+  const doc=fresh(id);
+  doc.items[0].amountLei=amount;
+  assert.equal(total().totalHalf15,half,id);
+}
+console.log('31 fișe · instrucțiuni, separare, praguri, art. 132 și apeluri 112 OK');
