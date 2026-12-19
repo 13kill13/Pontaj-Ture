@@ -26,6 +26,11 @@ window.addEventListener('load',async()=>{
    a.loadDrafts().forEach(d=>a.deleteDraft(d.id));
    m.grantVerified({verified:true,method:'code'});
    click('#nav-operativ');m.render();
+ for(const act of ['l331','l171']){
+   m.findLaw(act,'jnepenișuri');
+   ok(q('[data-open-art="silv-taiere-fara-drept"]'),'legătură '+act);
+ }
+ m.findLaw('all','');
  const rows=OperativeLaws.getAllOffenses();let n=0;
  for(const o of rows){
    if(n%10===0)await stage(o.id);
@@ -33,6 +38,7 @@ window.addEventListener('load',async()=>{
    a.openArticleModal(o,216.25,()=>{},()=>{});
    ok(q('.op-art-title')?.textContent.includes(o.title),o.id+' title');
    ok(!!q('#op-art-open')===calc,o.id+' action');
+   if(o.guidance)for(const [label] of o.guidance)ok(q('#op-art-modal').textContent.includes(label),label);
    click('#op-art-close');
    if(!calc){ok(!await m.addOffenseToPv(o.id),o.id);continue}
    m.detachDraft();
@@ -44,8 +50,27 @@ window.addEventListener('load',async()=>{
        ok(q('[data-write-facts]'),o.id+' description');
        for(let j=0;j<o.facts.length;j++){
          const input=q('[data-it-k="fact'+j+'"]');
-         input.value='Exemplu '+j;
+         input.value=o.id==='alt-ci-expirat' && j===1?'01.01.2025':'Exemplu '+j;
          input.dispatchEvent(new Event('input',{bubbles:true}));
+       }
+       const choose=(k,v)=>{
+         const el=q('[data-it-k="'+k+'"]');el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));
+       };
+       if(o.variants){
+         for(const [,art] of o.variants){
+           choose('variant',art);
+           ok(q('[data-it-k="prevArt"]').value.endsWith(art),art);
+         }
+         choose('eligibility','yes');
+       }
+       if(o.id==='alt-ci-expirat'){
+         choose('requestStatus','filed');
+         const rd=q('[data-it-k="requestDate"]');
+         rd.value='17.12.2024';rd.dispatchEvent(new Event('input',{bubbles:true}));
+         ok(q('[data-deadline]').textContent.includes('în termen'),'CI in time');
+         rd.value='18.12.2024';rd.dispatchEvent(new Event('input',{bubbles:true}));
+         ok(q('[data-deadline]').textContent.includes('ulterioară'),'CI late');
+         choose('eligibility','yes');
        }
        if(o.stay){
          const days=q('[data-it-k="stayDays"]');
@@ -62,6 +87,9 @@ window.addEventListener('load',async()=>{
    click('#pv-save-draft');
    const d=a.loadDrafts().find(d=>d.pv.items[0]?.offenseId===o.id);
    ok(d?.pv._copy===3,o.id+' copy');
+   if(o.variants||o.id==='alt-ci-expirat'){
+     ok(!m.checkDraft(d).some(i=>i.blocking),o.id+' review '+JSON.stringify(m.checkDraft(d).filter(i=>i.blocking)));
+   }
    if(o.stay)ok(!m.checkDraft(d).some(i=>i.target.includes('stayDays')),o.id+' saved days');
    d.pv.personType='pf';d.pv.noCnp=true;d.pv.birthDate='01.01.2015';d.pv.actDate='31.12.2026';
    ok(m.checkDraft(d).some(i=>i.blocking&&i.message.includes('14 ani')),o.id+' age');
@@ -74,7 +102,7 @@ window.addEventListener('load',async()=>{
    a.deleteDraft(d.id); n++;
    if(n%10===0)await wait(10);
  }
- ok(n===62&&rows.length===86,'catalog');
+ ok(n===64&&rows.length===86,'catalog');
    log.push('OK '+rows.length+' fișe, '+n+' PV');
    return report();
  }

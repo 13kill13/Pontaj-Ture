@@ -433,7 +433,7 @@
      'idSeries','idNumber','idIssuedBy','cnp','companyName','regCom','cui','companyRep','plateNo','carMake','vehOwner','licenseCat','licenseNo','licenseIssuedBy',
      'witName','witCity','witStr','witNr','witBl','witCounty','witIdSeries','witIdNr','witIdIssuer','witCnp',
      'transName','transCity','transStr','transNr','confOwner','confOwnerAddr','confOwnerCnp','silvicOwner'].forEach(function (k) { p[k] = ''; });
-    p.technicalRecord=false;p.technicalRef='';p.items.forEach(it=>{Object.keys(it).filter(k=>/^fact\d+$/.test(k)).forEach(k=>delete it[k]);delete it.transferred;});
+    p.technicalRecord=false;p.technicalRef='';p.items.forEach(it=>{Object.keys(it).filter(k=>/^fact\d+$/.test(k)).forEach(k=>delete it[k]);if(it.transferred && it.desc===it.transferred)it.desc=""; delete it.transferred;delete it.requestDate;delete it.requestStatus;delete it.eligibility;});
     p.objections = ''; p.hasObjections = false; p.receiptMode = ''; p.recorded = false;
     p.absentOrRefuses = false; p.presentAndSigns = true; p.hasWitness = false; p.noWitnessReason = '';
     p.noCnp = false; p.travelDoc = false;
@@ -500,7 +500,7 @@
       uid: 'it_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
       offenseId: off.id,
       law: off.law,
-      prevArt: off.prevArt,
+      prevArt: off.variants ? '' : off.prevArt,
       sancArt: off.sancArt,
       title: off.title,
       mode: 'amenda',
@@ -1204,6 +1204,41 @@
     return [1,2,3].map(function(n){return renderSheet(n, blank, mk);}).join('');
   }
 
+  function composeFacts(rule,it) {
+    const lines=rule.facts.map((key,n)=>key+' — '+(it['fact'+n]?.trim()||'___'));
+    if(rule.id==='alt-ci-expirat'){
+      if(it.requestStatus==='filed')lines.push('Cerere înregistrată la '+(it.requestDate||'___'));
+      if(it.requestStatus==='absent')lines.push('Nu a fost identificată o cerere în evidențele verificate');
+    }
+    const variant=rule.variants?.find(v=>v[1]===it.variant);
+    if(variant)lines.push(variant[0]);
+    return lines.join('. ')+'.';
+  }
+
+  function selectedArticle(rule,it) {
+    if(!rule.variants)return rule.prevArt;
+    const variant=rule.variants.find(v=>v[1]===it.variant);
+    return variant ? 'art. 18 alin. (1) lit. e) raportat la '+variant[1] : '';
+  }
+
+  function identityDeadline(it,actDate){
+    const expiry=parsePvDate(it.fact1);
+    if(!expiry)return {key:'fact1',message:'Introdu data expirării în format ZZ.LL.AAAA.'};
+    const day=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
+    const date=n=>new Date((day(expiry)-n)*86400000).toISOString().slice(0,10).split('-').reverse().join('.');
+    const period='Intervalul de solicitare este '+date(180)+' – '+date(15)+', inclusiv. ';
+    const act=parsePvDate(actDate);
+    if(!act || day(expiry)-day(act)>=15)return {key:'fact1',message:period+'La data indicată pentru faptă termenul nu era depășit sau data lipsește.'};
+    if(it.requestStatus==='absent')return {message:period+'Consemnează sursa verificării lipsei cererii și verifică excepțiile.'};
+    if(it.requestStatus!=='filed')return {key:'requestStatus',message:period+'Confirmă situația cererii în evidențe.'};
+    const filed=parsePvDate(it.requestDate);
+    if(!filed)return {key:'requestDate',message:period+'Verifică data depunerii cererii.'};
+    const gap=day(expiry)-day(filed);
+    if(gap>=15 && gap<=180)return {key:'requestDate',message:period+'Cererea este în termen. Nu folosi această încadrare.'};
+    if(gap>180)return {key:'requestDate',message:period+'Cererea este anterioară intervalului. Verifică motivul și actul eliberat.'};
+    return {message:period+'Cererea este ulterioară termenului. Verifică derogările și împrejurările.'};
+  }
+
   function reviewPv() {
     var p = opState.pv, c = caseState(p), issues = [];
     function add(step,target,message,blocking=false) { issues.push({step,target,message,blocking}); }
@@ -1250,6 +1285,18 @@
       if(it.offenseId !== 'custom' && (!current || current.isGuideNote || current.isCrimeAlert)) check('prevArt','Fișa veche nu mai are sancțiune automată. Reîncadrează fapta.',true);
       if(current) {
         if(current.id==='isu-ardere-miristi' && (it.prevArt!==current.prevArt || it.sancArt!==current.sancArt || !it.halfIn15Days))check('law','Fișă veche. Actualizează încadrarea la lit. r) și plata din pasul 3.');
+        if(current.variants && !selectedArticle(current,it))check('variant','Alege situația de la art. 6 și verifică excepțiile.',true);
+        if(current.id==='alt-ci-expirat'){
+          if(parsePvDate(p.actDate) && parsePvDate(p.actDate)<new Date(2024,7,5))check('law','Verifică forma istorică a art. 43 lit. b). Limitele actuale nu se aplică automat acestei date.',true);
+          const result=identityDeadline(it,p.actDate);
+          if(result.key)check(result.key,result.message,true);
+          if(parsePvDate(it.requestDate)>parsePvDate(p.date) && it.requestStatus==='filed' && parsePvDate(p.date))check('requestDate','Cererea este ulterioară încheierii PV. Verifică datele.',true);
+        }
+        if(current.variants || current.id==='alt-ci-expirat'){
+          if(it.eligibility!=='yes')check('eligibility','Confirmă competența, persoana obligată și verificarea excepțiilor.',true);
+          if(it.law!==current.law || it.prevArt!==selectedArticle(current,it) || it.sancArt!==current.sancArt || it.minLei!==current.minLei || it.maxLei!==current.maxLei || it.halfIn15Days!==current.halfIn15Days)
+            check('prevArt','Temeiul sau limitele nu mai corespund situației selectate. Reia verificarea.',true);
+        }
         if(current.stay){
           const days=Number(it.stayDays);
           const [min,max]=current.stay;
@@ -1276,7 +1323,7 @@
           }
           if(!it.priorRef?.trim())check('priorRef','Identifică actul prin care s-a aplicat sancțiunea anterioară.');
         }
-        if(current.facts && it.transferred && it.desc===it.transferred && it.desc!==current.facts.map((key,n)=>key+' — '+(it['fact'+n]?.trim()||'___')).join('. ')+'.')check('desc','Ai schimbat rubricile. Actualizează descrierea înainte de tipărire.',true);
+        if(current.facts && it.transferred && it.desc===it.transferred && it.desc!==composeFacts(current,it))check('desc','Ai schimbat rubricile. Actualizează descrierea înainte de tipărire.',true);
         if(current.id==='rut-alcool-contraventie'){
           missing(2,'radarDevice','Precizează aparatul și identificatorul testului.');
           missing(2,'radarCert','Verifică documentele metrologice ale aparatului.');
@@ -1319,7 +1366,7 @@
       if(!it.prevArt) check('prevArt','Indică articolul care prevede fapta.');
       if(!it.sancArt) check('sancArt','Indică articolul de sancționare.');
       if(!it.desc || /___/.test(it.desc)) check('desc','Completează descrierea concretă.');
-      if(current && (it.prevArt !== current.prevArt || it.sancArt !== current.sancArt || it.minLei !== (current.minLei || 0) || it.maxLei !== (current.maxLei || 0))) check('prevArt','Încadrarea sau limitele diferă de catalog. Verifică forma în vigoare la data faptei.');
+      if(current && !current.variants && current.id!=='alt-ci-expirat' && (it.prevArt !== current.prevArt || it.sancArt !== current.sancArt || it.minLei !== (current.minLei || 0) || it.maxLei !== (current.maxLei || 0))) check('prevArt','Încadrarea sau limitele diferă de catalog. Verifică forma în vigoare la data faptei.');
     });
     if(computePvTotals().partial) add(3,'.op-tot-bar','Regimuri de plată diferite. Verifică fiecare faptă și consemnează separat sumele aplicabile.');
     if(computePvTotals().totalHalf15 && !p.commitHalf15) add(4,'[data-pv-chk="commitHalf15"]','Verifică mențiunea despre plata redusă, art. 16 și 28.');
@@ -1596,7 +1643,7 @@
     og2: 'ch-pv-og2-complet',
     oug195: 'ch-rutier-praguri',
     l132: 'ch-rutier-praguri',
-    l171: 'ch-silvic-sumal',
+    l171: 'ch-silvic-sumal', l331: 'ch-silvic-sumal',
     l217: 'ch-violenta-opp',
     l126: 'ch-arme-explozivi',
     l295: 'ch-arme-explozivi',
@@ -1841,12 +1888,13 @@
     var actMap = {};
     acts.forEach(function (a) { actMap[a.id] = a; });
 
+    const referencesAct=(o,id)=>o.actId===id || o.relatedActs?.includes(id);
     function offenseHaystack(o) {
       var act = o.actId ? actMap[o.actId] : null;
       return [
         o.title, o.law, o.prevArt, o.sancArt, o.classification,
         o.legalSummary, o.fieldGuide, o.competenceConst, o.competenceApply,
-        o.minorRule, o.complementary, o.retainsDoc, o.pvDescTemplate, o.source, o.keywords,
+        o.minorRule, o.complementary, o.retainsDoc, o.pvDescTemplate, o.source, o.keywords, o.guidance?.flat().join(' '), o.variants?.flat().join(' '),
         act ? (act.code + ' ' + act.title + ' ' + act.summary) : ''
       ].join(' ');
     }
@@ -1856,11 +1904,11 @@
       : all;
 
     const scoped=all.filter(o=>opState.branch==='all'||!o.branch||o.branch.includes(opState.branch));
-    const scopedActs=acts.filter(a=>opState.branch==='all'||scoped.some(o=>o.actId===a.id));
+    const scopedActs=acts.filter(a=>opState.branch==='all'||scoped.some(o=>referencesAct(o,a.id)));
     var list = textMatchedAll.filter(function (o) {
       if (opState.branch !== 'all' && o.branch && o.branch.indexOf(opState.branch) < 0) return false;
       if (opState.catFilter !== 'all' && o.cat !== opState.catFilter) return false;
-      if (opState.actFilter !== 'all' && o.actId !== opState.actFilter) return false;
+      if (opState.actFilter !== 'all' && !referencesAct(o,opState.actFilter)) return false;
       if (opState.favOnly && !favs[o.id]) return false;
       return true;
     });
@@ -1902,7 +1950,7 @@
         '<div class="op-matched-acts-h">📘 Acte normative găsite pentru „' + esc(qRaw) + '” (' + matchedActs.length + ')</div>' +
         '<div class="op-matched-acts-grid">' +
           matchedActs.map(function (a) {
-            var artCnt = all.filter(function (o) { return o.actId === a.id; }).length;
+            var artCnt = all.filter(function (o) { return referencesAct(o,a.id); }).length;
             var gid = ACT_TO_GUIDE[a.id];
             return '<div class="op-mact-card">' +
               '<div><b>' + a.icon + ' ' + highlightText(a.code + ' — ' + a.title, qRaw) + '</b>' +
@@ -2001,6 +2049,23 @@
       return '<label>'+esc(label)+'<input type="'+(type||'text')+'" data-it-idx="'+idx+'" data-it-k="'+key+'" value="'+esc(it[key]||'')+'"></label>';
     }
     var extra='';
+    function select(key,label,options){
+      return '<label>'+esc(label)+'<select data-it-idx="'+idx+'" data-it-k="'+key+'"><option value="">Alege…</option>'+
+        options.map(([name,value])=>'<option value="'+esc(value)+'"'+(it[key]===value?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label>';
+    }
+    const identity=rule.id==='alt-ci-expirat';
+    if(rule.variants){
+      const choice=rule.variants.find(v=>v[1]===it.variant);
+      extra=select('variant','Situația concretă · art. 6',rule.variants)+(choice?'<p>'+esc(choice[2])+'</p>':'');
+    }
+    if(identity){
+      extra=field('fact1',rule.facts[1])+select('requestStatus','Cererea de eliberare',[['Înregistrată','filed'],['Lipsa cererii verificată','absent']])+
+        (it.requestStatus==='filed'?field('requestDate','Depunerea cererii · ZZ.LL.AAAA'):'')+
+        '<output data-deadline="'+idx+'" aria-live="polite"></output>';
+    }
+    if(identity || rule.variants){
+      extra+='<p>'+esc(rule.competenceConst)+'</p>'+select('eligibility','Competența, persoana obligată și excepțiile',[['Verificate · încadrarea se aplică','yes'],['Neclar sau nu se aplică','no']]);
+    }
     if(rule.stay)extra=field('stayDays','Zile de ședere după expirare · verifică după documente','number');
     if(rule.speedBand){
       extra=field('limitKmh','Limită aplicabilă (km/h)','number')+
@@ -2016,9 +2081,9 @@
       (rule.id==='isu-ardere-miristi' && (it.prevArt!==rule.prevArt || it.sancArt!==rule.sancArt || !it.halfIn15Days)?'<button type="button" class="mini-btn primary" data-refresh-fire="'+idx+'">Actualizează la lit. r) și plata în 15 zile</button>':'')+
       (extra?'<div class="op-form-grid">'+extra+'</div>':'')+
       '<details class="op-options"><summary>Completează descrierea pe rubrici</summary><div class="op-form-grid">'+
-      rule.facts.map((key,n)=>field('fact'+n,key)).join('')+
+      rule.facts.map((key,n)=>identity && n===1?'':field('fact'+n,key)).join('')+
       '</div><button type="button" class="mini-btn" data-write-facts="'+idx+'">Transferă în descriere</button></details>'+
-      '<details class="op-options"><summary>Temei și surse</summary><p>'+esc(rule.prevArt)+' → '+esc(rule.sancArt)+'</p><p>'+esc(rule.edition)+'</p>'+
+      '<details class="op-options"><summary>Temei și surse</summary><p>'+esc(selectedArticle(rule,it)||rule.prevArt)+' → '+esc(rule.sancArt)+'</p><p>'+esc(rule.edition)+'</p>'+
       [[rule.evidenceUrl,'Sursa instituției'],[rule.lawUrl,'Act normativ'],...(rule.additionalSources||[])].filter(x=>x[0]).map(([url,label])=>'<a class="mini-btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+' ↗</a>').join(' ')+'</details></aside>';
   }
 
@@ -2029,18 +2094,24 @@
       if(!o?.facts?.length)return '';
       var lines=[];
       if(copy===1){
-        lines.push(o.prevArt+' → '+o.sancArt+'.');
+        lines.push((selectedArticle(o,it)||o.prevArt)+' → '+o.sancArt+'.');
         if(!it.desc || /___/.test(it.desc))lines.push('Completează la pasul 3 — '+o.facts.join(' · ')+'.');
         if(o.speedBand)lines.push(speedCheck(it,o).message);
+        if(o.variants)lines.push(o.fieldGuide);
+        if(o.id==='alt-ci-expirat')lines.push(identityDeadline(it,p.actDate).message);
       }else if(copy===2){
         lines.push(it.mode==='avertisment'?'Verifică mențiunea de avertisment pe copie.':'Compară suma aplicată cu primul exemplar.');
         if(o.suspensionDays || o.talon)lines.push('Confruntă documentul reținut și regimul dovezii cu măsura comunicată.');
         if(o.testNotice)lines.push(o.testNotice);
         if(o.requiresMeasure)lines.push(o.complementary);
+        if(o.variants)lines.push('Compară alineatul de la art. 6 de pe copie cu situația și categoria reținute.');
+        if(o.id==='alt-ci-expirat')lines.push('Verifică reproducerea datei expirării și a situației cererii pe copia comunicată.');
       }else if(copy===3){
         lines.push('Confruntă datele și probele — '+o.facts.join(' · ')+'.');
         if(o.speedBand || o.id==='rut-alcool-contraventie')lines.push('Verifică identificatorul aparatului și referința măsurării.');
         if(o.reviewNote)lines.push(o.reviewNote);
+        if(o.variants)lines.push('Verifică dovada categoriei și a desemnării agentului.');
+        if(o.id==='alt-ci-expirat')lines.push('Păstrează referința verificării în evidențe și dovada calității reprezentantului, dacă este cazul.');
       }
       if(!copy || copy===3){
       if(o.suspensionDays || o.talon || o.requiresMeasure || o.penalPoints) lines.push(o.complementary);
@@ -3124,7 +3195,7 @@
       const rule=allOffenses().find(o=>o.id===it.offenseId);
       if(!rule?.facts)return;
       if(it.desc && it.desc!==rule.pvDescTemplate && !confirm('Înlocuiești descrierea existentă cu datele din rubrici?'))return;
-      it.desc=rule.facts.map((key,n)=>key+' — '+(it['fact'+n]?.trim()||'___')).join('. ')+'.';
+      it.desc=composeFacts(rule,it);
       it.transferred=it.desc;
       renderOperative();
       host.querySelector('[data-it-idx="'+index+'"][data-it-k="desc"]')?.focus();
@@ -3136,7 +3207,15 @@
         out.textContent=result.message;out.className=result.error?'bad':'ok';
       });
     }
+    function updateDeadlines(){
+      host.querySelectorAll('[data-deadline]').forEach(out=>{
+        const result=identityDeadline(opState.pv.items[Number(out.dataset.deadline)],opState.pv.actDate);
+        out.textContent=result.message;
+        out.className=result.key?'bad':'ok';
+      });
+    }
     updateSpeeds();
+    updateDeadlines();
     host.querySelectorAll('[data-it-idx]').forEach(function (el) {
       var ev = el.tagName === 'SELECT' ? 'onchange' : 'oninput';
       el[ev] = function () {
@@ -3144,7 +3223,15 @@
         if (!it) return;
         it[el.dataset.itK] = el.value;
         if(['limitKmh','measuredKmh'].includes(el.dataset.itK))updateSpeeds();
-        if (el.dataset.itK === 'mode') renderOperative();
+        if((['variant','requestStatus','requestDate'].includes(el.dataset.itK)||/^fact\d+$/.test(el.dataset.itK)) && (it.offenseId==='alt-ci-expirat'||it.offenseId==='alt-caini-botnita')){
+          it.eligibility='';
+          const confirmField=host.querySelector('[data-it-idx="'+el.dataset.itIdx+'"][data-it-k="eligibility"]');
+          if(confirmField)confirmField.value='';
+          if(el.dataset.itK==='variant')it.prevArt=selectedArticle(allOffenses().find(o=>o.id===it.offenseId),it);
+          if(el.dataset.itK==='requestStatus')it.requestDate='';
+          updateDeadlines();
+        }
+        if (['mode','variant','requestStatus'].includes(el.dataset.itK)) renderOperative();
       };
     });
     host.querySelectorAll('[data-slider-idx]').forEach(function (el) {

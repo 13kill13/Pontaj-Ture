@@ -173,6 +173,8 @@
         '<details class="op-options"'+ (offense.isGuideNote || offense.isCrimeAlert ? ' open' : '') + '><summary>Condiții de aplicare</summary>' +
           '<p>' + esc(offense.legalSummary || offense.classification) + '</p>' +
         '</details>' +
+        [...(offense.variants||[]).map(([label,art,description])=>[label,art+' · '+description]),...(offense.guidance||[])]
+          .map(([label,body])=>'<details class="op-options"><summary>'+esc(label)+'</summary><p>'+esc(body)+'</p></details>').join('')+
         '<details class="op-options"><summary>Pași în teren</summary>' +
           (offense.facts?'<ol>'+offense.facts.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ol>':'')+
           '<p>' + esc(offense.fieldGuide || 'Verifică competența, consemnează exact locul, data și fapta concretă.') + '</p>' +

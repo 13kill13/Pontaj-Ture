@@ -92,7 +92,7 @@ const byId = new Map(catalog.map(o=>[o.id,o]));
 const scanners = require('../modules/operative-scanners');
 Object.assign(sandbox,{D:()=>data,S:()=>scanners,loadAgent:()=>({}),allOffenses:()=>catalog});
 sandbox.opState.branch='igpf';
-for(const name of ['offensePlan','speedCheck','caseSummary','todayRo','nowTimeRo','makeFreshPv','parsePvDate','ageAtOffense','addOffenseToPv','reviewPv']){
+for(const name of ['offensePlan','speedCheck','caseSummary','todayRo','nowTimeRo','makeFreshPv','parsePvDate','ageAtOffense','addOffenseToPv','composeFacts','selectedArticle','identityDeadline','reviewPv']){
   const start = src.indexOf('  function '+name+'(');
   assert.notEqual(start,-1,name);
   vm.runInContext(src.slice(start,src.indexOf('\n  }',start)+4),sandbox);
@@ -204,7 +204,7 @@ assert.equal(drafts.loadDrafts()[0].pv._step,2);
 console.log('PFR, alegere automată model și ciorne separate pe cont OK');
 
 const automatic=catalog.filter(o=>!o.isCrimeAlert&&!o.isGuideNote);
-assert.equal(automatic.length,62);
+assert.equal(automatic.length,64);
 for(const o of automatic){
   assert.ok(o.facts?.length>=2 && o.decision && o.edition,o.id);
   for(const label of o.facts)assert.ok(o.pvDescTemplate.includes(label),o.id);
@@ -249,3 +249,39 @@ assert.equal(total().totalHalf15,500);
 form.items[0].prevArt='art. 1 pct. 3 lit. s)';
 assert.ok(sandbox.reviewPv().some(x=>x.message.includes('Fișă veche')));
 console.log('Regulament art. 190 și HG 537 art. 1 pct. 3 lit. r) OK');
+
+const dog=byId.get('alt-caini-botnita');
+assert.deepEqual([dog.minLei,dog.maxLei,dog.sancArt],[1500,3000,'art. 18 alin. (2) lit. c)']);
+assert.equal(dog.variants.length,6);
+const dogPV=fresh(dog.id), dogItem=dogPV.items[0];
+assert.ok(warningsFor('variant'));
+assert.equal(total().totalHalf15,750);
+for (const [,art] of dog.variants){
+  dogItem.variant=art;
+  dogItem.prevArt=sandbox.selectedArticle(dog,dogItem);
+  assert.equal(dogItem.prevArt,'art. 18 alin. (1) lit. e) raportat la '+art);
+  dogItem.eligibility='yes';
+  assert.ok(!warningsFor('variant')&&!warningsFor('prevArt'));
+}
+dogItem.sancArt='art. 18 alin. (2) lit. a)';
+assert.ok(sandbox.reviewPv().some(i=>i.blocking&&i.target.includes('prevArt')));
+const ci=fresh('alt-ci-expirat'), item=ci.items[0];
+assert.equal(total().totalHalf15,250);
+assert.equal(item.sancArt,'art. 43 lit. b)');
+assert.equal(item.maxLei,1000);
+ci.date=ci.actDate='31.12.2026';
+item.fact1='31.12.2026';
+item.requestStatus='filed';
+item.eligibility='yes';
+for(const [date,blocked] of [['03.07.2026',true],['04.07.2026',true],['16.12.2026',true],['17.12.2026',false],['31.11.2026',true],['01.01.2027',true]]){
+  item.requestDate=date;
+  assert.equal(sandbox.reviewPv().some(i=>i.blocking&&i.target.includes('requestDate')),blocked,date);
+}
+item.requestStatus='absent';
+assert.equal(sandbox.identityDeadline(item,'16.12.2026').key,'fact1');
+assert.equal(sandbox.identityDeadline(item,'17.12.2026').key,undefined);
+assert.equal(sandbox.identityDeadline({...item,fact1:'29.02.2025'},ci.actDate).key,'fact1');
+const wood=byId.get('silv-taiere-fara-drept');
+assert.ok(wood.isGuideNote && wood.guidance.length>=7);
+assert.ok(wood.guidance.some(([,s])=>s.includes('100,01–500') && s.includes('30.000–50.000')));
+console.log('CI, câini și regim silvic · termene, variante, sancțiuni și blocaje OK');

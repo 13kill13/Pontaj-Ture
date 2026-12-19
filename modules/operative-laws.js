@@ -41,7 +41,8 @@
     { id: 'oug105', cat: 'frontiera', icon: '🛂', code: 'OUG 105/2001', title: 'Frontiera de stat a României', url: 'https://legislatie.just.ro/Public/DetaliiDocument/29296', summary: 'Regimul zonei de frontieră, fâșiei de protecție, PTF, avize de activitate, documente și control la trecerea frontierei.' },
     { id: 'oug194', cat: 'frontiera', icon: '🌍', code: 'OUG 194/2002', title: 'Regimul străinilor în România', url: 'https://legislatie.just.ro/Public/DetaliiDocument/309238', summary: 'Șederea legală, vize, declarații de găzduire, documente de identitate ale cetățenilor terți.' },
     { id: 'l248', cat: 'frontiera', icon: '✈️', code: 'Legea 248/2005', title: 'Libera circulație a cetățenilor români în străinătate', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/63704', summary: 'Condiții de ieșire din țară pentru cetățeni români și minori însoțiți / neînsoțiți.' },
-    { id: 'l171', cat: 'silvic', icon: '🌲', code: 'Legea 171/2010', title: 'Stabilirea și sancționarea contravențiilor silvice (Materiale lemnoase & SUMAL 2.0)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/293248', summary: 'Transportul și deținerea materialelor lemnoase fără proveniență legală / aviz SUMAL 2.0, diferențe de volum, tăieri ilegale, confiscare lemn și reținere mijloc de transport (PV Silvic dedicat!).' },
+    { id:'l331',cat:'silvic',icon:'🌳',code:'Legea 331/2024',title:'Codul silvic',url:'https://legislatie.just.ro/public/DetaliiDocument/293218',summary:'Tăierea și distrugerea vegetației din fondul forestier național. Delimitarea de contravențiile din Legea 171/2010.' },
+    { id: 'l171', cat: 'silvic', icon: '🌲', code: 'Legea 171/2010', title: 'Stabilirea și sancționarea contravențiilor silvice (Materiale lemnoase & SUMAL 2.0)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/293248', summary: 'Transportul și deținerea materialelor lemnoase fără proveniență legală / aviz SUMAL 2.0, diferențe de volum, confiscare lemn și reținere mijloc de transport (PV Silvic dedicat!).' },
     { id: 'l126', cat: 'altele', icon: '🧨', code: 'Legea 126/1995', title: 'Regimul materiilor explozive și articolelor pirotehnice', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/307799', summary: 'Regimul materiilor explozive, petardelor și articolelor pirotehnice (categorii F1–F4, P1, T1): distincție între contravenții (art. 38) și infracțiuni (art. 37).' },
     { id: 'l295', cat: 'altele', icon: '🎯', code: 'Legea 295/2004', title: 'Regimul armelor și al munițiilor', url: 'https://legislatie.just.ro/Public/DetaliiDocument/53150', summary: 'Deținerea, portul, păstrarea, viza permisului de armă letală/neletală și distincția față de infracțiunea de nerespectare a regimului armelor (art. 342 CP).' },
     { id: 'l217', cat: 'op', icon: '🏠', code: 'Legea 217/2003 (r)', title: 'Prevenirea și combaterea violenței domestice (Ordin protecție provizoriu)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/44014', summary: 'Formularul de evaluare a riscului, emiterea Ordinului de Protecție Provizoriu (5 zile) de către polițist și sancționarea încălcării acestuia (infracțiune art. 47).' },
@@ -50,9 +51,9 @@
     { id: 'l307', cat: 'isu', icon: '🔥', code: 'Legea 307/2006', title: 'Apărarea împotriva incendiilor (PSI / ISU)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/309352', summary: 'Ardere vegetație/miriști, blocare căi de evacuare, lipsă autorizație PSI, fumat în zone cu risc.' },
     { id: 'oug92', cat: 'silvic', icon: '♻️', code: 'OUG 92/2021', title: 'Regimul deșeurilor (abandonare, incendiere, îngropare)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/297183', summary: 'Abandonarea, aruncarea sau eliminarea deșeurilor în afara spațiilor autorizate, precum și infracțiunea de incendiere/îngropare deșeuri (art. 66).' },
     { id: 'l50', cat: 'silvic', icon: '🏗️', code: 'Legea 50/1991', title: 'Autorizarea executării lucrărilor de construcții', url: 'https://legislatie.just.ro/Public/DetaliiDocument/311797', summary: 'Executarea ori desființarea lucrărilor de construcții fără autorizație sau cu nerespectarea acesteia.' },
-    { id: 'oug55', cat: 'altele', icon: '🐕', code: 'OUG 55/2002', title: 'Regimul de deținere al câinilor periculoși sau agresivi', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/155865', summary: 'Acces fără lesă și botniță în spații publice, lipsă înregistrare la poliție.' },
+    { id: 'oug55', cat: 'altele', icon: '🐕', code: 'OUG 55/2002', title: 'Regimul de deținere al câinilor periculoși sau agresivi', url: 'https://legislatie.just.ro/Public/DetaliiDocument/222907', summary: 'Acces fără lesă și botniță în spații publice, lipsă înregistrare la poliție.' },
     { id: 'l349', cat: 'altele', icon: '🚭', code: 'Legea 349/2002', title: 'Prevenirea efectelor consumului produselor din tutun', url: 'https://legislatie.just.ro/Public/DetaliiDocument/280270', summary: 'Fumatul în spații publice închise, mijloace de transport, locuri de joacă.' },
-    { id: 'oug97', cat: 'altele', icon: '🪪', code: 'OUG 97/2005', title: 'Evidența, domiciliul, reședința și actele de identitate', url: 'https://legislatie.just.ro/Public/DetaliiDocument/295534', summary: 'Neprezentarea pentru preschimbarea CI expirate, nedeclararea schimbării domiciliului/reședinței.' },
+    { id: 'oug97', cat: 'altele', icon: '🪪', code: 'OUG 97/2005', title: 'Evidența, domiciliul, reședința și actele de identitate', url: 'https://legislatie.just.ro/Public/DetaliiDocument/295534', summary: 'Solicitarea unui nou act înainte de expirare, nedeclararea schimbării domiciliului/reședinței.' },
     { id: 'cp', cat: 'penal', icon: '🚨', code: 'Codul Penal (L. 286/2009)', title: 'Alerte frecvente de infracțiuni în teren', url: 'https://legislatie.just.ro/Public/DetaliiDocument/109855', summary: 'Situații în care NU se aplică PV contravențional, ci se întocmește PV de constatare a infracțiunii și se sesizează organele de urmărire penală.' }
   ];
 
@@ -261,23 +262,36 @@
     // Altele frecvente: Câini periculoși, Fumat, CI expirat, Violență domestică
     {
       id: "alt-caini-botnita",
-      title: "Plimbarea câinilor periculoși/agresivi fără botniță și lesă în spații publice",
-      cat: "altele",
-      actId: "oug55",
-      branch: ["op", "igjr"],
-      defaultModel: "op",
-      law: "OUG 55/2002",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocumentAfis/155865",
-      keywords: "caine periculos agresiv botnita lesa pitbull rottweiler amstaff cane corso 55/2002",
-      isGuideNote: true,
-      reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
-      classification: "Orientare",
-      prevArt: "Verificare individuală",
-      sancArt: "Neconfirmat",
-      source: "OUG 55/2002",
-      legalSummary: "Verifică grupa câinelui, locul, condițiile de acces și persoana responsabilă.",
-      fieldGuide: "Verifică grupa câinelui, locul, condițiile de acces și persoana responsabilă.",
-      halfIn15Days: false
+      title:'Câini periculoși sau agresivi · acces, staționare, botniță și lesă',
+      cat:'altele', actId:'oug55', branch:['op','igjr'], defaultModel:'op', person:'pf',
+      law:'OUG 55/2002', source:'OUG 55/2002, republicată · Decizia CCR 678/2019',
+      lawUrl:'https://legislatie.just.ro/Public/DetaliiDocument/222907',
+      evidenceUrl:'https://new.politialocalavs.ro/index.php/informatii-publice/legislatie-in-vigoare/1443-oug-nr-55-din-30-aprilie-2002-privind-regimul-de-detinere-al-cainilor-periculosi-sau-agresivi-1/file#page=3',
+      keywords:'caine periculos agresiv botnita lesa pitbull rottweiler amstaff cane corso ham',
+      classification:'Contravenție', minLei:1500, maxLei:3000, halfIn15Days:true,
+      prevArt:'art. 18 alin. (1) lit. e) raportat la art. 6 alin. (1)–(4), după caz',
+      sancArt:'art. 18 alin. (2) lit. c)',
+      legalSummary:'Stabilește categoria și locul. La categoria I accesul în anumite spații este interzis chiar cu botniță. Verifică excepția de la art. 6 alin. (5) și eventualul atac înainte de întocmirea PV.',
+      fieldGuide:'Identifică deținătorul, câinele și dovada încadrării. Notează separat accesul, staționarea și mijloacele de control observate. Verifică art. 12 alin. (1) pentru atac asupra unei persoane și art. 18 alin. (1) lit. a) pentru animal domestic rănit ori ucis.',
+      competenceConst:'Art. 20 alin. (1) · inspectori ai poliției sanitare veterinare și personal MAI anume desemnat.',
+      competenceApply:'Art. 20 alin. (1) · confirmă desemnarea. Alegerea structurii în aplicație nu conferă competență.',
+      minorRule:'Verifică persoana obligată și art. 3 alin. (1). Nu atribui automat răspunderea celui care însoțește câinele.',
+      complementary:'Art. 20 alin. (2) trimite la OG 2/2001 inclusiv pentru plata redusă.',
+      edition:'OUG 55/2002, republicată · interpretarea CCR 678/2019, publicată la 18.02.2020.',
+      facts:['Categoria și dovada identificării câinelui','Deținătorul și calitatea sa','Locul și conduita observată','Botniță, lesă, zgardă sau ham și probe'],
+      variants:[
+        ['Categoria I · acces interzis','art. 6 alin. (1) și art. 1 lit. a)','Local, transport în comun sau alt loc public, exceptând drumurile publice și căile de acces către acestea.'],
+        ['Categoria I · trecere fără măsurile obligatorii','art. 6 alin. (2) și art. 1 lit. a)','Drum public, acces către acesta sau spațiu comun al imobilului de deținere. Verifică botnița și ținerea în zgardă și lesă sau ham de proprietar ori deținătorul temporar.'],
+        ['Categoria I · staționare în spațiu comun','art. 6 alin. (3) și art. 1 lit. a)','Documentează staționarea în partea comună a imobilului unde este deținut câinele. Distinge simpla trecere.'],
+        ['Categoria II · acces fără măsurile obligatorii','art. 6 alin. (4) și art. 1 lit. b)','În locuri publice, transport în comun sau spații comune verifică botnița, lesa și art. 3 alin. (1) lit. a)–c). Excepție pentru locurile special amenajate pentru câini.'],
+        ['Câine agresiv · atac sau mușcătură fără provocare','art. 6 alin. (4) și art. 2 alin. (1) lit. a)','Verifică atacul sau mușcătura neprovocată asupra unei persoane ori unui animal domestic, excluderile de la art. 2 alin. (2) și regimul special al locului.'],
+        ['Câine agresiv · lupte sau antrenament pentru lupte','art. 6 alin. (4) și art. 2 alin. (1) lit. b)','Documentează participarea ori antrenamentul. Simplul aspect al câinelui nu dovedește agresivitatea. Verifică separat art. 14.']
+      ],
+      guidance:[
+        ['Categoria I și categoria II','Art. 1 lit. a) include tipurile Pit Bull, Boerbull, Bandog și metișii. Pentru categoria II verifică lista și metișii de la lit. b). Verifică actele de încadrare.'],
+        ['Art. 6 alin. (4) · câine agresiv','CCR 678/2019 limitează această ipoteză la art. 2 alin. (1). Verifică excluderile de la alin. (2) lit. a)–b). Însoțitorul trebuie să aibă cel puțin 18 ani, capacitate deplină de exercițiu și să nu fi fost condamnat pentru infracțiuni contra persoanei. În locuri special amenajate pentru câini alin. (4) permite accesul fără botniță și lesă.'],
+        ['Art. 6 alin. (5) · conducerea animalelor','Pe drumurile permise, cel însoțit de câine când conduce animale izolate, în turmă sau cireadă, este exceptat de la alin. (1)–(4). Rămân supravegherea și prevenirea atacului asupra persoanelor.']
+      ],
     },
     {
       id: "alt-fumat-inchis",
@@ -308,23 +322,23 @@
     },
     {
       id: "alt-ci-expirat",
-      title: "Neprezentarea la termen pentru eliberarea / preschimbarea cărții de identitate expirate",
-      cat: "altele",
-      actId: "oug97",
-      branch: ["op", "igpf", "rutiera"],
-      defaultModel: "op",
-      law: "OUG 97/2005",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/295534",
-      keywords: "ci expirat buletin expirat carte identitate domiciliu resedinta spclep 97/2005",
-      isGuideNote: true,
-      reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
-      classification: "Orientare",
-      prevArt: "Verificare individuală",
-      sancArt: "Neconfirmat",
-      source: "OUG 97/2005",
-      legalSummary: "Verifică obligația de solicitare, termenul și forma actuală a art. 43. Data expirării singură nu stabilește abaterea.",
-      fieldGuide: "Verifică obligația de solicitare, termenul și forma actuală a art. 43. Data expirării singură nu stabilește abaterea.",
-      halfIn15Days: false
+      title:'Act de identitate · nesolicitarea în termen a unui nou act la expirare',
+      cat:'altele', actId:'oug97', branch:['op','igpf','rutiera'], defaultModel:'op',person:'pf',
+      law:'OUG 97/2005',source:'OUG 97/2005, republicată',lawUrl:'https://legislatie.just.ro/Public/DetaliiDocument/295534',
+      evidenceUrl:'https://comunaorlat.ro/wp-content/files/Contraventii-evidenta-persoanelor-actualizat-potrivit-O.U.G.-nr.-97-din-2005-la-05-08-2024.pdf#page=2',
+      additionalSources:[['https://www.senat.ro/legis/PDF/2024/24L333FP.pdf?nocache=true#page=32','Senat · art. V pct. 2'],['https://dgepmb.ro/wp-content/uploads/2025/09/OG_nr_97_din_2005_privind_evidenta_domiciliul_resedinta_si_actele_de_identitate_ale_cetatenilor_romani.pdf#page=32','DGEP București · art. 44–45, ediție istorică']],
+      keywords:'ci expirat buletin expirat carte identitate preschimbare spclep',
+      classification:'Contravenție', minLei:500,maxLei:1000,halfIn15Days:true,
+      prevArt:'art. 19 alin. (2) lit. a) raportat la alin. (1) lit. a)',sancArt:'art. 43 lit. b)',
+      legalSummary:'Verifică solicitarea noului act între 180 și 15 zile înainte de expirare, inclusiv. Contează cererea titularului ori a reprezentantului legal. Simpla prezentare a documentului expirat nu dovedește abaterea.',
+      fieldGuide:'Verifică înregistrarea cererii și dovezile, inclusiv la reprezentantul legal. Distinge programarea, solicitarea și ridicarea documentului. Pentru alte motive de înlocuire verifică separat art. 19 alin. (2) lit. b)–c).',
+      competenceConst:'Art. 44 · polițiști și persoane împuternicite din serviciile publice comunitare de evidență a persoanelor.',
+      competenceApply:'Art. 44 · verifică atribuțiile concrete și competența teritorială.',
+      minorRule:'Stabilește cui revenea obligația de solicitare înainte de a selecta persoana sancționată.',
+      complementary:'Art. 45 trimite la OG 2/2001. Verifică data faptei și prescripția.',
+      edition:'Limitele de 500–1.000 lei sunt cele din art. 43 lit. b), inclusiv după modificarea din martie 2025. Verifică legea aplicabilă faptelor anterioare.',
+      facts:['Persoana obligată și calitatea sa','Expirarea actului (ZZ.LL.AAAA)','Verificarea cererii și dovada din evidențe','Împrejurări și explicații'],
+      guidance:[['Cum verifici termenul','În pasul 3 introdu data expirării și situația cererii. Verifică eventualele derogări înainte de a aprecia răspunderea. Termenul nu curge de la expirare.']],
     },
 
     // Alerte Penale frecvente în teren (NU se face PV contravențional!)
@@ -732,23 +746,31 @@
     },
     {
       id: "silv-taiere-fara-drept",
-      title: "Tăierea, ruperea, distrugerea sau scoaterea din rădăcini fără drept de arbori · verificare penală prealabilă",
-      cat: "silvic",
-      actId: "l171",
-      branch: ["op", "igjr", "general"],
-      defaultModel: "silvic",
-      law: "Legea 171/2010",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/293248",
-      keywords: "taiere ilegala arbori padure cioate drujba lemn material lemnos silvic prejudiciu 171/2010",
-      isGuideNote: true,
-      reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
-      classification: "Orientare",
-      prevArt: "Verificare individuală",
-      sancArt: "Neconfirmat",
-      source: "Legea 171/2010",
-      legalSummary: "Art. 8 alin. (1) lit. a) nu constituie o încadrare generică pentru tăiere. Verifică mai întâi Codul silvic și natura terenului.",
-      fieldGuide: "Art. 8 alin. (1) lit. a) nu constituie o încadrare generică pentru tăiere. Verifică mai întâi Codul silvic și natura terenului.",
-      halfIn15Days: false
+      title:'Tăiere sau distrugere fără drept · în fondul forestier și în afara lui',
+      cat:'silvic',actId:'l331',relatedActs:['l171'],branch:['op','igpf','igjr','general'],defaultModel:'silvic',
+      edition:'Codul silvic · forma afișată la 10.12.2026. Alege regimul terenului și conduita înainte de încadrare.',
+      law:'Codul silvic și Legea 171/2010',source:'Legea 331/2024 și Legea 171/2010',
+      lawUrl:'https://legislatie.just.ro/public/DetaliiDocument/293218',
+      evidenceUrl:'https://focsani.gardaforestiera.ro/files/34426_Legea%20331_2025%20CODUL%20SILVIC%202025.pdf#page=67',
+      additionalSources:[['https://legislatie.just.ro/Public/DetaliiDocument/293248','Legea 171/2010 · art. 8 și 24–27']],
+      keywords:'taiere ilegala arbori cioate vegetatie padure silvic rupere prejudiciu FFN jnepenis',
+      isGuideNote:true,classification:'Delimitare penală și contravențională',halfIn15Days:false,
+      prevArt:'Codul silvic art. 142–143 sau Legea 171/2010 art. 8 alin. (1) lit. a) ori b)',
+      sancArt:'Codul silvic art. 142–143 și 145 sau Legea 171/2010 art. 8 alin. (2)–(4)',
+      legalSummary:'Stabilește prin documente dacă terenul aparține fondului forestier național (FFN). Tăierea fără drept de arbori în FFN intră sub art. 143 inclusiv la prejudicii mici. Verifică excepțiile. Pentru rupere sau distrugere analiza este diferită.',
+      fieldGuide:'Localizează parcela, solicită verificarea regimului silvic și a autorizării. Inventariază cioatele, speciile și dimensiunile, păstrează probele și cere evaluarea silvică. Separă prejudiciul de volum și eventuala sustragere de tăiere.',
+      competenceConst:'Legea 171/2010 art. 24 alin. (1) lit. a)–c) în limitele atribuțiilor silvice. Lit. d) include Poliția Română pentru art. 8.',
+      competenceApply:'Art. 24 alin. (1) lit. d¹) și e) indică pentru PFR și Jandarmerie numai art. 8 alin. (1) și (2). Verifică distinct competența pentru alin. (3) și (4).',
+      guidance:[
+        ['Tăiere în FFN · art. 143 alin. (1)','Indiferent de proprietar, compară prejudiciul cu prețul mediu al unui m³ de lemn la data faptei. Lit. a) până la 5 ori, 6 luni–3 ani sau amendă penală. Lit. b) peste 5 până la 20 inclusiv, 1–5 ani. Lit. c) peste 20, 2–7 ani. Lit. b) și c) includ interdicția din art. 66 alin. (1) lit. g) Cod penal.'],
+        ['Jnepenișuri, tentativă și excepții · art. 143 alin. (2)–(5)','Alin. (2) privește jnepenișuri pe mai mult de 100 m², inclusiv în afara FFN, cu închisoare 1–5 ani sau amendă. Alin. (3) sancționează tentativa. Verifică siguranța ori deblocarea circulației rutiere sau feroviare la alin. (4). Alin. (5) cere prejudiciu inevitabil la exploatare autorizată, constatarea personalului silvic abilitat și solicitarea scrisă a operatorului către ocol cu volumul prejudiciat.'],
+        ['Rupere, distrugere, degradare sau scoatere din rădăcini în FFN','Art. 142 alin. (1) lit. a) de la 5 ori prețul mediu, lit. b) cel puțin două fapte într-un an cu depășirea cumulată a pragului în condițiile textului. Pedeapsă 6 luni–3 ani sau amendă. Lit. c) de la 20 de ori, 2–7 ani și interdicția de la art. 66 alin. (1) lit. g) Cod penal. Alin. (2) sancționează tentativa.'],
+        ['Agravante · art. 145 alin. (1) lit. a)–e)','Pentru art. 142 și 143 limitele speciale cresc cu jumătate în cazurile enumerate. Verifică arma ori substanțele prevăzute, personalul silvic, noaptea, mascarea și ecosistemele ori elementele de la art. 86 alin. (1) lit. a)–e) și alin. (2).'],
+        ['Măsuri penale · art. 152 alin. (1) și (4)','Pentru faptele de la art. 143, 150 și 151 măsurile asigurătorii sunt obligatorii. Sesizează organul competent. Verifică confiscarea în natură sau prin echivalent și predarea în custodie a lemnului la ocolul cu sediul social cel mai apropiat de locul constatării. Pentru amendă penală aplicată persoanei juridice vezi art. 153.'],
+        ['În FFN · numai după excluderea infracțiunii','Legea 171/2010 art. 8 alin. (1) lit. a) pentru rupere, distrugere, degradare sau scoatere din rădăcini. Verifică pragul, repetarea și excepția lucrărilor de exploatare. Alin. (2) prevede 1.000–5.000 lei, iar alin. (4) pentru operatori atestați pentru exploatare 8.000–12.000 lei. La exact 5 ori verifică prioritar art. 142.'],
+        ['Vegetație forestieră în afara FFN · art. 8 alin. (1) lit. b)','Exclude mai întâi infracțiunea. Alin. (3) prevede confiscarea materialelor lemnoase și amendă după volum. Lit. a) până la 10 m³ inclusiv, 1.000–5.000 lei. Lit. b) 10,01–30 m³, 5.000–10.000 lei. Lit. c) 30,01–100 m³, 10.000–15.000 lei. Lit. d) 100,01–500 m³, 15.000–30.000 lei. Lit. e) peste 500 m³, 30.000–50.000 lei.'],
+        ['Dacă se întocmește PV silvic · art. 25–27','Individualizează măsurile și bunurile. Informează despre dreptul la obiecțiuni și consemnează-le distinct. Semnați fiecare pagină. Pentru absență, refuz sau imposibilitate consemnează motivul, martorul și semnătura lui ori motivul lipsei martorului. Verifică destinatarii copiei și termenul special de comunicare de cel mult 30 de zile calendaristice de la constatare.']
+      ],
     },
     {
       id: "silv-depozitare-fara-provenienta",
@@ -1663,11 +1685,11 @@
     if(!profile){
       if(record.isGuideNote || record.isCrimeAlert)return record;
       const stay=stayRanges[record.id];
-      const facts=stay?['Temei și ultima zi de ședere legală','Data verificării și calculul perioadei','Cereri, prelungiri și excepții verificate']:
-        record.volume?['Vehicul, traseu și proveniență','Specie, sortiment și metodă de cubaj','Volum pentru tranșa '+record.volume.join('–')+' m³','Interogare SUMAL, documente și măsuri']:prompts[record.id];
+      const facts=record.facts || (stay?['Temei și ultima zi de ședere legală','Data verificării și calculul perioadei','Cereri, prelungiri și excepții verificate']:
+        record.volume?['Vehicul, traseu și proveniență','Specie, sortiment și metodă de cubaj','Volum pentru tranșa '+record.volume.join('–')+' m³','Interogare SUMAL, documente și măsuri']:prompts[record.id]);
       if(!facts)return record;
       return {...record,facts,stay,decision:record.legalSummary || record.fieldGuide,
-        edition:record.reviewNote || 'Verifică forma în vigoare la data faptei și competența agentului.',
+        edition:record.edition || record.reviewNote || 'Verifică forma în vigoare la data faptei și competența agentului.',
         pvDescTemplate:facts.map(f=>f+' — ___').join('. ')+'.'};
     }
     const o={...record,...profile,checked:true};

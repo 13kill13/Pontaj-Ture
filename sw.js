@@ -2,7 +2,7 @@
    Fișierele statice sunt cache-uite pe URL-ul propriu; rețeaua se încearcă prima dată,
    iar offline se servește copia exactă a paginii sau resursei cerute.
    __BUILD_VERSION__ este înlocuit de build cu un hash nou la fiecare reconstrucție. */
-const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui11';
+const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui12';
 const ASSETS = [
   './', './index.html', './calculator-salariu.html', './instalare.html', './iphone.html',
   './styles.css', './theme.js', './app.js', './supabase.js',

@@ -36,6 +36,13 @@ rows.push('','## Rubrici suplimentare pentru '+guided.length+' fișe cu calcul',
 for (const o of guided) rows.push('- **'+o.title+'** — '+o.facts.join(' · '));
 rows.push('','## Ghiduri și alerte fără calcul','');
 for (const o of list.filter(o=>o.isGuideNote||o.isCrimeAlert)) rows.push('- ['+o.title+']('+(o.evidenceUrl||o.lawUrl)+') — '+(o.legalSummary||o.fieldGuide||o.reviewNote));
+rows.push('','## Verificări speciale · câini, acte de identitate și regim silvic','');
+for(const o of list.filter(o=>o.guidance)){
+  rows.push('### '+o.title,'',o.legalSummary,'',o.fieldGuide,'',o.competenceConst+' '+o.competenceApply,'');
+  for(const [label,art,text] of o.variants||[])rows.push('- **'+label+'** · '+art+' — '+text);
+  for(const [label,text] of o.guidance)rows.push('- **'+label+'** — '+text);
+  rows.push('',[[o.lawUrl,o.law],[o.evidenceUrl,'Document instituțional'],...(o.additionalSources||[])].map(([url,label])=>'['+label+']('+url+')').join(' · '),'');
+}
 rows.push('','## Inventar PFR','','Tabelul furnizat nu indică data consolidării. Prezența actului în listă nu conferă o competență generală asupra tuturor faptelor din act.','');
 for(const id of law.PFR){
   const a=law.ACTS.find(x=>x.id===id);
