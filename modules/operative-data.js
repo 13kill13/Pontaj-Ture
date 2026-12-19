@@ -569,11 +569,11 @@
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
       classification: "Orientare",
-      prevArt: "Verificare individuală",
-      sancArt: "Neconfirmat",
+      prevArt: "Art. 10¹ alin. (1)–(3) · spectacol organizat",
+      sancArt: "Verifică separat regimul produsului și conduita",
       source: "Legea 4/2008",
       legalSummary: "Art. 20 lit. i) privește aruncarea de obiecte ori substanțe. Pentru pirotehnice verifică separat Legea 126/1995 art. 37 și categoria produsului.",
-      fieldGuide: "Art. 20 lit. i) privește aruncarea de obiecte ori substanțe. Pentru pirotehnice verifică separat Legea 126/1995 art. 37 și categoria produsului.",
+      fieldGuide: "Distinge spectatorul de organizator. Pentru spectacolul de pe stadion verifică societatea autorizată, aprobările și categoria articolelor. Pentru folosirea individuală verifică separat dreptul de utilizare și eventuala faptă penală.",
       halfIn15Days: false
     },
 
@@ -607,7 +607,7 @@
     },
     {
       id: "isu-cai-evacuare",
-      title: "Blocarea căilor de evacuare / lipsa sau neverificarea stingătoarelor PSI",
+      title: "Căi de evacuare îngustate, încuiate sau blocate",
       cat: "isu",
       actId: "hg537",
       branch: ["igsu"],
@@ -618,11 +618,12 @@
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
       classification: "Orientare",
-      prevArt: "Verificare individuală",
-      sancArt: "Neconfirmat",
+      prevArt: "Art. 1 pct. 3 lit. t)",
+      sancArt: "Art. 1 pct. 3 · 1.000–2.500 lei",
       source: "HG 537/2007",
-      legalSummary: "Verifică litera aferentă blocării efective, diminuării gabaritului ori amenajării neconforme.",
-      fieldGuide: "Verifică litera aferentă blocării efective, diminuării gabaritului ori amenajării neconforme.",
+      legalSummary: "Verifică reducerea gabaritului, blocajul sau încuierea. Pentru stingătoare caută separat norma aplicabilă.",
+      fieldGuide: "Identifică ieșirea, măsoară lățimea utilă și documentează obstacolul, accesul, persoana responsabilă și remedierea.",
+      evidenceUrl: "https://www.primaria-sinaia.ro/wp-content/uploads/2019/04/HCL.-nr.-37_2019.pdf#page=14",
       halfIn15Days: false
     },
     {
@@ -655,7 +656,7 @@
     // === LEGI SPECIALE (Drone, Pirotehnice, Arme, Droguri — alerte operaționale) ===
     {
       id: "spec-drone",
-      title: "Operare dronă (UAS) fără înregistrare AACR / în zone restricționate / peste mulțimi",
+      title: "Dronă · solicitarea de aducere la sol și conduita operatorului",
       cat: "altele",
       actId: "aer",
       branch: ["op", "igjr", "igpf"],
@@ -666,11 +667,11 @@
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
       classification: "Orientare",
-      prevArt: "Verificare individuală",
-      sancArt: "Neconfirmat",
+      prevArt: "Art. 13 și art. 126 lit. a) · verifică ediția",
+      sancArt: "Verifică art. 127 alin. (1) lit. c)",
       source: "Codul Aerian (Legea 21/2020) & Reg. UE 2019/947",
-      legalSummary: "Verifică art. 13 și art. 126 lit. a) raportat la art. 127 alin. (1) lit. c) și art. 128 alin. (1) lit. f). În textul inițial trimiterea la art. 13 alin. (4) diferă de amplasarea obligației de aducere la sol la alin. (5). Consultă forma consolidată înainte de încadrare.",
-      fieldGuide: "Verifică art. 13 și art. 126 lit. a) raportat la art. 127 alin. (1) lit. c) și art. 128 alin. (1) lit. f). În textul inițial trimiterea la art. 13 alin. (4) diferă de amplasarea obligației de aducere la sol la alin. (5). Consultă forma consolidată înainte de încadrare.",
+      legalSummary: "Separă obligația de aducere la sol de înregistrare și restricțiile de zbor. Verifică art. 13 și art. 126 lit. a) raportat la art. 127 alin. (1) lit. c) și art. 128 alin. (1) lit. f). În textul inițial trimiterea la art. 13 alin. (4) diferă de amplasarea obligației de aducere la sol la alin. (5). Consultă forma consolidată înainte de încadrare.",
+      fieldGuide: "Documentează identificarea operatorului, autoritatea, ora și conținutul solicitării, posibilitatea de conformare și conduita observată.",
       halfIn15Days: false
     },
     {
@@ -713,16 +714,16 @@
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
       classification: "Orientare",
-      prevArt: "Verificare individuală",
-      sancArt: "Neconfirmat",
+      prevArt: "Verifică art. 342 și 372 Cod penal",
+      sancArt: "Depinde de obiect, drept și loc",
       source: "Legea 295/2004 & Cod Penal art. 342",
       legalSummary: "Identifică tipul armei, titularul și operațiunea. Verifică separat art. 342 și 372 Cod penal.",
-      fieldGuide: "Identifică tipul armei, titularul și operațiunea. Verifică separat art. 342 și 372 Cod penal.",
+      fieldGuide: "Descrie obiectul, operațiunea, documentele, locul și împrejurările. Nu echivala automat un obiect periculos cu o armă supusă autorizării.",
       halfIn15Days: false
     },
     {
       id: "anp-obiecte-interzise",
-      title: "ALERTĂ ANP: Introducerea ilicită de telefoane mobile / obiecte interzise în penitenciar",
+      title: "ANP · Introducerea ilicită de bunuri în locul de deținere",
       cat: "penal",
       actId: "l254",
       branch: ["anp"],
@@ -733,11 +734,11 @@
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
       classification: "Orientare",
-      prevArt: "Verificare individuală",
-      sancArt: "Neconfirmat",
+      prevArt: "Art. 185 alin. (1)–(3) sau art. 186 alin. (1)",
+      sancArt: "Art. 186 alin. (1)–(3) · numai pentru contravenție",
       source: "Legea 254/2013",
-      legalSummary: "Verifică natura obiectului, operațiunea, persoana și eventualele condiții de incriminare.",
-      fieldGuide: "Verifică natura obiectului, operațiunea, persoana și eventualele condiții de incriminare.",
+      legalSummary: "Pentru telefon, SIM, GPS, alcool și celelalte obiecte enumerate la art. 185 verifică scopul folosirii de către deținuți, calitatea autorului și tentativa. Dacă există indicii penale, urmează procedura penală.",
+      fieldGuide: "Identifică locul, bunul, destinația și modalitatea introducerii. Art. 186 include și bunuri permise introduse ilicit. Personalul locului de deținere constată și sancționează. Amendă 100–500 lei și confiscarea bunurilor.",
       halfIn15Days: false
     }
   ];

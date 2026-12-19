@@ -2938,3 +2938,5 @@ body.view-tabs #nav-track a.active .nav-ico::after{content:" ▾";font-size:11px
  .verify-pick{grid-template-columns:repeat(4,minmax(0,1fr))}
  .verify-pick button:last-child{grid-column:1/-1}
 }
+
+#storage-alert{position:sticky;top:0;z-index:9999;background:#fff0ce;color:#582d00;padding:.65rem;text-align:center}#storage-alert button{color:inherit;text-decoration:underline}

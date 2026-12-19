@@ -2,7 +2,7 @@
    Fișierele statice sunt cache-uite pe URL-ul propriu; rețeaua se încearcă prima dată,
    iar offline se servește copia exactă a paginii sau resursei cerute.
    __BUILD_VERSION__ este înlocuit de build cu un hash nou la fiecare reconstrucție. */
-const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui10';
+const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui11';
 const ASSETS = [
   './', './index.html', './calculator-salariu.html', './instalare.html', './iphone.html',
   './styles.css', './theme.js', './app.js', './supabase.js',
@@ -23,46 +23,30 @@ const ASSETS = [
 ];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return Promise.allSettled(ASSETS.map(function (a) { return c.add(a); }));
+    return c.addAll(ASSETS);
   }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k.startsWith("pontaj-ture-v") && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(function (res) {
-      if (res && res.ok) {
-        const copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
-      }
-      return res;
-    }).catch(function () {
-      return caches.match(req, { ignoreSearch: true }).then(function (hit) {
-        return hit || caches.match('./index.html');
-      }).then(function (hit) {
-        return hit || new Response('', { status: 404 });
-      });
-    }));
-    return;
-  }
-  e.respondWith(fetch(req).then(function (res) {
-    if (res && res.ok) {
-      const copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(req, copy); });
-    }
-    return res;
-  }).catch(function () {
-    return caches.match(req).then(function (hit) {
-      return hit || caches.match(req, { ignoreSearch: true });
-    }).then(function (hit) {
-      return hit || new Response('', { status: 404 });
-    });
-  }));
+  // Nu păstra răspunsuri dinamice, adrese cu tokenuri sau copii din altă versiune.
+  const path = new URL(req.url).pathname;
+  const asset = ASSETS.find(a => new URL(a, self.registration.scope).pathname === path);
+  if (!asset || req.headers.has('Range')) return;
+  e.respondWith((async () => {
+    let response;
+    try {
+      response = await fetch(req);
+      if (response.status < 500) return response;
+    } catch (_) { /* dispozitiv offline */ }
+    const cache = await caches.open(CACHE);
+    return await cache.match(asset) || response || new Response('', {status:503});
+  })());
 });
 self.addEventListener('message', function (e) {
   const msg = e.data || {};

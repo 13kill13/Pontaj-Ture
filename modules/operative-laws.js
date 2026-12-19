@@ -210,11 +210,11 @@
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
       classification: "Orientare",
-      prevArt: "Verificare individuală",
-      sancArt: "Neconfirmat",
+      prevArt: "Art. 100 alin. (1) pct. 14 și art. 101 alin. (1) pct. 8",
+      sancArt: "Verifică ipoteza concretă",
       source: "OUG 195/2002",
       legalSummary: "Identifică regula concretă și verifică distinct art. 100 și 101. Nu există o singură clasă pentru toate abaterile.",
-      fieldGuide: "Identifică regula concretă și verifică distinct art. 100 și 101. Nu există o singură clasă pentru toate abaterile.",
+      fieldGuide: "Identifică vehiculul, vârsta, locul și regula încălcată. Verifică dacă ipoteza este enumerată la art. 101 înainte de alegerea clasei.",
       halfIn15Days: false
     },
 
@@ -250,11 +250,11 @@
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
       classification: "Orientare",
-      prevArt: "Verificare individuală",
-      sancArt: "Neconfirmat",
+      prevArt: "Art. 2 alin. (3) lit. a)–b) și art. 30 alin. (1¹), (7)",
+      sancArt: "Procedură de călătorie",
       source: "Legea 248/2005",
       legalSummary: "Minor român neînsoțit de la 16 ani. Verifică documentul, declarația persoanelor îndreptățite și autentificarea potrivit art. 30 alin. (1¹) și (7) din Legea 248/2005. Verifică separat excepția privind domiciliul sau reședința în statul de destinație și dovada acesteia.",
-      fieldGuide: "Minor român neînsoțit de la 16 ani. Verifică documentul, declarația persoanelor îndreptățite și autentificarea potrivit art. 30 alin. (1¹) și (7) din Legea 248/2005. Verifică separat excepția privind domiciliul sau reședința în statul de destinație și dovada acesteia.",
+      fieldGuide: "Notează vârsta, destinația, documentul valabil și titularul autorității părintești. La 16 ani împliniți, verifică dovada domiciliului sau reședinței în țara de destinație înainte de a cere acordul.",
       halfIn15Days: false
     },
 
@@ -732,7 +732,7 @@
     },
     {
       id: "silv-taiere-fara-drept",
-      title: "Tăierea, ruperea, distrugerea sau scoaterea din rădăcini fără drept de arbori (sub pragul penal)",
+      title: "Tăierea, ruperea, distrugerea sau scoaterea din rădăcini fără drept de arbori · verificare penală prealabilă",
       cat: "silvic",
       actId: "l171",
       branch: ["op", "igjr", "general"],
@@ -752,7 +752,7 @@
     },
     {
       id: "silv-depozitare-fara-provenienta",
-      title: "Primirea, depozitarea, prelucrarea sau comercializarea materialelor lemnoase fără proveniență legală",
+      title: "Primirea, depozitarea sau prelucrarea materialelor lemnoase fără proveniență legală",
       cat: "silvic",
       actId: "l171",
       branch: ["op", "igjr", "general"],
@@ -763,11 +763,11 @@
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
       classification: "Orientare",
-      prevArt: "Verificare individuală",
-      sancArt: "Neconfirmat",
+      prevArt: "Art. 19 alin. (1)",
+      sancArt: "Art. 19 alin. (1) · verifică și art. 19¹",
       source: "Legea 171/2010",
-      legalSummary: "Verifică art. 19 alin. (2) lit. e)–f), stocul fizic și scriptic, diferența, procentul și volumul. Exclude întâi încadrarea penală.",
-      fieldGuide: "Verifică art. 19 alin. (2) lit. e)–f), stocul fizic și scriptic, diferența, procentul și volumul. Exclude întâi încadrarea penală.",
+      legalSummary: "Verifică art. 19 alin. (1), calitatea persoanei și proveniența. Pentru excedentul față de aviz verifică toleranțele și notificarea în termenul din art. 19¹. Analizează distinct diferențele de stoc de la art. 19 alin. (2) lit. e)–f). Exclude încadrarea penală.",
+      fieldGuide: "Separă primirea fără proveniență de diferența de inventar. Identifică deținătorul, lotul, avizele, volumul și momentul notificării gărzii forestiere. Verifică regimul confiscării.",
       halfIn15Days: false
     },
 
@@ -899,11 +899,11 @@
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
       classification: "Orientare",
-      prevArt: "Verificare individuală",
-      sancArt: "Neconfirmat",
+      prevArt: "Art. 31 alin. (1), art. 32 alin. (2)",
+      sancArt: "Procedură · art. 34 alin. (1)–(3), (6)–(7)",
       source: "Legea 217/2003 (r)",
       legalSummary: "Art. 32 alin. (2) și art. 34 din Legea 217/2003. Durata inițială este de 120 ore de la emitere. Înaintează ordinul cu formularul și probele în 24 ore de la emitere. Procurorul decide în 48 ore de la emitere. Verifică prelungirea de drept conform alin. (7).",
-      fieldGuide: "Art. 32 alin. (2) și art. 34 din Legea 217/2003. Durata inițială este de 120 ore de la emitere. Înaintează ordinul cu formularul și probele în 24 ore de la emitere. Procurorul decide în 48 ore de la emitere. Verifică prelungirea de drept conform alin. (7).",
+      fieldGuide: "Notează ora emiterii și a comunicării separat. Verifică înaintarea la parchet cu probele, confirmarea și sesizarea instanței. În situația art. 34 alin. (7), prelungirea operează până la soluția în primă instanță.",
       halfIn15Days: false
     },
     {
@@ -916,14 +916,14 @@
       law: "Legea 217/2003 (r)",
       lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/44014",
       keywords: "incalcare ordin protectie opp violenta domestica apropiere victima contactare 217/2003 art 47 infractiune",
-      isGuideNote: true,
+      isCrimeAlert: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
-      classification: "Orientare",
-      prevArt: "Verificare individuală",
-      sancArt: "Neconfirmat",
+      classification: "Verificare penală",
+      prevArt: "Art. 38 alin. (1), (4), (5) lit. a)–b) sau art. 31 alin. (1)",
+      sancArt: "Art. 47 alin. (1)–(3) · penal",
       source: "Legea 217/2003 (r)",
       legalSummary: "Art. 47 din Legea 217/2003. Verifică măsura concretă dispusă, comunicarea și perioada de aplicare. Distinge ordinul instanței (alin. 1) de ordinul provizoriu (alin. 2). Verifică forma în vigoare și eventualele agravante.",
-      fieldGuide: "Art. 47 din Legea 217/2003. Verifică măsura concretă dispusă, comunicarea și perioada de aplicare. Distinge ordinul instanței (alin. 1) de ordinul provizoriu (alin. 2). Verifică forma în vigoare și eventualele agravante.",
+      fieldGuide: "Compară conduita cu măsura dispusă și intervalul efectiv, inclusiv prelungirea. Art. 47 alin. (1) și (2) prevăd 6 luni–5 ani de închisoare. Pentru o încălcare penală anterioară verifică majorarea limitelor cu jumătate potrivit alin. (3).",
       halfIn15Days: false
     },
 
@@ -1048,11 +1048,11 @@
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
       classification: "Orientare",
-      prevArt: "Verificare individuală",
-      sancArt: "Neconfirmat",
+      prevArt: "Art. 121 alin. (1) din Regulamentul de aplicare",
+      sancArt: "Art. 99 alin. (2) sau art. 100 alin. (2)",
       source: "OUG 195/2002",
       legalSummary: "Alege intervalul 10–20 sau 21–30 km/h. Cele două au clase diferite.",
-      fieldGuide: "Alege intervalul 10–20 sau 21–30 km/h. Cele două au clase diferite.",
+      fieldGuide: "Scade limita aplicabilă din viteză. Pentru 10–20 km/h verifică art. 108 alin. (1) lit. a) pct. 4, pentru 21–30 km/h lit. b) pct. 2. Folosește fișa de calcul corespunzătoare.",
       halfIn15Days: false
     },
 
@@ -1635,9 +1635,41 @@
   profile('l295-neletale','Încadrarea armei în categoria D ori E|Domiciliul, reședința sau locul de rezidență|Măsuri lipsă, acces neautorizat sau risc de vătămare accidentală',
     'Verifică anexa legii. Pct. 28 nu figurează în enumerările art. 130 alin. (2) din ediția consultată. Nu prelua automat anularea sau confiscarea de la alte fapte.');
 
+  // Rubrici pentru descriere. Nu modifică limitele sau statutul verificării juridice.
+  const prompts = {
+    'igpf-zona-frontiera':['Sector și delimitarea fâșiei','Modul de acces','Documente prezentate și verificarea aprobării'],
+    'igpf-pescuit-frontiera':['Apă, sector și poziție','Activitatea observată','Regimul sectorului și verificarea avizului'],
+    'igpf-refuz-legitimare':['Locul și temeiul controlului de frontieră','Solicitarea adresată','Răspuns și verificări ulterioare'],
+    'rut-lipsa-rca':['Vehicul și titularul obligației','Circulația constatată','Data, ora și rezultatul verificării poliței'],
+    'op-injurii-scandal':['Caracterul public al locului','Cuvinte sau gesturi concrete','Urmări și persoane prezente'],
+    'op-injurii':['Expresii ori acte observate','Publicul prezent și persoana vizată','Efectul produs și probe'],
+    'op-liniste-zi':['Sursa zgomotului','Interval și durată','Locuitori afectați și constatarea directă'],
+    'op-liniste-noapte':['Imobil și locuințe afectate','Ora și durata zgomotului','Sursă, intensitate și probe'],
+    'op-liniste-repetare':['Prima constatare, data, ora și referința','Noua tulburare, locul și ora','Identitatea autorului și intervalul scurs','Locatari afectați și probe'],
+    'op-refuz-legitimare':['Motivul solicitării și calitatea agentului','Date cerute și explicații date','Comportamentul concret și identificarea ulterioară'],
+    'op-alcool-public':['Locul și regimul autorizării','Băutura și actul de consum observat','Verificarea excepțiilor și probe'],
+    'alt-fumat-inchis':['Tipul spațiului și delimitări','Produs și conduita observată','Martori sau alte probe'],
+    'l4-stadion-alcool-pirotehnice':['Eveniment, acces și calitate','Semne concrete de ebrietate','Momentul pătrunderii și probe'],
+    'l4-stadion-bauturi':['Eveniment și punct de acces','Conținut, recipiente și cantitate','Acțiunea ori tentativa și probele'],
+    'oug92-abandonare-deseuri':['Locul și operațiunea efectivă','Tip, volum și proveniență','Impact, caracter repetat și evaluarea penală','Mijloace utilizate și măsuri'],
+    'l50-constructii-fara-autorizatie':['Imobil și calitatea persoanei','Lucrări, dimensiuni și stadiu','Perioada executării și verificarea autorizației','Excepții verificate și măsuri']
+  };
+  ['Ora, perioada și aprobările','Distanța măsurată și numărul nivelurilor','Instalația și distanța măsurată','Obiectiv, distanță și normă tehnică','Zona și riscul documentat','Regim de circulație ori aglomerare observată','Limita pădurii și distanța măsurată'].forEach((detail,i)=>{
+    prompts[i?'l126-art34-'+'abcdefg'[i]:'l126-pirotehnice-contr']=['Articol, categorie și marcaje','Utilizator, drept de folosire și loc',detail,'Metoda de constatare și probe'];
+  });
+  const stayRanges={'igpf-sedere-ilegala':[1,30],'igpf-sedere-31':[31,60],'igpf-sedere-61':[61,null]};
   function withCase(record) {
     const profile=profiles[record.id];
-    if(!profile)return record;
+    if(!profile){
+      if(record.isGuideNote || record.isCrimeAlert)return record;
+      const stay=stayRanges[record.id];
+      const facts=stay?['Temei și ultima zi de ședere legală','Data verificării și calculul perioadei','Cereri, prelungiri și excepții verificate']:
+        record.volume?['Vehicul, traseu și proveniență','Specie, sortiment și metodă de cubaj','Volum pentru tranșa '+record.volume.join('–')+' m³','Interogare SUMAL, documente și măsuri']:prompts[record.id];
+      if(!facts)return record;
+      return {...record,facts,stay,decision:record.legalSummary || record.fieldGuide,
+        edition:record.reviewNote || 'Verifică forma în vigoare la data faptei și competența agentului.',
+        pvDescTemplate:facts.map(f=>f+' — ___').join('. ')+'.'};
+    }
     const o={...record,...profile,checked:true};
     o.pvDescTemplate=o.facts.map(key=>key+' — ___').join('. ')+'.';
     o.fieldGuide=o.decision;
@@ -1714,7 +1746,7 @@
       if (!seen[o.id]) { seen[o.id] = 1; out.push(o); }
     });
     return out.flatMap(function (o) {
-      var url = o.id === 'isu-ardere-miristi' ? 'https://sv.prefectura.mai.gov.ro/wp-content/uploads/sites/26/2026/05/II.1-a-ISU-Incendii-de-vegetatie_redacted.pdf#page=10' : evidence[o.actId];
+      var url = o.id === 'isu-ardere-miristi' ? 'https://sv.prefectura.mai.gov.ro/wp-content/uploads/sites/26/2026/05/II.1-a-ISU-Incendii-de-vegetatie_redacted.pdf#page=10' : o.evidenceUrl || evidence[o.actId];
       const item=withCase(url ? Object.assign({},o,{evidenceUrl:url}) : o);
       return ['op-112-abuziv','op-apel-112'].includes(o.id)?[item,repeated112(item)]:[item];
     });

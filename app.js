@@ -683,25 +683,42 @@ function normalizeCalendar(c) {
   if (!c.rangeTo) c.rangeTo = { d:daysInMonth(c.year, c.month), m:c.month, y:c.year };
   refreshTypeClasses(c);
 }
+let stagingImport = false;
+function storeLocalState(raw) {
+  try {
+    localStorage.setItem(STORAGE_KEY, raw);
+    liveStateSig = raw;
+    document.getElementById('storage-alert')?.remove();
+    return true;
+  } catch (error) {
+    if (stagingImport) throw error;
+    if (!document.getElementById('storage-alert')) {
+      const warning = document.createElement('div');
+      warning.id = 'storage-alert';
+      warning.setAttribute('role','alert');
+      warning.textContent = 'Modificările nu s-au salvat local. Descarcă o copie înainte de a închide pagina. ';
+      const button = document.createElement('button');
+      button.textContent = 'Descarcă backup';
+      button.onclick = exportBackup;
+      warning.appendChild(button);
+      document.body.prepend(warning);
+    }
+    return false;
+  }
+}
 function saveState() {
+  if(stagingImport)return;
   if (!suppressCloudPush) {
     state._rev = (Number(state._rev) || 0) + 1;
     localCloudDirty = true;
     state.pendingSync = true;
   }
-  const raw = JSON.stringify(state);
-  localStorage.setItem(STORAGE_KEY, raw);
-  liveStateSig = raw;   // scrierile locale nu trebuie reconstruite ca „străine” la focus
+  if (!storeLocalState(JSON.stringify(state))) return false;
   if (!suppressCloudPush && typeof scheduleCloudPush === 'function') scheduleCloudPush();
+  return true;
 }
 function saveStateLocalOnly() {
-  const prev = suppressCloudPush;
-  suppressCloudPush = true;
-  try {
-    const raw = JSON.stringify(state);
-    localStorage.setItem(STORAGE_KEY, raw);
-    liveStateSig = raw;
-  } finally { suppressCloudPush = prev; }
+  if (!stagingImport) return storeLocalState(JSON.stringify(state));
 }
 
 function makeCalendar(name) {
@@ -3345,39 +3362,92 @@ function exportBackup() {
   const s = document.getElementById('import-status');
   if (s) s.textContent = '✓ Fișierul de backup a fost descărcat.';
 }
-async function importData() {
-  const fileInput = document.getElementById('import-file');
-  const status = document.getElementById('import-status');
-  let text = document.getElementById('import-text').value.trim();
-  if (fileInput && fileInput.files && fileInput.files[0]) text = await fileInput.files[0].text();
-  if (!text) { status.textContent = '⚠ Alege un fișier sau lipește conținutul JSON.'; return; }
-  try {
-    const data = await readSyncCode(text, '');
-    const merge = document.getElementById('import-merge').checked;
-    if (data && Array.isArray(data.calendars) && data.calendars.length) {
-      data.calendars.forEach(normalizeCalendar);
-      if (merge) {
-        const existing = state.calendars.map(c => c.id);
-        data.calendars.forEach(c => { if (!existing.includes(c.id)) state.calendars.push(c); });
-        if (data.activeId && state.calendars.some(c => c.id === data.activeId)) state.activeId = data.activeId;
-      } else {
-        state = { calendars:data.calendars, activeId:data.activeId || data.calendars[0].id,
-                  theme:data.theme || state.theme };
-      }
-    } else if (data && data.id && data.name && data.assignments && typeof data.assignments === 'object' && !Array.isArray(data.assignments)) {
-      normalizeCalendar(data);
-      const i = state.calendars.findIndex(c => c.id === data.id);
-      if (i >= 0) state.calendars[i] = data; else state.calendars.push(data);
-      state.activeId = data.id;
-    } else if (data && data.days && (data.source || data.ranges)) {
-      applyHolidayData(data);
-    } else {
-      throw new Error('Format necunoscut');
+async function prepareCalendarImport(data, merge) {
+  const full = Array.isArray(data?.calendars);
+  const incoming = full ? data.calendars : [data];
+  const object = x => x && typeof x === 'object' && !Array.isArray(x);
+  const ids = new Set();
+  if (!incoming.length) throw Error('Calendar lipsă');
+  for (const c of incoming) {
+    if (!object(c) || typeof c.id !== 'string' || !c.id || ids.has(c.id) ||
+        typeof c.name !== 'string' || !c.name.trim() || !object(c.assignments) ||
+        !Number.isInteger(c.month) || c.month < 0 || c.month > 11 || !Number.isInteger(c.year) ||
+        !Array.isArray(c.types) || !c.types.every(t => object(t) && typeof t.id === 'string') ||
+        !Object.values(c.assignments).every(v => typeof v === 'string' ||
+          (Array.isArray(v) && v.every(id => typeof id === 'string')))) throw Error('Calendar invalid');
+    ids.add(c.id);
+    normalizeCalendar(c);
+  }
+  const old = state;
+  const before = JSON.stringify(old);
+  const replaceAll = full && !merge;
+  const calendars = replaceAll ? [] : old.calendars.slice();
+  const matches = calendars.filter(c => ids.has(c.id));
+  let action = 1;
+  if (replaceAll) {
+    if (await uiChoice('Înlocuiești toate cele '+old.calendars.length+' calendare locale cu cele din backup?', ['Anulează','Înlocuiește tot']) !== 1) return;
+  } else if (matches.length) {
+    action = await uiChoice('Calendare deja existente ('+matches.length+') · '+matches.map(c=>c.name).join(', '),
+      ['Importă separat ca duplicat','Înlocuiește doar calendarele comune','Păstrează versiunile locale','Anulează']);
+    if (![0,1,2].includes(action)) return;
+  }
+  if (old !== state || before !== JSON.stringify(state)) throw Error('Conflict');
+  let activeId = full ? data.activeId : data.id;
+  let count = 0;
+  for (const c of incoming) {
+    const i = calendars.findIndex(x=>x.id === c.id);
+    if (i >= 0 && action === 2) continue;
+    if (i >= 0 && action === 0) {
+      const id = makeCalendar().id;
+      if (activeId === c.id) activeId = id;
+      c.id = id;
+      c.name += ' (import)';
     }
-    saveState(); renderAll(); renderAccountButton();
-    status.textContent = '✓ Import finalizat. Verifică calendarele și setările; totul s-a salvat pe acest dispozitiv.';
+    if (i >= 0 && action === 1) calendars[i] = c;
+    else calendars.push(c);
+    count++;
+  }
+  if (!calendars.some(c=>c.id === activeId)) activeId = replaceAll ? calendars[0].id : old.activeId;
+  const next = {...old, calendars, activeId};
+  if (replaceAll && typeof data.theme === 'string') next.theme = data.theme;
+  if (replaceAll && object(data.holidaysData?.days) && Array.isArray(data.holidaysData.ranges || [])) next.holidaysData = data.holidaysData;
+  return {next, count};
+}
+async function importData() {
+  const status = document.getElementById('import-status');
+  try {
+    const file = document.getElementById('import-file')?.files?.[0];
+    const text = file ? await file.text() : document.getElementById('import-text').value.trim();
+    if (!text) { status.textContent = '⚠ Alege un fișier sau lipește conținutul JSON.'; return; }
+    const data = await readSyncCode(text, '');
+    const holidays = data?.days && !Array.isArray(data.days) && typeof data.days === 'object' && (data.source || data.ranges);
+    const plan = holidays ? {next:{...state,holidaysData:data},count:1} :
+      await prepareCalendarImport(data, document.getElementById('import-merge').checked);
+    if (!plan || !plan.count) { status.textContent = 'Nicio modificare. Calendarele locale au fost păstrate.'; return; }
+    const prev = state, dirty = localCloudDirty;
+    stagingImport = true;
+    state = plan.next;
+    try {
+      if (prev.holidaysData !== state.holidaysData) applyHolidayData(state.holidaysData,true);
+      renderAll();
+      state._rev = (Number(prev._rev)||0)+1;
+      state.pendingSync = true;
+      storeLocalState(JSON.stringify(state));
+      localCloudDirty = true;
+    } catch (error) {
+      state = prev;
+      localCloudDirty = dirty;
+      applyHolidayData(prev.holidaysData,true);
+      renderAll();
+      throw error;
+    } finally { stagingImport = false; }
+    applyTheme(state.theme);
+    scheduleCloudPush();
+    renderAccountButton();
+    status.textContent = holidays ? '✓ Zile libere importate.' : '✓ Calendare importate pe dispozitiv · '+plan.count;
   } catch (e) {
-    status.textContent = '⚠ Nu pot citi fișierul. Trebuie să fie un backup JSON exportat din aplicație.';
+    status.textContent = e.name === 'QuotaExceededError' ? '⚠ Spațiu insuficient pentru import.' :
+      e.message === 'Conflict' ? 'Datele locale s-au schimbat. Reia importul.' : '⚠ Verifică formatul backupului JSON și datele din fișier.';
   }
 }
 function bindAccountEvents() {
@@ -3505,18 +3575,33 @@ function buildIcsEvents() {
       const k = key(y, m, d);
       const ids = c.assignments[k] || [];
       const det = (c.dayDetails || {})[k];
-      const real = ids.map(id => typeById(c, id)).filter(t => t && !isLeaveType(t) && !isBlankShift(t));
-      const leave = ids.map(id => typeById(c, id)).filter(t => t && isLeaveType(t));
-      if (real.length) {
-        const hours = effectiveDayHours(c, y, m, d);
-        const isNight = real.some(t => t.id === 'N' || String(t.code || '').toUpperCase() === 'N' || t.cls === 'noapte');
-        const startMin = timeToMinutes(isNight ? nightStart : dayStart);
-        const start = new Date(y, m, d, Math.floor(startMin / 60), startMin % 60, 0);
-        const end = addMinutes(start, Math.round(hours * 60));
-        const trigger = Math.max(0, startMin - timeToMinutes(isNight ? alarmNight : alarmDay));
-        const alarms = [`TRIGGER:-PT${trigger}M`];
-        if (alarm2) alarms.push(`TRIGGER:-PT${Math.max(0, trigger - alarm2min)}M`);
-        events.push({ start, end, allDay:false, summary: real.map(t => t.code).join('+') + ' tură', alarms });
+      const types = ids.map(id=>typeById(c,id)).filter(Boolean);
+      const leave = types.filter(isLeaveType);
+      const work = types.filter(t=>roleEffectOf(t)==='work').pop();
+      if (work && !leave.length && !types.some(isFreeMarker)) {
+        // Un eveniment reprezintă tura întreagă, inclusiv partea din luna următoare.
+        const manual = hasManualHours(c,y,m,d);
+        const minutes = manual ? Number(det.hoursOverride)*60 :
+          Object.values(shiftMinutesByDate(work,y,m,d)).reduce((sum,v)=>sum+v,0);
+        if (!(minutes>0)) continue;
+        const clock = work.clock;
+        const night = work.id==='N' || String(work.code).toUpperCase()==='N' || work.cls==='noapte';
+        const startClock = !work.builtin && clock?.start ? clock.start : night ? nightStart : dayStart;
+        const parts = [{start:startClock,minutes}];
+        if (!manual && clock?.split && clock.start2 && clock.end2 && clock.start && clock.end) {
+          parts[0]={start:clock.start,minutes:MECHANICS.partMinutes(clock.start,clock.end)};
+          parts.push({start:clock.start2,minutes:MECHANICS.partMinutes(clock.start2,clock.end2)});
+        }
+        for(const part of parts){
+          if(!(part.minutes>0)) continue;
+          const startMin=timeToMinutes(part.start);
+          const start=new Date(y,m,d,0,startMin);
+          const end=new Date(y,m,d,0,startMin+Math.round(part.minutes));
+          const trigger=(startMin-timeToMinutes(night ? alarmNight : alarmDay)+1440)%1440;
+          const alarms=['TRIGGER:-PT'+trigger+'M'];
+          if(alarm2)alarms.push('TRIGGER:-PT'+(trigger+alarm2min)+'M');
+          events.push({start,end,allDay:false,summary:(work.code||work.name)+' tură',alarms});
+        }
       }
       if (includeLeave && leave.length) {
         const start = new Date(y, m, d), end = new Date(y, m, d + 1);
@@ -3528,7 +3613,7 @@ function buildIcsEvents() {
 }
 function buildIcs(events) {
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Pontaj Ture//RO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
-  const stamp = icsDateTime(new Date());
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
   events.forEach((ev, i) => {
     lines.push('BEGIN:VEVENT', 'UID:t' + Date.now() + '-' + i + '@pontaj-ture', 'DTSTAMP:' + stamp);
     if (ev.allDay) lines.push('DTSTART;VALUE=DATE:' + icsDateNum(ev.start), 'DTEND;VALUE=DATE:' + icsDateNum(ev.end));

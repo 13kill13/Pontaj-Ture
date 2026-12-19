@@ -1206,7 +1206,7 @@
 
   function reviewPv() {
     var p = opState.pv, c = caseState(p), issues = [];
-    function add(step,target,message) { issues.push({step:step,target:target,message:message}); }
+    function add(step,target,message,blocking=false) { issues.push({step,target,message,blocking}); }
     function missing(step,key,message) {
       if (!String(p[key] || '').trim() || /___/.test(p[key])) add(step,'[data-pv="'+key+'"]',message);
     }
@@ -1227,7 +1227,7 @@
         missing(2,'idNumber','Adaugă numărul documentului de trecere.');
         missing(2,'travelInfo','Completează seria, data eliberării și statul emitent.');
       }
-      if(p.minorStatus === 'under14') add(2,'[data-pv="cnp"]','Sub 14 ani nu există răspundere contravențională. Verifică vârsta la data faptei.');
+      if(p.minorStatus === 'under14') add(2,p.noCnp || !p.cnp ? '[data-pv="birthDate"]' : '[data-pv="cnp"]','Sub 14 ani nu există răspundere contravențională. Verifică vârsta la data faptei.',true);
     } else {
       missing(2,'regCom','Verifică înmatricularea persoanei juridice.');
       missing(2,'cui','Completează codul fiscal.');
@@ -1235,8 +1235,8 @@
       missing(2,'companyName','Completează denumirea persoanei juridice.');
       missing(2,'domCity','Completează sediul persoanei juridice.');
     }
-    if(!parsePvDate(p.actDate) || (parsePvDate(p.date) && parsePvDate(p.actDate)>parsePvDate(p.date))) add(3,'[data-pv="actDate"]','Verifică data faptei în format ZZ.LL.AAAA și ordinea datelor.');
-    if(p.date && !parsePvDate(p.date)) add(1,'[data-pv="date"]','Verifică data încheierii în format ZZ.LL.AAAA.');
+    if(!parsePvDate(p.actDate) || (parsePvDate(p.date) && parsePvDate(p.actDate)>parsePvDate(p.date))) add(3,'[data-pv="actDate"]','Verifică data faptei în format ZZ.LL.AAAA și ordinea datelor.',true);
+    if(p.date && !parsePvDate(p.date)) add(1,'[data-pv="date"]','Verifică data încheierii în format ZZ.LL.AAAA.',true);
     missing(3,'actTime','Precizează ora faptei.');
     missing(3,'actPlace','Precizează locul faptei.');
     if(p.items.some(function(it){return it.pointsMin;}) && !(Number(p.pointValue)>0)) add(3,'[data-pv="pointValue"]','Confirmă valoarea punctului-amendă la data faptei. Sumele afișate sunt estimative.');
@@ -1244,15 +1244,21 @@
     var catalog = new Map(allOffenses().map(function(o){return [o.id,o];}));
     p.items.forEach(function(it,i){
       var current = catalog.get(it.offenseId);
-      function check(field,msg) {
-        add(3,'[data-it-idx="'+i+'"][data-it-k="'+field+'"]','Fapta '+(i+1)+' · '+msg);
+      function check(field,msg,blocking=false) {
+        add(3,'[data-it-idx="'+i+'"][data-it-k="'+field+'"]','Fapta '+(i+1)+' · '+msg,blocking);
       }
-      if(it.offenseId !== 'custom' && (!current || current.isGuideNote || current.isCrimeAlert)) check('prevArt','Fișa veche nu mai are sancțiune automată. Reîncadrează fapta.');
+      if(it.offenseId !== 'custom' && (!current || current.isGuideNote || current.isCrimeAlert)) check('prevArt','Fișa veche nu mai are sancțiune automată. Reîncadrează fapta.',true);
       if(current) {
         if(current.id==='isu-ardere-miristi' && (it.prevArt!==current.prevArt || it.sancArt!==current.sancArt || !it.halfIn15Days))check('law','Fișă veche. Actualizează încadrarea la lit. r) și plata din pasul 3.');
+        if(current.stay){
+          const days=Number(it.stayDays);
+          const [min,max]=current.stay;
+          if(!Number.isSafeInteger(days) || days<min || (max && days>max))
+            check('stayDays','Verifică durata șederii. Fișa cere '+(max?min+'–'+max:'cel puțin '+min)+' zile. Alege fișa corespunzătoare.',true);
+        }
         if(current.speedBand){
           const speed=speedCheck(it,current);
-          if(speed.error)check('measuredKmh',speed.message);
+          if(speed.error)check('measuredKmh',speed.message,true);
           missing(2,'radarDevice','Identifică aparatul folosit pentru măsurarea vitezei.');
           missing(2,'radarCert','Verifică și identifică documentul metrologic.');
         }
@@ -1270,7 +1276,7 @@
           }
           if(!it.priorRef?.trim())check('priorRef','Identifică actul prin care s-a aplicat sancțiunea anterioară.');
         }
-        if(current.facts && it.transferred && it.desc===it.transferred && it.desc!==current.facts.map((key,n)=>key+' — '+(it['fact'+n]?.trim()||'___')).join('. ')+'.')check('desc','Ai schimbat rubricile. Actualizează descrierea înainte de tipărire.');
+        if(current.facts && it.transferred && it.desc===it.transferred && it.desc!==current.facts.map((key,n)=>key+' — '+(it['fact'+n]?.trim()||'___')).join('. ')+'.')check('desc','Ai schimbat rubricile. Actualizează descrierea înainte de tipărire.',true);
         if(current.id==='rut-alcool-contraventie'){
           missing(2,'radarDevice','Precizează aparatul și identificatorul testului.');
           missing(2,'radarCert','Verifică documentele metrologice ale aparatului.');
@@ -1279,14 +1285,14 @@
         }
         if(current.actId==='l295' && parsePvDate(p.actDate)<new Date(2026,2,27))add(3,'[data-pv="actDate"]','Verifică forma art. 132 aplicabilă anterior datei de 27.03.2026.');
         if(current.reviewNote) check('law',current.reviewNote);
-        if(!offensePlan({...p,items:[],personType:current.person||p.personType},current,p.model).compatible) add(1,'[data-pv="model"]','Verifică modelul formularului pentru '+current.title+'.');
-        if(current.person && current.person !== p.personType) check('law','Verifică persoana. Fișa este pentru persoană fizică.');
+        if(!offensePlan({...p,items:[],personType:current.person||p.personType},current,p.model).compatible) add(1,'[data-pv="model"]','Verifică modelul formularului pentru '+current.title+'.',true);
+        if(current.person && current.person !== p.personType) add(2,'[data-ptype="pf"]','Verifică persoana. Fișa este pentru persoană fizică.',true);
         if(current.halfIn15Days !== it.halfIn15Days || current.halfBasis !== it.halfBasis || current.pjMin !== it.pjMin || current.pjMax !== it.pjMax || (current.pointsMin || 0) !== it.pointsMin || (current.pointsMax || 0) !== it.pointsMax || (current.penalPoints || 0) !== it.penalPoints || current.law !== it.law) check('law','Date vechi sau modificate. Verifică punctele, persoana și plata redusă înainte de folosire.');
         if(current.conditionalWarning && it.mode === 'avertisment' && !p.fireException) add(4,'[data-pv-chk="fireException"]','Verifică excepția de la art. 47 alin. (8) Legea 307/2006.');
         if(current.volume) {
           var match = String(p.silvicVolume || '').trim().match(/^(\d+(?:[.,]\d+)?)\s*(?:m³|mc|m3)?$/i);
           var vol = match && Number(match[1].replace(',','.'));
-          if (!vol || vol < current.volume[0] || vol > current.volume[1]) add(2,'[data-pv="silvicVolume"]','Volumul nu corespunde tranșei '+current.volume.join('–')+' m³. Reia verificarea inclusiv sub aspect penal.');
+          if (!vol || vol < current.volume[0] || vol > current.volume[1]) add(2,'[data-pv="silvicVolume"]','Volumul nu corespunde tranșei '+current.volume.join('–')+' m³. Reia verificarea inclusiv sub aspect penal.',true);
           missing(2,'silvicOwner','Indică proprietarul lemnului ori motivele neidentificării.');
           missing(2,'silvicAviz','Consemnează verificarea documentelor de transport.');
         }
@@ -1306,7 +1312,7 @@
         if((current.stadium || current.cleanup || current.certificate || current.requiresMeasure) && !p.hasComplementary) add(4,'[data-pv-chk="hasComplementary"]',current.complementary);
         if(current.confiscation && !p.hasConfiscation) add(4,'[data-pv-chk="hasConfiscation"]',current.complementary);
       }
-      if(current && current.noWarning && it.mode === 'avertisment') check('mode','Avertisment exclus. Verifică art. 95 alin. (1¹) OUG 195/2002 sau, pentru construcții, art. 26 alin. (6) Legea 50/1991.');
+      if(current && current.noWarning && it.mode === 'avertisment') check('mode','Avertisment exclus. Verifică art. 95 alin. (1¹) OUG 195/2002 sau, pentru construcții, art. 26 alin. (6) Legea 50/1991.',true);
       if(it.pointsMin && it.mode==='amenda' && p.minorStatus!=='14to18' && p.pointValue && Math.abs(it.amountLei / p.pointValue - Math.round(it.amountLei / p.pointValue)) > 0.00001) check('sancArt','Realege cuantumul pentru un număr întreg de puncte-amendă.');
       if(it.mode === 'amenda' && !offenseBounds(it,p.minorStatus).max) add(3,'[data-item="'+i+'"][data-limit="minLei"]','Completează limitele legale ale amenzii.');
       if(!it.law) check('law','Indică actul normativ.');
@@ -1354,7 +1360,7 @@
       missing(4,'compLaw','Indică actul pentru măsura complementară.');
       missing(4,'compMeasures','Descrie măsura complementară.');
     }
-    return issues;
+    return issues.sort((a,b)=>Number(b.blocking)-Number(a.blocking));
   }
 
   /* ---------- Camera MRZ live + Scanare automată OCR-B locală ---------- */
@@ -1995,6 +2001,7 @@
       return '<label>'+esc(label)+'<input type="'+(type||'text')+'" data-it-idx="'+idx+'" data-it-k="'+key+'" value="'+esc(it[key]||'')+'"></label>';
     }
     var extra='';
+    if(rule.stay)extra=field('stayDays','Zile de ședere după expirare · verifică după documente','number');
     if(rule.speedBand){
       extra=field('limitKmh','Limită aplicabilă (km/h)','number')+
         field('measuredKmh','Viteză măsurată (km/h)','number')+
@@ -2019,7 +2026,7 @@
     var catalog=new Map(allOffenses().map(o=>[o.id,o]));
     return p.items.map(it=>{
       var o=catalog.get(it.offenseId);
-      if(!o?.checked)return '';
+      if(!o?.facts?.length)return '';
       var lines=[];
       if(copy===1){
         lines.push(o.prevArt+' → '+o.sancArt+'.');
@@ -3174,6 +3181,7 @@
       if (!opState.pvBlankMode && !withMarkers) {
         if (opState.pv.minorStatus === 'under14') { uiToast('Sub 14 ani la data faptei. Poți tipări doar modelul sau simularea cu marcaje.','err'); return; }
         var warnings = reviewPv();
+        if(warnings[0]?.blocking){uiToast(warnings[0].message,'err');return;}
         var restricted = opState.pv.items.some(function(it) {
           if(it.offenseId==='custom') return false;
           var ref = allOffenses().find(function(x){return x.id===it.offenseId;});
@@ -3236,6 +3244,7 @@
     var lgAct = $('pv-log-activity');
     if (lgAct) lgAct.onclick = function () {
       var pending=reviewPv();
+      if(pending[0]?.blocking){uiToast(pending[0].message,'err');opState.pvStep=pending[0].step;renderOperative();host.querySelector(pending[0].target)?.focus();return;}
       if(pending.length && !confirm(pending.map(e=>'Pasul '+e.step+' · '+e.message).join('\n')+'\nÎnregistrezi cu verificări restante?')) {
         opState.pvStep=pending[0].step;renderOperative();host.querySelector(pending[0].target)?.focus();return;
       }
@@ -3471,7 +3480,7 @@
     },
     checkDraft: function(d){
       var previous=opState.pv;
-      try {opState.pv=Object.assign(makeFreshPv(),JSON.parse(JSON.stringify(d.pv)));return reviewPv();}
+      try {opState.pv=Object.assign(makeFreshPv(),JSON.parse(JSON.stringify(d.pv)));ageAtOffense(opState.pv);return reviewPv();}
       finally {opState.pv=previous;}
     },
     chooseDocument:chooseDocument,

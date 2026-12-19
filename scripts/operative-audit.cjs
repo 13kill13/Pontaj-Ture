@@ -31,6 +31,11 @@ for(const o of details){
     '- Măsuri — '+[o.complementary,o.testNotice,o.reviewNote].filter(Boolean).join(' '),
     '- Surse — '+sources.map(([url,label])=>'['+label+']('+url+')').join(' · '));
 }
+const guided=list.filter(o=>!o.checked && o.facts);
+rows.push('','## Rubrici suplimentare pentru '+guided.length+' fișe cu calcul','','Rubricile ajută la individualizarea descrierii. Nu certifică actualitatea legislației.','');
+for (const o of guided) rows.push('- **'+o.title+'** — '+o.facts.join(' · '));
+rows.push('','## Ghiduri și alerte fără calcul','');
+for (const o of list.filter(o=>o.isGuideNote||o.isCrimeAlert)) rows.push('- ['+o.title+']('+(o.evidenceUrl||o.lawUrl)+') — '+(o.legalSummary||o.fieldGuide||o.reviewNote));
 rows.push('','## Inventar PFR','','Tabelul furnizat nu indică data consolidării. Prezența actului în listă nu conferă o competență generală asupra tuturor faptelor din act.','');
 for(const id of law.PFR){
   const a=law.ACTS.find(x=>x.id===id);

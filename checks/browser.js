@@ -1,0 +1,175 @@
+window.addEventListener('load',async()=>{
+ const log=[], q=s=>document.querySelector(s), wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const ok=(test,msg)=>{if(!test)throw Error(msg)};
+ const click=s=>{ok(q(s),s);q(s).click()};
+ const report=()=>fetch('/result',{method:'POST',body:log.join('\n')});
+ window.confirm=()=>true;
+ window.addEventListener('error',e=>log.push('FAIL '+e.message+' '+e.lineno));
+ try{
+ const stage=msg=>fetch('/stage',{method:'POST',body:msg});
+ await stage('start '+location.href);
+ await wait(400);
+ await Promise.race([navigator.serviceWorker.ready, wait(7000)]);
+ await wait(300);
+ ok(navigator.serviceWorker.controller,'sw controller');
+ for(const url of ['index.html','modules/operative-pv.js','instalare.html','calculator-salariu.html','app.js']){
+   const res=await fetch(url+'?outage=1');
+   ok(res.ok && (await res.text()).length>1000,'offline '+url);
+ }
+ log.push('Offline OK');
+ const m=OperativeModule,a=OperativeActivity;
+ if(sessionStorage.getItem('reload')){
+   log.push(...JSON.parse(sessionStorage.getItem('reload')));
+   ok(cal().assignments['2026-12-31'][0]==='Z','reload calendar');
+   ok(a.loadDrafts().length===2,'reload drafts');
+   log.push('Reîncărcare OK');
+   a.loadDrafts().forEach(d=>a.deleteDraft(d.id));
+   m.grantVerified({verified:true,method:'code'});
+   click('#nav-operativ');m.render();
+ const rows=OperativeLaws.getAllOffenses();let n=0;
+ for(const o of rows){
+   if(n%10===0)await stage(o.id);
+   const calc=!o.isGuideNote&&!o.isCrimeAlert;
+   a.openArticleModal(o,216.25,()=>{},()=>{});
+   ok(q('.op-art-title')?.textContent.includes(o.title),o.id+' title');
+   ok(!!q('#op-art-open')===calc,o.id+' action');
+   click('#op-art-close');
+   if(!calc){ok(!await m.addOffenseToPv(o.id),o.id);continue}
+   m.detachDraft();
+   ok(await m.addOffenseToPv(o.id),o.id+' add');
+   for(let i=1;i<=5;i++){
+     click('.op-step-btn[data-pv-step="'+i+'"]');
+     ok(q('.op-step-btn.on')?.dataset.pvStep===String(i),o.id+' step '+i);
+     if(i===3){
+       ok(q('[data-write-facts]'),o.id+' description');
+       for(let j=0;j<o.facts.length;j++){
+         const input=q('[data-it-k="fact'+j+'"]');
+         input.value='Exemplu '+j;
+         input.dispatchEvent(new Event('input',{bubbles:true}));
+       }
+       if(o.stay){
+         const days=q('[data-it-k="stayDays"]');
+         days.value=String(o.stay[0]);
+         days.dispatchEvent(new Event('input',{bubbles:true}));
+       }
+       click('[data-write-facts]');
+       ok(q('[data-it-k="desc"]').value.includes('Exemplu 0'),'transfer '+o.id);
+       ok(!q('[data-it-k="desc"]').value.includes('___'),'incomplete '+o.id);
+       ok(q('[data-it-k="sancArt"]')?.value===o.sancArt,o.id+' sanction');
+     }
+   }
+   for(let i=1;i<=3;i++)click('[data-copy="'+i+'"]');
+   click('#pv-save-draft');
+   const d=a.loadDrafts().find(d=>d.pv.items[0]?.offenseId===o.id);
+   ok(d?.pv._copy===3,o.id+' copy');
+   if(o.stay)ok(!m.checkDraft(d).some(i=>i.target.includes('stayDays')),o.id+' saved days');
+   d.pv.personType='pf';d.pv.noCnp=true;d.pv.birthDate='01.01.2015';d.pv.actDate='31.12.2026';
+   ok(m.checkDraft(d).some(i=>i.blocking&&i.message.includes('14 ani')),o.id+' age');
+   if(o.stay){
+     for(const days of [0,1,30,31,60,61]){
+       d.pv.items[0].stayDays=String(days);
+       ok(m.checkDraft(d).some(i=>i.blocking&&i.target.includes('stayDays'))===(days<o.stay[0]||days>(o.stay[1]??Infinity)),o.id+' days '+days);
+     }
+   }
+   a.deleteDraft(d.id); n++;
+   if(n%10===0)await wait(10);
+ }
+ ok(n===62&&rows.length===86,'catalog');
+   log.push('OK '+rows.length+' fișe, '+n+' PV');
+   return report();
+ }
+ m.grantVerified({verified:true,method:'code'});
+ ok(m.isVerified(),'test access');
+ let topics=0;
+ for(const link of document.querySelectorAll('#nav-track a[data-view]')){
+   link.click();await wait(70);
+   for(const topic of document.querySelectorAll('.view-intro[data-view="'+link.dataset.view+'"] [data-jump]')){
+     topic.click();await wait(40);
+     const panel=document.getElementById(topic.dataset.jump);
+     ok(panel?.offsetHeight>0,topic.dataset.jump);
+     ok(document.documentElement.scrollWidth<=innerWidth+2,'overflow '+topic.dataset.jump);
+     topics++;
+   }
+ }
+ log.push('Subiecte '+topics+' · '+innerWidth+'px');
+ click('#nav-track a[data-view="calendar"]');
+ cal().year=2026;cal().month=11;cal().assignments['2026-12-31']=['N'];saveState();
+ changeMonth(1);ok(cal().month===0&&cal().year===2027,'January');
+ changeMonth(-1);ok(cal().assignments['2026-12-31'][0]==='N','night');
+ q('#ics-alarm2').checked=true;
+ const events=buildIcsEvents();
+ ok(events.length===1 && icsDateTime(events[0].end)==='20270101T070000','night duration');
+ ok(events[0].alarms[1]==='TRIGGER:-PT120M','secondary alarm');
+ cal().assignments['2026-12-30']=['Z','X'];
+ cal().assignments['2026-12-29']=['Z','CO'];
+ q('#ics-include-leave').checked=true;
+ ok(buildIcsEvents().length===2 && buildIcsEvents()[0].allDay,'leave and X');
+ const downloads=[],anchor=HTMLAnchorElement.prototype;
+ const original=anchor.click;
+ anchor.click=function(){downloads.push(this.download)};
+ try{Professions.exportCsv();exportIcs();exportBackup()}finally{anchor.click=original}
+ ok(downloads.length===3,'exports');
+ openSettings();
+ for(const btn of document.querySelectorAll('.set-tab')){
+   if(btn.dataset.tab==='formule')continue;
+   btn.click();
+   ok(q('[data-pane="'+btn.dataset.tab+'"]')?.offsetHeight>0,'settings '+btn.dataset.tab);
+ }
+ click('[data-tab="formule"]');CalcUI.close();closeSettings();
+ log.push('Setări, studio, CSV, ICS, JSON, alarmă, concediu și X OK');
+ const snapshot=JSON.stringify(state);
+ const restore=async(data,pick,merge=true)=>{
+   q('#import-text').value=JSON.stringify(data);q('#import-merge').checked=merge;
+   const orig=window.uiChoice;window.uiChoice=async()=>pick;
+   try{await importData()}finally{window.uiChoice=orig}
+ };
+ const file=JSON.parse(snapshot);file.calendars[0].assignments['2026-12-31']=['Z'];
+ await restore(file,3);ok(snapshot===JSON.stringify(state),'cancel');
+ const store=Storage.prototype.setItem;
+ Storage.prototype.setItem=function(k,v){
+   if(k===STORAGE_KEY)throw new DOMException('Full','QuotaExceededError');
+   return store.call(this,k,v);
+ };
+ try{
+   await restore(file,0);
+   ok(state.calendars.length===1 && q('#import-status').textContent.includes('insuficient'),'quota rollback');
+   saveState();ok(q('#storage-alert'),'quota alert');
+ }finally{Storage.prototype.setItem=store}
+ saveState();ok(!q('#storage-alert'),'quota recovered');
+ await restore(file,0);ok(state.calendars.length===2 && cal().assignments['2026-12-31'][0]==='Z','duplicate '+q('#import-status').textContent);
+ await restore({...file,activeId:'invalid'},1,false);
+ ok(state.calendars.length===1 && state.activeId===cal().id,'full restore');
+ const saved=localStorage.getItem(STORAGE_KEY);
+ await restore({...file,calendars:[null]},1,false);
+ ok(saved===localStorage.getItem(STORAGE_KEY) && JSON.parse(saved).activeId===cal().id,'invalid file');
+ log.push('Decembrie → ianuarie, import și anulare OK');
+ click('#nav-operativ');await wait(80);m.render();ok(m.isVerified(),'test approval');
+ for(const id of ['verify','proc','access','leg','pv']){
+   click('[data-st="'+id+'"]');ok(m.getSubtab()===id,id);
+   if(id==='verify')for(const btn of document.querySelectorAll('[data-tool]')){
+     btn.click();ok(btn.getAttribute('aria-pressed')==='true','tool '+btn.textContent);
+   }
+   if(id==='proc')for(const name of ['guides','checklist','quiz'])click('[data-proc-mode="'+name+'"]');
+   if(id==='pv')for(const name of ['tipizate','activity','wizard'])click('[data-pv-view="'+name+'"]');
+ }
+ m.detachDraft();
+ ok(await m.addOffenseToPv('op-injurii'),'OP');
+ const choose=window.uiChoice;
+ try{
+   window.uiChoice=async()=>0;
+   ok(await m.addOffenseToPv('op-liniste-zi'),'same');
+   ok(a.loadDrafts().length===1 && a.loadDrafts()[0].itemsCount===2,'same draft');
+   window.uiChoice=async()=>{throw Error('unexpected prompt')};
+   ok(await m.addOffenseToPv('rut-lipsa-rca'),'road');
+   ok(a.loadDrafts().length===2 && a.loadDrafts()[0].model==='rutiera','separate');
+ }finally{window.uiChoice=choose}
+
+ if(!sessionStorage.getItem('reload')){
+   sessionStorage.setItem('reload',JSON.stringify(log));
+   await stage('reopening');
+   parent.postMessage('reopen',location.origin);
+   return;
+ }
+ }catch(e){log.push('FAIL '+e+' '+e.stack)}
+ await report();
+});

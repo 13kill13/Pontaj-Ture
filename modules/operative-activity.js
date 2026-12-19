@@ -152,7 +152,7 @@
     if (!offense.isCrimeAlert && !offense.isGuideNote) {
       kpis = '<div class="op-art-kpis">' +
         '<div class="op-akpi"><span>Amendă de bază</span><b>' + esc(offense.pointsMin ? (offense.pointsMin + '–' + offense.pointsMax + ' pct. (' + minL + '–' + maxL + ' lei)') : (minL + '–' + maxL + ' lei')) + '</b></div>' +
-        '<div class="op-akpi ok"><span>Plată redusă în 15 zile</span><b>' + (applied ? '½ din suma aplicată' : halfL ? (halfL + ' lei') : 'Nu se calculează') + '</b></div>' +
+        '<div class="op-akpi ok"><span>Plată redusă în 15 zile</span><b>' + (applied && offense.halfIn15Days ? '½ din suma aplicată' : halfL ? (offense.pjMin ? 'PF '+halfL+' lei · PJ '+offense.pjMin/2+' lei' : halfL + ' lei') : 'Nu se calculează') + '</b></div>' +
         '<div class="op-akpi warn"><span>Minor 14–18 ani (art. 11)</span><b>' + (minL > 0 ? ((minL / 2) + '–' + (maxL / 2) + ' lei') : 'Vezi regula') + '</b></div>' +
         (offense.penalPoints ? '<div class="op-akpi"><span>Puncte penalizare</span><b>' + offense.penalPoints + ' pct.</b></div>' : '') +
       '</div>';
@@ -166,7 +166,7 @@
         '</div>' +
         '<h3 class="op-art-title">' + esc(offense.title) + '</h3>' +
         (offense.edition ? '<p class="hint">'+esc(offense.edition)+'</p>':'')+
-        (offense.reviewNote ? '<p class="hint">'+esc(offense.reviewNote)+'</p>' : '') +
+        (offense.reviewNote && offense.reviewNote!==offense.edition ? '<p class="hint">'+esc(offense.reviewNote)+'</p>' : '') +
         kpis +
         (offense.pjMin ? '<p>Persoană juridică · '+offense.pjMin+'–'+offense.pjMax+' lei</p>' : '') +
         (offense.isGuideNote || offense.isCrimeAlert ? '' : '<p class="article-sanction">Sancțiune · <strong>' + esc(offense.sancArt) + '</strong></p>') +
@@ -177,13 +177,12 @@
           (offense.facts?'<ol>'+offense.facts.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ol>':'')+
           '<p>' + esc(offense.fieldGuide || 'Verifică competența, consemnează exact locul, data și fapta concretă.') + '</p>' +
         '</details>' +
-        '<details class="op-options"><summary>Competență, minori și măsuri</summary><div class="op-det-grid">' +
-          '<div><b>Clasificare</b>' + esc(offense.classification) + '</div>' +
-          '<div><b>Cine poate constata</b>' + esc(offense.competenceConst) + '</div>' +
-          '<div><b>Cine aplică sancțiunea</b>' + esc(offense.competenceApply) + '</div>' +
-          '<div><b>Contravenient minor</b>' + esc(offense.minorRule) + '</div>' +
-          '<div><b>Măsuri complementare & Documente</b>' + esc(offense.complementary) + ' · ' + esc(offense.retainsDoc) + (offense.dovada ? (' (' + esc(offense.dovada) + ')') : '') + '</div>' +
-        '</div></details>' +
+        (offense.competenceConst || offense.complementary ?
+          '<details class="op-options"><summary>Competență, minori și măsuri</summary><div class="op-det-grid">'+
+          [['Cine poate constata',offense.competenceConst],['Cine aplică sancțiunea',offense.competenceApply],
+           ['Contravenient minor',offense.minorRule],['Măsuri complementare și documente',[offense.complementary,offense.retainsDoc,offense.dovada].filter(Boolean).join(' · ')]]
+          .filter(([,value])=>value).map(([label,value])=>'<div><b>'+label+'</b>'+esc(value)+'</div>').join('')+
+          '</div></details>' : '')+
         '<div class="row wrap-row" style="margin-top:12px;gap:8px;justify-content:space-between;align-items:center">' +
           '<div class="row wrap-row" style="gap:6px">' +
             ((!offense.isCrimeAlert && !offense.isGuideNote)
@@ -193,7 +192,7 @@
           '</div>' +
           (offense.additionalSources||[]).map(([url,title])=>'<a class="mini-btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(title)+' ↗</a>').join('')+
           (offense.evidenceUrl ? '<a class="mini-btn" href="'+esc(offense.evidenceUrl)+'" target="_blank" rel="noopener">Sursa instituției ↗</a>' : '') +
-          (offense.actId === 'oug195' ? '<a class="mini-btn" href="https://bpr.politiaromana.ro/files/pages_files/REGULAMENTUL_de_aplicare_a_OUG_195.pdf" target="_blank" rel="noopener">Regulament ↗</a>' : '') +
+          (offense.actId === 'oug195' && !offense.additionalSources?.some(([url])=>url.includes('REGULAMENTUL_de_aplicare')) ? '<a class="mini-btn" href="https://bpr.politiaromana.ro/files/pages_files/REGULAMENTUL_de_aplicare_a_OUG_195.pdf" target="_blank" rel="noopener">Regulament ↗</a>' : '') +
           '<a class="mini-btn" href="' + esc(offense.lawUrl) + '" target="_blank" rel="noopener" style="text-decoration:none">📖 Text oficial pe legislatie.just.ro ↗</a>' +
         '</div>' +
       '</div>';
@@ -405,6 +404,11 @@
         if(d){
           if(d.status!=='finalizat'){
             var issues=OperativeModule.checkDraft(d);
+            if(issues[0]?.blocking){
+              uiToast(issues[0].message,'err');
+              d.pv._step=issues[0].step; onResumeDraft(d);
+              document.querySelector(issues[0].target)?.focus();return;
+            }
             if(issues.length && !confirm(issues.map(x=>'Pasul '+x.step+' · '+x.message).join('\n')+'\nFinalizezi cu verificări restante? Anulează pentru corectare.')){
               d.pv._step=issues[0].step; onResumeDraft(d);
               document.querySelector(issues[0].target)?.focus();return;

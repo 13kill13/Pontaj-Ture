@@ -203,6 +203,12 @@ ctx.currentUser={id:'a'};
 assert.equal(drafts.loadDrafts()[0].pv._step,2);
 console.log('PFR, alegere automată model și ciorne separate pe cont OK');
 
+const automatic=catalog.filter(o=>!o.isCrimeAlert&&!o.isGuideNote);
+assert.equal(automatic.length,62);
+for(const o of automatic){
+  assert.ok(o.facts?.length>=2 && o.decision && o.edition,o.id);
+  for(const label of o.facts)assert.ok(o.pvDescTemplate.includes(label),o.id);
+}
 const revised=catalog.filter(o=>o.checked && !o.base112);
 assert.equal(revised.length,31);
 for(const o of revised){
