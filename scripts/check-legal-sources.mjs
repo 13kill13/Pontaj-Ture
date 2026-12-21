@@ -26,7 +26,10 @@ const list = [...urls].sort();
 // or an earlier edition and cannot replace the consolidated act.
 globalThis.window={OperativeData};
 const documents=new Map();
-for(const o of catalog.getAllOffenses()){
+const cases=catalog.getAllOffenses();
+for(const o of cases){
+  const act=catalog.ACTS.find(a=>a.id===o.actId);
+  if(act && !expected.has(o.lawUrl))expected.set(o.lawUrl,act.code);
   for(const link of [o.evidenceUrl,...(o.additionalSources||[]).map(row=>row[0])]){
     if(!link)continue;
     const url=new URL(link);
@@ -131,15 +134,33 @@ const secondaryOnly=process.argv.includes('--supplementary-only');
 if(secondaryOnly)await secondary();
 else await Promise.all([secondary(),...[...hosts].map(([host,values])=>primary(host,values))]);
 results.sort((a,b)=>a.url.localeCompare(b.url));
-const failures = results.filter(r => r.status === 'neverificat').length;
-await writeFile(path.join(out, 'report.json'), JSON.stringify({ checkedAt: new Date().toISOString(), results, supplementary }, null, 2));
+const unavailable=results.filter(r=>r.status==='neverificat');
+const failures=unavailable.length;
+const available=supplementary.filter(r=>r.status!=='neverificat');
+const coverage=cases.map(o=>{
+  const primary=results.find(row=>row.url===o.lawUrl);
+  const related=available.filter(row=>row.cases.includes(o.id)).map(row=>row.url);
+  return {id:o.id,title:o.title,law:o.law,article:o.prevArt,sanction:o.sancArt,url:o.lawUrl,
+    status:primary?.status||'neverificat',supplementary:related};
+});
+const outage=unavailable.length>0 && unavailable.every(r=>new URL(r.url).hostname==='legislatie.just.ro' &&
+  /^(fetch failed · (UND_ERR_SOCKET|ETIMEDOUT|ECONNRESET|UND_ERR_CONNECT_TIMEOUT)|The operation was aborted due to timeout|HTTP (403|408|429|5\d\d)|Verificare amânată)/.test(r.error));
+const monitor=process.argv.includes('--monitor');
+const incomplete=!!failures || available.length<supplementary.length;
+const reportState=secondaryOnly?'suplimentar':incomplete?'parțial':'complet';
+const missing=coverage.filter(row=>row.status==='neverificat');
+const notice='Raport '+reportState+' · '+missing.length+' din '+coverage.length+' fișe fără acces confirmat la actul principal. '+available.length+' din '+supplementary.length+' documente suplimentare accesibile.';
+console.log(notice);
+if(process.env.GITHUB_ACTIONS && incomplete)console.log('::warning title=Acoperire legislativă incompletă::'+notice);
+if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'state='+reportState+'\n');
+
+await writeFile(path.join(out, 'report.json'), JSON.stringify({ checkedAt: new Date().toISOString(), results, supplementary, reportState, coverage }, null, 2));
 if (Object.keys(hashes).length) await writeFile(path.join(out, 'baseline.json'), JSON.stringify(hashes, null, 2));
 if (process.env.GITHUB_ACTIONS) for (const result of [...results,...supplementary].filter(r => r.status === 'modificat')) console.log('::warning::Sursă modificată ' + result.url);
 console.log(JSON.stringify({ total: results.length, failures, changed: results.filter(r => r.status === 'modificat').length }));
-const available=supplementary.filter(r=>r.status!=='neverificat');
 console.log('Documente instituționale accesibile · '+available.length+' din '+supplementary.length+' pentru '+new Set(available.flatMap(r=>r.cases)).size+' fișe');
 if(process.env.GITHUB_STEP_SUMMARY){
-  const summary=['## Surse legislative', '', (results.length-failures)+' din '+results.length+' surse accesibile și validate tehnic. '+failures+' neverificate.',
+  const summary=['## Surse legislative · '+reportState, '', notice,'', (results.length-failures)+' din '+results.length+' surse accesibile și validate tehnic. '+failures+' neverificate.',
     '', 'O sursă inaccesibilă nu indică o modificare a legii. Ultima amprentă validă se păstrează. Verificarea conținutului juridic rămâne manuală.', ''];
   for(const row of results.filter(r=>r.status!=='neschimbat')){
     summary.push('- ['+(expected.get(row.url)||row.url)+']('+row.url+') · '+row.status+(row.error?' · '+row.error.replace(/[<>]/g,''):''));
@@ -148,6 +169,10 @@ if(process.env.GITHUB_STEP_SUMMARY){
   for(const row of supplementary){
     summary.push('- ['+new URL(row.url).hostname+']('+row.url+') · '+row.status+' · '+row.cases.join(', '));
   }
+  summary.push('','### Fișe Operativ','','| Fișă | Act principal | Documente suplimentare accesibile |','|---|---|---|');
+  for(const row of coverage)summary.push('| '+row.title.replaceAll('|','/')+' | ['+row.status+']('+row.url+') | '+row.supplementary.length+' |');
   await appendFile(process.env.GITHUB_STEP_SUMMARY,summary.join('\n')+'\n');
 }
-if (failures || (secondaryOnly && available.length!==supplementary.length)) process.exitCode = 1;
+// Monitoring produces a partial report during a portal outage. Strict checks
+// still fail on every missing primary source, as do wrong acts in either mode.
+if(secondaryOnly ? incomplete : (failures && !(monitor && outage && available.length && results.some(r=>r.status!=='neverificat')))) process.exitCode=1;

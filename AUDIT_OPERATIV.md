@@ -533,11 +533,11 @@ Art. 3 alin. (1) HG 537/2007 · personalul desemnat al inspecțiilor de prevenir
 
 Art. 126 lit. g) cu trimitere la art. 15 alin. (5) → Art. 127 alin. (1) lit. b) · ediția AACR
 
-Identifică operatorul, solicitantul competent, zona indicată, posibilitatea conformării și refuzul. Confruntă numerotarea cu ediția aplicabilă.
+Identifică operatorul, solicitantul competent, zona indicată, posibilitatea conformării și refuzul. Confruntă numerotarea cu ediția aplicabilă. Ediția AACR · art. 128 alin. (1) lit. e) pentru art. 126 lit. g). Verifică desemnarea AACR sau calitatea de polițist, jandarm, polițist de frontieră în zona specifică ori polițist local.
 
 În ediția AACR, art. 126 lit. g) privește refuzul operatorului de a aduce drona la sol la cererea personalului competent din art. 128 alin. (1). Art. 127 alin. (1) lit. b) indică 8.000–16.000 lei. Trimiterea internă la art. 15 alin. (5) necesită confruntare cu art. 13 alin. (5) și cu forma aplicabilă la data faptei.
 
-[Codul Aerian (Legea 21/2020) & Reg. UE 2019/947](https://legislatie.just.ro/Public/DetaliiDocumentAfis/223897) · [Sursă instituțională](https://www.caa.ro/CAA/Informatii%20generale/Legislatie%20generala/Codul_Aerian_2020.pdf#page=50)
+[Codul Aerian (Legea 21/2020) & Reg. UE 2019/947](https://legislatie.just.ro/Public/DetaliiDocumentAfis/223897) · [Sursă instituțională](https://www.caa.ro/CAA/Informatii%20generale/Legislatie%20generala/Codul_Aerian_2020.pdf#page=50) · [MAI · utilizarea dronelor, ghid general](https://www.mai.gov.ro/wp-content/uploads/2025/11/Ghid-de-utilizare-a-dronelor-inmatriculate-civil.pdf)
 
 ### 45. ALERTĂ INFRACȚIUNE: Deținere / trafic droguri de risc sau mare risc
 
@@ -667,7 +667,7 @@ Consemnează categoria câinelui, locul, persoana care îl conduce și măsurile
 
 Art. 20 alin. (1) · inspectori ai poliției sanitare veterinare și personal MAI anume desemnat. Art. 20 alin. (1) · confirmă desemnarea. Alegerea structurii în aplicație nu conferă competență.
 
-[OUG 55/2002](https://legislatie.just.ro/Public/DetaliiDocument/222907) · [Sursă instituțională](https://new.politialocalavs.ro/index.php/informatii-publice/legislatie-in-vigoare/1443-oug-nr-55-din-30-aprilie-2002-privind-regimul-de-detinere-al-cainilor-periculosi-sau-agresivi-1/file#page=3)
+[OUG 55/2002](https://legislatie.just.ro/Public/DetaliiDocument/222907) · [Sursă instituțională](https://cv.politiaromana.ro/ro/comunicate/informare-privind-regimul-de-detinere-al-cainilor-periculosi-si-agresivi)
 
 ### 58. Fumatul în spații publice închise, locuri de joacă sau mijloace de transport
 
@@ -803,7 +803,7 @@ Alertă penală · verifică procedura penală.
 
 art. 19 alin. (2) lit. a) → art. 19 alin. (2) lit. a) pct. 1
 
-Măsoară 0,1–1 m³ și verifică avizul în SUMAL. Distinge transportatorul profesionist de conducător conform alin. (10) și verifică istoricul penal relevant.
+Măsoară 0,1–1 m³ și verifică avizul în SUMAL. Distinge transportatorul profesionist de conducător conform alin. (10) și verifică istoricul penal relevant. Lipsa avizului și lipsa provenienței legale se verifică separat. Pentru lipsa provenienței, verifică lit. c) și art. 151 alin. (2) și (4) din Codul silvic înainte de a continua.
 
 Art. 24 alin. (1) lit. d), d¹) și e) · pentru art. 19 alin. (2), verifică atribuțiile Poliției Române, PFR și Jandarmeriei. Pentru personalul silvic verifică lit. a)–c). Art. 30 alin. (1) și (3) · agentul aplică sancțiunea. Prejudiciul se calculează de agentul silvic sau, pentru ceilalți agenți, de ocolul competent.
 
@@ -813,7 +813,7 @@ Art. 24 alin. (1) lit. d), d¹) și e) · pentru art. 19 alin. (2), verifică at
 
 art. 19 alin. (2) lit. a) → art. 19 alin. (2) lit. a) pct. 2
 
-Documentează 1,01–3 m³, verificarea avizului și confiscarea. Verifică transporturile în decurs de un an conform art. 151 Cod silvic.
+Documentează 1,01–3 m³, verificarea avizului și confiscarea. Verifică transporturile în decurs de un an conform art. 151 Cod silvic. Lipsa avizului și lipsa provenienței legale se verifică separat. Pentru lipsa provenienței, verifică lit. c) și art. 151 alin. (2) și (4) din Codul silvic înainte de a continua.
 
 Art. 24 alin. (1) lit. d), d¹) și e) · pentru art. 19 alin. (2), verifică atribuțiile Poliției Române, PFR și Jandarmeriei. Pentru personalul silvic verifică lit. a)–c). Art. 30 alin. (1) și (3) · agentul aplică sancțiunea. Prejudiciul se calculează de agentul silvic sau, pentru ceilalți agenți, de ocolul competent.
 
@@ -823,7 +823,7 @@ Art. 24 alin. (1) lit. d), d¹) și e) · pentru art. 19 alin. (2), verifică at
 
 art. 19 alin. (2) lit. a) → art. 19 alin. (2) lit. a) pct. 3
 
-Documentează 3,01–5 m³, titularul obligației și confiscarea. Verifică volumele cumulate potrivit art. 151 alin. (4) lit. a) Cod silvic.
+Documentează 3,01–5 m³, titularul obligației și confiscarea. Verifică volumele cumulate potrivit art. 151 alin. (4) raportat la alin. (2) lit. a) din Codul silvic. Lipsa avizului și lipsa provenienței legale se verifică separat. Pentru lipsa provenienței, verifică lit. c) și art. 151 alin. (2) și (4) din Codul silvic înainte de a continua.
 
 Art. 24 alin. (1) lit. d), d¹) și e) · pentru art. 19 alin. (2), verifică atribuțiile Poliției Române, PFR și Jandarmeriei. Pentru personalul silvic verifică lit. a)–c). Art. 30 alin. (1) și (3) · agentul aplică sancțiunea. Prejudiciul se calculează de agentul silvic sau, pentru ceilalți agenți, de ocolul competent.
 
@@ -837,17 +837,17 @@ Identifică terenul, specia, cioatele și prejudiciul. Verifică regimul penal a
 
 Stabilește prin documente dacă terenul aparține fondului forestier național (FFN). Tăierea fără drept de arbori în FFN intră sub art. 143 inclusiv la prejudicii mici. Verifică excepțiile. Pentru rupere sau distrugere analiza este diferită.
 
-[Codul silvic și Legea 171/2010](https://legislatie.just.ro/public/DetaliiDocument/293218) · [Sursă instituțională](https://focsani.gardaforestiera.ro/files/34426_Legea%20331_2025%20CODUL%20SILVIC%202025.pdf#page=67) · [Legea 171/2010 · art. 8 și 24–27](https://legislatie.just.ro/Public/DetaliiDocument/293248)
+[Codul silvic și Legea 171/2010](https://legislatie.just.ro/public/DetaliiDocument/293218) · [Sursă instituțională](https://bz.prefectura.mai.gov.ro/wp-content/uploads/sites/31/2025/06/Garda-Forestiera-2025.pdf) · [Legea 171/2010 · art. 8 și 24–27](https://legislatie.just.ro/Public/DetaliiDocument/293248)
 
 ### 75. Primirea, depozitarea sau prelucrarea materialelor lemnoase fără proveniență legală
 
 Art. 19 alin. (1) → Art. 19 alin. (1) lit. a)–e) și confiscare · verifică și art. 19¹
 
-Compară stocul fizic și cel scriptic și documentele de proveniență. Pentru primirea sau depozitarea excedentului peste toleranțe, verifică înregistrarea notificării scrise la garda forestieră în 24 de ore de la primire, depozitarea separată și predarea lunară conform art. 19¹ alin. (1)–(3).
+Compară stocul fizic și cel scriptic și documentele de proveniență. Pentru primirea sau depozitarea excedentului peste toleranțe, verifică înregistrarea notificării scrise la garda forestieră în 24 de ore de la primire, depozitarea separată și predarea lunară conform art. 19¹ alin. (1)–(3). La operator economic sau comerciant, o diferență în plus ori minus de peste 20% față de stocul scriptic și de cel puțin 10 m³ impune verificarea art. 151 alin. (1) din Codul silvic.
 
 Verifică art. 19 alin. (1), calitatea persoanei și proveniența. Pentru excedentul față de aviz verifică toleranțele și notificarea în termenul din art. 19¹. Analizează distinct diferențele de stoc de la art. 19 alin. (2) lit. e)–f). Exclude încadrarea penală.
 
-[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248)
+[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248) · [Codul silvic · art. 151 alin. (1)](https://legislatie.just.ro/public/DetaliiDocument/293218)
 
 ### 76. Armă letală · titular cu drept de deținere
 
@@ -1442,7 +1442,7 @@ Art. 20 alin. (1) · inspectori ai poliției sanitare veterinare și personal MA
 - **Art. 6 alin. (4) · câine agresiv** — CCR 678/2019 limitează această ipoteză la art. 2 alin. (1). Verifică excluderile de la alin. (2) lit. a)–b). Însoțitorul trebuie să aibă cel puțin 18 ani, capacitate deplină de exercițiu și să nu fi fost condamnat pentru infracțiuni contra persoanei. În locuri special amenajate pentru câini alin. (4) permite accesul fără botniță și lesă.
 - **Art. 6 alin. (5) · conducerea animalelor** — Pe drumurile permise, cel însoțit de câine când conduce animale izolate, în turmă sau cireadă, este exceptat de la alin. (1)–(4). Rămân supravegherea și prevenirea atacului asupra persoanelor.
 
-[OUG 55/2002](https://legislatie.just.ro/Public/DetaliiDocument/222907) · [Document instituțional](https://new.politialocalavs.ro/index.php/informatii-publice/legislatie-in-vigoare/1443-oug-nr-55-din-30-aprilie-2002-privind-regimul-de-detinere-al-cainilor-periculosi-sau-agresivi-1/file#page=3)
+[OUG 55/2002](https://legislatie.just.ro/Public/DetaliiDocument/222907) · [Document instituțional](https://cv.politiaromana.ro/ro/comunicate/informare-privind-regimul-de-detinere-al-cainilor-periculosi-si-agresivi)
 
 ### Act de identitate · nesolicitarea în termen a unui nou act la expirare
 
@@ -1473,7 +1473,7 @@ Legea 171/2010 art. 24 alin. (1) lit. a)–c) în limitele atribuțiilor silvice
 - **Vegetație forestieră în afara FFN · art. 8 alin. (1) lit. b)** — Exclude mai întâi infracțiunea. Alin. (3) prevede confiscarea materialelor lemnoase și amendă după volum. Lit. a) până la 10 m³ inclusiv, 1.000–5.000 lei. Lit. b) 10,01–30 m³, 5.000–10.000 lei. Lit. c) 30,01–100 m³, 10.000–15.000 lei. Lit. d) 100,01–500 m³, 15.000–30.000 lei. Lit. e) peste 500 m³, 30.000–50.000 lei.
 - **Dacă se întocmește PV silvic · art. 25–27** — Individualizează măsurile și bunurile. Informează despre dreptul la obiecțiuni și consemnează-le distinct. Semnați fiecare pagină. Pentru absență, refuz sau imposibilitate consemnează motivul, martorul și semnătura lui ori motivul lipsei martorului. Verifică destinatarii copiei și termenul special de comunicare de cel mult 30 de zile calendaristice de la constatare.
 
-[Codul silvic și Legea 171/2010](https://legislatie.just.ro/public/DetaliiDocument/293218) · [Document instituțional](https://focsani.gardaforestiera.ro/files/34426_Legea%20331_2025%20CODUL%20SILVIC%202025.pdf#page=67) · [Legea 171/2010 · art. 8 și 24–27](https://legislatie.just.ro/Public/DetaliiDocument/293248)
+[Codul silvic și Legea 171/2010](https://legislatie.just.ro/public/DetaliiDocument/293218) · [Document instituțional](https://bz.prefectura.mai.gov.ro/wp-content/uploads/sites/31/2025/06/Garda-Forestiera-2025.pdf) · [Legea 171/2010 · art. 8 și 24–27](https://legislatie.just.ro/Public/DetaliiDocument/293248)
 
 ### Primirea, depozitarea sau prelucrarea materialelor lemnoase fără proveniență legală
 
@@ -1485,7 +1485,7 @@ Separă primirea fără proveniență de diferența de inventar. Identifică de�
 
 - **Art. 19 alin. (1) · volum și limite în lei** — a) până la 10 m³ inclusiv · 1.000–5.000. b) 10,01–30 m³ · 5.000–10.000. c) 30,01–100 m³ · 10.000–15.000. d) 100,01–500 m³ · 15.000–30.000. e) peste 500 m³ · 30.000–50.000. Verifică și confiscarea materialului lemnos.
 
-[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248)
+[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248) · [Codul silvic · art. 151 alin. (1)](https://legislatie.just.ro/public/DetaliiDocument/293218)
 
 
 ## Inventar PFR

@@ -1,6 +1,11 @@
 name: Verificare surse legislative
 on:
   workflow_dispatch:
+    inputs:
+      strict:
+        type: boolean
+        description: Oprește cu eroare la orice sursă principală inaccesibilă
+        default: false
   schedule:
     - cron: '20 5 * * 1'
 permissions:
@@ -15,19 +20,37 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Verifică toate fișele și regulile PV
+        run: |
+          npm test
+          node scripts/operative-audit.cjs
+          git diff --exit-code -- AUDIT_OPERATIV.md
+      - name: Completează lanțul TLS al surselor Poliției
+        run: |
+          # The issuer URL is published in the certificate. Validate the pinned
+          # fingerprint and chain against the system store before use.
+          if curl -fsS --max-time 15 http://crt.sectigo.com/SectigoPublicServerAuthenticationCADVR36.crt -o "$RUNNER_TEMP/issuer.crt" &&
+             openssl x509 -in "$RUNNER_TEMP/issuer.crt" -out "$RUNNER_TEMP/issuer.pem" &&
+             openssl x509 -in "$RUNNER_TEMP/issuer.pem" -noout -fingerprint -sha256 | grep -q '8C:54:C3:34:B6:6B:A4:E4:26:77:2A:F4:A3:F9:13:6C:19:A1:AE:C7:29:FD:B2:8C:53:5C:07:A5:A4:EF:22:E0' &&
+             openssl verify -purpose sslserver "$RUNNER_TEMP/issuer.pem"; then
+            echo "NODE_EXTRA_CA_CERTS=$RUNNER_TEMP/issuer.pem" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Certificatul intermediar nu a fost validat. Se păstrează exclusiv certificatele de sistem."
+          fi
       - name: Descarcă ultima referință disponibilă
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          run_id=$(gh run list --workflow legal-sources.yml --branch "$GITHUB_REF_NAME" --status completed --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-          if [ -n "$run_id" ]; then
-            gh run download "$run_id" --name legal-baseline --dir previous || true
-          fi
+          for run_id in $(gh run list --workflow legal-sources.yml --branch "$GITHUB_REF_NAME" --status completed --limit 8 --json databaseId --jq '.[].databaseId'); do
+            if gh run download "$run_id" --name legal-baseline --dir previous && test -s previous/baseline.json; then break; fi
+          done
       - name: Verifică paginile oficiale
+        id: sources
         env:
+          MODE: ${{ inputs.strict && '--strict' || '--monitor' }}
           LEGAL_BASELINE: previous/baseline.json
-        run: node --use-system-ca --dns-result-order=ipv4first scripts/check-legal-sources.mjs
-      - name: Publică raportul verificării
+        run: node --use-system-ca --dns-result-order=ipv4first scripts/check-legal-sources.mjs "$MODE"
+      - name: Publică raportul ${{ steps.sources.outputs.state }}
         if: always()
         uses: actions/upload-artifact@v4
         with:

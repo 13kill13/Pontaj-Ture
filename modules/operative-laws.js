@@ -266,7 +266,7 @@
       cat:'altele', actId:'oug55', branch:['op','igjr'], defaultModel:'op', person:'pf',
       law:'OUG 55/2002', source:'OUG 55/2002, republicată · Decizia CCR 678/2019',
       lawUrl:'https://legislatie.just.ro/Public/DetaliiDocument/222907',
-      evidenceUrl:'https://new.politialocalavs.ro/index.php/informatii-publice/legislatie-in-vigoare/1443-oug-nr-55-din-30-aprilie-2002-privind-regimul-de-detinere-al-cainilor-periculosi-sau-agresivi-1/file#page=3',
+      evidenceUrl:'https://cv.politiaromana.ro/ro/comunicate/informare-privind-regimul-de-detinere-al-cainilor-periculosi-si-agresivi',
       keywords:'caine periculos agresiv botnita lesa pitbull rottweiler amstaff cane corso ham',
       classification:'Contravenție', minLei:1500, maxLei:3000, halfIn15Days:true,
       prevArt:'art. 18 alin. (1) lit. e) raportat la art. 6 alin. (1)–(4), după caz',
@@ -751,7 +751,7 @@
       edition:'Codul silvic · forma afișată la 10.12.2026. Alege regimul terenului și conduita înainte de încadrare.',
       law:'Codul silvic și Legea 171/2010',source:'Legea 331/2024 și Legea 171/2010',
       lawUrl:'https://legislatie.just.ro/public/DetaliiDocument/293218',
-      evidenceUrl:'https://focsani.gardaforestiera.ro/files/34426_Legea%20331_2025%20CODUL%20SILVIC%202025.pdf#page=67',
+      evidenceUrl:'https://bz.prefectura.mai.gov.ro/wp-content/uploads/sites/31/2025/06/Garda-Forestiera-2025.pdf',
       additionalSources:[['https://legislatie.just.ro/Public/DetaliiDocument/293248','Legea 171/2010 · art. 8 și 24–27']],
       keywords:'taiere ilegala arbori cioate vegetatie padure silvic rupere prejudiciu FFN jnepenis',
       isGuideNote:true,classification:'Delimitare penală și contravențională',halfIn15Days:false,
@@ -1847,7 +1847,7 @@
     "l126-explozivi-infractiune": "Identifică produsul, operațiunea și dreptul titularului. Verifică art. 37 și excepțiile sale înaintea oricărui PV.",
     "silv-transport-fara-aviz": "Măsoară 0,1–1 m³ și verifică avizul în SUMAL. Distinge transportatorul profesionist de conducător conform alin. (10) și verifică istoricul penal relevant.",
     "silv-transport-fara-aviz-2": "Documentează 1,01–3 m³, verificarea avizului și confiscarea. Verifică transporturile în decurs de un an conform art. 151 Cod silvic.",
-    "silv-transport-fara-aviz-3": "Documentează 3,01–5 m³, titularul obligației și confiscarea. Verifică volumele cumulate potrivit art. 151 alin. (4) lit. a) Cod silvic.",
+    "silv-transport-fara-aviz-3": "Documentează 3,01–5 m³, titularul obligației și confiscarea. Verifică volumele cumulate potrivit art. 151 alin. (4) raportat la alin. (2) lit. a) din Codul silvic.",
     "silv-taiere-fara-drept": "Identifică terenul, specia, cioatele și prejudiciul. Verifică regimul penal al tăierii înainte de folosirea procedurii contravenționale.",
     "silv-depozitare-fara-provenienta": "Compară stocul fizic și cel scriptic și documentele de proveniență. Pentru primirea sau depozitarea excedentului peste toleranțe, verifică înregistrarea notificării scrise la garda forestieră în 24 de ore de la primire, depozitarea separată și predarea lunară conform art. 19¹ alin. (1)–(3).",
     "l295-pastrare-viza-arma": "Verifică dreptul de deținere, locul autorizat și modul de păstrare. Documentează anularea potrivit art. 130 alin. (2) lit. b).",
@@ -1870,10 +1870,20 @@
       o.competenceConst=o.competenceApply='Art. 77 alin. (1) · după caz, personalul PFR, al Poliției Române sau împuterniciții autorităților administrației publice locale.';
       o.fieldGuide=o.competenceConst;
     }
+    if(o.id==='spec-drone'){
+      o.competenceConst='Ediția AACR · art. 128 alin. (1) lit. e) pentru art. 126 lit. g). Verifică desemnarea AACR sau calitatea de polițist, jandarm, polițist de frontieră în zona specifică ori polițist local.';
+      o.competenceApply='Verifică aceeași competență și aplicarea OG 2/2001 potrivit art. 128 alin. (2).';
+      o.additionalSources=[['https://www.mai.gov.ro/wp-content/uploads/2025/11/Ghid-de-utilizare-a-dronelor-inmatriculate-civil.pdf','MAI · utilizarea dronelor, ghid general']];
+      o.reviewFlow+=' '+o.competenceConst;
+    }
     if(o.id==='silv-depozitare-fara-provenienta'){
+      o.additionalSources=[['https://legislatie.just.ro/public/DetaliiDocument/293218','Codul silvic · art. 151 alin. (1)']];
+      o.reviewFlow+=' La operator economic sau comerciant, o diferență în plus ori minus de peste 20% față de stocul scriptic și de cel puțin 10 m³ impune verificarea art. 151 alin. (1) din Codul silvic.';
       o.guidance=[['Art. 19 alin. (1) · volum și limite în lei','a) până la 10 m³ inclusiv · 1.000–5.000. b) 10,01–30 m³ · 5.000–10.000. c) 30,01–100 m³ · 10.000–15.000. d) 100,01–500 m³ · 15.000–30.000. e) peste 500 m³ · 30.000–50.000. Verifică și confiscarea materialului lemnos.']];
     }
     if(o.actId==='l171' && !o.isGuideNote){
+      o.reviewFlow+=' Lipsa avizului și lipsa provenienței legale se verifică separat. Pentru lipsa provenienței, verifică lit. c) și art. 151 alin. (2) și (4) din Codul silvic înainte de a continua.';
+      o.fieldGuide+=' Art. 151 alin. (4) privește cel puțin două transporturi fără proveniență legală într-un an, fiecare sub 5,01 m³, cu total peste 5,01 m³. Pentru aviz legal cu diferență de cel puțin 20% și minimum 5,01 m³ verifică alin. (3).';
       o.competenceConst='Art. 24 alin. (1) lit. d), d¹) și e) · pentru art. 19 alin. (2), verifică atribuțiile Poliției Române, PFR și Jandarmeriei. Pentru personalul silvic verifică lit. a)–c).';
       o.competenceApply='Art. 30 alin. (1) și (3) · agentul aplică sancțiunea. Prejudiciul se calculează de agentul silvic sau, pentru ceilalți agenți, de ocolul competent.';
       o.additionalSources=[...(o.additionalSources||[]),['https://legislatie.just.ro/public/DetaliiDocument/293218','Codul silvic · art. 151']];
