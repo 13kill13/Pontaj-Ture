@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import catalog from '../modules/operative-laws.js';
+import OperativeData from '../modules/operative-data.js';
 import { checkTitle } from './legal-title.mjs';
 const expected = new Map(catalog.ACTS.map(a=>[a.url,a.code]));
 expected.set('https://legislatie.just.ro/Public/DetaliiDocument/285008','HG 1391/2006');
@@ -21,6 +22,21 @@ async function collect(file) {
 }
 for (const root of roots) await collect(root);
 const list = [...urls].sort();
+// Keep institutional documents separate. They may describe just one change
+// or an earlier edition and cannot replace the consolidated act.
+globalThis.window={OperativeData};
+const documents=new Map();
+for(const o of catalog.getAllOffenses()){
+  for(const link of [o.evidenceUrl,...(o.additionalSources||[]).map(row=>row[0])]){
+    if(!link)continue;
+    const url=new URL(link);
+    if(url.protocol!=='https:' || url.hostname==='legislatie.just.ro')continue;
+    url.hash='';
+    if(!documents.has(url.href))documents.set(url.href,new Set());
+    documents.get(url.href).add(o.id);
+  }
+}
+delete globalThis.window;
 if (process.argv.includes('--inventory')) {
   console.log(JSON.stringify(list, null, 2));
   process.exit(0);
@@ -33,25 +49,33 @@ if (process.env.LEGAL_BASELINE) {
   catch { console.warn('Referința anterioară nu este disponibilă.'); }
 }
 const hashes = { ...previous };
+function fingerprint(url,content){
+  const hash=createHash('sha256').update(content).digest('hex');
+  hashes[url]=hash;
+  return {url,status:!previous[url]?'nou':previous[url]===hash?'neschimbat':'modificat'};
+}
 const results = [];
 function explain(error) {
   const cause=error.cause || error;
   return [error.message, cause.code || cause.name, cause!==error && cause.message]
     .filter(Boolean).join(' · ').replace(/[\r\n]+/g,' ').slice(0,200);
 }
-async function inspect(url) {
+async function inspect(url,document=false) {
     const response = await fetch(url, { signal: AbortSignal.timeout(20000), redirect: 'error',
       headers: {'User-Agent':'Pontaj-Ture/1.0 (+https://github.com/13kill13/Pontaj-Ture)',Accept:'text/html'} });
     if (!response.ok) throw new Error('HTTP ' + response.status);
+    if(document && (/\.pdf$/i.test(new URL(url).pathname) || /application\/pdf/i.test(response.headers.get('content-type')))){
+      const bytes=Buffer.from(await response.arrayBuffer());
+      if(bytes.length<500 || bytes.toString('ascii',0,5)!=='%PDF-' || !bytes.subarray(-2048).includes('%%EOF'))throw Error('Document PDF neconfirmat');
+      return fingerprint(url,bytes);
+    }
     if (!(response.headers.get('content-type') || '').includes('text/html')) throw new Error('Răspuns neașteptat');
     const html = await response.text();
     const text = html.replace(/<(script|style|nav|header|footer)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
       .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
     if (text.length < 500 || /access denied|request blocked|verify you are human/i.test(text)) throw new Error('Conținut indisponibil');
     if (expected.has(url)) checkTitle(html,expected.get(url));
-    const hash = createHash('sha256').update(text).digest('hex');
-    hashes[url] = hash;
-    return { url, status: !previous[url] ? 'nou' : previous[url] === hash ? 'neschimbat' : 'modificat' };
+    return fingerprint(url,text);
 }
 // Three independent failures trigger a cooldown for that host only.
 // A successful probe releases the rest of the queue. Never replace a failed baseline.
@@ -61,7 +85,7 @@ for(const url of list){
   if(!hosts.has(host))hosts.set(host,[]);
   hosts.get(host).push(url);
 }
-for(const [host,urls] of hosts){
+async function primary(host,urls){
   let pending=urls;
   for(let pass=0;pass<3 && pending.length;pass++){
     if(pass)await pause(pass===1?15000:45000);
@@ -88,17 +112,39 @@ for(const [host,urls] of hosts){
     pending=retry;
   }
 }
+const supplementary=[];
+async function secondary(){
+  const queue=[...documents];
+  async function worker(){
+    while(queue.length){
+      const [url,ids]=queue.shift();
+      let result;
+      try{result=await inspect(url,true);}
+      catch(error){result={url,status:'neverificat',error:explain(error)};}
+      supplementary.push({...result,cases:[...ids]});
+    }
+  }
+  await Promise.all([worker(),worker(),worker()]);
+  supplementary.sort((a,b)=>a.url.localeCompare(b.url));
+}
+await Promise.all([secondary(),...[...hosts].map(([host,values])=>primary(host,values))]);
 results.sort((a,b)=>a.url.localeCompare(b.url));
 const failures = results.filter(r => r.status === 'neverificat').length;
-await writeFile(path.join(out, 'report.json'), JSON.stringify({ checkedAt: new Date().toISOString(), results }, null, 2));
+await writeFile(path.join(out, 'report.json'), JSON.stringify({ checkedAt: new Date().toISOString(), results, supplementary }, null, 2));
 if (Object.keys(hashes).length) await writeFile(path.join(out, 'baseline.json'), JSON.stringify(hashes, null, 2));
-if (process.env.GITHUB_ACTIONS) for (const result of results.filter(r => r.status === 'modificat')) console.log('::warning::Sursă modificată ' + result.url);
+if (process.env.GITHUB_ACTIONS) for (const result of [...results,...supplementary].filter(r => r.status === 'modificat')) console.log('::warning::Sursă modificată ' + result.url);
 console.log(JSON.stringify({ total: list.length, failures, changed: results.filter(r => r.status === 'modificat').length }));
+const available=supplementary.filter(r=>r.status!=='neverificat');
+console.log('Documente instituționale accesibile · '+available.length+' din '+supplementary.length+' pentru '+new Set(available.flatMap(r=>r.cases)).size+' fișe');
 if(process.env.GITHUB_STEP_SUMMARY){
   const summary=['## Surse legislative', '', (list.length-failures)+' din '+list.length+' surse accesibile și validate tehnic. '+failures+' neverificate.',
     '', 'O sursă inaccesibilă nu indică o modificare a legii. Ultima amprentă validă se păstrează. Verificarea conținutului juridic rămâne manuală.', ''];
   for(const row of results.filter(r=>r.status!=='neschimbat')){
     summary.push('- ['+(expected.get(row.url)||row.url)+']('+row.url+') · '+row.status+(row.error?' · '+row.error.replace(/[<>]/g,''):''));
+  }
+  summary.push('','### Documente instituționale suplimentare','','Aceste surse pot fi istorice sau parțiale. Disponibilitatea lor nu confirmă forma consolidată.','');
+  for(const row of supplementary){
+    summary.push('- ['+new URL(row.url).hostname+']('+row.url+') · '+row.status+' · '+row.cases.join(', '));
   }
   await appendFile(process.env.GITHUB_STEP_SUMMARY,summary.join('\n')+'\n');
 }
