@@ -241,7 +241,7 @@
       penalty ? penalty + ' puncte de penalizare.' : 'Verifică separat măsurile tehnico-administrative.';
     return {
       id:'rut-'+id, cat:'rutier', actId:'oug195', branch:['rutiera','op','igpf'], defaultModel:'rutiera',
-      law:'OUG 195/2002', lawUrl:'https://legislatie.just.ro/Public/DetaliiDocument/315458',
+      law:'OUG 195/2002', lawUrl:'https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458',
       prevArt:prev, sancArt:'art. '+sanction, title:title, keywords:title+' rutieră '+details,
       pointsMin:range[0], pointsMax:range[1], penalPoints:penalty, noWarning:!!days,
       suspensionDays:days, withoutDriving:without, person:'pf', halfIn15Days:true,
@@ -262,7 +262,7 @@
     // === POLIȚIA DE FRONTIERĂ (IGPF) ===
     {
       id: 'igpf-zona-frontiera', branch: ['igpf'], defaultModel: 'igpf',
-      law: 'OUG 105/2001', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/29296',
+      law: 'OUG 105/2001', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/292545',
       prevArt: 'art. 75 lit. f)', sancArt: 'art. 76 alin. (1) lit. e)',
       title: 'Acces în fâșia de protecție fără documente de identitate și fără aprobare',
       classification: 'Contravenție',
@@ -278,7 +278,7 @@
     },
     {
       id: 'igpf-pescuit-frontiera', branch: ['igpf'], defaultModel: 'igpf',
-      law: 'OUG 105/2001', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/29296',
+      law: 'OUG 105/2001', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/292545',
       prevArt: 'art. 75 lit. f)', sancArt: 'art. 76 alin. (1) lit. e)',
       title: 'Pescuit în sector nepermis sau fără avizul prealabil necesar',
       classification: 'Contravenție',
@@ -294,7 +294,7 @@
     },
     {
       id: 'igpf-refuz-legitimare', branch: ['igpf'], defaultModel: 'igpf',
-      law: 'OUG 105/2001', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/29296',
+      law: 'OUG 105/2001', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/292545',
       prevArt: 'art. 75 lit. d)', sancArt: 'art. 76 alin. (1) lit. d)',
       title: 'Refuz de legitimare sau de furnizare a datelor pentru stabilirea identității',
       classification: 'Contravenție',
@@ -451,7 +451,7 @@
     // === ORDINE PUBLICĂ & JANDARMERIE (Legea 61/1991, OUG 34/2008, Legea 4/2008) ===
     {
       id: 'op-injurii-scandal', branch: ['op', 'igjr', 'igpf', 'general'], defaultModel: 'op',
-      law: 'Legea 61/1991 (rep.)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/310735',
+      law: 'Legea 61/1991 (rep.)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/125693',
       prevArt: 'art. 2 pct. 1', sancArt: 'art. 3 alin. (1) lit. b)',
       title: 'Săvârșirea în public de fapte/acte/gesturi obscene, injurii, expresii jignitoare sau amenințări',
       classification: 'Contravenție · Ordine publică',
@@ -467,7 +467,7 @@
     },
     {
       id: 'op-liniste-noapte', branch: ['op', 'igjr', 'general'], defaultModel: 'op',
-      law: 'Legea 61/1991 (rep.)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/310735',
+      law: 'Legea 61/1991 (rep.)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/125693',
       prevArt: 'art. 2 pct. 26', sancArt: 'art. 3 alin. (1) lit. c¹)',
       title: 'Tulburarea liniștii locatarilor între 22:00–08:00 și 13:00–14:00',
       classification: 'Contravenție · Ordine publică',
@@ -483,7 +483,7 @@
     },
     {
       id: 'op-liniste-repetare', branch: ['op', 'igjr', 'general'], defaultModel: 'op',
-      law: 'Legea 61/1991 (rep.)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/310735',
+      law: 'Legea 61/1991 (rep.)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/125693',
       prevArt: 'art. 2 pct. 26', sancArt: 'art. 5 lit. b)',
       title: 'Repetare în 72 de ore · Tulburarea liniștii locatarilor între 22:00–08:00 și 13:00–14:00',
       classification: 'Contravenție · Ordine publică',
@@ -499,7 +499,7 @@
     },
     {
       id: 'op-alcool-public', branch: ['op', 'igjr', 'general'], defaultModel: 'op',
-      law: 'Legea 61/1991 (rep.)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/310735',
+      law: 'Legea 61/1991 (rep.)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/125693',
       prevArt: 'art. 2 pct. 23', sancArt: 'art. 3 alin. (1) lit. e)',
       title: 'Consumul de băuturi alcoolice în locuri publice neautorizate',
       classification: 'Contravenție · Ordine publică',
@@ -515,9 +515,9 @@
     },
     {
       id: 'op-refuz-legitimare', branch: ['op', 'igjr', 'general'], defaultModel: 'op',
-      law: 'Legea 61/1991 (rep.)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/310735',
+      law: 'Legea 61/1991 (rep.)', lawUrl: 'https://legislatie.just.ro/Public/DetaliiDocument/125693',
       prevArt: 'art. 2 pct. 31', sancArt: 'art. 3 alin. (1) lit. c)',
-      title: 'Refuzul de a da relații pentru stabilirea identității / de a se legitima',
+      title: 'Refuzul furnizării datelor de identificare sau al prezentării la sediul poliției',
       classification: 'Contravenție · Ordine publică',
       competenceConst: 'Poliția Română, Jandarmeria, Poliția Locală',
       competenceApply: 'Agentul constatator',
@@ -667,10 +667,11 @@
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
       classification: "Orientare",
-      prevArt: "Art. 13 și art. 126 lit. a) · verifică ediția",
-      sancArt: "Verifică art. 127 alin. (1) lit. c)",
+      prevArt: "Art. 126 lit. g) cu trimitere la art. 15 alin. (5)",
+      sancArt: "Art. 127 alin. (1) lit. b) · ediția AACR",
       source: "Codul Aerian (Legea 21/2020) & Reg. UE 2019/947",
-      legalSummary: "Separă obligația de aducere la sol de înregistrare și restricțiile de zbor. Verifică art. 13 și art. 126 lit. a) raportat la art. 127 alin. (1) lit. c) și art. 128 alin. (1) lit. f). În textul inițial trimiterea la art. 13 alin. (4) diferă de amplasarea obligației de aducere la sol la alin. (5). Consultă forma consolidată înainte de încadrare.",
+      evidenceUrl: "https://www.caa.ro/CAA/Informatii%20generale/Legislatie%20generala/Codul_Aerian_2020.pdf#page=50",
+      legalSummary: "În ediția AACR, art. 126 lit. g) privește refuzul operatorului de a aduce drona la sol la cererea personalului competent din art. 128 alin. (1). Art. 127 alin. (1) lit. b) indică 8.000–16.000 lei. Trimiterea internă la art. 15 alin. (5) necesită confruntare cu art. 13 alin. (5) și cu forma aplicabilă la data faptei.",
       fieldGuide: "Documentează identificarea operatorului, autoritatea, ora și conținutul solicitării, posibilitatea de conformare și conduita observată.",
       halfIn15Days: false
     },
@@ -709,7 +710,7 @@
       branch: ["op", "igjr", "igpf"],
       defaultModel: "op",
       law: "Legea 295/2004 & Cod Penal art. 342",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/53150",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/307798",
       keywords: "arme munitii cutit spray 372 342 295/2004 saesp",
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
@@ -729,7 +730,7 @@
       branch: ["anp"],
       defaultModel: "general",
       law: "Legea 254/2013",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/150699",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocumentAfis/150699",
       keywords: "anp penitenciar telefon obiecte interzise 254/2013",
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",

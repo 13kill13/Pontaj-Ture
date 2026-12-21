@@ -38,6 +38,7 @@ window.addEventListener('load',async()=>{
    a.openArticleModal(o,216.25,()=>{},()=>{});
    ok(q('.op-art-title')?.textContent.includes(o.title),o.id+' title');
    ok(!!q('#op-art-open')===calc,o.id+' action');
+   ok(q('#op-art-modal').textContent.includes(o.reviewFlow),o.id+' audit');
    if(o.guidance)for(const [label] of o.guidance)ok(q('#op-art-modal').textContent.includes(label),label);
    click('#op-art-close');
    if(!calc){ok(!await m.addOffenseToPv(o.id),o.id);continue}
@@ -56,6 +57,13 @@ window.addEventListener('load',async()=>{
        const choose=(k,v)=>{
          const el=q('[data-it-k="'+k+'"]');el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));
        };
+       if(o.contexts){
+         for(const key of [...Object.keys(o.contexts),'base']){
+           choose('opContext',key);
+           ok(q('[data-it-k="sancArt"]').value===o.contexts[key][1],o.id+' '+key);
+           ok(!!q('[data-it-k="firstDate"]')===(key==='repeat'),o.id+' date');
+         }
+       }
        if(o.variants){
          for(const [,art] of o.variants){
            choose('variant',art);

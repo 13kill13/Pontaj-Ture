@@ -221,7 +221,7 @@
       retPermis: false, retTalon: false, retPlacute: false, suspendDays: '',
       // Silvic / Materiale Lemnoase (Legea 171/2010 — SUMAL 2.0)
       silvicAviz: '', silvicSpecies: '', silvicSort: '', silvicVolume: '', silvicDamage: '',
-      silvicOwner: '', silvicConfType: 'fizica', silvicCustodian: '', silvicVehicleRetained: false,
+      silvicInstitutionCif:'', treasuryAccount:'', silvicVehicleBasis:'', silvicOwner: '', silvicConfType: 'fizica', silvicCustodian: '', silvicVehicleRetained: false,
       // Ordine Publică (IGPR)
       opCall112: '', opBodycam: '',
       // Jandarmerie (IGJR)
@@ -356,7 +356,7 @@
       [...new Set([o.defaultModel,...(o.branch||[]).filter(x=>!fixed.includes(x)&&D().PV_MODELS[x])])];
     const models=off?eligible(off):[p.model];
     const model=models.includes(branch)?branch:models[0];
-    const variants=[['rut-telefon','rut-telefon-simultan'],['rut-rosu','rut-rosu-pagube'],['rut-depasire','rut-depasire-pagube'],['op-injurii','op-injurii-scandal']];
+    const variants=[['rut-telefon','rut-telefon-simultan'],['rut-rosu','rut-rosu-pagube'],['rut-depasire','rut-depasire-pagube'],['op-injurii','op-injurii-scandal'],['op-liniste-noapte','op-liniste-repetare']];
     const duplicate=off && p.items.some(it=>it.offenseId===off.id || (off.base112 && it.offenseId===off.base112) ||
       it.offenseId===off.id+'-repetare' || variants.some(ids=>ids.includes(it.offenseId) && ids.includes(off.id)));
     const role=id=>id==='rut-centura-pasager'?'pasager':id==='rut-pietoni-traversare'?'pieton':id?.startsWith('rut-') && id!=='rut-folii-geamuri'?'conducător':null;
@@ -754,7 +754,7 @@
       steps.map(function(row,i) {
         return '<details><summary>' + (i+1) + ' · ' + row[0] + '</summary><ol>' + row.slice(1).map(function(t){return '<li>'+t+'</li>';}).join('') + '</ol>' +
           (frontier ? '<a target="_blank" rel="noopener" href="PV%20Contraventie.pdf#page='+(i+1)+'">Scan IGPF · '+['Înștiințare de plată','Dovadă','Exemplar fără talon'][i]+' ↗</a>' : '') + '</details>';
-      }).join('') + '<a target="_blank" rel="noopener" href="https://legislatie.just.ro/Public/DetaliiDocument/29779">OG 2/2001 · art. 16–19, 25–28 și 31 ↗</a></details>';
+      }).join('') + '<a target="_blank" rel="noopener" href="https://legislatie.just.ro/Public/DetaliiDocumentAfis/307794">OG 2/2001 · art. 16–19, 25–28 și 31 ↗</a></details>';
   }
 
   function chkBox(checked, blank) {
@@ -952,10 +952,11 @@
         '</tr></tbody>' +
       '</table>' +
       '<div class="pv-spec-box pv-spec-silvic">' +
-        '<b>2. CONFISCARE MATERIAL LEMNOS & REȚINERE MIJLOC TRANSPORT (art. 19, art. 19 alin. 10¹ & art. 22 L. 171/2010):</b><br>' +
-        '<b>Proprietar material lemnos confiscat (obligatoriu art. 19 alin. 10¹):</b> ' + fld(p.silvicOwner || p.confOwner, '....................................', blank, 'Proprietar material lemnos', mk) + '<br>' +
+        '<b>2. CONFISCARE MATERIAL LEMNOS & REȚINERE MIJLOC TRANSPORT:</b><br>' +
+        '<b>Proprietar material lemnos confiscat:</b> ' + fld(p.silvicOwner || p.confOwner, '....................................', blank, 'Proprietar material lemnos', mk) + '<br>' +
         '<b>Predat în custodie către Ocolul Silvic / Custode:</b> ' + fld(p.silvicCustodian || p.confDeposit, '....................................', blank, 'Ocol Silvic / Custode', mk) + '<br>' +
-        chkBox(p.silvicVehicleRetained, blank) + ' <b>Dispusă măsura complementară de REȚINERE / CONFISCARE a mijlocului de transport</b> (conform art. 19 L. 171/2010, cu PV de predare în custodie anexat).' +
+        chkBox(p.silvicVehicleRetained, blank) + ' <b>Dispusă măsura complementară de REȚINERE / CONFISCARE a mijlocului de transport</b> · ' + (p.silvicVehicleRetained || blank ? fld(p.silvicVehicleBasis,'........',blank,'Temei și act',mk) : '—') + '<br>' +
+        'Cont venituri buget de stat ' + fld(p.treasuryAccount,'........',blank,'Cont',mk) + ' · Cod fiscal instituție ' + fld(p.silvicInstitutionCif,'........',blank,'Cod fiscal',mk) +
       '</div>' +
       '<p><b>3. FAPTA CONSTATATĂ:</b> În ziua de ' + fld(p.actDate, '................', blank, 'Data faptei (art. 17!)', mk) + ', ora ' + fld(p.actTime, '......', blank, 'Ora', mk) + ', locul ' + fld(p.actPlace, '................................', blank, 'Locul exact (drum/km/UP/ua)', mk) + ': ' +
         fld(descList, '................................................................................................................................................', blank, 'Descriere concretă (Pas 3 — art. 17!)', mk) + '</p>' +
@@ -1117,7 +1118,7 @@
 
   function caseState(p) {
     var absent = p.absentOrRefuses && p.absentReason === 'nu este de față';
-    var recorded = p.absentOrRefuses && !absent && !!p.recorded;
+    var recorded = p.model!=='silvic' && p.absentOrRefuses && !absent && !!p.recorded;
     var technical = absent && p.model==='rutiera' && p.technicalRecord && !!p.technicalRef?.trim();
     var witness = p.absentOrRefuses && !recorded && !technical && p.hasWitness;
     var fine = p.items.some(function(it){return it.mode === 'amenda';});
@@ -1143,6 +1144,11 @@
       p.receiptMode === 'refused' ? 'Consemnează refuzul primirii și comunică în cel mult două luni de la încheiere, art. 25 alin. (1²).' :
       'Precizează separat ce s-a întâmplat cu înmânarea copiei.';
     if (p.absentOrRefuses && /refuză să semneze/.test(p.absentReason) && p.receiptMode !== 'video') delivery += ' Verifică separat comunicarea la refuzul semnării, art. 26 alin. (3).';
+    if(p.model==='silvic'){
+      sign='Art. 26 din Legea 171/2010 · consemnează distinct obiecțiunile. Agentul și contravenientul semnează fiecare pagină. Dacă persoana lipsește, refuză sau nu poate semna, consemnează situația cu martor ori motivează lipsa acestuia.';
+      delivery='Art. 27 · înmânează copia sau comunică în cel mult 30 de zile calendaristice de la constatare, prin poștă cu aviz de primire sau afișare la sediu cu PV semnat de cel puțin un martor. Include, după caz, partea vătămată și proprietarul bunurilor confiscate. La amendă ori despăgubiri atașează înștiințarea de plată.';
+      if(c.fine)payment+=' Art. 28 alin. (2) · verifică datele bugetare și codul fiscal al instituției. Art. 29 · indică Trezoreria sau casieria administrației publice și obligația depunerii chitanței la instituția agentului.';
+    }
     if (c.fine && p.items.some(function(it){return it.mode==='amenda' && !it.halfIn15Days;})) payment += ' Verifică individual dacă reducerea este exclusă ori neconfirmată. Nu comunica o reducere calculată parțial drept total.';
     return copy === 1 ? payment : copy === 2 ? delivery : copy === 3 ? sign + ' Compară exemplarele înainte de înregistrare.' : sign + ' ' + delivery + ' ' + payment;
   }
@@ -1245,6 +1251,12 @@
     function missing(step,key,message) {
       if (!String(p[key] || '').trim() || /___/.test(p[key])) add(step,'[data-pv="'+key+'"]',message);
     }
+    if(p.model==='silvic'){
+      if(p.receiptMode==='video')add(4,'[data-pv="receiptMode"]','Reverifică înmânarea potrivit art. 27 din Legea 171/2010.',true);
+      missing(2,'treasuryAccount','Completează contul de venituri al bugetului de stat.');
+      missing(2,'silvicInstitutionCif','Completează codul fiscal al instituției.');
+      if(p.silvicVehicleRetained)missing(2,'silvicVehicleBasis','Justifică separat măsura asupra vehiculului.');
+    }
     missing(1,'series','Completează seria formularului.');
     missing(1,'number','Completează numărul procesului-verbal.');
     missing(1,'date','Completează data încheierii.');
@@ -1284,6 +1296,25 @@
       }
       if(it.offenseId !== 'custom' && (!current || current.isGuideNote || current.isCrimeAlert)) check('prevArt','Fișa veche nu mai are sancțiune automată. Reîncadrează fapta.',true);
       if(current) {
+        if(current.contexts){
+          const option=current.contexts[it.opContext];
+          if(!Array.isArray(option))check('opContext','Alege împrejurarea pentru stabilirea sancțiunii.',true);
+          else if(it.sancArt!==option[1] || it.minLei!==option[2] || it.maxLei!==option[3] || it.prevArt!==current.prevArt)
+            check('opContext','Reselectează împrejurarea pentru actualizarea temeiului și limitelor.',true);
+        }
+        const quiet=['op-liniste-noapte','op-liniste-repetare'].includes(current.id);
+        if(quiet || (current.contexts && it.opContext==='repeat')){
+          const minute=value=>/^([01]\d|2[0-3]):[0-5]\d$/.test(value)?Number(value.slice(0,2))*60+Number(value.slice(3)):NaN;
+          const time=minute(p.actTime);
+          if(!Number.isFinite(time) || (quiet && !(time<480 || time>=1320 || (time>=780 && time<840))))
+            add(3,'[data-pv="actTime"]',quiet?'Verifică intervalul 22–08 sau 13–14 pentru pct. 26.':'Completează ora în format HH:MM.',true);
+          if(current.id==='op-liniste-repetare' || it.opContext==='repeat'){
+            const first=parsePvDate(it.firstDate),next=parsePvDate(p.actDate);
+            const delta=first && next ? (next.setMinutes(time)-first.setMinutes(minute(it.firstTime)))/60000 : NaN;
+            if(!(delta>=0 && delta<=4320))check('firstDate','Verifică cele 72 de ore de la prima constatare și ora exactă.',true);
+            if(!it.firstRef?.trim())check('firstRef','Identifică actul primei constatări.',true);
+          }
+        }
         if(current.id==='isu-ardere-miristi' && (it.prevArt!==current.prevArt || it.sancArt!==current.sancArt || !it.halfIn15Days))check('law','Fișă veche. Actualizează încadrarea la lit. r) și plata din pasul 3.');
         if(current.variants && !selectedArticle(current,it))check('variant','Alege situația de la art. 6 și verifică excepțiile.',true);
         if(current.id==='alt-ci-expirat'){
@@ -1312,23 +1343,23 @@
         if(current.id==='rut-alcool-contraventie' && !['none','material'].includes(it.damage))check('damage','Precizează urmările. Dacă există victime, verifică procedura aplicabilă.');
         if(current.damageOnly || (current.id==='rut-alcool-contraventie' && it.damage==='material')){
           if(!it.insurer?.trim())check('insurer','Indică societatea de asigurări a vehiculului, art. 180 alin. (1) din regulament.');
-          if(it.damage!=='material')check('damage','Numai pentru pagube materiale. Dacă există victime verifică procedura aplicabilă.');
+          if(it.damage!=='material')check('damage','Numai pentru pagube materiale. Dacă există victime verifică procedura aplicabilă.',true);
         }
         if(current.base112){
           const prior=parsePvDate(it.priorDate),now=parsePvDate(p.actDate);
-          if(!prior || !now || prior>now)check('priorDate','Verifică data sancțiunii anterioare și data faptei.');
+          if(!prior || !now || prior>now)check('priorDate','Verifică data sancțiunii anterioare și data faptei.',true);
           else {
             const end=new Date(prior);end.setFullYear(end.getFullYear()+1);
             if(now>=end || now.getTime()===prior.getTime())check('priorDate','Confirmă cronologia și termenul de un an. În afara intervalului folosește fișa de bază.');
           }
-          if(!it.priorRef?.trim())check('priorRef','Identifică actul prin care s-a aplicat sancțiunea anterioară.');
+          if(!it.priorRef?.trim())check('priorRef','Identifică actul prin care s-a aplicat sancțiunea anterioară.',true);
         }
         if(current.facts && it.transferred && it.desc===it.transferred && it.desc!==composeFacts(current,it))check('desc','Ai schimbat rubricile. Actualizează descrierea înainte de tipărire.',true);
         if(current.id==='rut-alcool-contraventie'){
           missing(2,'radarDevice','Precizează aparatul și identificatorul testului.');
           missing(2,'radarCert','Verifică documentele metrologice ale aparatului.');
           const reading=Number(String(p.radarValue||'').trim().replace(',','.').replace(/\s*mg\/l$/i,''));
-          if(!(reading>0 && reading<=.40))add(2,'[data-pv="radarValue"]','Verifică rezultatul în mg/l. Peste 0,40 verifică recoltarea, art. 38 alin. (3). Nu presupune automat o contravenție.');
+          if(!(reading>0 && reading<=.40))add(2,'[data-pv="radarValue"]','Verifică rezultatul în mg/l. Peste 0,40 verifică recoltarea, art. 38 alin. (3). Nu presupune automat o contravenție.',true);
         }
         if(current.actId==='l295' && parsePvDate(p.actDate)<new Date(2026,2,27))add(3,'[data-pv="actDate"]','Verifică forma art. 132 aplicabilă anterior datei de 27.03.2026.');
         if(current.reviewNote) check('law',current.reviewNote);
@@ -1348,14 +1379,15 @@
           if(Number(p.suspendDays)!==duration) add(2,'[data-pv="suspendDays"]','Verifică durata de '+duration+' zile, majorările și cumulul.');
           if(!p.retPermis) add(2,'[data-pv-chk="retPermis"]','Verifică reținerea permisului conform art. 111 alin. (1) lit. c).');
           if(!p.hasComplementary)add(4,'[data-pv-chk="hasComplementary"]',current.complementary);
-          else if(!p.dovadaMode || (current.withoutDriving !== (p.dovadaMode === 'fara')))add(4,'[data-pv="dovadaMode"]',current.complementary);
+          else if(!p.dovadaMode || (current.withoutDriving !== (p.dovadaMode === 'fara')))add(4,'[data-pv="dovadaMode"]',current.complementary,true);
         }
+        if(current.talon==='s' && !p.retPlacute)add(2,'[data-pv-chk="retPlacute"]',current.complementary,true);
         if(current.talon && p.retTalon){
-          if(!p.hasComplementary)add(4,'[data-pv-chk="hasComplementary"]','Consemnează reținerea certificatului separat de suspendarea permisului.');
-          else if(!p.dovadaMode || (current.talon==='h¹')!==(p.dovadaMode==='fara'))add(4,'[data-pv="dovadaMode"]',current.complementary);
-          if(p.retPlacute)add(2,'[data-pv-chk="retPlacute"]','Precizează temeiul distinct pentru plăcuțe. Art. 112 alin. (3) nu enumeră acest caz.');
+          if(!p.hasComplementary)add(4,'[data-pv-chk="hasComplementary"]','Consemnează reținerea certificatului separat de suspendarea permisului.',true);
+          else if(!p.dovadaMode || ['h¹','s'].includes(current.talon)!==(p.dovadaMode==='fara'))add(4,'[data-pv="dovadaMode"]',current.complementary,true);
+          if(p.retPlacute && !p.items.some(row=>row.offenseId==='rut-lipsa-rca'))add(2,'[data-pv-chk="retPlacute"]','Precizează temeiul distinct pentru plăcuțe. Art. 112 alin. (3) nu enumeră acest caz.');
         }
-        if(current.certificate && !p.retTalon) add(2,'[data-pv-chk="retTalon"]',current.complementary);
+        if(current.certificate && !p.retTalon) add(2,'[data-pv-chk="retTalon"]',current.complementary,true);
         if((current.stadium || current.cleanup || current.certificate || current.requiresMeasure) && !p.hasComplementary) add(4,'[data-pv-chk="hasComplementary"]',current.complementary);
         if(current.confiscation && !p.hasConfiscation) add(4,'[data-pv-chk="hasConfiscation"]',current.complementary);
       }
@@ -1366,7 +1398,7 @@
       if(!it.prevArt) check('prevArt','Indică articolul care prevede fapta.');
       if(!it.sancArt) check('sancArt','Indică articolul de sancționare.');
       if(!it.desc || /___/.test(it.desc)) check('desc','Completează descrierea concretă.');
-      if(current && !current.variants && current.id!=='alt-ci-expirat' && (it.prevArt !== current.prevArt || it.sancArt !== current.sancArt || it.minLei !== (current.minLei || 0) || it.maxLei !== (current.maxLei || 0))) check('prevArt','Încadrarea sau limitele diferă de catalog. Verifică forma în vigoare la data faptei.');
+      if(current && !current.contexts?.[it.opContext] && !current.variants && current.id!=='alt-ci-expirat' && (it.prevArt !== current.prevArt || it.sancArt !== current.sancArt || it.minLei !== (current.minLei || 0) || it.maxLei !== (current.maxLei || 0))) check('prevArt','Încadrarea sau limitele diferă de catalog. Verifică forma în vigoare la data faptei.');
     });
     if(computePvTotals().partial) add(3,'.op-tot-bar','Regimuri de plată diferite. Verifică fiecare faptă și consemnează separat sumele aplicabile.');
     if(computePvTotals().totalHalf15 && !p.commitHalf15) add(4,'[data-pv-chk="commitHalf15"]','Verifică mențiunea despre plata redusă, art. 16 și 28.');
@@ -2077,13 +2109,16 @@
         '<label>Urmări<select data-it-idx="'+idx+'" data-it-k="damage"><option value="">Alege…</option>'+(rule.damageOnly?'':'<option value="none" '+(it.damage==='none'?'selected':'')+'>Fără accident</option>')+'<option value="material" '+(it.damage==='material'?'selected':'')+'>Numai pagube materiale</option><option value="victim" '+(it.damage==='victim'?'selected':'')+'>Victime sau situație neclară</option></select></label>';
     }
     if(rule.base112)extra+=field('priorDate','Aplicarea sancțiunii anterioare · ZZ.LL.AAAA')+field('priorRef','Seria și numărul actului anterior');
-    return '<aside class="pv-specific"><b>Ce consemnezi</b><p>'+esc(rule.decision)+'</p>'+
+    if(rule.contexts)extra+=select('opContext','Împrejurarea faptei',Object.entries(rule.contexts).map(([key,row])=>[row[0],key]));
+    if(rule.id==='op-liniste-repetare'||(rule.contexts && it.opContext==='repeat'))
+      extra+=field('firstDate','Prima constatare · ZZ.LL.AAAA')+field('firstTime','Ora primei constatări','time')+field('firstRef','Referința primei constatări');
+    return '<aside class="pv-specific"><b>Ce consemnezi</b><p>'+esc(rule.reviewFlow)+'</p><p>'+esc(rule.decision)+'</p>'+
       (rule.id==='isu-ardere-miristi' && (it.prevArt!==rule.prevArt || it.sancArt!==rule.sancArt || !it.halfIn15Days)?'<button type="button" class="mini-btn primary" data-refresh-fire="'+idx+'">Actualizează la lit. r) și plata în 15 zile</button>':'')+
       (extra?'<div class="op-form-grid">'+extra+'</div>':'')+
       '<details class="op-options"><summary>Completează descrierea pe rubrici</summary><div class="op-form-grid">'+
       rule.facts.map((key,n)=>identity && n===1?'':field('fact'+n,key)).join('')+
       '</div><button type="button" class="mini-btn" data-write-facts="'+idx+'">Transferă în descriere</button></details>'+
-      '<details class="op-options"><summary>Temei și surse</summary><p>'+esc(selectedArticle(rule,it)||rule.prevArt)+' → '+esc(rule.sancArt)+'</p><p>'+esc(rule.edition)+'</p>'+
+      '<details class="op-options"><summary>Temei și surse</summary><p>'+esc(selectedArticle(rule,it)||rule.prevArt)+' → '+esc(it.sancArt||rule.sancArt)+'</p><p>'+esc(rule.edition)+'</p>'+
       [[rule.evidenceUrl,'Sursa instituției'],[rule.lawUrl,'Act normativ'],...(rule.additionalSources||[])].filter(x=>x[0]).map(([url,label])=>'<a class="mini-btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+' ↗</a>').join(' ')+'</details></aside>';
   }
 
@@ -2094,13 +2129,18 @@
       if(!o?.facts?.length)return '';
       var lines=[];
       if(copy===1){
-        lines.push((selectedArticle(o,it)||o.prevArt)+' → '+o.sancArt+'.');
+        lines.push((selectedArticle(o,it)||o.prevArt)+' → '+(it.sancArt||o.sancArt)+'.');
+        lines.push(o.reviewFlow);
         if(!it.desc || /___/.test(it.desc))lines.push('Completează la pasul 3 — '+o.facts.join(' · ')+'.');
         if(o.speedBand)lines.push(speedCheck(it,o).message);
         if(o.variants)lines.push(o.fieldGuide);
         if(o.id==='alt-ci-expirat')lines.push(identityDeadline(it,p.actDate).message);
       }else if(copy===2){
         lines.push(it.mode==='avertisment'?'Verifică mențiunea de avertisment pe copie.':'Compară suma aplicată cu primul exemplar.');
+        if(it.mode==='amenda' && it.halfIn15Days){
+          const amount=reducedAmount(it,offenseBounds(it,p.minorStatus));
+          if(amount>0)lines.push('Pentru această faptă, în 15 zile de la înmânare sau comunicare · '+amount+' lei, jumătate din '+(halfApplied(it)?'amenda aplicată.':'minimul amenzii.'));
+        }
         if(o.suspensionDays || o.talon)lines.push('Confruntă documentul reținut și regimul dovezii cu măsura comunicată.');
         if(o.testNotice)lines.push(o.testNotice);
         if(o.requiresMeasure)lines.push(o.complementary);
@@ -2146,6 +2186,8 @@
     if(it.offenseId?.startsWith('rut-viteza-') && it.limitKmh && it.measuredKmh)facts.push('Viteză măsurată '+it.measuredKmh+' km/h, limită '+it.limitKmh+' km/h, diferență '+(Number(it.measuredKmh)-Number(it.limitKmh))+' km/h');
     if(it.damage==='material')facts.push('Accident cu pagube materiale');
     if(it.damage==='material' && it.insurer)facts.push('Asigurător '+it.insurer);
+    if(it.stayDays)facts.push('Depășire ședere · '+it.stayDays+' zile');
+    if(it.opContext==='repeat'||it.offenseId==='op-liniste-repetare')facts.push('Prima constatare · '+(it.firstDate||'___')+' '+(it.firstTime||'___')+', act '+(it.firstRef||'___'));
     if(it.priorDate || it.priorRef)facts.push('Sancțiune anterioară din '+(it.priorDate||'___')+', act '+(it.priorRef||'___'));
     return [it.desc || it.title,...facts].join(' · ');
   }
@@ -2236,7 +2278,10 @@
             '<label>Regim confiscare material lemnos<select data-pv="silvicConfType"><option value="fizica"' + (p.silvicConfType !== 'valorica' ? ' selected' : '') + '>Confiscare fizică (predat custode)</option><option value="valorica"' + (p.silvicConfType === 'valorica' ? ' selected' : '') + '>Confiscare valorică (echivalent bani)</option></select></label>' +
             '<label>Proprietar sau motivele neidentificării (art. 19 alin. 10¹)<input type="text" data-pv="silvicOwner" value="' + esc(p.silvicOwner) + '" placeholder="ex. S.C. Forest S.R.L. / Neidentificat" /></label>' +
             '<label class="full">Custode / Ocol Silvic predare material lemnos<input type="text" data-pv="silvicCustodian" value="' + esc(p.silvicCustodian) + '" placeholder="ex. Ocolul Silvic Vatra Dornei — Depozit Central" /></label>' +
-            '<label class="chk full"><input type="checkbox" data-pv-chk="silvicVehicleRetained"' + (p.silvicVehicleRetained ? ' checked' : '') + ' /> Dispusă măsura reținerii / confiscării mijlocului de transport (art. 19 L. 171/2010)</label>' +
+            '<label class="chk full"><input type="checkbox" data-pv-chk="silvicVehicleRetained"' + (p.silvicVehicleRetained ? ' checked' : '') + ' /> Dispusă măsura reținerii / confiscării mijlocului de transport</label>' +
+            '<label>Temei și act pentru măsura asupra vehiculului<input data-pv="silvicVehicleBasis" value="'+esc(p.silvicVehicleBasis||'')+'"></label>'+
+            '<label>Cont de venituri al bugetului de stat<input data-pv="treasuryAccount" value="'+esc(p.treasuryAccount||'')+'"></label>'+
+            '<label>Cod fiscal instituție agent<input data-pv="silvicInstitutionCif" value="'+esc(p.silvicInstitutionCif||'')+'"></label>'+
           '</div></div>';
       }
       if (mdl.hasOpBlock) {
@@ -2429,7 +2474,7 @@
         '<div class="op-chk-stack">' +
           (p.absentOrRefuses
             ? '<div class="op-cond-box">' +
-              (!c.absent ? '<label class="chk"><input type="checkbox" data-pv-chk="recorded"' + (c.recorded?' checked':'') + '> Refuzul sau imposibilitatea de a semna apare pe înregistrarea audio-video a instituției</label>' : '') +
+              (!c.absent && p.model!=='silvic' ? '<label class="chk"><input type="checkbox" data-pv-chk="recorded"' + (c.recorded?' checked':'') + '> Refuzul sau imposibilitatea de a semna apare pe înregistrarea audio-video a instituției</label>' : '') +
               (p.model==='rutiera' && c.absent ? '<label class="chk"><input type="checkbox" data-pv-chk="technicalRecord" '+(p.technicalRecord?'checked':'')+'> Constatare cu mijloc tehnic, conducător identificat · art. 109 alin. (2)–(3)</label>'+
                 (p.technicalRecord?'<label>Înregistrarea, mijlocul și cum a fost identificat conducătorul<input data-pv="technicalRef" value="'+esc(p.technicalRef||'')+'"></label>':''):'')+
               (c.recorded || (p.model==='rutiera' && c.absent && p.technicalRecord) ? '' : '<div class="op-form-grid">' +
@@ -2453,7 +2498,7 @@
             : '') +
           (c.absent ? '' :
             '<label>Primirea copiei<select data-pv="receiptMode">' +
-            [['','Alege situația'],['received','Primește copia'],['refused','Refuză primirea'],['video','Refuză primirea · înregistrare audio-video a instituției']].map(function(row){
+            [['','Alege situația'],['received','Primește copia'],['refused','Refuză primirea'],['video','Refuză primirea · înregistrare audio-video a instituției']].filter(row=>p.model!=='silvic'||row[0]!=='video').map(function(row){
               return '<option value="'+row[0]+'"'+(p.receiptMode===row[0]?' selected':'')+'>'+row[1]+'</option>';
             }).join('')+'</select></label>' +
             '<label class="chk"><input type="checkbox" data-pv-chk="hasObjections"' + (p.hasObjections ? ' checked' : '') + '> Formulează obiecțiuni</label>' +
@@ -3222,6 +3267,15 @@
         var it = opState.pv.items[Number(el.dataset.itIdx)];
         if (!it) return;
         it[el.dataset.itK] = el.value;
+        if(el.dataset.itK==='opContext'){
+          const rule=allOffenses().find(o=>o.id===it.offenseId);
+          const option=rule.contexts[el.value]||rule.contexts.base;
+          Object.assign(it,{prevArt:rule.prevArt,sancArt:option[1],minLei:option[2],maxLei:option[3]});
+          const bounds=offenseBounds(it,opState.pv.minorStatus);
+          it.amountLei=Math.min(bounds.max,Math.max(bounds.min,Number(it.amountLei)||0));
+          renderOperative();
+          return;
+        }
         if(['limitKmh','measuredKmh'].includes(el.dataset.itK))updateSpeeds();
         if((['variant','requestStatus','requestDate'].includes(el.dataset.itK)||/^fact\d+$/.test(el.dataset.itK)) && (it.offenseId==='alt-ci-expirat'||it.offenseId==='alt-caini-botnita')){
           it.eligibility='';

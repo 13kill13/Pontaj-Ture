@@ -21,7 +21,7 @@ for (const [id,prev,sanc,lo,hi] of [
   ['igpf-refuz-legitimare','d','d',300,1500]
 ]) {
   const rec = get(id);
-  assert.equal(rec.lawUrl,'https://legislatie.just.ro/Public/DetaliiDocument/29296');
+  assert.equal(rec.lawUrl,'https://legislatie.just.ro/Public/DetaliiDocument/292545');
   assert.equal(rec.prevArt,'art. 75 lit. '+prev+')');
   assert.equal(rec.sancArt,'art. 76 alin. (1) lit. '+sanc+')');
   assert.deepEqual([rec.minLei,rec.maxLei],[lo,hi]);
@@ -285,3 +285,32 @@ const wood=byId.get('silv-taiere-fara-drept');
 assert.ok(wood.isGuideNote && wood.guidance.length>=7);
 assert.ok(wood.guidance.some(([,s])=>s.includes('100,01–500') && s.includes('30.000–50.000')));
 console.log('CI, câini și regim silvic · termene, variante, sancțiuni și blocaje OK');
+
+assert.equal(new Set(catalog.map(o=>o.reviewFlow)).size,86);
+assert.match(byId.get('spec-drone').prevArt,/126 lit\. g/);
+assert.match(byId.get('spec-drone').sancArt,/127 alin\. \(1\) lit\. b/);
+form=fresh('op-injurii');
+assert.ok(warningsFor('opContext'));
+Object.assign(form,{actDate:'15.09.2026',actTime:'13:10'});
+Object.assign(form.items[0],{opContext:'repeat',firstDate:'12.09.2026',firstTime:'13:11',firstRef:'AB',minLei:1000,maxLei:3000,sancArt:'art. 5 lit. a)',amountLei:1600});
+assert.ok(!warningsFor('firstDate')&&!warningsFor('opContext'));
+assert.equal(total().totalHalf15,800);
+form.items[0].firstTime='13:09';
+assert.ok(warningsFor('firstDate'));
+form=fresh('op-liniste-noapte');
+for(const [time,invalid] of [['07:59',false],['08:00',true],['13:00',false],['14:00',true],['22:00',false]]){
+  form.actTime=time;
+  assert.equal(warningsFor('actTime'),invalid,time);
+}
+assert.equal(sandbox.offensePlan(form,byId.get('op-liniste-repetare'),'op').duplicate,true);
+form=fresh('rut-lipsa-rca');
+assert.ok(warningsFor('retPlacute')&&warningsFor('retTalon'));
+Object.assign(form,{retTalon:true,retPlacute:true,hasComplementary:true,dovadaMode:'cu15'});
+assert.ok(warningsFor('dovadaMode'));
+form.dovadaMode='fara';
+assert.ok(!warningsFor('dovadaMode')&&!warningsFor('retPlacute'));
+form=fresh('silv-transport-fara-aviz');
+Object.assign(form,{absentOrRefuses:true,absentReason:'refuză să semneze',recorded:true});
+assert.equal(sandbox.caseState(form).recorded,false);
+assert.match(sandbox.caseAdvice(form,2),/30 de zile calendaristice/);
+assert.ok(warningsFor('treasuryAccount')&&warningsFor('silvicInstitutionCif'));
