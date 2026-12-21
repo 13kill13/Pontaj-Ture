@@ -9,11 +9,12 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Descarcă ultima referință disponibilă
         env:
           GH_TOKEN: ${{ github.token }}
@@ -25,7 +26,7 @@ jobs:
       - name: Verifică paginile oficiale
         env:
           LEGAL_BASELINE: previous/baseline.json
-        run: node scripts/check-legal-sources.mjs
+        run: node --dns-result-order=ipv4first scripts/check-legal-sources.mjs
       - name: Publică raportul verificării
         if: always()
         uses: actions/upload-artifact@v4
