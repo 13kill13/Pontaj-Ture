@@ -92,7 +92,7 @@ const byId = new Map(catalog.map(o=>[o.id,o]));
 const scanners = require('../modules/operative-scanners');
 Object.assign(sandbox,{D:()=>data,S:()=>scanners,loadAgent:()=>({}),allOffenses:()=>catalog});
 sandbox.opState.branch='igpf';
-for(const name of ['offensePlan','speedCheck','caseSummary','todayRo','nowTimeRo','makeFreshPv','parsePvDate','ageAtOffense','addOffenseToPv','composeFacts','selectedArticle','identityDeadline','reviewPv']){
+for(const name of ['offensePlan','speedCheck','caseSummary','todayRo','nowTimeRo','makeFreshPv','parsePvDate','ageAtOffense','addOffenseToPv','composeFacts','selectedArticle','identityDeadline','pyroCheck','reviewPv']){
   const start = src.indexOf('  function '+name+'(');
   assert.notEqual(start,-1,name);
   vm.runInContext(src.slice(start,src.indexOf('\n  }',start)+4),sandbox);
@@ -314,3 +314,33 @@ Object.assign(form,{absentOrRefuses:true,absentReason:'refuză să semneze',reco
 assert.equal(sandbox.caseState(form).recorded,false);
 assert.match(sandbox.caseAdvice(form,2),/30 de zile calendaristice/);
 assert.ok(warningsFor('treasuryAccount')&&warningsFor('silvicInstitutionCif'));
+
+form=fresh('silv-transport-fara-aviz-2');
+form.silvicVolume='2,50';
+assert.ok(warningsFor('woodOrigin'));
+Object.assign(form.items[0],{woodOrigin:'illegal',woodPrevious:'2,51'});
+const cumulative=()=>sandbox.reviewPv().some(i=>i.blocking&&i.message.includes('Total peste 5,01'));
+assert.equal(cumulative(),false);
+form.items[0].woodPrevious='2,52';
+assert.equal(cumulative(),true);
+form.items[0].woodOrigin='documents';
+assert.equal(warningsFor('woodOrigin'),false);
+assert.ok(sandbox.offensePlan(form,byId.get('silv-transport-fara-aviz-3'),'silvic').duplicate);
+assert.ok(sandbox.offensePlan(fresh('rut-lipsa-itp'),byId.get('rut-itp-expirat'),'rutiera').duplicate);
+
+for(const [id,category,show,height,limit] of [
+  ['l126-art34-b','F3','','low',50],['l126-art34-b','F2','','high',100],
+  ['l126-art34-c','F2','yes','',250],['l126-art34-g','T1','yes','',250],
+  ['l126-art34-c','F2','no','',500],['l126-art34-g','F4','','',500]
+]){
+  const o=byId.get(id);
+  const it={pyroCategory:category,pyroRight:'yes',pyroShow:show,pyroHeight:height,pyroDistance:String(limit)};
+  assert.equal(sandbox.pyroCheck(o,it)[0],'pyroDistance');
+  it.pyroDistance=String(limit-0.01).replace('.',',');
+  assert.equal(sandbox.pyroCheck(o,it),null);
+  assert.equal(sandbox.pyroCheck(o,{...it,pyroCategory:'F1'})[0],'pyroCategory');
+}
+const nightCase=byId.get('l126-pirotehnice-contr');
+const nightItem={pyroCategory:'F2',pyroRight:'yes',pyroExemption:'no'};
+assert.equal(sandbox.pyroCheck(nightCase,nightItem,'05:59'),null);
+assert.equal(sandbox.pyroCheck(nightCase,nightItem,'06:00')[0],'actTime');

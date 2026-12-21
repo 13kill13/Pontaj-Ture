@@ -39,6 +39,10 @@ window.addEventListener('load',async()=>{
    ok(q('.op-art-title')?.textContent.includes(o.title),o.id+' title');
    ok(!!q('#op-art-open')===calc,o.id+' action');
    ok(q('#op-art-modal').textContent.includes(o.reviewFlow),o.id+' audit');
+   const sources=q('#op-art-modal .op-source-list');
+   ok(sources && !sources.open && sources.querySelector('a').href===o.lawUrl,o.id+' surse');
+   sources.querySelector('summary').click();
+   ok(sources.open,o.id+' deschidere surse');
    if(o.guidance)for(const [label] of o.guidance)ok(q('#op-art-modal').textContent.includes(label),label);
    click('#op-art-close');
    if(!calc){ok(!await m.addOffenseToPv(o.id),o.id);continue}
@@ -57,6 +61,19 @@ window.addEventListener('load',async()=>{
        const choose=(k,v)=>{
          const el=q('[data-it-k="'+k+'"]');el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));
        };
+       if(o.pyro){
+         choose('pyroCategory','F1');
+         ok(!q('[data-it-k="pyroRight"]'),'F1');
+         choose('pyroCategory','F2');
+         choose('pyroRight','yes');
+         if(['l126-art34-c','l126-art34-g'].includes(o.id))choose('pyroShow','yes');
+       }
+       if(o.volume){
+         choose('woodOrigin','illegal');
+         ok(q('[data-it-k="woodPrevious"]'),'istoric silvic');
+         choose('woodOrigin','documents');
+         ok(!q('[data-it-k="woodPrevious"]'),'ascunde istoric');
+       }
        if(o.contexts){
          for(const key of [...Object.keys(o.contexts),'base']){
            choose('opContext',key);

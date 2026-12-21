@@ -193,16 +193,20 @@
                 '<button type="button" class="mini-btn primary" id="op-art-open">Deschide PV</button>'
               : (offense.isCrimeAlert ? '<span class="op-crime-note">Verifică sesizarea penală și condițiile de flagranță separat.</span>' : '')) +
           '</div>' +
-          (offense.additionalSources||[]).map(([url,title])=>'<a class="mini-btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(title)+' ↗</a>').join('')+
-          (offense.evidenceUrl ? '<a class="mini-btn" href="'+esc(offense.evidenceUrl)+'" target="_blank" rel="noopener">Sursa instituției ↗</a>' : '') +
-          (offense.actId === 'oug195' && !offense.additionalSources?.some(([url])=>url.includes('REGULAMENTUL_de_aplicare')) ? '<a class="mini-btn" href="https://bpr.politiaromana.ro/files/pages_files/REGULAMENTUL_de_aplicare_a_OUG_195.pdf" target="_blank" rel="noopener">Regulament ↗</a>' : '') +
-          '<a class="mini-btn" href="' + esc(offense.lawUrl) + '" target="_blank" rel="noopener" style="text-decoration:none">📖 Text oficial pe legislatie.just.ro ↗</a>' +
+          '<details class="op-options op-source-list"><summary>Surse oficiale</summary>'+
+            '<a href="'+esc(offense.lawUrl)+'" target="_blank" rel="noopener">'+esc(offense.law)+' · Portalul Legislativ ↗</a>'+
+            (offense.evidenceUrl ? '<a href="'+esc(offense.evidenceUrl)+'" target="_blank" rel="noopener">'+esc(new URL(offense.evidenceUrl).hostname)+' · document suplimentar ↗</a>' : '')+
+            (offense.additionalSources||[]).map(([url,title])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(title)+' ↗</a>').join('')+
+            '<p class="hint">Verifică forma în vigoare la data faptei. Documentele suplimentare pot acoperi doar o parte din act.</p>'+
+          '</details>'+
         '</div>' +
       '</div>';
 
     modal.style.display = 'flex';
     var card = modal.querySelector('.op-art-card');
     card.querySelector('.op-art-title').after(card.lastElementChild);
+    const decision=card.querySelector('.article-sanction');
+    if(decision)decision.after(card.querySelector('.op-source-list'));
     card.scrollTop = 0;
     $('op-art-close').onclick = function () {
       modal.style.display = 'none';

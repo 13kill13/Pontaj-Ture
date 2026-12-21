@@ -2940,3 +2940,8 @@ body.view-tabs #nav-track a.active .nav-ico::after{content:" ▾";font-size:11px
 }
 
 #storage-alert{position:sticky;top:0;z-index:9999;background:#fff0ce;color:#582d00;padding:.65rem;text-align:center}#storage-alert button{color:inherit;text-decoration:underline}
+
+#op-art-modal .op-source-list {width:100%; min-width:0}
+#op-art-modal .op-source-list a {display:block; padding:10px 0; color:var(--accent-dk); overflow-wrap:anywhere; text-underline-offset:3px}
+#op-art-modal .op-source-list p {font-size:13px}
+#op-art-modal #op-art-open {order:-1;flex:1}

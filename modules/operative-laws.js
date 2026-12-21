@@ -1826,7 +1826,7 @@
     "og2-art19": "Distinge absența, refuzul și imposibilitatea semnării. Verifică martorul, motivul lipsei ori înregistrarea instituției în cazurile admise.",
     "og2-art11-28": "Stabilește vârsta la data faptei și excepțiile la plata redusă. Sub 16 ani este exclusă activitatea în folosul comunității. Verifică instanța conform art. 32 alin. (1).",
     "op-injurii": "Descrie expresiile și împrejurările publice. Identifică instituția, persoana vizată și orice primă constatare în ultimele 72 de ore.",
-    "op-112-abuziv": "Arată cum informația intenționat falsă a determinat alertarea nejustificată a agenției. Solicită evidența intervenției.",
+    "op-112-abuziv": "Descrie scopul de a provoca nejustificat alarmarea sau intervenția agențiilor. Consemnează ce s-a transmis și dacă a avut loc o intervenție. Neconfirmarea urgenței nu dovedește singură intenția.",
     "op-112-abuziv-repetare": "Corelează noua alertare falsă cu actul anterior și data aplicării sancțiunii. Verifică intervalul de un an.",
     "op-liniste-zi": "Probează tulburarea fără drept prin zgomote, strigăte ori larmă. Pct. 25 nu fixează ore. Verifică separat pct. 26 și repetarea.",
     "rut-trotineta-bici": "Identifică vehiculul și regula concretă din regulament. Exclude ipotezele speciale ale art. 101 alin. (1) pct. 8.",
@@ -1865,6 +1865,24 @@
 
   function reviewedCase(item) {
     const o={...item,reviewFlow:caseChecks[item.id]};
+    const sources={
+      oug105:['https://www.politiadefrontiera.ro/files/docu/1475062662353-oug105.pdf#page=14','Poliția de Frontieră · art. 75–77, ediție istorică'],
+      oug194:['https://igi.mai.gov.ro/wp-content/uploads/2026/04/ORDONANTA-DE-URGENTA-nr.-194-din-12-decembrie-2002.pdf#page=111','IGI · art. 135–137, aprilie 2026'],
+      l295:['https://politiaromana.ro/files/pages_files/LEGEA_295_din_2004_actualizata.pdf#page=55','Poliția Română · art. 129–130, ediție istorică, fără actualizarea plății din 2026'],
+      l126:['https://ag.politiaromana.ro/ro/stiri-si-media/comunicate/comunicat-conferinta-de-presa-privind-noutati-legislative-referitoare-la-utilizarea-articolelor-pirotehnice-09-decembrie-2025','IPJ Argeș · utilizarea articolelor pirotehnice, 2025']
+    };
+    if(['op-injurii','op-injurii-scandal','op-refuz-legitimare'].includes(o.id))
+      sources.l61=['https://politiaromana.ro/files/pages_files/legea_192__2019.pdf#page=1','Legea 192/2019 · numai textul pct. 1 și 31, sancțiuni istorice'];
+    if(sources[o.actId] && !o.isCrimeAlert)o.additionalSources=[...(o.additionalSources||[]),sources[o.actId]];
+    if(o.actId==='oug34'){
+      const abuse=(o.base112||o.id)==='op-apel-112';
+      const hours=abuse?(o.base112?'200–400':'100–200'):(o.base112?'400–800':'200–400');
+      o.reviewFlow+=' Art. 32 alin. (2) · verifică împuternicirea MAI și datele administratorului SNUAU. Alternativa de '+hours+' ore în folosul comunității ține de instanță. Verifică vârsta și regimul special al minorilor.';
+    }
+    if(o.actId==='l126' && !o.isCrimeAlert){
+      o.pyro=true;
+      o.reviewFlow+=' Art. 34 alin. (5) exclude F1 din alin. (2). Pentru folosirea fără drept a celorlalte categorii verifică mai întâi art. 37 alin. (2).';
+    }
     if(o.defaultModel==='rutiera') o.additionalSources=[...(o.additionalSources||[]),['https://legislatie.just.ro/Public/DetaliiDocument/285008','Regulamentul de aplicare HG 1391/2006']];
     if(o.actId==='oug105'){
       o.competenceConst=o.competenceApply='Art. 77 alin. (1) · după caz, personalul PFR, al Poliției Române sau împuterniciții autorităților administrației publice locale.';

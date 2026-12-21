@@ -107,7 +107,7 @@ Identifică fâșia și verifică distinct documentul de identitate și aprobare
 
 Art. 77 alin. (1) · după caz, personalul PFR, al Poliției Române sau împuterniciții autorităților administrației publice locale. Art. 77 alin. (1) · după caz, personalul PFR, al Poliției Române sau împuterniciții autorităților administrației publice locale.
 
-[OUG 105/2001](https://legislatie.just.ro/Public/DetaliiDocument/292545)
+[OUG 105/2001](https://legislatie.just.ro/Public/DetaliiDocument/292545) · [Poliția de Frontieră · art. 75–77, ediție istorică](https://www.politiadefrontiera.ro/files/docu/1475062662353-oug105.pdf#page=14)
 
 ### 2. Pescuit în sector nepermis sau fără avizul prealabil necesar
 
@@ -117,7 +117,7 @@ Localizează sectorul de pescuit și precizează dacă locul era interzis sau li
 
 Art. 77 alin. (1) · după caz, personalul PFR, al Poliției Române sau împuterniciții autorităților administrației publice locale. Art. 77 alin. (1) · după caz, personalul PFR, al Poliției Române sau împuterniciții autorităților administrației publice locale.
 
-[OUG 105/2001](https://legislatie.just.ro/Public/DetaliiDocument/292545)
+[OUG 105/2001](https://legislatie.just.ro/Public/DetaliiDocument/292545) · [Poliția de Frontieră · art. 75–77, ediție istorică](https://www.politiadefrontiera.ro/files/docu/1475062662353-oug105.pdf#page=14)
 
 ### 3. Refuz de legitimare sau de furnizare a datelor pentru stabilirea identității
 
@@ -127,7 +127,7 @@ Descrie cererea polițistului de frontieră sau a polițistului, locul controlul
 
 Art. 77 alin. (1) · după caz, personalul PFR, al Poliției Române sau împuterniciții autorităților administrației publice locale. Art. 77 alin. (1) · după caz, personalul PFR, al Poliției Române sau împuterniciții autorităților administrației publice locale.
 
-[OUG 105/2001](https://legislatie.just.ro/Public/DetaliiDocument/292545)
+[OUG 105/2001](https://legislatie.just.ro/Public/DetaliiDocument/292545) · [Poliția de Frontieră · art. 75–77, ediție istorică](https://www.politiadefrontiera.ro/files/docu/1475062662353-oug105.pdf#page=14)
 
 ### 4. Ședere după încetarea dreptului de ședere în România · 1–30 zile
 
@@ -137,7 +137,7 @@ Reconstituie ultima zi legală potrivit art. 11, inclusiv prelungirile. Atașeaz
 
 Personal desemnat potrivit art. 136. Verifică desemnarea și competența. Personal desemnat potrivit art. 136. Verifică desemnarea și competența.
 
-[OUG 194/2002](https://legislatie.just.ro/Public/DetaliiDocument/309238)
+[OUG 194/2002](https://legislatie.just.ro/Public/DetaliiDocument/309238) · [IGI · art. 135–137, aprilie 2026](https://igi.mai.gov.ro/wp-content/uploads/2026/04/ORDONANTA-DE-URGENTA-nr.-194-din-12-decembrie-2002.pdf#page=111)
 
 ### 5. Ședere după încetarea dreptului de ședere în România · 31–60 zile
 
@@ -147,7 +147,7 @@ Notează data expirării și sursa evidenței intrărilor. Justifică cele 31–
 
 Personal desemnat potrivit art. 136. Verifică desemnarea și competența. Personal desemnat potrivit art. 136. Verifică desemnarea și competența.
 
-[OUG 194/2002](https://legislatie.just.ro/Public/DetaliiDocument/309238)
+[OUG 194/2002](https://legislatie.just.ro/Public/DetaliiDocument/309238) · [IGI · art. 135–137, aprilie 2026](https://igi.mai.gov.ro/wp-content/uploads/2026/04/ORDONANTA-DE-URGENTA-nr.-194-din-12-decembrie-2002.pdf#page=111)
 
 ### 6. Ședere după încetarea dreptului de ședere în România · peste 60 zile
 
@@ -157,7 +157,7 @@ Documentează depășirea a 60 de zile, titlul de ședere și verificarea prelun
 
 Personal desemnat potrivit art. 136. Verifică desemnarea și competența. Personal desemnat potrivit art. 136. Verifică desemnarea și competența.
 
-[OUG 194/2002](https://legislatie.just.ro/Public/DetaliiDocument/309238)
+[OUG 194/2002](https://legislatie.just.ro/Public/DetaliiDocument/309238) · [IGI · art. 135–137, aprilie 2026](https://igi.mai.gov.ro/wp-content/uploads/2026/04/ORDONANTA-DE-URGENTA-nr.-194-din-12-decembrie-2002.pdf#page=111)
 
 ### 7. ALERTĂ INFRACȚIUNE: Trecerea frauduloasă a frontierei de stat
 
@@ -427,7 +427,7 @@ Redă gesturile ori cuvintele, publicul și aptitudinea de a afecta ordinea sau 
 
 Art. 6 alin. (1) · primar sau împuterniciți, ofițeri și agenți de poliție, ofițeri, maiștri militari și subofițeri din jandarmerie, polițiști de frontieră în zona specifică de competență. Art. 6 alin. (2) · agentul constatator aplică amenda.
 
-[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693)
+[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693) · [Legea 192/2019 · numai textul pct. 1 și 31, sancțiuni istorice](https://politiaromana.ro/files/pages_files/legea_192__2019.pdf#page=1)
 
 ### 34. Tulburarea liniștii locatarilor între 22:00–08:00 și 13:00–14:00
 
@@ -467,13 +467,13 @@ Precizează solicitarea justificată în serviciu, datele refuzate sau invitați
 
 Art. 6 alin. (1) · primar sau împuterniciți, ofițeri și agenți de poliție, ofițeri, maiștri militari și subofițeri din jandarmerie, polițiști de frontieră în zona specifică de competență. Art. 6 alin. (2) · agentul constatator aplică amenda.
 
-[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693)
+[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693) · [Legea 192/2019 · numai textul pct. 1 și 31, sancțiuni istorice](https://politiaromana.ro/files/pages_files/legea_192__2019.pdf#page=1)
 
 ### 38. Apelarea abuzivă a numărului 112
 
 art. 3 alin. (1) lit. e) și art. 32 alin. (1) lit. a) → art. 32 alin. (1) lit. a)
 
-Solicită informațiile administratorului 112. Descrie apelurile repetate cu rea-credință sau injuriile și verifică împuternicirea MAI.
+Solicită informațiile administratorului 112. Descrie apelurile repetate cu rea-credință sau injuriile și verifică împuternicirea MAI. Art. 32 alin. (2) · verifică împuternicirea MAI și datele administratorului SNUAU. Alternativa de 100–200 ore în folosul comunității ține de instanță. Verifică vârsta și regimul special al minorilor.
 
 Art. 32 alin. (2) · persoane MAI împuternicite expres, pe baza datelor primite de la administratorul SNUAU. Art. 32 alin. (2) · persoane MAI împuternicite expres, pe baza datelor primite de la administratorul SNUAU.
 
@@ -483,7 +483,7 @@ Art. 32 alin. (2) · persoane MAI împuternicite expres, pe baza datelor primite
 
 art. 3 alin. (1) lit. e) și art. 32 alin. (1) lit. a) → art. 32 alin. (1) lit. a) teza a II-a
 
-Identifică sancțiunea anterioară și calculează anul de la aplicarea ei. Atașează evidența noilor apeluri abuzive.
+Identifică sancțiunea anterioară și calculează anul de la aplicarea ei. Atașează evidența noilor apeluri abuzive. Art. 32 alin. (2) · verifică împuternicirea MAI și datele administratorului SNUAU. Alternativa de 200–400 ore în folosul comunității ține de instanță. Verifică vârsta și regimul special al minorilor.
 
 Art. 32 alin. (2) · persoane MAI împuternicite expres, pe baza datelor primite de la administratorul SNUAU. Art. 32 alin. (2) · persoane MAI împuternicite expres, pe baza datelor primite de la administratorul SNUAU.
 
@@ -557,7 +557,7 @@ Verifică natura obiectului, dreptul de deținere și locul portului înainte de
 
 Identifică tipul armei, titularul și operațiunea. Verifică separat art. 342 și 372 Cod penal.
 
-[Legea 295/2004 & Cod Penal art. 342](https://legislatie.just.ro/Public/DetaliiDocument/307798)
+[Legea 295/2004 & Cod Penal art. 342](https://legislatie.just.ro/Public/DetaliiDocument/307798) · [Poliția Română · art. 129–130, ediție istorică, fără actualizarea plății din 2026](https://politiaromana.ro/files/pages_files/LEGEA_295_din_2004_actualizata.pdf#page=55)
 
 ### 47. ANP · Introducerea ilicită de bunuri în locul de deținere
 
@@ -607,13 +607,13 @@ Descrie expresiile și împrejurările publice. Identifică instituția, persoan
 
 Art. 6 alin. (1) · primar sau împuterniciți, ofițeri și agenți de poliție, ofițeri, maiștri militari și subofițeri din jandarmerie, polițiști de frontieră în zona specifică de competență. Art. 6 alin. (2) · agentul constatator aplică amenda.
 
-[Legea 61/1991 (r)](https://legislatie.just.ro/Public/DetaliiDocument/125693)
+[Legea 61/1991 (r)](https://legislatie.just.ro/Public/DetaliiDocument/125693) · [Legea 192/2019 · numai textul pct. 1 și 31, sancțiuni istorice](https://politiaromana.ro/files/pages_files/legea_192__2019.pdf#page=1)
 
 ### 52. Alertarea falsă a agențiilor specializate de intervenție
 
 art. 3 alin. (1) lit. b) și art. 32 alin. (1) lit. b) → art. 32 alin. (1) lit. b)
 
-Arată cum informația intenționat falsă a determinat alertarea nejustificată a agenției. Solicită evidența intervenției.
+Descrie scopul de a provoca nejustificat alarmarea sau intervenția agențiilor. Consemnează ce s-a transmis și dacă a avut loc o intervenție. Neconfirmarea urgenței nu dovedește singură intenția. Art. 32 alin. (2) · verifică împuternicirea MAI și datele administratorului SNUAU. Alternativa de 200–400 ore în folosul comunității ține de instanță. Verifică vârsta și regimul special al minorilor.
 
 Art. 32 alin. (2) · persoane MAI împuternicite expres, pe baza datelor primite de la administratorul SNUAU. Art. 32 alin. (2) · persoane MAI împuternicite expres, pe baza datelor primite de la administratorul SNUAU.
 
@@ -623,7 +623,7 @@ Art. 32 alin. (2) · persoane MAI împuternicite expres, pe baza datelor primite
 
 art. 3 alin. (1) lit. b) și art. 32 alin. (1) lit. b) → art. 32 alin. (1) lit. b) teza a II-a
 
-Corelează noua alertare falsă cu actul anterior și data aplicării sancțiunii. Verifică intervalul de un an.
+Corelează noua alertare falsă cu actul anterior și data aplicării sancțiunii. Verifică intervalul de un an. Art. 32 alin. (2) · verifică împuternicirea MAI și datele administratorului SNUAU. Alternativa de 400–800 ore în folosul comunității ține de instanță. Verifică vârsta și regimul special al minorilor.
 
 Art. 32 alin. (2) · persoane MAI împuternicite expres, pe baza datelor primite de la administratorul SNUAU. Art. 32 alin. (2) · persoane MAI împuternicite expres, pe baza datelor primite de la administratorul SNUAU.
 
@@ -723,71 +723,71 @@ Alertă penală · verifică procedura penală.
 
 art. 34 alin. (2) lit. a) → art. 38 alin. (1) lit. c)
 
-Notează ora folosirii între 00 și 06, categoria și derogarea aplicabilă. Exclude F1 conform art. 34 alin. (5).
+Notează ora folosirii între 00 și 06, categoria și derogarea aplicabilă. Exclude F1 conform art. 34 alin. (5). Art. 34 alin. (5) exclude F1 din alin. (2). Pentru folosirea fără drept a celorlalte categorii verifică mai întâi art. 37 alin. (2).
 
 Inspectori de muncă și polițiști, art. 39 alin. (1). Inspectori de muncă și polițiști, art. 39 alin. (1).
 
-[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799)
+[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799) · [IPJ Argeș · utilizarea articolelor pirotehnice, 2025](https://ag.politiaromana.ro/ro/stiri-si-media/comunicate/comunicat-conferinta-de-presa-privind-noutati-legislative-referitoare-la-utilizarea-articolelor-pirotehnice-09-decembrie-2025)
 
 ### 64. Pirotehnice · Apropierea de locuințe
 
 art. 34 alin. (2) lit. b) → art. 38 alin. (1) lit. c)
 
-Măsoară distanța față de locuințe și documentează regimul de înălțime pentru pragul aplicabil. Verifică excepția F1.
+Măsoară distanța față de locuințe și documentează regimul de înălțime pentru pragul aplicabil. Verifică excepția F1. Art. 34 alin. (5) exclude F1 din alin. (2). Pentru folosirea fără drept a celorlalte categorii verifică mai întâi art. 37 alin. (2).
 
 Inspectori de muncă și polițiști, art. 39 alin. (1). Inspectori de muncă și polițiști, art. 39 alin. (1).
 
-[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799)
+[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799) · [IPJ Argeș · utilizarea articolelor pirotehnice, 2025](https://ag.politiaromana.ro/ro/stiri-si-media/comunicate/comunicat-conferinta-de-presa-privind-noutati-legislative-referitoare-la-utilizarea-articolelor-pirotehnice-09-decembrie-2025)
 
 ### 65. Pirotehnice · Instalații electrice, combustibili sau gaze
 
 art. 34 alin. (2) lit. c) → art. 38 alin. (1) lit. c)
 
-Identifică instalația și măsoară distanța. Verifică înjumătățirea distanței pentru jocuri F2 sau T1 și excepția F1.
+Identifică instalația și măsoară distanța. Verifică înjumătățirea distanței pentru jocuri F2 sau T1 și excepția F1. Art. 34 alin. (5) exclude F1 din alin. (2). Pentru folosirea fără drept a celorlalte categorii verifică mai întâi art. 37 alin. (2).
 
 Inspectori de muncă și polițiști, art. 39 alin. (1). Inspectori de muncă și polițiști, art. 39 alin. (1).
 
-[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799)
+[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799) · [IPJ Argeș · utilizarea articolelor pirotehnice, 2025](https://ag.politiaromana.ro/ro/stiri-si-media/comunicate/comunicat-conferinta-de-presa-privind-noutati-legislative-referitoare-la-utilizarea-articolelor-pirotehnice-09-decembrie-2025)
 
 ### 66. Pirotehnice · Obiective cu pericol de incendiu ori explozie
 
 art. 34 alin. (2) lit. d) → art. 38 alin. (1) lit. c)
 
-Documentează obiectivul cu pericol de incendiu ori explozie și limita stabilită tehnic. Identifică produsul și exclude F1.
+Documentează obiectivul cu pericol de incendiu ori explozie și limita stabilită tehnic. Identifică produsul și exclude F1. Art. 34 alin. (5) exclude F1 din alin. (2). Pentru folosirea fără drept a celorlalte categorii verifică mai întâi art. 37 alin. (2).
 
 Inspectori de muncă și polițiști, art. 39 alin. (1). Inspectori de muncă și polițiști, art. 39 alin. (1).
 
-[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799)
+[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799) · [IPJ Argeș · utilizarea articolelor pirotehnice, 2025](https://ag.politiaromana.ro/ro/stiri-si-media/comunicate/comunicat-conferinta-de-presa-privind-noutati-legislative-referitoare-la-utilizarea-articolelor-pirotehnice-09-decembrie-2025)
 
 ### 67. Pirotehnice · Zone cu risc de alunecări, avalanșe sau căderi de pietre
 
 art. 34 alin. (2) lit. e) → art. 38 alin. (1) lit. c)
 
-Atașează identificarea zonei de risc și dovada folosirii. Verifică tipul riscului și excepția F1.
+Atașează identificarea zonei de risc și dovada folosirii. Verifică tipul riscului și excepția F1. Art. 34 alin. (5) exclude F1 din alin. (2). Pentru folosirea fără drept a celorlalte categorii verifică mai întâi art. 37 alin. (2).
 
 Inspectori de muncă și polițiști, art. 39 alin. (1). Inspectori de muncă și polițiști, art. 39 alin. (1).
 
-[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799)
+[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799) · [IPJ Argeș · utilizarea articolelor pirotehnice, 2025](https://ag.politiaromana.ro/ro/stiri-si-media/comunicate/comunicat-conferinta-de-presa-privind-noutati-legislative-referitoare-la-utilizarea-articolelor-pirotehnice-09-decembrie-2025)
 
 ### 68. Pirotehnice · Drumuri deschise, alei pietonale sau aglomerări în aer liber
 
 art. 34 alin. (2) lit. f) → art. 38 alin. (1) lit. c)
 
-Localizează folosirea pe drumul deschis, aleea pietonală sau în aglomerarea în aer liber. Verifică excepția F1.
+Localizează folosirea pe drumul deschis, aleea pietonală sau în aglomerarea în aer liber. Verifică excepția F1. Art. 34 alin. (5) exclude F1 din alin. (2). Pentru folosirea fără drept a celorlalte categorii verifică mai întâi art. 37 alin. (2).
 
 Inspectori de muncă și polițiști, art. 39 alin. (1). Inspectori de muncă și polițiști, art. 39 alin. (1).
 
-[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799)
+[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799) · [IPJ Argeș · utilizarea articolelor pirotehnice, 2025](https://ag.politiaromana.ro/ro/stiri-si-media/comunicate/comunicat-conferinta-de-presa-privind-noutati-legislative-referitoare-la-utilizarea-articolelor-pirotehnice-09-decembrie-2025)
 
 ### 69. Pirotehnice · Apropierea de pădure
 
 art. 34 alin. (2) lit. g) → art. 38 alin. (1) lit. c)
 
-Măsoară distanța până la pădure. Verifică regimul jocurilor F2 sau T1 și excepția F1.
+Măsoară distanța până la pădure. Verifică regimul jocurilor F2 sau T1 și excepția F1. Art. 34 alin. (5) exclude F1 din alin. (2). Pentru folosirea fără drept a celorlalte categorii verifică mai întâi art. 37 alin. (2).
 
 Inspectori de muncă și polițiști, art. 39 alin. (1). Inspectori de muncă și polițiști, art. 39 alin. (1).
 
-[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799)
+[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799) · [IPJ Argeș · utilizarea articolelor pirotehnice, 2025](https://ag.politiaromana.ro/ro/stiri-si-media/comunicate/comunicat-conferinta-de-presa-privind-noutati-legislative-referitoare-la-utilizarea-articolelor-pirotehnice-09-decembrie-2025)
 
 ### 70. Articole pirotehnice · indicii penale
 
@@ -857,7 +857,7 @@ Verifică dreptul de deținere, locul autorizat și modul de păstrare. Document
 
 Art. 131 · lucrători MAI anume desemnați. Art. 131 · lucrători MAI anume desemnați.
 
-[Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798)
+[Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798) · [Poliția Română · art. 129–130, ediție istorică, fără actualizarea plății din 2026](https://politiaromana.ro/files/pages_files/LEGEA_295_din_2004_actualizata.pdf#page=55)
 
 ### 77. Armă letală · titular cu drept de port și folosire
 
@@ -867,7 +867,7 @@ Confruntă permisul cu dreptul de port și folosire și locul păstrării. Verif
 
 Art. 131 · lucrători MAI anume desemnați. Art. 131 · lucrători MAI anume desemnați.
 
-[Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798)
+[Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798) · [Poliția Română · art. 129–130, ediție istorică, fără actualizarea plății din 2026](https://politiaromana.ro/files/pages_files/LEGEA_295_din_2004_actualizata.pdf#page=55)
 
 ### 78. Arme neletale D și E · păstrare
 
@@ -877,7 +877,7 @@ Confirmă încadrarea în D sau E și descrie accesul altor persoane ori riscul 
 
 Art. 131 · lucrători MAI anume desemnați. Art. 131 · lucrători MAI anume desemnați.
 
-[Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798)
+[Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798) · [Poliția Română · art. 129–130, ediție istorică, fără actualizarea plății din 2026](https://politiaromana.ro/files/pages_files/LEGEA_295_din_2004_actualizata.pdf#page=55)
 
 ### 79. Nerespectarea regimului armelor și al munițiilor (deținere/port fără drept, nedepunere după expirare)
 
@@ -1335,7 +1335,7 @@ Art. 129 pct. 11 trimite și la art. 26 alin. (2). Fișa privește păstrarea de
 - Date pentru PV — Permis și drept de deținere · Arme, componente sau muniții înscrise · Loc și condiții de păstrare · Cum era posibil accesul neautorizat
 - Competență — Art. 131 · lucrători MAI anume desemnați.
 - Măsuri — Anularea dreptului potrivit art. 130 alin. (2) lit. b).
-- Surse — [Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798)
+- Surse — [Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798) · [Poliția Română · art. 129–130, ediție istorică, fără actualizarea plății din 2026](https://politiaromana.ro/files/pages_files/LEGEA_295_din_2004_actualizata.pdf#page=55)
 
 ### Armă letală · titular cu drept de port și folosire
 
@@ -1347,7 +1347,7 @@ Art. 129 pct. 14 include și art. 31 alin. (2)–(3). Pentru locul de păstrare 
 - Date pentru PV — Permis și drept de port și folosire · Armă sau muniție înscrisă · Împrejurările păstrării și accesul persoanelor neautorizate
 - Competență — Art. 131 · lucrători MAI anume desemnați.
 - Măsuri — Anularea dreptului potrivit art. 130 alin. (2) lit. b).
-- Surse — [Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798)
+- Surse — [Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798) · [Poliția Română · art. 129–130, ediție istorică, fără actualizarea plății din 2026](https://politiaromana.ro/files/pages_files/LEGEA_295_din_2004_actualizata.pdf#page=55)
 
 ### Arme neletale D și E · păstrare
 
@@ -1359,7 +1359,7 @@ Verifică anexa legii. Pct. 28 nu figurează în enumerările art. 130 alin. (2)
 - Date pentru PV — Încadrarea armei în categoria D ori E · Domiciliul, reședința sau locul de rezidență · Măsuri lipsă, acces neautorizat sau risc de vătămare accidentală
 - Competență — Art. 131 · lucrători MAI anume desemnați.
 - Măsuri — Verifică separat celelalte măsuri.
-- Surse — [Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798)
+- Surse — [Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798) · [Poliția Română · art. 129–130, ediție istorică, fără actualizarea plății din 2026](https://politiaromana.ro/files/pages_files/LEGEA_295_din_2004_actualizata.pdf#page=55)
 
 ## Rubrici suplimentare pentru 31 fișe cu calcul
 

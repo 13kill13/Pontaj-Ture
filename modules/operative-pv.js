@@ -221,7 +221,7 @@
       retPermis: false, retTalon: false, retPlacute: false, suspendDays: '',
       // Silvic / Materiale Lemnoase (Legea 171/2010 — SUMAL 2.0)
       silvicAviz: '', silvicSpecies: '', silvicSort: '', silvicVolume: '', silvicDamage: '',
-      silvicInstitutionCif:'', treasuryAccount:'', silvicVehicleBasis:'', silvicOwner: '', silvicConfType: 'fizica', silvicCustodian: '', silvicVehicleRetained: false,
+      silvicInstitutionCif:'', silvicVehicleBasis:'', silvicOwner: '', silvicConfType: 'fizica', silvicCustodian: '', silvicVehicleRetained: false,
       // Ordine Publică (IGPR)
       opCall112: '', opBodycam: '',
       // Jandarmerie (IGJR)
@@ -356,7 +356,7 @@
       [...new Set([o.defaultModel,...(o.branch||[]).filter(x=>!fixed.includes(x)&&D().PV_MODELS[x])])];
     const models=off?eligible(off):[p.model];
     const model=models.includes(branch)?branch:models[0];
-    const variants=[['rut-telefon','rut-telefon-simultan'],['rut-rosu','rut-rosu-pagube'],['rut-depasire','rut-depasire-pagube'],['op-injurii','op-injurii-scandal'],['op-liniste-noapte','op-liniste-repetare']];
+    const variants=[['rut-telefon','rut-telefon-simultan'],['rut-rosu','rut-rosu-pagube'],['rut-depasire','rut-depasire-pagube'],['op-injurii','op-injurii-scandal'],['op-liniste-noapte','op-liniste-repetare'],['silv-transport-fara-aviz','silv-transport-fara-aviz-2','silv-transport-fara-aviz-3'],['rut-lipsa-itp','rut-itp-expirat']];
     const duplicate=off && p.items.some(it=>it.offenseId===off.id || (off.base112 && it.offenseId===off.base112) ||
       it.offenseId===off.id+'-repetare' || variants.some(ids=>ids.includes(it.offenseId) && ids.includes(off.id)));
     const role=id=>id==='rut-centura-pasager'?'pasager':id==='rut-pietoni-traversare'?'pieton':id?.startsWith('rut-') && id!=='rut-folii-geamuri'?'conducător':null;
@@ -1245,6 +1245,29 @@
     return {message:period+'Cererea este ulterioară termenului. Verifică derogările și împrejurările.'};
   }
 
+  function pyroCheck(rule,it,time){
+    if(it.pyroCategory==='F1')return ['pyroCategory','F1 este exceptată prin art. 34 alin. (5). Verifică instrucțiunile producătorului.'];
+    if(!['F2','F3','F4','T1','T2','P1','P2'].includes(it.pyroCategory))return ['pyroCategory','Verifică marcajul și categoria.'];
+    if(it.pyroRight!=='yes')return ['pyroRight','Verifică dreptul de folosire și art. 37 alin. (2) înainte de orice sancțiune contravențională.'];
+    if(rule.id==='l126-pirotehnice-contr'){
+      if(!/^0[0-5]:[0-5]\d$/.test(time))return ['actTime','Lit. a) privește folosirea între 00:00 și 06:00. Verifică ora.'];
+      if(it.pyroExemption!=='no')return ['pyroExemption','Exclude perioadele autorizate și evenimentele aprobate de autoritatea locală.'];
+    }
+    let limit;
+    if(rule.id==='l126-art34-b'){
+      if(!['low','high'].includes(it.pyroHeight))return ['pyroHeight','Verifică numărul de niveluri al construcției de locuințe.'];
+      limit=it.pyroHeight==='low'?50:100;
+    }
+    if(['l126-art34-c','l126-art34-g'].includes(rule.id)){
+      const eligible=['F2','T1'].includes(it.pyroCategory);
+      if(eligible && !['yes','no'].includes(it.pyroShow))return ['pyroShow','Precizează dacă este un joc pirotehnic potrivit art. 34 alin. (4).'];
+      limit=eligible && it.pyroShow==='yes'?250:500;
+    }
+    if(limit && (!/^\d+([.,]\d+)?$/.test(it.pyroDistance||'') || Number(String(it.pyroDistance).replace(',','.'))>=limit))
+      return ['pyroDistance','Încadrarea cere o distanță măsurată strict sub '+limit+' m.'];
+    return null;
+  }
+
   function reviewPv() {
     var p = opState.pv, c = caseState(p), issues = [];
     function add(step,target,message,blocking=false) { issues.push({step,target,message,blocking}); }
@@ -1296,6 +1319,11 @@
       }
       if(it.offenseId !== 'custom' && (!current || current.isGuideNote || current.isCrimeAlert)) check('prevArt','Fișa veche nu mai are sancțiune automată. Reîncadrează fapta.',true);
       if(current) {
+        if(current.pyro){
+          const issue=pyroCheck(current,it,p.actTime);
+          if(issue?.[0]==='actTime')add(3,'[data-pv="actTime"]',issue[1],true);
+          else if(issue)check(issue[0],issue[1],true);
+        }
         if(current.contexts){
           const option=current.contexts[it.opContext];
           if(!Array.isArray(option))check('opContext','Alege împrejurarea pentru stabilirea sancțiunii.',true);
@@ -1371,6 +1399,17 @@
           var match = String(p.silvicVolume || '').trim().match(/^(\d+(?:[.,]\d+)?)\s*(?:m³|mc|m3)?$/i);
           var vol = match && Number(match[1].replace(',','.'));
           if (!vol || vol < current.volume[0] || vol > current.volume[1]) add(2,'[data-pv="silvicVolume"]','Volumul nu corespunde tranșei '+current.volume.join('–')+' m³. Reia verificarea inclusiv sub aspect penal.',true);
+          if(it.woodOrigin!=='documents'){
+            let caution='Verifică proveniența și aplicabilitatea art. 19 alin. (2) lit. a).';
+            if(it.woodOrigin==='illegal'){
+              caution='Verifică art. 19 alin. (2) lit. c) pentru lipsa provenienței legale. Nu aplica automat lit. a).';
+              const prior=String(it.woodPrevious||'').trim();
+              if(!/^\d+(?:[.,]\d{1,3})?$/.test(prior))check('woodPrevious','Introdu volumul anterior verificat în m³, inclusiv 0 dacă nu există.',true);
+              else if(vol && Math.round(Number(prior.replace(',','.'))*1000)+Math.round(vol*1000)>5010 && Number(prior.replace(',','.'))>0)
+                caution='Total peste 5,01 m³. Verifică separat art. 151 alin. (4) raportat la alin. (2) lit. a), inclusiv identitatea autorului și perioada de un an. Oprește întocmirea automată.';
+            }
+            check('woodOrigin',caution,true);
+          }
           missing(2,'silvicOwner','Indică proprietarul lemnului ori motivele neidentificării.');
           missing(2,'silvicAviz','Consemnează verificarea documentelor de transport.');
         }
@@ -2108,17 +2147,40 @@
       extra=field('insurer','Societatea de asigurări · art. 180 alin. (1)')+
         '<label>Urmări<select data-it-idx="'+idx+'" data-it-k="damage"><option value="">Alege…</option>'+(rule.damageOnly?'':'<option value="none" '+(it.damage==='none'?'selected':'')+'>Fără accident</option>')+'<option value="material" '+(it.damage==='material'?'selected':'')+'>Numai pagube materiale</option><option value="victim" '+(it.damage==='victim'?'selected':'')+'>Victime sau situație neclară</option></select></label>';
     }
+    if(rule.pyro){
+      extra+=select('pyroCategory','Categoria de pe marcaj',['F1','F2','F3','F4','T1','T2','P1','P2'].map(v=>[v,v]));
+      if(it.pyroCategory==='F1')extra+='<p class="full">Oprește încadrarea. Art. 34 alin. (2) nu se aplică produselor F1.</p>';
+      else {
+        extra+=select('pyroRight','Drept de folosire verificat?',[['Da','yes'],['Nu sau neclar','no']]);
+        if(rule.id==='l126-pirotehnice-contr')extra+=select('pyroExemption','Perioadă autorizată sau eveniment aprobat?',[['Da','yes'],['Nu','no']]);
+        if(rule.id==='l126-art34-b')extra+=select('pyroHeight','Locuință · niveluri',[['Cel mult 4','low'],['Peste 4','high']]);
+        if(['l126-art34-c','l126-art34-g'].includes(rule.id) && ['F2','T1'].includes(it.pyroCategory))
+          extra+=select('pyroShow','Joc pirotehnic F2 sau T1?',[['Da · prag 250 m','yes'],['Nu · prag 500 m','no']]);
+        if(['l126-art34-b','l126-art34-c','l126-art34-g'].includes(rule.id))extra+=field('pyroDistance','Distanța măsurată (m)');
+      }
+    }
+    if(rule.volume){
+      extra+=select('woodOrigin','Ce ai constatat la control?',[
+        ['Lipsesc documentele de transport · lit. a) confirmată','documents'],
+        ['Material fără proveniență legală · verifică lit. c)','illegal'],
+        ['Aviz existent, diferențe sau situație neclară','other']]);
+      if(it.woodOrigin==='illegal')extra+=field('woodPrevious','Volum anterior fără proveniență în intervalul de un an (m³)')+
+        '<p class="full">Verifică minimum două fapte ale aceleiași persoane, fiecare sub 5,01 m³ și totalul strict peste 5,01 m³. Nu continua cu lit. a).</p>';
+      if(it.woodOrigin==='other')extra+='<p class="full">Verifică tipul neconcordanței și art. 151 alin. (3) pentru aviz legal. Oprește calculul pe această fișă.</p>';
+    }
     if(rule.base112)extra+=field('priorDate','Aplicarea sancțiunii anterioare · ZZ.LL.AAAA')+field('priorRef','Seria și numărul actului anterior');
     if(rule.contexts)extra+=select('opContext','Împrejurarea faptei',Object.entries(rule.contexts).map(([key,row])=>[row[0],key]));
     if(rule.id==='op-liniste-repetare'||(rule.contexts && it.opContext==='repeat'))
       extra+=field('firstDate','Prima constatare · ZZ.LL.AAAA')+field('firstTime','Ora primei constatări','time')+field('firstRef','Referința primei constatări');
-    return '<aside class="pv-specific"><b>Ce consemnezi</b><p>'+esc(rule.reviewFlow)+'</p><p>'+esc(rule.decision)+'</p>'+
+    const showDecision=rule.pyro||rule.conditionalWarning||rule.stadium||rule.id==='alt-ci-expirat';
+    return '<aside class="pv-specific"><b>Ce consemnezi</b><p>'+esc(rule.reviewFlow)+'</p>'+
+      (showDecision?'<p>'+esc(rule.decision)+'</p>':'')+
       (rule.id==='isu-ardere-miristi' && (it.prevArt!==rule.prevArt || it.sancArt!==rule.sancArt || !it.halfIn15Days)?'<button type="button" class="mini-btn primary" data-refresh-fire="'+idx+'">Actualizează la lit. r) și plata în 15 zile</button>':'')+
       (extra?'<div class="op-form-grid">'+extra+'</div>':'')+
       '<details class="op-options"><summary>Completează descrierea pe rubrici</summary><div class="op-form-grid">'+
       rule.facts.map((key,n)=>identity && n===1?'':field('fact'+n,key)).join('')+
       '</div><button type="button" class="mini-btn" data-write-facts="'+idx+'">Transferă în descriere</button></details>'+
-      '<details class="op-options"><summary>Temei și surse</summary><p>'+esc(selectedArticle(rule,it)||rule.prevArt)+' → '+esc(it.sancArt||rule.sancArt)+'</p><p>'+esc(rule.edition)+'</p>'+
+      '<details class="op-options"><summary>Temei, condiții și surse</summary>'+(showDecision?'':'<p>'+esc(rule.decision)+'</p>')+'<p>'+esc(selectedArticle(rule,it)||rule.prevArt)+' → '+esc(it.sancArt||rule.sancArt)+'</p><p>'+esc(rule.edition)+'</p>'+
       [[rule.evidenceUrl,'Sursa instituției'],[rule.lawUrl,'Act normativ'],...(rule.additionalSources||[])].filter(x=>x[0]).map(([url,label])=>'<a class="mini-btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+' ↗</a>').join(' ')+'</details></aside>';
   }
 
@@ -2186,6 +2248,12 @@
     if(it.offenseId?.startsWith('rut-viteza-') && it.limitKmh && it.measuredKmh)facts.push('Viteză măsurată '+it.measuredKmh+' km/h, limită '+it.limitKmh+' km/h, diferență '+(Number(it.measuredKmh)-Number(it.limitKmh))+' km/h');
     if(it.damage==='material')facts.push('Accident cu pagube materiale');
     if(it.damage==='material' && it.insurer)facts.push('Asigurător '+it.insurer);
+    if(it.pyroCategory && it.pyroCategory!=='F1'){
+      facts.push('Categoria '+it.pyroCategory);
+      if(it.pyroDistance)facts.push('Distanță '+it.pyroDistance+' m');
+      if(it.pyroHeight)facts.push(it.pyroHeight==='low'?'Locuință cu cel mult 4 niveluri':'Locuință cu peste 4 niveluri');
+      if(it.pyroShow==='yes')facts.push('Joc pirotehnic · art. 34 alin. (4)');
+    }
     if(it.stayDays)facts.push('Depășire ședere · '+it.stayDays+' zile');
     if(it.opContext==='repeat'||it.offenseId==='op-liniste-repetare')facts.push('Prima constatare · '+(it.firstDate||'___')+' '+(it.firstTime||'___')+', act '+(it.firstRef||'___'));
     if(it.priorDate || it.priorRef)facts.push('Sancțiune anterioară din '+(it.priorDate||'___')+', act '+(it.priorRef||'___'));
@@ -2273,7 +2341,7 @@
             '<label class="full">Cod aviz SUMAL 2.0 / Situație verificare Inspectorul Pădurii<input type="text" data-pv="silvicAviz" value="' + esc(p.silvicAviz) + '" placeholder="ex. Lipsă aviz SUMAL 2.0 / Aviz nr. AP2026... neconform" /></label>' +
             '<label>Specie lemn<input type="text" data-pv="silvicSpecies" value="' + esc(p.silvicSpecies) + '" placeholder="ex. Molid / Fag / Stejar" /></label>' +
             '<label>Sortiment / Formă<input type="text" data-pv="silvicSort" value="' + esc(p.silvicSort) + '" placeholder="ex. Buștean gater / Lemn foc / Cherestea" /></label>' +
-            '<label>Volum constatat (m³)<input type="text" data-pv="silvicVolume" value="' + esc(p.silvicVolume) + '" placeholder="ex. 8,45 m³" /></label>' +
+            '<label>Volum constatat (m³)<input type="text" data-pv="silvicVolume" value="' + esc(p.silvicVolume) + '" placeholder="ex. 2,45 m³" /></label>' +
             '<label>Prejudiciu / Valoare estimată (lei)<input type="text" data-pv="silvicDamage" value="' + esc(p.silvicDamage) + '" placeholder="ex. 5.900 lei (calcul Ocol Silvic)" /></label>' +
             '<label>Regim confiscare material lemnos<select data-pv="silvicConfType"><option value="fizica"' + (p.silvicConfType !== 'valorica' ? ' selected' : '') + '>Confiscare fizică (predat custode)</option><option value="valorica"' + (p.silvicConfType === 'valorica' ? ' selected' : '') + '>Confiscare valorică (echivalent bani)</option></select></label>' +
             '<label>Proprietar sau motivele neidentificării (art. 19 alin. 10¹)<input type="text" data-pv="silvicOwner" value="' + esc(p.silvicOwner) + '" placeholder="ex. S.C. Forest S.R.L. / Neidentificat" /></label>' +
@@ -2513,7 +2581,7 @@
 
           (c.fine ? (tot.totalHalf15 ? '<label class="chk"><input type="checkbox" data-pv-chk="commitHalf15"' + (p.commitHalf15 ? ' checked' : '') + ' /> Include plata redusă în 15 zile (cont trezorerie & termen)</label>'  : '') +
           '<div class="op-cond-box op-form-grid">' +
-            '<label class="full">Cont Trezorerie / CEC <input type="text" data-pv="treasuryAccount" value="' + esc(p.treasuryAccount) + '" /></label>' +
+            (p.model==='silvic' ? '<p class="full">Contul de venituri și codul fiscal se completează la pasul 2.</p>' : '<label class="full">Cont Trezorerie / CEC <input type="text" data-pv="treasuryAccount" value="' + esc(p.treasuryAccount) + '" /></label>') +
             '<label>Unitate depunere copie chitanță <input type="text" data-pv="receiptSubmitUnit" value="' + esc(p.receiptSubmitUnit) + '" /></label>' +
             (tot.totalHalf15 && p.commitHalf15 ? '<label>Reper de plată · 15 zile, verifică termenul aplicabil <input data-pv="paymentReminder" value="'+esc(p.paymentReminder||'')+'" placeholder="După comunicare" /></label>':'')+
             '<label>Termen pentru dovadă, dacă se cere <input type="text" data-pv="receiptSubmitDate" value="' + esc(p.receiptSubmitDate) + '" /></label>' +
@@ -3267,6 +3335,15 @@
         var it = opState.pv.items[Number(el.dataset.itIdx)];
         if (!it) return;
         it[el.dataset.itK] = el.value;
+        if(el.dataset.itK==='pyroCategory'){
+          it.pyroShow='';it.pyroRight='';
+          renderOperative();return;
+        }
+        if(el.dataset.itK==='woodOrigin'){
+          if(it.woodOrigin!=='illegal')delete it.woodPrevious;
+          renderOperative();
+          return;
+        }
         if(el.dataset.itK==='opContext'){
           const rule=allOffenses().find(o=>o.id===it.offenseId);
           const option=rule.contexts[el.value]||rule.contexts.base;
