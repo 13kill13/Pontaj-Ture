@@ -1481,11 +1481,11 @@ Verifică art. 19 alin. (1), calitatea persoanei și proveniența. Pentru excede
 
 Separă primirea fără proveniență de diferența de inventar. Identifică deținătorul, lotul, avizele, volumul și momentul notificării gărzii forestiere. Verifică regimul confiscării.
 
-undefined undefined
+
 
 - **Art. 19 alin. (1) · volum și limite în lei** — a) până la 10 m³ inclusiv · 1.000–5.000. b) 10,01–30 m³ · 5.000–10.000. c) 30,01–100 m³ · 10.000–15.000. d) 100,01–500 m³ · 15.000–30.000. e) peste 500 m³ · 30.000–50.000. Verifică și confiscarea materialului lemnos.
 
-[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248) · [Document instituțional](undefined)
+[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248)
 
 
 ## Inventar PFR

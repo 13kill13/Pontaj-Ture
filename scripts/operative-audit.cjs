@@ -46,10 +46,10 @@ rows.push('','## Ghiduri și alerte fără calcul','');
 for (const o of list.filter(o=>o.isGuideNote||o.isCrimeAlert)) rows.push('- ['+o.title+']('+(o.lawUrl||o.evidenceUrl)+') — '+(o.legalSummary||o.fieldGuide||o.reviewNote));
 rows.push('','## Verificări speciale · câini, acte de identitate și regim silvic','');
 for(const o of list.filter(o=>o.guidance)){
-  rows.push('### '+o.title,'',o.legalSummary,'',o.fieldGuide,'',o.competenceConst+' '+o.competenceApply,'');
+  rows.push('### '+o.title,'',o.legalSummary,'',o.fieldGuide,'',[o.competenceConst,o.competenceApply].filter(Boolean).join(' '),'');
   for(const [label,art,text] of o.variants||[])rows.push('- **'+label+'** · '+art+' — '+text);
   for(const [label,text] of o.guidance)rows.push('- **'+label+'** — '+text);
-  rows.push('',[[o.lawUrl,o.law],[o.evidenceUrl,'Document instituțional'],...(o.additionalSources||[])].map(([url,label])=>'['+label+']('+url+')').join(' · '),'');
+  rows.push('',[[o.lawUrl,o.law],[o.evidenceUrl,'Document instituțional'],...(o.additionalSources||[])].filter(([url])=>url).map(([url,label])=>'['+label+']('+url+')').join(' · '),'');
 }
 rows.push('','## Inventar PFR','','Tabelul furnizat nu indică data consolidării. Prezența actului în listă nu conferă o competență generală asupra tuturor faptelor din act.','');
 for(const id of law.PFR){
@@ -57,4 +57,5 @@ for(const id of law.PFR){
   rows.push('- ['+a.code+' · '+a.title+']('+a.url+') — '+list.filter(o=>o.actId===id).length+' fișe în catalog, indiferent de structură');
 }
 rows.push('','## Proceduri și formulare','','- [OG 2/2001](https://legislatie.just.ro/Public/DetaliiDocumentAfis/307794) · art. 11, 14, 16–19 și 25–28. Distinge semnarea de primire și amenda de avertisment.','- [Adunări publice](https://primaria-harsova.ro/docs/legea-nr-60-1991-privind-organizarea-si-desfasurarea-adunarilor-publice.pdf#page=5) · art. 19–22.','- [Marcare silvică](https://apepaduri.mmediu.ro/wp-content/uploads/2014/08/OM-1346-din-2011-dispozitive-de-marcat.pdf#page=4) · art. 14.','- [Formular IGPF din proiect](PV%20Contraventie.pdf) · scan de referință. Simulările generate nu sunt facsimile certificate.','- Verificarea automată urmărește modificările surselor. Interpretarea noilor dispoziții și actualizarea sancțiunilor necesită verificare umană.','');
+if(rows.some(row=>/\bundefined\b/.test(row)))throw Error('Registrul conține date lipsă');
 fs.writeFileSync('AUDIT_OPERATIV.md',rows.join('\n'));
