@@ -62,11 +62,11 @@ function explain(error) {
 }
 async function inspect(url,document=false) {
     const response = await fetch(url, { signal: AbortSignal.timeout(20000), redirect: 'error',
-      headers: {'User-Agent':'Pontaj-Ture/1.0 (+https://github.com/13kill13/Pontaj-Ture)',Accept:'text/html'} });
+      headers: {'User-Agent':'Pontaj-Ture/1.0 (+https://github.com/13kill13/Pontaj-Ture)',Accept:document?'application/pdf, text/html;q=0.9, */*;q=0.5':'text/html'} });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     if(document && (/\.pdf$/i.test(new URL(url).pathname) || /application\/pdf/i.test(response.headers.get('content-type')))){
       const bytes=Buffer.from(await response.arrayBuffer());
-      if(bytes.length<500 || bytes.toString('ascii',0,5)!=='%PDF-' || !bytes.subarray(-2048).includes('%%EOF'))throw Error('Document PDF neconfirmat');
+      if(bytes.length<500 || !bytes.subarray(0,1024).includes('%PDF-') || !bytes.subarray(-2048).includes('%%EOF'))throw Error('Document PDF neconfirmat');
       return fingerprint(url,bytes);
     }
     if (!(response.headers.get('content-type') || '').includes('text/html')) throw new Error('Răspuns neașteptat');
@@ -127,17 +127,19 @@ async function secondary(){
   await Promise.all([worker(),worker(),worker()]);
   supplementary.sort((a,b)=>a.url.localeCompare(b.url));
 }
-await Promise.all([secondary(),...[...hosts].map(([host,values])=>primary(host,values))]);
+const secondaryOnly=process.argv.includes('--supplementary-only');
+if(secondaryOnly)await secondary();
+else await Promise.all([secondary(),...[...hosts].map(([host,values])=>primary(host,values))]);
 results.sort((a,b)=>a.url.localeCompare(b.url));
 const failures = results.filter(r => r.status === 'neverificat').length;
 await writeFile(path.join(out, 'report.json'), JSON.stringify({ checkedAt: new Date().toISOString(), results, supplementary }, null, 2));
 if (Object.keys(hashes).length) await writeFile(path.join(out, 'baseline.json'), JSON.stringify(hashes, null, 2));
 if (process.env.GITHUB_ACTIONS) for (const result of [...results,...supplementary].filter(r => r.status === 'modificat')) console.log('::warning::Sursă modificată ' + result.url);
-console.log(JSON.stringify({ total: list.length, failures, changed: results.filter(r => r.status === 'modificat').length }));
+console.log(JSON.stringify({ total: results.length, failures, changed: results.filter(r => r.status === 'modificat').length }));
 const available=supplementary.filter(r=>r.status!=='neverificat');
 console.log('Documente instituționale accesibile · '+available.length+' din '+supplementary.length+' pentru '+new Set(available.flatMap(r=>r.cases)).size+' fișe');
 if(process.env.GITHUB_STEP_SUMMARY){
-  const summary=['## Surse legislative', '', (list.length-failures)+' din '+list.length+' surse accesibile și validate tehnic. '+failures+' neverificate.',
+  const summary=['## Surse legislative', '', (results.length-failures)+' din '+results.length+' surse accesibile și validate tehnic. '+failures+' neverificate.',
     '', 'O sursă inaccesibilă nu indică o modificare a legii. Ultima amprentă validă se păstrează. Verificarea conținutului juridic rămâne manuală.', ''];
   for(const row of results.filter(r=>r.status!=='neschimbat')){
     summary.push('- ['+(expected.get(row.url)||row.url)+']('+row.url+') · '+row.status+(row.error?' · '+row.error.replace(/[<>]/g,''):''));
@@ -148,4 +150,4 @@ if(process.env.GITHUB_STEP_SUMMARY){
   }
   await appendFile(process.env.GITHUB_STEP_SUMMARY,summary.join('\n')+'\n');
 }
-if (failures) process.exitCode = 1;
+if (failures || (secondaryOnly && available.length!==supplementary.length)) process.exitCode = 1;
