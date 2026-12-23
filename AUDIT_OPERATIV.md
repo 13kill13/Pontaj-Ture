@@ -47,7 +47,7 @@ Registrul reproduce datele folosite în aplicație. Nu atestă că toate actele 
 | Refuzul furnizării datelor de identificare sau al prezentării la sediul poliției | [Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693) | art. 2 pct. 31 | art. 3 alin. (1) lit. c) | 500–1500 lei | Calcul |
 | Apelarea abuzivă a numărului 112 | [OUG 34/2008](https://legislatie.just.ro/Public/DetaliiDocument/90817) | art. 3 alin. (1) lit. e) și art. 32 alin. (1) lit. a) | art. 32 alin. (1) lit. a) | 1000–2000 lei | Calcul |
 | Apelarea abuzivă a numărului 112 · repetare în interval de un an | [OUG 34/2008](https://legislatie.just.ro/Public/DetaliiDocument/90817) | art. 3 alin. (1) lit. e) și art. 32 alin. (1) lit. a) | art. 32 alin. (1) lit. a) teza a II-a | 2000–4000 lei | Calcul |
-| Introducerea sau folosirea de materiale pirotehnice / comportament violent pe stadion | [Legea 4/2008](https://legislatie.just.ro/Public/DetaliiDocument/311788) | Art. 10¹ alin. (1)–(3) · spectacol organizat | Verifică separat regimul produsului și conduita | — | Ghid · Încadrare de verificat. Fără sancțiune automată. |
+| Introducerea sau folosirea de materiale pirotehnice / comportament violent pe stadion | [Legea 4/2008](https://legislatie.just.ro/Public/DetaliiDocument/311788) | Art. 10¹ alin. (1)–(7) · spectacol organizat | Verifică separat regimul produsului și conduita | — | Ghid · Încadrare de verificat. Fără sancțiune automată. |
 | Funcționare fără autorizație de securitate la incendiu | [Legea 307/2006](https://legislatie.just.ro/Public/DetaliiDocument/309352) | art. 30¹ alin. (1) | art. 45 pct. V lit. b) | 20000–50000 lei | Calcul |
 | Căi de evacuare îngustate, încuiate sau blocate | [HG 537/2007](https://legislatie.just.ro/Public/DetaliiDocument/82739) | Art. 1 pct. 3 lit. t) | Art. 1 pct. 3 · 1.000–2.500 lei | — | Ghid · Încadrare de verificat. Fără sancțiune automată. |
 | Arderea resturilor vegetale fără permis și fără măsuri de protecție | [HG 537/2007](https://legislatie.just.ro/Public/DetaliiDocument/82739) | art. 1 pct. 3 lit. r) | art. 1 pct. 3 lit. r) | 1000–2500 lei | Calcul |
@@ -62,7 +62,7 @@ Registrul reproduce datele folosite în aplicație. Nu atestă că toate actele 
 | Alertarea falsă a agențiilor specializate de intervenție | [OUG 34/2008](https://legislatie.just.ro/Public/DetaliiDocument/90817) | art. 3 alin. (1) lit. b) și art. 32 alin. (1) lit. b) | art. 32 alin. (1) lit. b) | 2000–4000 lei | Calcul |
 | Alertarea falsă a agențiilor specializate de intervenție · repetare în interval de un an | [OUG 34/2008](https://legislatie.just.ro/Public/DetaliiDocument/90817) | art. 3 alin. (1) lit. b) și art. 32 alin. (1) lit. b) | art. 32 alin. (1) lit. b) teza a II-a | 4000–8000 lei | Calcul |
 | Tulburarea fără drept a liniștii locuitorilor prin zgomote, strigăte sau larmă | [Legea 61/1991 (r)](https://legislatie.just.ro/Public/DetaliiDocument/125693) | art. 2 pct. 25 | art. 3 alin. (1) lit. b) | 200–1000 lei | Calcul |
-| Nerespectarea normelor de circulație de către conducătorii de biciclete sau trotinete electrice | [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458) | Art. 100 alin. (1) pct. 14 și art. 101 alin. (1) pct. 8 | Verifică ipoteza concretă | — | Ghid · Încadrare de verificat. Fără sancțiune automată. |
+| Nerespectarea normelor de circulație de către conducătorii de biciclete sau trotinete electrice | [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458) | Art. 100 alin. (1) pct. 14 și art. 101 alin. (1) pct. 8 | Art. 100 alin. (1) pct. 14 · clasa II, 4–5 puncte-amendă. Pentru cazurile art. 101 alin. (1) pct. 8 · clasa III, 6–8 puncte-amendă | — | Ghid · Încadrare de verificat. Fără sancțiune automată. |
 | Condițiile de ieșire din România pentru minorii cetățeni români (procură / însoțitor) | [Legea 248/2005](https://legislatie.just.ro/Public/DetaliiDocumentAfis/63704) | Art. 2 alin. (3) lit. a)–b) și art. 30 alin. (1¹), (7) | Procedură de călătorie | — | Ghid · Încadrare de verificat. Fără sancțiune automată. |
 | Câini periculoși sau agresivi · acces, staționare, botniță și lesă | [OUG 55/2002](https://legislatie.just.ro/Public/DetaliiDocument/222907) | art. 18 alin. (1) lit. e) raportat la art. 6 alin. (1)–(4), după caz | art. 18 alin. (2) lit. c) | 1500–3000 lei | Calcul |
 | Fumatul în spații publice închise, locuri de joacă sau mijloace de transport | [Legea 349/2002](https://legislatie.just.ro/Public/DetaliiDocument/280270) | art. 3 alin. (1) | art. 10 lit. a) | 100–500 lei | Calcul |
@@ -86,14 +86,14 @@ Registrul reproduce datele folosite în aplicație. Nu atestă că toate actele 
 | Armă letală · titular cu drept de deținere | [Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798) | art. 26 alin. (1) și art. 129 pct. 11 | art. 130 alin. (1) lit. d) | 2001–5000 lei | Calcul |
 | Armă letală · titular cu drept de port și folosire | [Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798) | art. 31 alin. (1) și art. 129 pct. 14 | art. 130 alin. (1) lit. e) | 5001–10000 lei | Calcul |
 | Arme neletale D și E · păstrare | [Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798) | art. 61 și art. 129 pct. 28 | art. 130 alin. (1) lit. b) | 501–1000 lei | Calcul |
-| Nerespectarea regimului armelor și al munițiilor (deținere/port fără drept, nedepunere după expirare) | [Codul penal](https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554) | art. 342 alin. (1)–(2) | Vezi variantele din fișă | — | Alertă penală · Text penal consultat în versiunea din 2025. Reconfirmă forma aplicabilă. |
+| Nerespectarea regimului armelor și al munițiilor (deținere/port fără drept, nedepunere după expirare) | [Codul penal](https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554) | art. 342 alin. (1)–(6) | Vezi variantele din fișă | — | Alertă penală · Text penal consultat în versiunea din 2025. Reconfirmă forma aplicabilă. |
 | Emiterea Ordinului de Protecție Provizoriu (OPP — 5 zile) și Formularul de Evaluare a Riscului | [Legea 217/2003 (r)](https://legislatie.just.ro/Public/DetaliiDocument/44014) | Art. 31 alin. (1), art. 32 alin. (2) | Procedură · art. 34 alin. (1)–(3), (6)–(7) | — | Ghid · Încadrare de verificat. Fără sancțiune automată. |
 | Încălcarea măsurilor dispuse prin Ordinul de Protecție sau Ordinul de Protecție Provizoriu | [Legea 217/2003 (r)](https://legislatie.just.ro/Public/DetaliiDocument/44014) | Art. 38 alin. (1), (4), (5) lit. a)–b) sau art. 31 alin. (1) | Art. 47 alin. (1)–(3) · penal | — | Alertă penală · Încadrare de verificat. Fără sancțiune automată. |
 | Pătrundere în arenă în stare vădită de ebrietate | [Legea 4/2008](https://legislatie.just.ro/Public/DetaliiDocument/311788) | art. 20 lit. c) | art. 22 lit. c) | 250–750 lei | Calcul |
 | Introducere sau tentativă de introducere a băuturilor în arenă | [Legea 4/2008](https://legislatie.just.ro/Public/DetaliiDocument/311788) | art. 20 lit. d) | art. 22 lit. c) | 250–750 lei | Calcul |
 | Abandonarea deșeurilor | [OUG 92/2021](https://legislatie.just.ro/Public/DetaliiDocument/297183) | art. 20 alin. (3) | art. 62 alin. (1) lit. b) | 30000–45000 lei / PJ 50000–70000 | Calcul |
 | Executarea sau desființarea lucrărilor de construcții fără autorizație de construire / desființare | [Legea 50/1991 (r)](https://legislatie.just.ro/Public/DetaliiDocument/1515) | art. 26 alin. (1) lit. a) | art. 26 alin. (2) | 1000–100000 lei | Calcul |
-| Depășirea limitei maxime de viteză cu 10–20 km/h (Cl. I) sau 21–30 km/h (Cl. II) | [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458) | Art. 121 alin. (1) din Regulamentul de aplicare | Art. 99 alin. (2) sau art. 100 alin. (2) | — | Ghid · Încadrare de verificat. Fără sancțiune automată. |
+| Depășirea limitei maxime de viteză cu 10–20 km/h (Cl. I) sau 21–30 km/h (Cl. II) | [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458) | Art. 121 alin. (1) din Regulamentul de aplicare | 10–20 km/h · art. 99 alin. (2) și art. 108 alin. (1) lit. a) pct. 4, 2–3 puncte-amendă și 2 de penalizare. 21–30 km/h · art. 100 alin. (2) și art. 108 alin. (1) lit. b) pct. 2, 4–5 puncte-amendă și 3 de penalizare | — | Ghid · Încadrare de verificat. Fără sancțiune automată. |
 
 ## Verificări la instrumentarea fiecărei spețe
 
@@ -163,11 +163,11 @@ Personal desemnat potrivit art. 136. Verifică desemnarea și competența. Perso
 
 art. 262 alin. (1)–(4) → Vezi variantele din fișă
 
-Distinge intrarea de ieșire și tentativa de consumare. Verifică art. 262 alin. (2)–(4), inclusiv excepția victimei traficului.
+Distinge intrarea de ieșire și tentativa de consumare. Verifică art. 262 alin. (2)–(4), inclusiv excepția victimei traficului. Art. 262 alin. (2) lit. a) privește sustragerea de la răspundere, executarea pedepsei ori a unei măsuri privative de libertate, iar lit. b) privește străinul declarat indezirabil sau cu interdicție de intrare ori ședere. Verifică tentativa la alin. (3) și excepția pentru victimele traficului doar pentru alin. (1).
 
 Alertă penală · verifică procedura penală.
 
-[Codul penal](https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554)
+[Codul penal](https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554) · [ANES · Codul penal, ediție istorică · art. 262](https://anes.gov.ro/wp-content/uploads/2023/10/L-286-2009.pdf#page=101)
 
 ### 8. Centură nepurtată de conducător
 
@@ -413,11 +413,11 @@ Art. 109 alin. (1) din OUG 195/2002. Verifică atribuțiile polițistului rutier
 
 art. 3 → art. 37 alin. (9)
 
-Probează circulația pe drum public, persoana obligată și verificarea RCA. Poliția rutieră verifică separat art. 76 și 112 din OUG 195. Art. 76 alin. (2) și art. 112 alin. (1) lit. s), alin. (2) și (3) OUG 195/2002 · poliția rutieră reține certificatul, retrage plăcuțele și eliberează dovadă fără drept de circulație.
+Probează circulația pe drum public, persoana obligată și verificarea RCA. Poliția rutieră verifică separat art. 76 și 112 din OUG 195. Art. 76 alin. (2) și art. 112 alin. (1) lit. s), alin. (2) și (3) OUG 195/2002 · poliția rutieră reține certificatul, retrage plăcuțele și eliberează dovadă fără drept de circulație. Verifică proprietarul sau utilizatorul potrivit art. 3. Nu atribui automat obligația șoferului. Delimitează situația art. 6 alin. (8).
 
 Poliția rutieră din cadrul Poliției Române, în limitele art. 37 alin. (9). Poliția rutieră din cadrul Poliției Române, în limitele art. 37 alin. (9).
 
-[Legea 132/2017](https://legislatie.just.ro/Public/DetaliiDocument/304493) · [Regulamentul de aplicare HG 1391/2006](https://legislatie.just.ro/Public/DetaliiDocument/285008) · [OUG 195/2002 · art. 76 și 112](https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458)
+[Legea 132/2017](https://legislatie.just.ro/Public/DetaliiDocument/304493) · [Senat · Legea 181/2025 · art. 3 și modificarea art. 37 alin. (9), pct. 18](https://www.senat.ro/legis/PDF/2024/24L001FP.PDF?nocache=true#page=1) · [Brigada Rutieră · OUG 195/2002 · art. 76 și 112](https://bpr.politiaromana.ro/files/pages_files/1796201178-68643165bf569124.pdf#page=50) · [Regulamentul de aplicare HG 1391/2006](https://legislatie.just.ro/Public/DetaliiDocument/285008) · [OUG 195/2002 · art. 76 și 112](https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458)
 
 ### 33. Săvârșirea în public de fapte/acte/gesturi obscene, injurii, expresii jignitoare sau amenințări
 
@@ -437,7 +437,7 @@ Notează ora în intervalul 22–08 sau 13–14, locuințele afectate și sursa 
 
 Art. 6 alin. (1) · primar sau împuterniciți, ofițeri și agenți de poliție, ofițeri, maiștri militari și subofițeri din jandarmerie, polițiști de frontieră în zona specifică de competență. Art. 6 alin. (2) · agentul constatator aplică amenda.
 
-[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693)
+[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693) · [Senat · Legea 92/2026 · art. 3 alin. (1) lit. c¹) și art. 5 lit. a)–b)](https://www.senat.ro/legis/PDF/2024/24L085FP.pdf?nocache=true#page=2)
 
 ### 35. Repetare în 72 de ore · Tulburarea liniștii locatarilor între 22:00–08:00 și 13:00–14:00
 
@@ -447,7 +447,7 @@ Compară ora primei constatări cu momentul repetării. Pentru local public veri
 
 Art. 6 alin. (1) · primar sau împuterniciți, ofițeri și agenți de poliție, ofițeri, maiștri militari și subofițeri din jandarmerie, polițiști de frontieră în zona specifică de competență. Art. 6 alin. (2) · agentul constatator aplică amenda.
 
-[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693)
+[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693) · [Senat · Legea 92/2026 · art. 3 alin. (1) lit. c¹) și art. 5 lit. a)–b)](https://www.senat.ro/legis/PDF/2024/24L085FP.pdf?nocache=true#page=2)
 
 ### 36. Consumul de băuturi alcoolice în locuri publice neautorizate
 
@@ -457,7 +457,7 @@ Identifică locul enumerat la pct. 23 și consumul observat. Verifică delimitar
 
 Art. 6 alin. (1) · primar sau împuterniciți, ofițeri și agenți de poliție, ofițeri, maiștri militari și subofițeri din jandarmerie, polițiști de frontieră în zona specifică de competență. Art. 6 alin. (2) · agentul constatator aplică amenda.
 
-[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693)
+[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693) · [Poliția Locală Brașov · exemplu de aplicare, 2020](https://politialocalabrasov.ro/presa/Comunicat-de-presa-20201027.pdf)
 
 ### 37. Refuzul furnizării datelor de identificare sau al prezentării la sediul poliției
 
@@ -491,13 +491,13 @@ Art. 32 alin. (2) · persoane MAI împuternicite expres, pe baza datelor primite
 
 ### 40. Introducerea sau folosirea de materiale pirotehnice / comportament violent pe stadion
 
-Art. 10¹ alin. (1)–(3) · spectacol organizat → Verifică separat regimul produsului și conduita
+Art. 10¹ alin. (1)–(7) · spectacol organizat → Verifică separat regimul produsului și conduita
 
-Identifică produsul, participantul și eventualul spectacol autorizat. Verifică separat art. 20 lit. i) și regimul penal al produsului.
+Identifică produsul, participantul și eventualul spectacol autorizat. Verifică separat art. 20 lit. i) și regimul penal al produsului. Verifică firma autorizată, zona rezervată, excluderea minorilor și documentele pentru ITM și poliție. Aruncarea de obiecte ori substanțe se verifică separat la art. 20 lit. i) și art. 22 lit. d), în lipsa vătămărilor și pagubelor · 500–1.500 lei sau 120–200 ore prin instanță și interdicție un an la competiții și jocuri de același gen.
 
 Art. 20 lit. i) privește aruncarea de obiecte ori substanțe. Pentru pirotehnice verifică separat Legea 126/1995 art. 37 și categoria produsului.
 
-[Legea 4/2008](https://legislatie.just.ro/Public/DetaliiDocument/311788)
+[Legea 4/2008](https://legislatie.just.ro/Public/DetaliiDocument/311788) · [Senat · Legea 154/2026 · spectacole și acces](https://www.senat.ro/legis/PDF/2025/25L294FP.PDF?nocache=true#page=5) · [Senat · Legea 154/2026 · interdicție și plângere, art. 47](https://www.senat.ro/legis/PDF/2025/25L294FP.PDF?nocache=true#page=7) · [Senat · text inițial · art. 22 lit. c)–d)](https://www.senat.ro/legis/PDF/2007/07L340FP.PDF?nocache=true#page=19)
 
 ### 41. Funcționare fără autorizație de securitate la incendiu
 
@@ -547,7 +547,7 @@ Conservă probele și solicită identificarea substanței. Distinge operațiunil
 
 Alertă penală · verifică procedura penală.
 
-[Legea 143/2000](https://legislatie.just.ro/Public/DetaliiDocument/295513)
+[Legea 143/2000](https://legislatie.just.ro/Public/DetaliiDocument/295513) · [Ministerul Justiției · trafic și consum propriu, art. 2 și 4](https://www.just.ro/wp-content/uploads/2023/10/15.-Traficul-si-consumul-ilicit-de-droguri.pdf#page=3) · [Senat · reexaminare, art. 2](https://www.senat.ro/legis/PDF/2019/19L372PX.PDF?nocache=true#page=2)
 
 ### 46. Regimul armelor și munițiilor (port fără drept / obiecte periculoase art. 372 CP)
 
@@ -567,7 +567,7 @@ Identifică obiectul, autorul și modalitatea introducerii. Exclude mai întâi 
 
 Pentru telefon, SIM, GPS, alcool și celelalte obiecte enumerate la art. 185 verifică scopul folosirii de către deținuți, calitatea autorului și tentativa. Dacă există indicii penale, urmează procedura penală.
 
-[Legea 254/2013](https://legislatie.just.ro/Public/DetaliiDocumentAfis/150699)
+[Legea 254/2013](https://legislatie.just.ro/Public/DetaliiDocumentAfis/150699) · [IPJ Sibiu · extras art. 185–186](https://sb.politiaromana.ro/files/pages_files/Declaratie_pe_proprie_raspundere.pdf)
 
 ### 48. Cazurile de nulitate absolută ale Procesului-Verbal
 
@@ -577,7 +577,7 @@ Controlează datele agentului și contravenientului, CNP când există, fapta, d
 
 Art. 17. Verifică numele și prenumele agentului, identitatea persoanei fizice (nume, prenume și CNP dacă i-a fost atribuit) ori denumirea și sediul persoanei juridice, fapta, data comiterii și semnătura agentului. Lipsa uneia dintre aceste mențiuni atrage nulitatea, constatabilă și din oficiu.
 
-[OG 2/2001](https://legislatie.just.ro/Public/DetaliiDocumentAfis/307794)
+[OG 2/2001](https://legislatie.just.ro/Public/DetaliiDocumentAfis/307794) · [Senat · Legea 203/2018, art. 20 pct. 5 · nulitate](https://www.senat.ro/legis/PDF/2015/15L279FP.PDF?nocache=true#page=9)
 
 ### 49. Refuzul semnării, lipsa contravenientului și martorul asistent
 
@@ -587,7 +587,7 @@ Distinge absența, refuzul și imposibilitatea semnării. Verifică martorul, mo
 
 Dacă contravenientul nu este de față, refuză sau nu poate să semneze, agentul constatator consemnează împrejurarea și o confirmă cu cel puțin un martor (care nu poate fi un alt agent constatator). În lipsa martorului, consemnează motivele. Pentru refuzul sau imposibilitatea semnării înregistrate cu mijloace audio-video ale instituției, alin. (4) permite consemnarea fără confirmarea martorului.
 
-[OG 2/2001](https://legislatie.just.ro/Public/DetaliiDocumentAfis/307794)
+[OG 2/2001](https://legislatie.just.ro/Public/DetaliiDocumentAfis/307794) · [Senat · OG 2/2001 inițială, art. 19 alin. (1)–(3)](https://www.senat.ro/legis/PDF/2001/01L289OG.PDF?nocache=true#page=7) · [Senat · OUG 84/2024, art. II pct. 1–2 · semnare și comunicare](https://www.senat.ro/legis/PDF/2024/24L384OG.pdf?nocache=true#page=32)
 
 ### 50. Regimul minorilor, plata ½ în 15 zile și termenul de plângere
 
@@ -597,7 +597,7 @@ Stabilește vârsta la data faptei și excepțiile la plata redusă. Sub 16 ani 
 
 Minorii sub 14 ani nu răspund contravențional; pentru cei între 14 și 18 ani, minimul și maximul amenzii prevăzute de lege se reduc la jumătate. În lipsa unei derogări, contravenientul poate achita în 15 zile de la înmânare/comunicare jumătate din minimul legal al amenzii. Plângerea se depune în 15 zile la judecătoria locului săvârșirii faptei (sau a domiciliului, conform modificărilor în vigoare).
 
-[OG 2/2001](https://legislatie.just.ro/Public/DetaliiDocumentAfis/307794)
+[OG 2/2001](https://legislatie.just.ro/Public/DetaliiDocumentAfis/307794) · [Senat · OG 2/2001 inițială, art. 11 · termenul istoric de plată nu se aplică](https://www.senat.ro/legis/PDF/2001/01L289OG.PDF?nocache=true#page=4) · [Senat · Legea 203/2018, art. 20 pct. 10 și art. 25 · plată](https://www.senat.ro/legis/PDF/2015/15L279FP.PDF?nocache=true#page=10)
 
 ### 51. Săvârșirea în public de fapte, acte sau gesturi obscene, proferarea de injurii și expresii jignitoare
 
@@ -637,17 +637,17 @@ Probează tulburarea fără drept prin zgomote, strigăte ori larmă. Pct. 25 nu
 
 Art. 6 alin. (1) · primar sau împuterniciți, ofițeri și agenți de poliție, ofițeri, maiștri militari și subofițeri din jandarmerie, polițiști de frontieră în zona specifică de competență. Art. 6 alin. (2) · agentul constatator aplică amenda.
 
-[Legea 61/1991 (r)](https://legislatie.just.ro/Public/DetaliiDocument/125693)
+[Legea 61/1991 (r)](https://legislatie.just.ro/Public/DetaliiDocument/125693) · [Senat · Legea 92/2026 · art. 3 alin. (1) lit. c¹) și art. 5 lit. a)–b)](https://www.senat.ro/legis/PDF/2024/24L085FP.pdf?nocache=true#page=2)
 
 ### 55. Nerespectarea normelor de circulație de către conducătorii de biciclete sau trotinete electrice
 
-Art. 100 alin. (1) pct. 14 și art. 101 alin. (1) pct. 8 → Verifică ipoteza concretă
+Art. 100 alin. (1) pct. 14 și art. 101 alin. (1) pct. 8 → Art. 100 alin. (1) pct. 14 · clasa II, 4–5 puncte-amendă. Pentru cazurile art. 101 alin. (1) pct. 8 · clasa III, 6–8 puncte-amendă
 
 Identifică vehiculul și regula concretă din regulament. Exclude ipotezele speciale ale art. 101 alin. (1) pct. 8.
 
 Identifică regula concretă și verifică distinct art. 100 și 101. Nu există o singură clasă pentru toate abaterile.
 
-[OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458) · [Regulamentul de aplicare HG 1391/2006](https://legislatie.just.ro/Public/DetaliiDocument/285008)
+[OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458) · [Brigada Rutieră · OUG 195/2002 · art. 100 și 101](https://bpr.politiaromana.ro/files/pages_files/1796201178-68643165bf569124.pdf#page=41) · [Regulamentul de aplicare HG 1391/2006](https://legislatie.just.ro/Public/DetaliiDocument/285008)
 
 ### 56. Condițiile de ieșire din România pentru minorii cetățeni români (procură / însoțitor)
 
@@ -677,7 +677,7 @@ Descrie acoperișul și pereții spațiului, accesul public și fumatul observat
 
 Art. 14¹. Persoane împuternicite de MS sau ANPC, reprezentanți ai poliției locale ori MAI. Art. 14¹. Persoane împuternicite de MS sau ANPC, reprezentanți ai poliției locale ori MAI.
 
-[Legea 349/2002](https://legislatie.just.ro/Public/DetaliiDocument/280270)
+[Legea 349/2002](https://legislatie.just.ro/Public/DetaliiDocument/280270) · [Primăria Deva · ediție istorică, art. 3 alin. (1) și art. 10 lit. a)](https://www.primariadeva.ro/fisiere/module_fisiere/141/3.%20Legea%20349%202002.pdf#page=9)
 
 ### 59. Act de identitate · nesolicitarea în termen a unui nou act la expirare
 
@@ -697,7 +697,7 @@ Probează legătura cu atribuțiile de serviciu și calitatea victimei. Pentru p
 
 Alertă penală · verifică procedura penală.
 
-[Codul penal](https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554)
+[Codul penal](https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554) · [ANES · Codul penal, ediție istorică · art. 257 alin. (1)–(3)](https://anes.gov.ro/wp-content/uploads/2023/10/L-286-2009.pdf#page=99) · [Senat · text trimis la promulgare, pct. 8 · art. 257 alin. (4)](https://www.senat.ro/legis/PDF/2023/23L139LP.PDF?nocache=true#page=3)
 
 ### 61. Portul sau folosirea fără drept de obiecte periculoase (cuțit, pumnal, spray iritant, box) în locuri publice
 
@@ -707,17 +707,17 @@ Identifică obiectul, locul enumerat și conduita de port sau folosire. Separă 
 
 Alertă penală · verifică procedura penală.
 
-[Codul penal](https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554)
+[Codul penal](https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554) · [ANES · Codul penal, ediție istorică · art. 372](https://anes.gov.ro/wp-content/uploads/2023/10/L-286-2009.pdf#page=136)
 
 ### 62. Refuzul sau sustragerea de la prelevarea de mostre biologice
 
 art. 337 → Vezi variantele din fișă
 
-Documentează persoana, solicitarea de prelevare și refuzul ori sustragerea. Refuzul etilotestului singur nu stabilește art. 337.
+Documentează persoana, solicitarea de prelevare și refuzul ori sustragerea. Refuzul etilotestului singur nu stabilește art. 337. Verifică inclusiv instructorul în timpul instruirii și examinatorul în timpul probei practice.
 
 Alertă penală · verifică procedura penală.
 
-[Codul penal](https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554) · [Regulamentul de aplicare HG 1391/2006](https://legislatie.just.ro/Public/DetaliiDocument/285008)
+[Codul penal](https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554) · [ANES · Codul penal, ediție istorică · art. 337](https://anes.gov.ro/wp-content/uploads/2023/10/L-286-2009.pdf#page=125) · [Regulamentul de aplicare HG 1391/2006](https://legislatie.just.ro/Public/DetaliiDocument/285008)
 
 ### 63. Pirotehnice · Intervalul 00–06
 
@@ -797,7 +797,7 @@ Identifică produsul, operațiunea și dreptul titularului. Verifică art. 37 ș
 
 Alertă penală · verifică procedura penală.
 
-[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799)
+[Legea 126/1995](https://legislatie.just.ro/Public/DetaliiDocument/307799) · [Poliția Română · art. 37 alin. (1)–(2)](https://politiaromana.ro/ro/prevenire/sarbatori-in-siguranta/elemente-legislative-privind-regimul-articolelor-pirotehnice)
 
 ### 71. Transport de materiale lemnoase fără documente · 0,10–1,00 m³
 
@@ -807,7 +807,7 @@ Măsoară 0,1–1 m³ și verifică avizul în SUMAL. Distinge transportatorul p
 
 Art. 24 alin. (1) lit. d), d¹) și e) · pentru art. 19 alin. (2), verifică atribuțiile Poliției Române, PFR și Jandarmeriei. Pentru personalul silvic verifică lit. a)–c). Art. 30 alin. (1) și (3) · agentul aplică sancțiunea. Prejudiciul se calculează de agentul silvic sau, pentru ceilalți agenți, de ocolul competent.
 
-[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248) · [Codul silvic · art. 151](https://legislatie.just.ro/public/DetaliiDocument/293218)
+[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248) · [Senat · modificarea art. 19 alin. (2) lit. a) pct. 1–3](https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=107) · [Senat · Codul silvic, art. 151](https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=93) · [Codul silvic · art. 151](https://legislatie.just.ro/public/DetaliiDocument/293218)
 
 ### 72. Transport de materiale lemnoase fără documente · 1,01–3,00 m³
 
@@ -817,7 +817,7 @@ Documentează 1,01–3 m³, verificarea avizului și confiscarea. Verifică tran
 
 Art. 24 alin. (1) lit. d), d¹) și e) · pentru art. 19 alin. (2), verifică atribuțiile Poliției Române, PFR și Jandarmeriei. Pentru personalul silvic verifică lit. a)–c). Art. 30 alin. (1) și (3) · agentul aplică sancțiunea. Prejudiciul se calculează de agentul silvic sau, pentru ceilalți agenți, de ocolul competent.
 
-[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248) · [Codul silvic · art. 151](https://legislatie.just.ro/public/DetaliiDocument/293218)
+[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248) · [Senat · modificarea art. 19 alin. (2) lit. a) pct. 1–3](https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=107) · [Senat · Codul silvic, art. 151](https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=93) · [Codul silvic · art. 151](https://legislatie.just.ro/public/DetaliiDocument/293218)
 
 ### 73. Transport de materiale lemnoase fără documente · 3,01–5,00 m³
 
@@ -827,7 +827,7 @@ Documentează 3,01–5 m³, titularul obligației și confiscarea. Verifică vol
 
 Art. 24 alin. (1) lit. d), d¹) și e) · pentru art. 19 alin. (2), verifică atribuțiile Poliției Române, PFR și Jandarmeriei. Pentru personalul silvic verifică lit. a)–c). Art. 30 alin. (1) și (3) · agentul aplică sancțiunea. Prejudiciul se calculează de agentul silvic sau, pentru ceilalți agenți, de ocolul competent.
 
-[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248) · [Codul silvic · art. 151](https://legislatie.just.ro/public/DetaliiDocument/293218)
+[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248) · [Senat · modificarea art. 19 alin. (2) lit. a) pct. 1–3](https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=107) · [Senat · Codul silvic, art. 151](https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=93) · [Codul silvic · art. 151](https://legislatie.just.ro/public/DetaliiDocument/293218)
 
 ### 74. Tăiere sau distrugere fără drept · în fondul forestier și în afara lui
 
@@ -847,7 +847,7 @@ Compară stocul fizic și cel scriptic și documentele de proveniență. Pentru 
 
 Verifică art. 19 alin. (1), calitatea persoanei și proveniența. Pentru excedentul față de aviz verifică toleranțele și notificarea în termenul din art. 19¹. Analizează distinct diferențele de stoc de la art. 19 alin. (2) lit. e)–f). Exclude încadrarea penală.
 
-[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248) · [Codul silvic · art. 151 alin. (1)](https://legislatie.just.ro/public/DetaliiDocument/293218)
+[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248) · [Senat · Codul silvic, art. 151](https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=93) · [Senat · art. 19 alin. (1) · doar depozitarea](https://www.senat.ro/legis/PDF/2021/21L424OG.PDF?nocache=true#page=15) · [Codul silvic · art. 151 alin. (1)](https://legislatie.just.ro/public/DetaliiDocument/293218)
 
 ### 76. Armă letală · titular cu drept de deținere
 
@@ -881,13 +881,13 @@ Art. 131 · lucrători MAI anume desemnați. Art. 131 · lucrători MAI anume de
 
 ### 79. Nerespectarea regimului armelor și al munițiilor (deținere/port fără drept, nedepunere după expirare)
 
-art. 342 alin. (1)–(2) → Vezi variantele din fișă
+art. 342 alin. (1)–(6) → Vezi variantele din fișă
 
 Identifică arma, operațiunea, titularul și dreptul la data faptei. La permis expirat verifică termenul de depunere.
 
 Alertă penală · verifică procedura penală.
 
-[Codul penal](https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554)
+[Codul penal](https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554) · [ANES · Codul penal, ediție istorică · art. 342](https://anes.gov.ro/wp-content/uploads/2023/10/L-286-2009.pdf#page=128)
 
 ### 80. Emiterea Ordinului de Protecție Provizoriu (OPP — 5 zile) și Formularul de Evaluare a Riscului
 
@@ -913,21 +913,21 @@ Alertă penală · verifică procedura penală.
 
 art. 20 lit. c) → art. 22 lit. c)
 
-Descrie semnele vizibile de ebrietate și pătrunderea în arenă. Consemnează interdicția de șase luni și competența din art. 28.
+Descrie semnele vizibile de ebrietate și pătrunderea în arenă. Consemnează interdicția de șase luni și competența din art. 28. Consemnează în același PV interdicția de 6 luni pentru același gen de competiții și jocuri. Art. 47 · plângerea în 15 zile suspendă inclusiv interdicția. Verifică data de început după expirarea termenului sau după hotărârea definitivă de respingere. Distinge introducerea băuturilor de comercializarea autorizată în incintă.
 
 Poliție, Jandarmerie și poliție locală potrivit art. 28. Poliție, Jandarmerie și poliție locală potrivit art. 28.
 
-[Legea 4/2008](https://legislatie.just.ro/Public/DetaliiDocument/311788)
+[Legea 4/2008](https://legislatie.just.ro/Public/DetaliiDocument/311788) · [Senat · Legea 154/2026 · spectacole și acces](https://www.senat.ro/legis/PDF/2025/25L294FP.PDF?nocache=true#page=5) · [Senat · Legea 154/2026 · interdicție și plângere, art. 47](https://www.senat.ro/legis/PDF/2025/25L294FP.PDF?nocache=true#page=7) · [Senat · text inițial · art. 22 lit. c)–d)](https://www.senat.ro/legis/PDF/2007/07L340FP.PDF?nocache=true#page=19)
 
 ### 83. Introducere sau tentativă de introducere a băuturilor în arenă
 
 art. 20 lit. d) → art. 22 lit. c)
 
-Identifică băutura, inclusiv nealcoolică, și stadiul introducerii în arenă. Verifică interdicția de șase luni.
+Identifică băutura, inclusiv nealcoolică, și stadiul introducerii în arenă. Verifică interdicția de șase luni. Consemnează în același PV interdicția de 6 luni pentru același gen de competiții și jocuri. Art. 47 · plângerea în 15 zile suspendă inclusiv interdicția. Verifică data de început după expirarea termenului sau după hotărârea definitivă de respingere. Distinge introducerea băuturilor de comercializarea autorizată în incintă.
 
 Poliție, Jandarmerie și poliție locală potrivit art. 28. Poliție, Jandarmerie și poliție locală potrivit art. 28.
 
-[Legea 4/2008](https://legislatie.just.ro/Public/DetaliiDocument/311788)
+[Legea 4/2008](https://legislatie.just.ro/Public/DetaliiDocument/311788) · [Senat · Legea 154/2026 · spectacole și acces](https://www.senat.ro/legis/PDF/2025/25L294FP.PDF?nocache=true#page=5) · [Senat · Legea 154/2026 · interdicție și plângere, art. 47](https://www.senat.ro/legis/PDF/2025/25L294FP.PDF?nocache=true#page=7) · [Senat · text inițial · art. 22 lit. c)–d)](https://www.senat.ro/legis/PDF/2007/07L340FP.PDF?nocache=true#page=19)
 
 ### 84. Abandonarea deșeurilor
 
@@ -937,7 +937,7 @@ Identifică deșeurile, cantitatea, locul, mijlocul folosit și titularul. Verif
 
 Art. 62 alin. (2) și (4), potrivit atribuțiilor și zonei. Art. 62 alin. (2) și (4), potrivit atribuțiilor și zonei.
 
-[OUG 92/2021](https://legislatie.just.ro/Public/DetaliiDocument/297183)
+[OUG 92/2021](https://legislatie.just.ro/Public/DetaliiDocument/297183) · [Senat · text trimis la promulgare, pct. 27 · art. 62](https://www.senat.ro/legis/PDF/2021/21L313LP.PDF?nocache=true#page=10) · [PMB · extras privind gestionarea deșeurilor](https://doc.pmb.ro/monitorul_oficial/2025/05/CLS_6/HCLS6_83.pdf#page=60)
 
 ### 85. Executarea sau desființarea lucrărilor de construcții fără autorizație de construire / desființare
 
@@ -947,17 +947,17 @@ Identifică lucrările, necesitatea autorizației și responsabilul. Consemneaz�
 
 Poliția Locală (disciplina în construcții), Inspectoratul de Stat în Construcții (ISC), primar/împuterniciți Art. 27 alin. (5) · organul de control al administrației locale înaintează PV șefului compartimentului de urbanism, președintelui consiliului județean sau primarului, după caz.
 
-[Legea 50/1991 (r)](https://legislatie.just.ro/Public/DetaliiDocument/1515)
+[Legea 50/1991 (r)](https://legislatie.just.ro/Public/DetaliiDocument/1515) · [Primăria Deva · art. 26, ediția 2018](https://www.primariadeva.ro/fisiere/module_fisiere/141/8.%20Legea%2050%201991.pdf#page=43)
 
 ### 86. Depășirea limitei maxime de viteză cu 10–20 km/h (Cl. I) sau 21–30 km/h (Cl. II)
 
-Art. 121 alin. (1) din Regulamentul de aplicare → Art. 99 alin. (2) sau art. 100 alin. (2)
+Art. 121 alin. (1) din Regulamentul de aplicare → 10–20 km/h · art. 99 alin. (2) și art. 108 alin. (1) lit. a) pct. 4, 2–3 puncte-amendă și 2 de penalizare. 21–30 km/h · art. 100 alin. (2) și art. 108 alin. (1) lit. b) pct. 2, 4–5 puncte-amendă și 3 de penalizare
 
 Scade limita aplicabilă din viteza măsurată. Selectează fișa de 10–20 sau 21–30 km/h înainte de calcul.
 
 Alege intervalul 10–20 sau 21–30 km/h. Cele două au clase diferite.
 
-[OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458) · [Regulamentul de aplicare HG 1391/2006](https://legislatie.just.ro/Public/DetaliiDocument/285008)
+[OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458) · [Brigada Rutieră · OUG 195/2002 · art. 99, 100 și 108](https://bpr.politiaromana.ro/files/pages_files/1796201178-68643165bf569124.pdf#page=50) · [Brigada Rutieră · regulament, art. 121 alin. (1), ediție istorică](https://bpr.politiaromana.ro/files/pages_files/REGULAMENTUL_de_aplicare_a_OUG_195.pdf) · [Regulamentul de aplicare HG 1391/2006](https://legislatie.just.ro/Public/DetaliiDocument/285008)
 
 
 ## Verificarea celor 31 de fișe și a celor două variante pentru repetare
@@ -1417,7 +1417,7 @@ Rubricile ajută la individualizarea descrierii. Nu certifică actualitatea legi
 - [Articole pirotehnice · indicii penale](https://legislatie.just.ro/Public/DetaliiDocument/307799) — Alin. (1) privește vânzarea F1 către persoane sub 16 ani, comercializarea neautorizată F1, prepararea ori depozitarea neautorizată F1 și depășirea capacității autorizate cu peste 25%. Pedeapsa este de 3 luni–1 an sau amendă. Alin. (2) privește operațiunile fără drept enumerate pentru F2–F4, T1–T2 și P1–P2, cu pedeapsa de 1–5 ani. Verifică excepțiile legale.
 - [Tăiere sau distrugere fără drept · în fondul forestier și în afara lui](https://legislatie.just.ro/public/DetaliiDocument/293218) — Stabilește prin documente dacă terenul aparține fondului forestier național (FFN). Tăierea fără drept de arbori în FFN intră sub art. 143 inclusiv la prejudicii mici. Verifică excepțiile. Pentru rupere sau distrugere analiza este diferită.
 - [Primirea, depozitarea sau prelucrarea materialelor lemnoase fără proveniență legală](https://legislatie.just.ro/Public/DetaliiDocument/293248) — Verifică art. 19 alin. (1), calitatea persoanei și proveniența. Pentru excedentul față de aviz verifică toleranțele și notificarea în termenul din art. 19¹. Analizează distinct diferențele de stoc de la art. 19 alin. (2) lit. e)–f). Exclude încadrarea penală.
-- [Nerespectarea regimului armelor și al munițiilor (deținere/port fără drept, nedepunere după expirare)](https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554) — Arme letale și operațiuni de la alin. (1) fără drept, 1–5 ani. Pentru deținerea sau portul fără drept de arme neletale supuse autorizării, alin. (2) prevede 3 luni–1 an sau amendă. Art. 342 alin. (6) privește nedepunerea armei și muniției la armurierul autorizat în 10 zile de la expirarea permisului, cu limite de 6 luni–3 ani. Verifică distinct alin. (3)–(5).
+- [Nerespectarea regimului armelor și al munițiilor (deținere/port fără drept, nedepunere după expirare)](https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554) — Arme letale și operațiuni de la alin. (1) fără drept, 1–5 ani. Pentru deținerea sau portul fără drept de arme neletale supuse autorizării, alin. (2) prevede 3 luni–1 an sau amendă. Art. 342 alin. (6) privește nedepunerea armei și muniției la armurierul autorizat în 10 zile de la expirarea permisului, cu limite de 6 luni–3 ani. Furtul, alin. (3), se pedepsește cu 2–7 ani și interzicerea unor drepturi. Pentru portul din alin. (4), 1–5 ani și interzicerea unor drepturi. Alin. (5) majorează cu o treime limitele de la alin. (1) și (3) pentru arme sau muniții interzise.
 - [Emiterea Ordinului de Protecție Provizoriu (OPP — 5 zile) și Formularul de Evaluare a Riscului](https://legislatie.just.ro/Public/DetaliiDocument/44014) — Art. 32 alin. (2) și art. 34 din Legea 217/2003. Durata inițială este de 120 ore de la emitere. Înaintează ordinul cu formularul și probele în 24 ore de la emitere. Procurorul decide în 48 ore de la emitere. Verifică prelungirea de drept conform alin. (7).
 - [Încălcarea măsurilor dispuse prin Ordinul de Protecție sau Ordinul de Protecție Provizoriu](https://legislatie.just.ro/Public/DetaliiDocument/44014) — Art. 47 din Legea 217/2003. Verifică măsura concretă dispusă, comunicarea și perioada de aplicare. Distinge ordinul instanței (alin. 1) de ordinul provizoriu (alin. 2). Verifică forma în vigoare și eventualele agravante.
 - [Depășirea limitei maxime de viteză cu 10–20 km/h (Cl. I) sau 21–30 km/h (Cl. II)](https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458) — Alege intervalul 10–20 sau 21–30 km/h. Cele două au clase diferite.
@@ -1485,7 +1485,7 @@ Separă primirea fără proveniență de diferența de inventar. Identifică de�
 
 - **Art. 19 alin. (1) · volum și limite în lei** — a) până la 10 m³ inclusiv · 1.000–5.000. b) 10,01–30 m³ · 5.000–10.000. c) 30,01–100 m³ · 10.000–15.000. d) 100,01–500 m³ · 15.000–30.000. e) peste 500 m³ · 30.000–50.000. Verifică și confiscarea materialului lemnos.
 
-[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248) · [Codul silvic · art. 151 alin. (1)](https://legislatie.just.ro/public/DetaliiDocument/293218)
+[Legea 171/2010](https://legislatie.just.ro/Public/DetaliiDocument/293248) · [Senat · Codul silvic, art. 151](https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=93) · [Senat · art. 19 alin. (1) · doar depozitarea](https://www.senat.ro/legis/PDF/2021/21L424OG.PDF?nocache=true#page=15) · [Codul silvic · art. 151 alin. (1)](https://legislatie.just.ro/public/DetaliiDocument/293218)
 
 
 ## Inventar PFR

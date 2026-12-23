@@ -552,7 +552,7 @@
       keywords: "112 apel abuziv alertare falsa urgenta 34/2008",
       cat: "op",
       actId: "oug34",
-      legalSummary: "Contravenție · Urgențe 112 — Apelarea abuzivă a numărului 112. Temei: art. 32 alin. (1) lit. a) / art. 32 alin. (1) lit. a) din OUG 34/2008.",
+      legalSummary: "Contravenție · Urgențe 112 — Apelarea abuzivă a numărului 112. Faptă prevăzută și sancționată de art. 32 alin. (1) lit. a) din OUG 34/2008.",
       fieldGuide: "Verifică competența (Verifică instituția și competența potrivit art. 32 din OUG 34/2008.), consemnează exact locul, data/ora și descrierea concretă a faptei în PV, respectând OG 2/2001 art. 16–19.",
       paymentRule: "Art. 32 alin. (5) și art. 28 alin. (1) OG 2/2001. Derogarea de la alin. (6) privește numai lit. c) și d)."
     },

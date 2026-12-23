@@ -51,6 +51,9 @@ if (process.env.LEGAL_BASELINE) {
   try { previous = JSON.parse(await readFile(process.env.LEGAL_BASELINE, 'utf8')); }
   catch { console.warn('Referința anterioară nu este disponibilă.'); }
 }
+// Preserve last confirmed evidence for inaccessible URLs without counting it as a live check.
+const archive=JSON.parse(await readFile(new URL('./institutional-baseline.json',import.meta.url),'utf8'));
+previous={...archive.hashes,...previous};
 const hashes = { ...previous };
 function fingerprint(url,content){
   const hash=createHash('sha256').update(content).digest('hex');
@@ -122,9 +125,16 @@ async function secondary(){
     while(queue.length){
       const [url,ids]=queue.shift();
       let result;
-      try{result=await inspect(url,true);}
-      catch(error){result={url,status:'neverificat',error:explain(error)};}
-      supplementary.push({...result,cases:[...ids]});
+      for(let attempt=0;attempt<3;attempt++){
+        try{result=await inspect(url,true);break;}
+        catch(error){
+          result={url,status:'neverificat',error:explain(error)};
+          if(attempt===2 || !(error.name==='TimeoutError'||error.message==='fetch failed'||/^HTTP (408|429|5)/.test(result.error)))break;
+          await pause(attempt?6000:2000);
+        }
+      }
+      supplementary.push({...result,cases:[...ids],...(result.error && archive.hashes[url]?
+        {archivedAt:archive.checkedAt,archivedSHA256:archive.hashes[url]}:{})});
     }
   }
   await Promise.all([worker(),worker(),worker()]);

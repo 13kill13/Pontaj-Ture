@@ -888,10 +888,10 @@
       keywords: "arma arme munitie pistol pusca glont detinere fara drept 342 cp saesp 295/2004 infractiune",
       title: "Nerespectarea regimului armelor și al munițiilor (deținere/port fără drept, nedepunere după expirare)",
       lawUrl: "https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554",
-      prevArt: "art. 342 alin. (1)–(2)",
+      prevArt: "art. 342 alin. (1)–(6)",
       sancArt: "Vezi variantele din fișă",
-      legalSummary: "Arme letale și operațiuni de la alin. (1) fără drept, 1–5 ani. Pentru deținerea sau portul fără drept de arme neletale supuse autorizării, alin. (2) prevede 3 luni–1 an sau amendă. Art. 342 alin. (6) privește nedepunerea armei și muniției la armurierul autorizat în 10 zile de la expirarea permisului, cu limite de 6 luni–3 ani. Verifică distinct alin. (3)–(5).",
-      fieldGuide: "Arme letale și operațiuni de la alin. (1) fără drept, 1–5 ani. Pentru deținerea sau portul fără drept de arme neletale supuse autorizării, alin. (2) prevede 3 luni–1 an sau amendă. Art. 342 alin. (6) privește nedepunerea armei și muniției la armurierul autorizat în 10 zile de la expirarea permisului, cu limite de 6 luni–3 ani. Verifică distinct alin. (3)–(5).",
+      legalSummary: "Arme letale și operațiuni de la alin. (1) fără drept, 1–5 ani. Pentru deținerea sau portul fără drept de arme neletale supuse autorizării, alin. (2) prevede 3 luni–1 an sau amendă. Art. 342 alin. (6) privește nedepunerea armei și muniției la armurierul autorizat în 10 zile de la expirarea permisului, cu limite de 6 luni–3 ani. Furtul, alin. (3), se pedepsește cu 2–7 ani și interzicerea unor drepturi. Pentru portul din alin. (4), 1–5 ani și interzicerea unor drepturi. Alin. (5) majorează cu o treime limitele de la alin. (1) și (3) pentru arme sau muniții interzise.",
+      fieldGuide: "Arme letale și operațiuni de la alin. (1) fără drept, 1–5 ani. Pentru deținerea sau portul fără drept de arme neletale supuse autorizării, alin. (2) prevede 3 luni–1 an sau amendă. Art. 342 alin. (6) privește nedepunerea armei și muniției la armurierul autorizat în 10 zile de la expirarea permisului, cu limite de 6 luni–3 ani. Furtul, alin. (3), se pedepsește cu 2–7 ani și interzicerea unor drepturi. Pentru portul din alin. (4), 1–5 ani și interzicerea unor drepturi. Alin. (5) majorează cu o treime limitele de la alin. (1) și (3) pentru arme sau muniții interzise.",
       classification: "Verificare penală",
       competenceConst: "Verifică sesizarea organelor de urmărire penală.",
       competenceApply: "Instanța penală",
@@ -902,7 +902,7 @@
       complementary: "Verifică măsurile speciale.",
       retainsDoc: "Verifică separat.",
       pvDescTemplate: "",
-      source: "Codul Penal & Legea 295/2004 · art. 342 alin. (1)–(2)",
+      source: "Codul Penal & Legea 295/2004 · art. 342 alin. (1)–(6)",
       isCrimeAlert: true,
       reviewNote: "Text penal consultat în versiunea din 2025. Reconfirmă forma aplicabilă."
     },
@@ -1535,19 +1535,56 @@
     if (stripped.length >= 6 && /os$/.test(stripped)) stripped = stripped.slice(0, -2);
     return stripped.length >= 4 ? stripped : w;
   }
-  function matchesQuery(hayRaw, queryRaw) {
-    var terms = normRo(queryRaw).trim().split(/\s+/).filter(Boolean);
-    if (!terms.length) return true;
-    var hay = normRo(hayRaw);
-    return terms.every(function (t) {
-      if (hay.indexOf(t) >= 0) return true;
-      var st = roStem(t);
-      if (st.length >= 4 && hay.indexOf(st) >= 0) return true;
-      // Potrivire pentru perechi de alternanțe românești frecvente (lemnos ↔ lemnoase, exploziv ↔ explozive)
-      if (st.length >= 5 && hay.indexOf(st.slice(0, st.length - 1)) >= 0) return true;
-      return false;
-    });
+  const vocabulary = {
+    pescuit: 'undita undite unditele lanseta lansete pescuitul pescar pescari pescuiesc pescui pescuia pescuieste pesti',
+    viteza: 'radar depasirea-vitezei vitezoman',
+    rca: 'asigurare asigurarea neasigurat',
+    alcool: 'alcoolice bautura bauturi beat baut ebrietate',
+    liniste: 'linistii galagie zgomot zgomote muzica',
+    deseuri: 'gunoi gunoaie deseuri deseurilor',
+    telefon: 'mobil celular telefonul',
+    lemn: 'lemne lemnos lemnoase cherestea',
+    artificii: 'pirotehnic pirotehnice petarde petarda'
+  };
+  const concepts=new Map();
+  for(const [key,words] of Object.entries(vocabulary)){
+    for(const word of [key,...words.split(' ')]) concepts.set(word,key);
   }
+  function tokens(text){
+    return (normRo(text).replace(/\b(?:bete|bat|betele)\s+(?:de\s+)?pescuit\b/g,'pescuit')
+      .match(/[a-z]+|\d+/g)||[]).filter(t=>!/^(de|la|in|din|cu|si|sau|pe|prin|un|o|se|este|pentru|ce|cum|daca|care|mai|aici|vreau|caut|sa|am|pot|are|unui|unei)$/.test(t));
+  }
+  function nearWord(a,b){
+    if(a.length<5 || b.length<5 || Math.abs(a.length-b.length)>1 || /\d/.test(a+b))return false;
+    if(a.length>b.length)return nearWord(b,a);
+    let i=0;
+    while(i<a.length && a[i]===b[i])i++;
+    return a.slice(i+(a.length===b.length?1:0))===b.slice(i+1) ||
+      (a[i]===b[i+1] && a[i+1]===b[i] && a.slice(i+2)===b.slice(i+2));
+  }
+  function searchScore(text,query,focus=''){
+    const legal=normRo(query).match(/\b(?:art(?:icolul)?|alin(?:eatul)?|lit(?:era)?|pct)\.?\s*(?:\d+|[a-z]\b)/g)||[];
+    const canonical=s=>normRo(s).replace(/articolul/g,'art').replace(/alineatul/g,'alin').replace(/litera/g,'lit').replace(/[.]/g,'').replace(/\s+/g,' ');
+    if(legal.length){
+      const citation=' '+canonical(text)+' ';
+      if(legal.some(ref=>!citation.includes(' '+canonical(ref)+' ')))return 0;
+    }
+    const terms=[...new Set(tokens(canonical(query)))];
+    if(!terms.length)return String(query).trim()?0:1;
+    const main=new Set(tokens(focus)), words=new Set([...main,...tokens(text)]);
+    const stems=new Set([...words].map(w=>concepts.get(w)||roStem(w)));
+    let hits=0,score=0;
+    for(const t of terms){
+      const key=concepts.get(t)||roStem(t);
+      const points=main.has(t)?12:words.has(t)?8:stems.has(key)?6:
+        t.length>=3 && !/\d/.test(t) && [...words].some(w=>w.startsWith(t))?4:
+        t.length>=5 && [...stems].some(w=>nearWord(key,w))?2:0;
+      if(points){hits++;score+=points;}
+      else if(/^\d+$/.test(t)||concepts.has(t))return 0;
+    }
+    return hits===terms.length || (terms.length>=3 && hits/terms.length>=0.66) ? hits*100+score : 0;
+  }
+  function matchesQuery(hayRaw,queryRaw){return searchScore(hayRaw,queryRaw)>0;}
   function searchActs(queryRaw) {
     var q = String(queryRaw || '').trim();
     if (!q) return [];
@@ -1584,7 +1621,7 @@
     return Object.assign({}, o, {
       cat: o.cat || cat,
       actId: o.actId || actId,
-      legalSummary: o.legalSummary || (o.classification + ' — ' + o.title + '. Temei: ' + o.prevArt + ' / ' + o.sancArt + ' din ' + o.law + '.'),
+      legalSummary: o.legalSummary || (o.title + '. Faptă prevăzută de ' + o.prevArt + ' din ' + o.law + '. Sancționată de ' + o.sancArt + ' din ' + o.law + '.'),
       fieldGuide: o.fieldGuide || ('Verifică competența (' + o.competenceConst + '), consemnează exact locul, data/ora și descrierea concretă a faptei în PV, respectând OG 2/2001 art. 16–19.')
     });
   }
@@ -1863,6 +1900,36 @@
     "rut-viteza-10-30": "Scade limita aplicabilă din viteza măsurată. Selectează fișa de 10–20 sau 21–30 km/h înainte de calcul."
   };
 
+  const crossChecks = {
+    'igpf-trecere-frauduloasa-alert': [["https://anes.gov.ro/wp-content/uploads/2023/10/L-286-2009.pdf#page=101","ANES · Codul penal, ediție istorică · art. 262"]],
+    'cp-ultraj': [["https://anes.gov.ro/wp-content/uploads/2023/10/L-286-2009.pdf#page=99","ANES · Codul penal, ediție istorică · art. 257 alin. (1)–(3)"],["https://www.senat.ro/legis/PDF/2023/23L139LP.PDF?nocache=true#page=3","Senat · text trimis la promulgare, pct. 8 · art. 257 alin. (4)"]],
+    'cp-port-arma-alba': [["https://anes.gov.ro/wp-content/uploads/2023/10/L-286-2009.pdf#page=136","ANES · Codul penal, ediție istorică · art. 372"]],
+    'cp-refuz-recoltare': [["https://anes.gov.ro/wp-content/uploads/2023/10/L-286-2009.pdf#page=125","ANES · Codul penal, ediție istorică · art. 337"]],
+    'cp-art342-arme': [["https://anes.gov.ro/wp-content/uploads/2023/10/L-286-2009.pdf#page=128","ANES · Codul penal, ediție istorică · art. 342"]],
+    'rut-lipsa-rca': [["https://www.senat.ro/legis/PDF/2024/24L001FP.PDF?nocache=true#page=1","Senat · Legea 181/2025 · art. 3 și modificarea art. 37 alin. (9), pct. 18"],["https://bpr.politiaromana.ro/files/pages_files/1796201178-68643165bf569124.pdf#page=50","Brigada Rutieră · OUG 195/2002 · art. 76 și 112"]],
+    'op-liniste-noapte': [["https://www.senat.ro/legis/PDF/2024/24L085FP.pdf?nocache=true#page=2","Senat · Legea 92/2026 · art. 3 alin. (1) lit. c¹) și art. 5 lit. a)–b)"]],
+    'op-liniste-repetare': [["https://www.senat.ro/legis/PDF/2024/24L085FP.pdf?nocache=true#page=2","Senat · Legea 92/2026 · art. 3 alin. (1) lit. c¹) și art. 5 lit. a)–b)"]],
+    'op-liniste-zi': [["https://www.senat.ro/legis/PDF/2024/24L085FP.pdf?nocache=true#page=2","Senat · Legea 92/2026 · art. 3 alin. (1) lit. c¹) și art. 5 lit. a)–b)"]],
+    'op-alcool-public': [["https://politialocalabrasov.ro/presa/Comunicat-de-presa-20201027.pdf","Poliția Locală Brașov · exemplu de aplicare, 2020"]],
+    'igjr-stadion-pirotehnice': [["https://www.senat.ro/legis/PDF/2025/25L294FP.PDF?nocache=true#page=5","Senat · Legea 154/2026 · spectacole și acces"],["https://www.senat.ro/legis/PDF/2025/25L294FP.PDF?nocache=true#page=7","Senat · Legea 154/2026 · interdicție și plângere, art. 47"],["https://www.senat.ro/legis/PDF/2007/07L340FP.PDF?nocache=true#page=19","Senat · text inițial · art. 22 lit. c)–d)"]],
+    'l4-stadion-alcool-pirotehnice': [["https://www.senat.ro/legis/PDF/2025/25L294FP.PDF?nocache=true#page=5","Senat · Legea 154/2026 · spectacole și acces"],["https://www.senat.ro/legis/PDF/2025/25L294FP.PDF?nocache=true#page=7","Senat · Legea 154/2026 · interdicție și plângere, art. 47"],["https://www.senat.ro/legis/PDF/2007/07L340FP.PDF?nocache=true#page=19","Senat · text inițial · art. 22 lit. c)–d)"]],
+    'l4-stadion-bauturi': [["https://www.senat.ro/legis/PDF/2025/25L294FP.PDF?nocache=true#page=5","Senat · Legea 154/2026 · spectacole și acces"],["https://www.senat.ro/legis/PDF/2025/25L294FP.PDF?nocache=true#page=7","Senat · Legea 154/2026 · interdicție și plângere, art. 47"],["https://www.senat.ro/legis/PDF/2007/07L340FP.PDF?nocache=true#page=19","Senat · text inițial · art. 22 lit. c)–d)"]],
+    'spec-droguri-alert': [["https://www.just.ro/wp-content/uploads/2023/10/15.-Traficul-si-consumul-ilicit-de-droguri.pdf#page=3","Ministerul Justiției · trafic și consum propriu, art. 2 și 4"],["https://www.senat.ro/legis/PDF/2019/19L372PX.PDF?nocache=true#page=2","Senat · reexaminare, art. 2"]],
+    'anp-obiecte-interzise': [["https://sb.politiaromana.ro/files/pages_files/Declaratie_pe_proprie_raspundere.pdf","IPJ Sibiu · extras art. 185–186"]],
+    'og2-art17': [["https://www.senat.ro/legis/PDF/2015/15L279FP.PDF?nocache=true#page=9","Senat · Legea 203/2018, art. 20 pct. 5 · nulitate"]],
+    'og2-art19': [["https://www.senat.ro/legis/PDF/2001/01L289OG.PDF?nocache=true#page=7","Senat · OG 2/2001 inițială, art. 19 alin. (1)–(3)"],["https://www.senat.ro/legis/PDF/2024/24L384OG.pdf?nocache=true#page=32","Senat · OUG 84/2024, art. II pct. 1–2 · semnare și comunicare"]],
+    'og2-art11-28': [["https://www.senat.ro/legis/PDF/2001/01L289OG.PDF?nocache=true#page=4","Senat · OG 2/2001 inițială, art. 11 · termenul istoric de plată nu se aplică"],["https://www.senat.ro/legis/PDF/2015/15L279FP.PDF?nocache=true#page=10","Senat · Legea 203/2018, art. 20 pct. 10 și art. 25 · plată"]],
+    'rut-trotineta-bici': [["https://bpr.politiaromana.ro/files/pages_files/1796201178-68643165bf569124.pdf#page=41","Brigada Rutieră · OUG 195/2002 · art. 100 și 101"]],
+    'rut-viteza-10-30': [["https://bpr.politiaromana.ro/files/pages_files/1796201178-68643165bf569124.pdf#page=50","Brigada Rutieră · OUG 195/2002 · art. 99, 100 și 108"],["https://bpr.politiaromana.ro/files/pages_files/REGULAMENTUL_de_aplicare_a_OUG_195.pdf","Brigada Rutieră · regulament, art. 121 alin. (1), ediție istorică"]],
+    'alt-fumat-inchis': [["https://www.primariadeva.ro/fisiere/module_fisiere/141/3.%20Legea%20349%202002.pdf#page=9","Primăria Deva · ediție istorică, art. 3 alin. (1) și art. 10 lit. a)"]],
+    'l126-explozivi-infractiune': [["https://politiaromana.ro/ro/prevenire/sarbatori-in-siguranta/elemente-legislative-privind-regimul-articolelor-pirotehnice","Poliția Română · art. 37 alin. (1)–(2)"]],
+    'silv-transport-fara-aviz': [["https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=107","Senat · modificarea art. 19 alin. (2) lit. a) pct. 1–3"],["https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=93","Senat · Codul silvic, art. 151"]],
+    'silv-transport-fara-aviz-2': [["https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=107","Senat · modificarea art. 19 alin. (2) lit. a) pct. 1–3"],["https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=93","Senat · Codul silvic, art. 151"]],
+    'silv-transport-fara-aviz-3': [["https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=107","Senat · modificarea art. 19 alin. (2) lit. a) pct. 1–3"],["https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=93","Senat · Codul silvic, art. 151"]],
+    'silv-depozitare-fara-provenienta': [["https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=93","Senat · Codul silvic, art. 151"],["https://www.senat.ro/legis/PDF/2021/21L424OG.PDF?nocache=true#page=15","Senat · art. 19 alin. (1) · doar depozitarea"]],
+    'oug92-abandonare-deseuri': [["https://www.senat.ro/legis/PDF/2021/21L313LP.PDF?nocache=true#page=10","Senat · text trimis la promulgare, pct. 27 · art. 62"],["https://doc.pmb.ro/monitorul_oficial/2025/05/CLS_6/HCLS6_83.pdf#page=60","PMB · extras privind gestionarea deșeurilor"]],
+    'l50-constructii-fara-autorizatie': [["https://www.primariadeva.ro/fisiere/module_fisiere/141/8.%20Legea%2050%201991.pdf#page=43","Primăria Deva · art. 26, ediția 2018"]]
+  };
   function reviewedCase(item) {
     const o={...item,reviewFlow:caseChecks[item.id]};
     const sources={
@@ -1914,6 +1981,17 @@
       o.reviewFlow+=' '+o.complementary;
       o.additionalSources.push(['https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458','OUG 195/2002 · art. 76 și 112']);
     }
+    if(o.id==='igpf-trecere-frauduloasa-alert') o.reviewFlow+=' Art. 262 alin. (2) lit. a) privește sustragerea de la răspundere, executarea pedepsei ori a unei măsuri privative de libertate, iar lit. b) privește străinul declarat indezirabil sau cu interdicție de intrare ori ședere. Verifică tentativa la alin. (3) și excepția pentru victimele traficului doar pentru alin. (1).';
+    if(o.id==='cp-refuz-recoltare') o.reviewFlow+=' Verifică inclusiv instructorul în timpul instruirii și examinatorul în timpul probei practice.';
+    if(o.id==='rut-lipsa-rca') o.reviewFlow+=' Verifică proprietarul sau utilizatorul potrivit art. 3. Nu atribui automat obligația șoferului. Delimitează situația art. 6 alin. (8).';
+    if(o.id==='rut-trotineta-bici')o.sancArt='Art. 100 alin. (1) pct. 14 · clasa II, 4–5 puncte-amendă. Pentru cazurile art. 101 alin. (1) pct. 8 · clasa III, 6–8 puncte-amendă';
+    if(o.id==='rut-viteza-10-30')o.sancArt='10–20 km/h · art. 99 alin. (2) și art. 108 alin. (1) lit. a) pct. 4, 2–3 puncte-amendă și 2 de penalizare. 21–30 km/h · art. 100 alin. (2) și art. 108 alin. (1) lit. b) pct. 2, 4–5 puncte-amendă și 3 de penalizare';
+    if(o.id==='igjr-stadion-pirotehnice'){
+      o.prevArt='Art. 10¹ alin. (1)–(7) · spectacol organizat';
+      o.reviewFlow+=' Verifică firma autorizată, zona rezervată, excluderea minorilor și documentele pentru ITM și poliție. Aruncarea de obiecte ori substanțe se verifică separat la art. 20 lit. i) și art. 22 lit. d), în lipsa vătămărilor și pagubelor · 500–1.500 lei sau 120–200 ore prin instanță și interdicție un an la competiții și jocuri de același gen.';
+    }
+    if(o.stadium) o.reviewFlow+=' Consemnează în același PV interdicția de 6 luni pentru același gen de competiții și jocuri. Art. 47 · plângerea în 15 zile suspendă inclusiv interdicția. Verifică data de început după expirarea termenului sau după hotărârea definitivă de respingere. Distinge introducerea băuturilor de comercializarea autorizată în incintă.';
+    if(crossChecks[o.id]) o.additionalSources=[...crossChecks[o.id],...(o.additionalSources||[])];
     if(o.actId!=='l61')return o;
     o.branch=[...new Set([...o.branch,'igpf'])];
     o.competenceConst='Art. 6 alin. (1) · primar sau împuterniciți, ofițeri și agenți de poliție, ofițeri, maiștri militari și subofițeri din jandarmerie, polițiști de frontieră în zona specifică de competență.';
@@ -1944,7 +2022,7 @@
     RETRAINING_QUIZ: RETRAINING_QUIZ,
     normRo: normRo,
     roStem: roStem,
-    matchesQuery: matchesQuery,
+    matchesQuery: matchesQuery, searchScore,
     searchActs: searchActs,
     getAllOffenses: getAllOffenses
   };
