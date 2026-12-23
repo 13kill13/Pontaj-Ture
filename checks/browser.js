@@ -30,7 +30,16 @@ window.addEventListener('load',async()=>{
    m.findLaw(act,'jnepenișuri');
    ok(q('[data-open-art="silv-taiere-fara-drept"]'),'legătură '+act);
  }
+ for(const term of ['undite','bețe de pescuit','pescuitul in','aviz pescuit fără','pescuti']){
+   m.findLaw('all',term);
+   ok(q('.op-off-card [data-open-art]')?.dataset.openArt==='igpf-pescuit-frontiera','căutare '+term);
+ }
  m.findLaw('all','');
+ for(const view of ['books','border','cases']){
+   click('[data-law-view="'+view+'"]');
+   ok(!q('[data-law-pane="'+view+'"]').hidden,'panou '+view);
+   ok(document.documentElement.scrollWidth<=innerWidth+2,'overflow '+view);
+ }
  const rows=OperativeLaws.getAllOffenses();let n=0;
  for(const o of rows){
    if(n%10===0)await stage(o.id);
@@ -108,7 +117,11 @@ window.addEventListener('load',async()=>{
        ok(q('[data-it-k="sancArt"]')?.value===o.sancArt,o.id+' sanction');
      }
    }
-   for(let i=1;i<=3;i++)click('[data-copy="'+i+'"]');
+   for(let i=1;i<=3;i++){
+     click('[data-copy="'+i+'"]');
+     const banner=q('#pv-preview-wrap .pv-page:not([hidden]) .pv-custody');
+     ok(banner?.textContent.includes(['','Agent ·','Contravenient ·','Evidență ·'][i]),o.id+' destinație exemplar '+i);
+   }
    click('#pv-save-draft');
    const d=a.loadDrafts().find(d=>d.pv.items[0]?.offenseId===o.id);
    ok(d?.pv._copy===3,o.id+' copy');
@@ -128,6 +141,41 @@ window.addEventListener('load',async()=>{
    if(n%10===0)await wait(10);
  }
  ok(n===64&&rows.length===86,'catalog');
+   const salary=document.createElement('iframe');
+   salary.style.width='100%';
+   const ready=new Promise(resolve=>salary.onload=resolve);
+   salary.src='calculator-salariu.html';document.body.append(salary);await ready;
+   const sf=id=>salary.contentDocument.getElementById(id);
+   const month=sf('sal-luna'),first=month.selectedIndex;
+   sf('ore-weekend').value=11;sf('ore-legale').value=7;
+   sf('ore-legale').dispatchEvent(new Event('input'));
+   month.selectedIndex=(first+1)%12;month.dispatchEvent(new Event('change'));
+   sf('ore-legale').value=3;sf('ore-legale').dispatchEvent(new Event('input'));
+   month.selectedIndex=first;month.dispatchEvent(new Event('change'));
+   ok(sf('ore-legale').value==='7' && sf('ore-weekend').value==='11','SDSL schimbare lună');
+   ok(salary.contentDocument.documentElement.scrollWidth<=salary.clientWidth+2,'SDSL overflow');
+   salary.remove();
+   const oldUser=currentUser,client=supabaseClient||{},oldFrom=client.from;
+   if(!supabaseClient)window.supabaseClient=client;
+   const posts=[{id:'one',alias:'Test',topic:'chat',body:'Schimb de tură',user_id:'other',created_at:new Date().toISOString()}];
+   client.from=()=>({select(){return this},eq(k,v){this.value=v;return this},order(){return this},limit(){return {data:posts.filter(p=>p.topic===this.value)}},maybeSingle(){return {}},insert(row){posts.push({...row,user_id:'local',created_at:new Date().toISOString()});return {}}});
+   currentUser={id:'local'};
+   click('#community-open');await wait(60);
+   ok(q('.pt-community article'),'canal comunitate');
+   click('.pt-community article button');
+   const editor=q('.pt-community textarea');
+   ok(editor.value.includes('@Test'),'citat');
+   click('[data-channel="ideas"]');click('[data-pattern]');
+   ok(editor.value.includes('Propunere'),'model');
+   click('[data-channel="chat"]');
+   ok(editor.value.includes('@Test'),'ciornă canal');
+   q('.pt-community form input').value='Local';
+   click('.pt-community [type=submit]');await wait(60);
+   click('.pt-community [data-mine]');
+   ok(q('.pt-community article.mine') && posts.length===2,'publicare simulată');
+   ok(q('.pt-community').scrollWidth<=q('.pt-community').clientWidth+2,'dialog overflow');
+   q('.pt-community').close();client.from=oldFrom;currentUser=oldUser;
+   log.push('SDSL și comunitate simulată OK');
    log.push('OK '+rows.length+' fișe, '+n+' PV');
    return report();
  }

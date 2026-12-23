@@ -132,28 +132,15 @@
       </div>
 
       <div class="input-group">
-        <label>Ore de weekend (SDSL)</label>
-        <div class="inline-field">
-          <input type="number" id="ore-weekend" placeholder="ex: 16" min="0" step="1" value="0" />
-          <button type="button" class="pull-btn" id="pull-weekend">📅 Preia SDSL din calendar</button>
+        <div class="spor-head"><strong>SDSL · weekend și sărbători</strong><button type="button" class="pull-btn" id="pull-weekend">Preia din calendar</button></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px;align-items:end">
+          <label>Weekend · ore<input type="number" id="ore-weekend" min="0" step="any" value="0"></label>
+          <label>Spor %<input type="number" id="procent-weekend" min="0" max="200" value="50"></label>
+          <label>Sărbători · ore<input type="number" id="ore-legale" min="0" step="any" value="0"></label>
+          <label>Spor %<input type="number" id="procent-legale" min="0" max="300" value="100"></label>
         </div>
+        <small class="sml">O sărbătoare legală care cade în weekend intră o singură dată, la sărbători. Ajustează procentele după regimul aplicabil.</small>
         <div class="field-note" id="weekend-note"></div>
-        <div style="display:flex; gap:10px; margin-top:8px;">
-          <div style="flex:1;">
-            <small class="sml">Procent spor SDSL</small>
-            <input type="number" id="procent-weekend" placeholder="%" min="0" max="200" step="1" value="50" />
-          </div>
-        </div>
-        <small class="sml">Se actualizează automat din calendar cu orele care cad efectiv sâmbăta, duminica sau într-o zi liberă legală, în luna și anul alese. Turele care trec de miezul nopții se împart la 23:59 / 00:00; orele de noapte lucrate în zile de lucru <b>nu</b> sunt SDSL. Îl poți edita manual; butonul „Preia SDSL” recalculează din calendar.</small>
-      </div>
-
-      <div class="input-group">
-        <label>Ore în zile libere legale (SDSL, partea de sărbători)</label>
-        <div class="inline-field">
-          <input type="number" id="ore-legale" min="0" step="1" value="0" />
-          <div style="flex:1; position:relative;"><input type="number" id="procent-legale" min="0" max="300" step="1" value="100" style="width:100%; padding-right:28px; box-sizing:border-box;" /><span style="position:absolute; right:10px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:13px;">%</span></div>
-        </div>
-        <small class="sml">Sporul pentru munca în zile libere legale este de minimum 100% din salariul de bază, dacă nu primești timp liber în schimb (art. 139). Orele de weekend de mai sus se calculează separat.</small>
       </div>
 
       <div class="input-group">
@@ -583,17 +570,19 @@
       var ol = document.getElementById('ore-legale'); if (ol) ol.value = det.legal;
       var nota = document.getElementById('weekend-note');
       if (nota) nota.innerHTML = '✓ Preluat din calendar pentru ' + MONTHS[m] + ' ' + y + ': <b>' + det.weekend + 'h</b> weekend și <b>' + det.legal + 'h</b> zile libere legale (SDSL total ' + det.total + 'h)' +
-        ' · din weekend ' + det.weekend + 'h · din zile libere legale ' + det.legal + 'h · din ture de noapte ' + det.night + 'h.' +
+        ' · din ture de noapte ' + det.night + 'h.' +
         (det.nightOutside > 0 ? ' <b>' + det.nightOutside + 'h</b> din ture de noapte în zile de lucru <b>nu</b> sunt SDSL.' : '') +
         ' Poți edita.';
       try {
         localStorage.setItem(sdslKey(y, m), String(det.weekend));
+        localStorage.setItem(sdslKey(y, m)+'-legal', String(det.legal));
         localStorage.setItem(manualKey(y, m), '0');
       } catch (e) {}
     }
     function loadWeekend() {
-      var saved = null, manual = '0';
+      var saved = null, savedLegal=null, manual = '0';
       try {
+        savedLegal=localStorage.getItem(sdslKey(selY(),selM())+'-legal');
         saved = localStorage.getItem(sdslKey(selY(), selM()));
         manual = localStorage.getItem(manualKey(selY(), selM())) || '0';
       } catch (e) {}
@@ -601,6 +590,7 @@
       // Numai o valoare editată manual de tine este păstrată.
       if (manual === '1' && saved !== null) {
         document.getElementById('ore-weekend').value = saved;
+        document.getElementById('ore-legale').value=savedLegal ?? sdslDinCalendarDetails(selY(),selM()).legal;
         var n = document.getElementById('weekend-note');
         if (n) n.textContent = 'Valoarea editată de tine pentru ' + MONTHS[selM()] + ' ' + selY() + '. Apasă „Preia SDSL” pentru a o recalcula din calendar.';
       } else {
@@ -688,11 +678,14 @@
     document.getElementById('calc-btn').addEventListener('click', calculeaza);
     document.getElementById('pull-weekend').addEventListener('click', preiaWeekend);
     document.getElementById('pull-noapte').addEventListener('click', preiaNoapte);
-    document.getElementById('ore-weekend').addEventListener('input', function () {
-      try {
-        localStorage.setItem(sdslKey(selY(), selM()), document.getElementById('ore-weekend').value);
-        localStorage.setItem(manualKey(selY(), selM()), '1');
-      } catch (e) {}
+    for(const id of ['ore-weekend','ore-legale'])document.getElementById(id).addEventListener('input',function(){
+      const weekend=document.getElementById('ore-weekend').value,legal=document.getElementById('ore-legale').value;
+      document.getElementById('weekend-note').textContent='Total introdus manual · '+(+weekend + +legal)+' h';
+      try{
+        localStorage.setItem(sdslKey(selY(),selM()),weekend);
+        localStorage.setItem(sdslKey(selY(),selM())+'-legal',legal);
+        localStorage.setItem(manualKey(selY(),selM()),'1');
+      }catch{}
     });
     document.getElementById('ore-noapte').addEventListener('input', function () {
       try { localStorage.setItem(nightKey(selY(), selM()), document.getElementById('ore-noapte').value); } catch (e) {}

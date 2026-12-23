@@ -1991,6 +1991,12 @@
       o.reviewFlow+=' Verifică firma autorizată, zona rezervată, excluderea minorilor și documentele pentru ITM și poliție. Aruncarea de obiecte ori substanțe se verifică separat la art. 20 lit. i) și art. 22 lit. d), în lipsa vătămărilor și pagubelor · 500–1.500 lei sau 120–200 ore prin instanță și interdicție un an la competiții și jocuri de același gen.';
     }
     if(o.stadium) o.reviewFlow+=' Consemnează în același PV interdicția de 6 luni pentru același gen de competiții și jocuri. Art. 47 · plângerea în 15 zile suspendă inclusiv interdicția. Verifică data de început după expirarea termenului sau după hotărârea definitivă de respingere. Distinge introducerea băuturilor de comercializarea autorizată în incintă.';
+    if(['op-alcool-public','op-liniste-zi','op-liniste-noapte','op-liniste-repetare'].includes(o.id)){
+      const alcohol=o.id==='op-alcool-public';
+      o.additionalSources=[...(o.additionalSources||[]),['https://politialocalasuceava.ro/wp-content/uploads/2022/02/L-61-1991-R-Ordinea-Publica.pdf#page=3',
+        'Poliția Locală Suceava · ediție istorică, '+(alcohol?'pct. 23 și art. 3 alin. (1) lit. e), nu măsurile complementare':'doar descrierea faptelor de la pct. 25–26')]];
+      if(alcohol)o.reviewFlow+=' Pentru persoanele sub 18 ani verifică interdicția din ultima teză a pct. 23. Nu extinde lista la orice loc public.';
+    }
     if(crossChecks[o.id]) o.additionalSources=[...crossChecks[o.id],...(o.additionalSources||[])];
     if(o.actId!=='l61')return o;
     o.branch=[...new Set([...o.branch,'igpf'])];

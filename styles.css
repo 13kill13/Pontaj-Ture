@@ -2945,3 +2945,44 @@ body.view-tabs #nav-track a.active .nav-ico::after{content:" ▾";font-size:11px
 #op-art-modal .op-source-list a {display:block; padding:10px 0; color:var(--accent-dk); overflow-wrap:anywhere; text-underline-offset:3px}
 #op-art-modal .op-source-list p {font-size:13px}
 #op-art-modal #op-art-open {order:-1;flex:1}
+
+/* Navigare locală, titluri de act și fișe */
+.law-nav,.work-channels {display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin:10px 0 14px}
+.law-nav button,.work-channels button {background:none;border:0;border-bottom:3px solid transparent;color:inherit;padding:10px 8px;cursor:pointer;font:inherit;font-weight:600}
+:is(.law-nav,.work-channels) [aria-pressed=true]{color:var(--accent);border-bottom-color:currentColor}
+#sec-operativ [data-law-pane][hidden]{display:none}
+#sec-operativ :is([data-law-pane],.law-group,.op-off-card,.op-off-top,.op-off-click,.op-off-list,.act-line,.law-quick){min-width:0;max-width:100%;overflow-wrap:anywhere}
+#sec-operativ .op-off-list{grid-template-columns:minmax(0,1fr)}
+#sec-operativ .law-group{padding:0;margin:6px 0 22px}
+.law-group h3{display:flex;gap:6px 15px;align-items:baseline;flex-wrap:wrap;font-size:17px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,transparent);margin:0}
+.law-group h3 small{font-size:13px;font-weight:500}
+.law-pair{font-size:13px;line-height:1.75;margin:6px 0}
+.law-quick{flex:1;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px}
+.law-quick :is(.op-off-fine,.op-off-actions){flex:1 0 100%;min-width:0}
+.law-quick a{color:var(--accent);overflow-wrap:anywhere;text-underline-offset:3px}
+#sec-operativ .law-actions{flex-wrap:wrap}
+#sec-operativ .op-off-card{padding:16px 8px;border-bottom:1px solid var(--border)}
+#sec-operativ .op-cat-chips{display:flex;flex-wrap:nowrap;overflow-x:auto;padding:3px 0 9px}
+#sec-operativ .op-cat-chip{white-space:nowrap;flex-shrink:0}
+#sec-operativ .op-act-sel{min-width:0;max-width:100%}
+#sec-operativ .act-line button{white-space:normal;overflow-wrap:anywhere;text-align:left;min-width:0}
+@media(max-width:540px){.law-nav,.work-channels{font-size:13px;gap:2px}.law-nav button,.work-channels button{padding:10px 6px}.law-actions .law-quick{flex-basis:100%}}
+@media(prefers-reduced-motion:no-preference){[data-law-pane]:not([hidden]),.pt-community[open]{animation:panel-enter .17s ease-out}@keyframes panel-enter{from{opacity:0;transform:translateY(4px)}}}
+dialog.pt-community[open]{width:min(94vw,800px);max-width:96vw;height:min(92dvh,840px);max-height:96dvh;display:grid;grid-template-rows:auto auto auto auto minmax(110px,1fr) auto;gap:8px;padding:clamp(10px,2vw,22px);box-sizing:border-box}
+.pt-community::backdrop{background:#07192180}
+.pt-community .work-channels{margin:0}
+.pt-community .work-tools,.pt-community article header,.pt-community article footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.pt-community .work-tools :is(input,small){flex:1 1 120px}
+.pt-community .work-tools :is(small,output),.pt-community article small{font-size:12px;color:var(--text-muted)}
+.pt-community :is(section,form,article,.work-tools,textarea){min-width:0;max-width:100%;box-sizing:border-box}
+.pt-community section{overflow:auto;overscroll-behavior:contain;padding:2px 6px}
+.pt-community article{padding:12px 14px;border:1px solid var(--border);border-radius:14px;margin-bottom:10px}
+.pt-community article.mine{background:color-mix(in srgb,var(--accent) 6%,transparent);border-inline-start:3px solid var(--accent)}
+.pt-community article p{margin:0}
+.pt-community article header{justify-content:space-between;overflow-wrap:anywhere}
+.pt-community article footer{justify-content:end}
+.pt-community article button{padding:4px 8px;font-size:12px}
+.pt-community form{grid-template-columns:minmax(0,1fr);padding:8px 0 0;border-bottom:0;border-top:1px solid var(--border)}
+.pt-community textarea{width:100%;resize:vertical;max-height:24dvh;font:inherit}
+.pt-community [data-mine][aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+@media(max-width:500px){dialog.pt-community[open]{width:96vw;font-size:14px}.pt-community .mini-btn{padding:7px;font-size:12px}.pt-community .work-channels button{font-size:12px;padding:8px 4px}.pt-community .work-tools{gap:5px}}

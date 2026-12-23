@@ -16,34 +16,59 @@
   function getUser() {
     return (typeof currentUser !== 'undefined' && currentUser && !currentUser._p) ? currentUser : null;
   }
-  const topics={chat:'Chat',ideas:'Idei',requests:'Cereri',exchange:'Schimb de locuri'};
+  const topics={chat:'Discuții',ideas:'Idei',requests:'Cereri',exchange:'Schimburi'};
   const topicOptions=Object.entries(topics).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');
   function community(){
     const sb=getSb(), user=getUser();
     if(!sb || !user){uiToast('Conectează-te pentru a folosi comunitatea.', 'err');$('account-btn').click();return;}
     const dlg=document.createElement('dialog');
     dlg.className='pt-community';
-    dlg.innerHTML='<div class="hub-title"><strong>Comunitate</strong><button class="mini-btn" aria-label="Închide">✕</button></div>'+
-      '<div class="row"><select aria-label="Categorie">'+topicOptions+'</select><button class="mini-btn" data-refresh>Actualizează</button></div>'+
-      '<p class="hint">Mesajele sunt vizibile tuturor conturilor. Folosește un pseudonim. Nu publica date personale, documente sau detalii operative.</p>'+
-      '<form><input required maxlength="32" aria-label="Pseudonim" placeholder="Pseudonim"><textarea required maxlength="650" aria-label="Mesaj" placeholder="Mesaj"></textarea><button class="mini-btn primary">Publică</button></form><section></section>';
+    dlg.setAttribute('aria-label','Spațiu de lucru');
+    dlg.innerHTML='<div class="hub-title"><strong>Comunitate · spațiu de lucru</strong><button class="mini-btn" aria-label="Închide">✕</button></div>'+
+      '<nav class="work-channels" aria-label="Canale">'+Object.entries(topics).map(([v,t])=>'<button type="button" data-channel="'+v+'">'+esc(t)+'</button>').join('')+'</nav>'+
+      '<div class="work-tools"><input type="search" aria-label="Caută în canal" placeholder="Caută autor sau mesaj"><button class="mini-btn" data-mine aria-pressed="false">Ale mele</button><button class="mini-btn" data-refresh>Actualizează</button></div>'+
+      '<div class="hint" role="status"></div><section tabindex="0" aria-label="Mesaje recente"></section>'+
+      '<form><div class="work-tools"><input required maxlength="32" aria-label="Pseudonim" placeholder="Pseudonim"><button type="button" class="mini-btn" data-pattern>Inserează model</button></div>'+
+      '<textarea rows="3" required maxlength="650" aria-label="Mesaj"></textarea>'+
+      '<div class="work-tools"><small>Vizibil tuturor conturilor. Fără date personale sau operative.</small><output>0/650</output><button type="submit" class="mini-btn primary">Publică</button></div></form>';
     document.body.append(dlg);
     dlg.showModal();
-    const select=dlg.querySelector('select'),feed=dlg.querySelector('section'),form=dlg.querySelector('form');
-    let revision=0;
-    async function read(){
-      const current=++revision;
-      feed.textContent='Se încarcă…';
-      const [posts,role]=await Promise.all([sb.from('pt_posts').select('*').eq('topic',select.value).order('created_at',{ascending:false}).limit(60),sb.from('pt_roles').select('scope').eq('user_id',user.id).maybeSingle()]);
-      if(current!==revision || !dlg.open || user.id!==getUser()?.id) return;
-      feed.textContent=posts.error?'Conexiune indisponibilă.':posts.data.length?'':'Începe conversația.';
-      for(const post of posts.data||[]){
+    const find=key=>dlg.querySelector(key);
+    const feed=find('section'),form=find('form'),alias=find('form input'),body=find('textarea'),publish=find('[type=submit]');
+    const filter=find('[type=search]'),mine=find('[data-mine]'),status=find('[role=status]');
+    const patterns={
+      chat:'Subiect · \nÎntrebare · ',
+      ideas:'Propunere · \nCe ar rezolva · \nExemplu · ',
+      requests:'Am nevoie de · \nPână când · \nCe am încercat · ',
+      exchange:'Ofer · \nCaut · \nPerioadă · \nCondiții · '
+    };
+    const drafts={};
+    let topic='chat',revision=0,rows=[],scope,own=false;
+    const count=()=>{find('output').textContent=body.value.length+'/650';find('[data-pattern]').disabled=!!body.value.trim();};
+    body.oninput=count;
+    find('[data-pattern]').onclick=()=>{
+      if(!body.value.trim()){body.value=patterns[topic];count();}
+      body.focus();
+    };
+    const normalize=v=>v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    function show(){
+      const words=normalize(filter.value).split(/\s+/).filter(Boolean);
+      feed.replaceChildren();
+      for(const post of rows){
+        if(own && post.user_id!==user.id)continue;
+        if(!words.every(w=>normalize(post.alias+' '+post.body).includes(w)))continue;
         const el=document.createElement('article');
-        el.innerHTML='<b></b> <small></small><p></p>';
+        el.innerHTML='<header><b></b> <small></small></header><p></p><footer><button class="mini-btn">Răspunde</button></footer>';
+        el.classList.toggle('mine',user.id===post.user_id);
         el.querySelector('b').textContent=post.alias;
         el.querySelector('small').textContent=fmtTime(post.created_at);
         el.querySelector('p').textContent=post.body;
-        if(post.user_id===user.id || state.isAdmin || role.data?.scope===post.topic){
+        el.querySelector('button').onclick=()=>{
+          const prefix='@'+post.alias+' · '+post.body.slice(0,70).replace(/\s+/g,' ')+(post.body.length>70?'…':'')+'\n';
+          if(prefix.length+body.value.length>650)return uiToast('Scurtează mesajul înainte să citezi.', 'err');
+          body.value=prefix+body.value;count();body.focus();
+        };
+        if(post.user_id===user.id || state.isAdmin || scope===post.topic){
           const del=document.createElement('button');
           del.className='mini-btn';del.textContent='Șterge';
           del.onclick=async()=>{
@@ -52,26 +77,50 @@
             if(!r.data?.length) uiToast('Mesajul nu a fost șters.', 'err');
             read();
           };
-          el.append(del);
+          el.querySelector('footer').append(del);
         }
         feed.append(el);
       }
+      status.textContent=rows.length?feed.childElementCount+' din '+rows.length+' mesaje recente':'Niciun mesaj în acest canal. Începe conversația.';
     }
+    async function read(){
+      const current=++revision;
+      status.textContent='Se încarcă…';
+      try{
+        const [posts,role]=await Promise.all([sb.from('pt_posts').select('*').eq('topic',topic).order('created_at',{ascending:false}).limit(60),sb.from('pt_roles').select('scope').eq('user_id',user.id).maybeSingle()]);
+        if(current!==revision || !dlg.open || user.id!==getUser()?.id)return;
+        if(posts.error)throw posts.error;
+        rows=posts.data||[];scope=role.data?.scope;show();feed.scrollTop=0;
+      }catch{if(current===revision) status.textContent='Canal indisponibil. Încearcă din nou cu Actualizează.';}
+    }
+    filter.oninput=show;
+    mine.onclick=()=>{own=!own;mine.setAttribute('aria-pressed',String(own));show();};
+    const channels=dlg.querySelectorAll('[data-channel]');
+    channels.forEach(btn=>btn.onclick=()=>{
+      drafts[topic]=body.value;
+      topic=btn.dataset.channel;
+      channels.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+      body.value=drafts[topic]||'';count();
+      body.placeholder=patterns[topic].split(' ·')[0]+'…';
+      rows=[];filter.value='';feed.replaceChildren();read();
+    });
     form.onsubmit=async e=>{
       e.preventDefault();
-      if(user.id!==getUser()?.id) return dlg.close();
-      const [alias,body,button]=form.elements;
-      if(!alias.value.trim()||!body.value.trim()) return;
-      button.disabled=select.disabled=true;
-      const r=await sb.from('pt_posts').insert({topic:select.value,alias:alias.value.trim(),body:body.value.trim()});
-      button.disabled=select.disabled=false;
-      if(r.error) return uiToast('Publicarea nu a reușit.', 'err');
-      body.value='';read();
+      if(user.id!==getUser()?.id)return dlg.close();
+      if(!alias.value.trim()||!body.value.trim()||publish.disabled)return;
+      publish.disabled=body.disabled=find('[data-pattern]').disabled=true;
+      channels.forEach(b=>b.disabled=true);
+      try{
+        const r=await sb.from('pt_posts').insert({topic,alias:alias.value.trim(),body:body.value.trim()});
+        if(r.error)throw r.error;
+        body.value='';count();filter.value='';read();
+      }catch{uiToast('Mesajul nu a fost publicat. Textul este păstrat în editor.', 'err');}
+      finally{publish.disabled=body.disabled=false;count();channels.forEach(b=>b.disabled=false);}
     };
-    select.onchange=dlg.querySelector('[data-refresh]').onclick=read;
+    find('[data-refresh]').onclick=read;
     dlg.querySelector('button').onclick=()=>dlg.close();
     dlg.onclose=()=>dlg.remove();
-    read();
+    channels[0].click();
   }
   $('community-open').onclick=community;
 

@@ -739,7 +739,19 @@
   }
 
   function exemplarCustodyBanner(exNum, mdl) {
-    return '<div class="pv-custody"><b>Exemplarul ' + exNum + ' · model de lucru</b><span>Verifică formularul aprobat și circuitul stabilit pentru structura ta.</span></div>';
+    const p=opState.pv, c=caseState(p);
+    const office={igpf:'unității de frontieră',rutiera:'serviciului rutier',silvic:'unității silvice',op:'unității de poliție',igjr:'unității de jandarmi',igsu:'Inspecției de Prevenire'}[mdl.id]||'instituției';
+    const title=['','Agent · dosarul '+office,'Contravenient · copie','Evidență · cotorul carnetului'][exNum];
+    const handoff=c.absent?'Păstrează copia pentru comunicare. Nu completa dovada înmânării.':
+      p.receiptMode==='video'?'Consemnează refuzul înregistrat. Păstrează copia disponibilă pentru solicitare.':
+      p.receiptMode==='refused'?'Consemnează refuzul și pregătește comunicarea copiei.':
+      'Înmânează copia persoanei prezente. Păstrează separat dovada semnată de primire.';
+    const step=exNum===1?'Predă originalul la unitate.'+
+      (mdl.id==='igpf' && c.fine?' Detașează înștiințarea de plată pentru contravenient.':'')+
+      (mdl.id==='silvic'?' Atașează inventarul și cubajul, dacă este cazul.':''):
+      exNum===2?handoff+(c.fine?' Include înștiințarea de plată prevăzută de formular.':c.warning?' Nu indica o amendă de plată.':''):
+      'Lasă exemplarul la cotor dacă folosești carnet cu trei file. Compară seria, numărul, sancțiunile și anexele.';
+    return '<div class="pv-custody"><b>Exemplarul '+exNum+' · '+esc(title)+'</b><span>'+esc(step)+' <small>Circuit orientativ pentru formularul în trei exemplare.</small></span></div>';
   }
 
   function copyGuide(model) {
@@ -749,7 +761,7 @@
       ['Semnare și comunicare', 'Compară datele și sancțiunile cu primul exemplar. Verifică semnăturile pe fiecare pagină.', 'Consemnează absența, refuzul sau imposibilitatea semnării. Verifică martorul, motivele lipsei lui ori înregistrarea instituțională în condițiile art. 19 alin. (4).', 'Notează separat primirea copiei. Refuzul primirii înregistrat conform art. 25 alin. (1¹) valorează comunicare pe loc. Verifică art. 25–27 pentru celelalte cazuri.'],
       ['Control și evidență', 'Compară seria, numărul, datele faptei și măsurile cu celelalte exemplare.', 'Verifică mențiunile despre semnături, obiecțiuni, bunuri și documentele anexate, dacă este cazul.', 'Verifică destinatarul fiecărei copii și traseul documentelor conform procedurii unității.']
     ];
-    return '<details class="op-options copy-help"><summary>Ghid pe exemplare · model de lucru</summary>' +
+    return '<details class="op-options copy-help"><summary>Circuit și verificări pe exemplare</summary>' +
       (frontier ? '<p>Scanul IGPF din proiect menționează 48 de ore. Regula generală din art. 28 alin. (1) este de 15 zile. Verifică derogările și versiunea formularului.</p>' : '<p>Pași generali de verificare. Numărul și destinația exemplarelor depind de formularul aprobat.</p>') +
       steps.map(function(row,i) {
         return '<details><summary>' + (i+1) + ' · ' + row[0] + '</summary><ol>' + row.slice(1).map(function(t){return '<li>'+t+'</li>';}).join('') + '</ol>' +
@@ -1963,7 +1975,7 @@
     function offenseHaystack(o) {
       var act = o.actId ? actMap[o.actId] : null;
       return [
-        o.title, o.law, o.prevArt, o.sancArt, o.classification,
+        o.title, o.law, o.prevArt, o.sancArt, o.classification, o.reviewFlow,
         o.legalSummary, o.fieldGuide, o.competenceConst, o.competenceApply,
         o.minorRule, o.complementary, o.retainsDoc, o.pvDescTemplate, o.source, o.keywords, o.guidance?.flat().join(' '), o.variants?.flat().join(' '),
         act ? (act.code + ' ' + act.title + ' ' + act.summary) : ''
@@ -1971,7 +1983,8 @@
     }
 
     var textMatchedAll = hasQuery
-      ? all.filter(function (o) { return matchLawText(offenseHaystack(o), qRaw); })
+      ? all.map(o=>({o,score:OperativeLaws.searchScore(offenseHaystack(o),qRaw,o.title+' '+o.prevArt+' '+o.sancArt)}))
+        .filter(row=>row.score>0).sort((a,b)=>b.score-a.score).map(row=>row.o)
       : all;
 
     const scoped=all.filter(o=>opState.branch==='all'||!o.branch||o.branch.includes(opState.branch));
@@ -2061,16 +2074,19 @@
       return '<article class="op-off-card' + cardCls + '">' +
         '<div class="op-off-top">' +
           '<div role="button" tabindex="0" class="op-off-click" data-open-art="' + esc(o.id) + '" title="Apasă pentru fișa completă a articolului și ghidul de teren">' +
-            '<span class="op-law-tag">' + highlightText(o.law + ' · ' + o.prevArt, opState.query) + '</span>' +
+            '<span class="op-law-tag">' + highlightText(o.law,opState.query) + '</span>' +
             (o.reviewNote ? '<small class="hint">'+esc(o.reviewNote)+'</small>' : '') +
             (inPv ? ' <span class="op-st-pill approved">✓ În PV</span>' : '') +
             '<h4>' + highlightText(o.title, opState.query) + '</h4>' +
-            '<p class="op-off-excerpt">' + highlightText(smartExcerpt(o, opState.query), opState.query) + '</p>' +
+            (o.isGuideNote||o.isCrimeAlert?'<p class="op-off-excerpt">'+highlightText(smartExcerpt(o, opState.query),opState.query)+'</p>':
+              '<p class="law-pair">Prevăzută de <b>'+esc(o.prevArt)+'</b><br>Sancționată de <b>'+esc(o.sancArt)+'</b></p>') +
           '</div>' +
           '<button type="button" class="mini-btn op-fav-btn' + (favs[o.id] ? ' on' : '') + '" data-fav="' + o.id + '" title="Salvează la favorite">' + (favs[o.id] ? '★' : '☆') + '</button>' +
         '</div>' +
         '<div class="law-actions">'+(!o.isGuideNote && !o.isCrimeAlert && !inPv?'<button type="button" class="mini-btn" data-add-pv="'+esc(o.id)+'">＋ PV</button>':'')+
-        '<details class="op-options"><summary>Sancțiuni și surse</summary><div class="op-off-fine">' + esc(fineTxt) + '</div>' +
+        '<div class="law-quick"><div class="op-off-fine">' + esc(fineTxt) + '</div>' +
+        '<a href="'+esc(o.lawUrl)+'" target="_blank" rel="noopener">'+esc(o.law)+' · text oficial ↗</a>'+
+        (o.additionalSources?.length?'<a href="'+esc(o.additionalSources[0][0])+'" target="_blank" rel="noopener">'+esc(o.additionalSources[0][1])+' ↗</a>':'')+
         '<div class="op-off-actions">' +
           '<button type="button" class="mini-btn" data-open-art="' + esc(o.id) + '">📖 Fișă & Ghid teren</button>' +
           (o.isCrimeAlert
@@ -2082,9 +2098,7 @@
                   '<button type="button" class="mini-btn danger" data-rm-pv="' + o.id + '" title="Scoate această faptă din PV">✕ Scoate din PV</button>'
                 : ''))) +
           (gid ? ('<button type="button" class="mini-btn" data-open-guide="' + esc(gid) + '">🎓 Ghid</button>') : '') +
-          '<a class="mini-btn" href="' + esc(o.lawUrl) + '" target="_blank" rel="noopener" style="text-decoration:none">just.ro ↗</a>' +
-        '</div>' +
-      '</details></div></article>';
+        '</div></div></div></article>';
     }
     const groupByAct=!hasQuery && opState.actFilter==='all' && !opState.favOnly && list.length>8;
     const groups=new Map();
@@ -2094,8 +2108,8 @@
       groups.get(label).push(o);
     }
     const cards=groupByAct?Array.from(groups,([label,rows])=>
-      '<details class="op-options law-group"><summary>'+esc(label)+' · '+esc(actMap[rows[0].actId]?.title||rows[0].title)+' <small>('+rows.length+')</small></summary>'+
-      rows.map(offenseCard).join('')+'</details>').join(''):list.length?list.map(offenseCard).join('') : '<div class="op-wiz-card"><p class="hint" style="margin:0">Nicio faptă găsită pentru filtrul curent. Încearcă alt cuvânt-cheie sau apasă <b>Resetează filtrele</b>.</p><button type="button" class="mini-btn primary" id="op-reset-filters">↻ Resetează filtrele</button></div>';
+      '<section class="law-group"><h3>'+esc(label)+' <small>'+esc(actMap[rows[0].actId]?.title||rows[0].title)+' · '+rows.length+'</small></h3>'+
+      rows.map(offenseCard).join('')+'</section>').join(''):list.length?list.map(offenseCard).join('') : '<div class="op-wiz-card"><p class="hint" style="margin:0">Nicio faptă găsită pentru filtrul curent. Încearcă alt cuvânt-cheie sau apasă <b>Resetează filtrele</b>.</p><button type="button" class="mini-btn primary" id="op-reset-filters">↻ Resetează filtrele</button></div>';
 
     return '<div class="op-search-bar">' +
       '<input type="search" id="op-search" value="' + esc(opState.query) + '" placeholder="Caută o faptă, un act sau un articol…" />' +
@@ -2103,14 +2117,17 @@
       '<button type="button" class="mini-btn' + (opState.favOnly ? ' primary' : '') + '" id="op-fav-toggle">★ Favorite</button>' +
       (opState.pv.items.length ? '<button type="button" class="mini-btn primary" id="op-go-pv">📝 PV · fapte (' + opState.pv.items.length + ') →</button>' : '') +
     '</div>' +
-    '<details class="op-options"><summary>Filtre după categorie</summary>' + catChips + '</details>' +
-    '<details class="op-options"><summary>Bibliotecă · toate structurile</summary>'+actDirectory(acts)+'</details>'+
-    (['igpf','all'].includes(opState.branch)?'<details class="op-options"><summary>Poliția de Frontieră · 16 acte din tabelul de competențe</summary><p>Inventar orientativ. Competența se verifică pentru fiecare articol, loc și calitate a agentului. Selectarea unui act arată fișele tuturor structurilor.</p>'+actDirectory(acts.filter(a=>OperativeLaws.PFR.includes(a.id)))+'</details>':'')+
+    '<nav class="law-nav" aria-label="Instrumente legislative">'+
+      [['cases','Fișe'],['books','Bibliotecă'],...(['igpf','all'].includes(opState.branch)?[['border','Competențe PFR']]:[])].map(([key,title])=>
+        '<button type="button" aria-pressed="'+(key==='cases')+'" data-law-view="'+key+'">'+title+'</button>').join('')+'</nav>'+
+    '<div data-law-pane="books" hidden><h3>Acte normative · toate structurile</h3>'+actDirectory(acts)+'</div>'+
+    '<div data-law-pane="border" hidden><h3>Poliția de Frontieră</h3><p>Verifică articolul, locul și calitatea agentului. Selectarea unui act arată fișele tuturor structurilor.</p>'+actDirectory(acts.filter(a=>OperativeLaws.PFR.includes(a.id)))+'</div>'+
+    '<div data-law-pane="cases">'+catChips+
     actInfoBanner +
-    matchedActsHtml +
+    (!list.length?matchedActsHtml:'') +
     hiddenWarnHtml +
     '<div class="op-leg-count">Afișate <b>' + list.length + '</b> din ' + scoped.length + ' fișe · ' + scopedActs.length + ' acte · Fișe orientative. Verifică încadrarea în actul în vigoare.</div>' +
-    '<div class="op-off-list">' + cards + '</div>';
+    '<div class="op-off-list">' + cards + '</div>'+(list.length?matchedActsHtml:'')+'</div>';
   }
 
   /* ---------- Sub-fila 2: Completare PV (5 pași + Slider + Scanare CI/MRZ + 3 Exemplare) ---------- */
@@ -2191,7 +2208,7 @@
       if(!o?.facts?.length)return '';
       var lines=[];
       if(copy===1){
-        lines.push((selectedArticle(o,it)||o.prevArt)+' → '+(it.sancArt||o.sancArt)+'.');
+        lines.push('Prevăzută de '+(selectedArticle(o,it)||o.prevArt)+'. Sancționată de '+(it.sancArt||o.sancArt)+' · '+o.law+'.');
         lines.push(o.reviewFlow);
         if(!it.desc || /___/.test(it.desc))lines.push('Completează la pasul 3 — '+o.facts.join(' · ')+'.');
         if(o.speedBand)lines.push(speedCheck(it,o).message);
@@ -3095,6 +3112,10 @@
     }
 
     // Legislație (Categorii, Acte, Full-text Search, Fișă detaliată, Fără duplicate, Cross-link Ghid)
+    host.querySelectorAll('[data-law-view]').forEach(btn=>btn.onclick=()=>{
+      host.querySelectorAll('[data-law-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+      host.querySelectorAll('[data-law-pane]').forEach(panel=>panel.hidden=panel.dataset.lawPane!==btn.dataset.lawView);
+    });
     var srch = $('op-search');
     if (srch) srch.oninput = function () {
       opState.query = srch.value;

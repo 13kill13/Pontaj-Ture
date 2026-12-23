@@ -34,8 +34,8 @@
   function ranked(query){
     const terms=words(query);
     if(!terms.length)return [];
-    const rows=[...links.slice(0,-4),['Comunitate · chat, idei, cereri, schimb de locuri',()=>$('community-open').click()],
-      ['Ia o bere · donație Revolut',()=>window.open('https://revolut.me/gheorgr7sb','_blank','noopener')]];
+    const rows=[...links.slice(0,-4),['Comunitate · discuții, idei, cereri și schimburi',()=>$('community-open').click()],
+      ['Ia o bere · donație Revolut',()=>window.open('https://revolut.me/kill13','_blank','noopener')]];
     for(const tab of document.querySelectorAll('#settings-modal .set-tab')){
       rows.push(['Setări · '+tab.textContent,()=>{$('settings-btn').click();tab.click()}]);
     }

@@ -169,7 +169,7 @@
         (offense.reviewNote && offense.reviewNote!==offense.edition ? '<p class="hint">'+esc(offense.reviewNote)+'</p>' : '') +
         kpis +
         (offense.pjMin ? '<p>Persoană juridică · '+offense.pjMin+'–'+offense.pjMax+' lei</p>' : '') +
-        (offense.isGuideNote || offense.isCrimeAlert ? '<p>'+esc(offense.sancArt||'')+'</p>' : '<p class="article-sanction">Sancțiune · <strong>' + esc(offense.sancArt) + '</strong></p>') +
+        (offense.isGuideNote || offense.isCrimeAlert ? '<p>'+esc(offense.sancArt||'')+'</p>' : '<p class="article-sanction">Faptă prevăzută de <strong>'+esc(offense.prevArt)+'</strong> din '+esc(offense.law)+'<br>Sancționată de <strong>' + esc(offense.sancArt) + '</strong> din '+esc(offense.law)+'</p>') +
         '<details class="op-options"'+ (offense.isGuideNote || offense.isCrimeAlert ? ' open' : '') + '><summary>Condiții de aplicare</summary>' +
           '<p>' + esc(offense.legalSummary || offense.classification) + '</p>' +
           '<p>' + esc(offense.reviewFlow || '') + '</p>' +

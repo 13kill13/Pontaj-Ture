@@ -437,7 +437,7 @@ Notează ora în intervalul 22–08 sau 13–14, locuințele afectate și sursa 
 
 Art. 6 alin. (1) · primar sau împuterniciți, ofițeri și agenți de poliție, ofițeri, maiștri militari și subofițeri din jandarmerie, polițiști de frontieră în zona specifică de competență. Art. 6 alin. (2) · agentul constatator aplică amenda.
 
-[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693) · [Senat · Legea 92/2026 · art. 3 alin. (1) lit. c¹) și art. 5 lit. a)–b)](https://www.senat.ro/legis/PDF/2024/24L085FP.pdf?nocache=true#page=2)
+[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693) · [Senat · Legea 92/2026 · art. 3 alin. (1) lit. c¹) și art. 5 lit. a)–b)](https://www.senat.ro/legis/PDF/2024/24L085FP.pdf?nocache=true#page=2) · [Poliția Locală Suceava · ediție istorică, doar descrierea faptelor de la pct. 25–26](https://politialocalasuceava.ro/wp-content/uploads/2022/02/L-61-1991-R-Ordinea-Publica.pdf#page=3)
 
 ### 35. Repetare în 72 de ore · Tulburarea liniștii locatarilor între 22:00–08:00 și 13:00–14:00
 
@@ -447,17 +447,17 @@ Compară ora primei constatări cu momentul repetării. Pentru local public veri
 
 Art. 6 alin. (1) · primar sau împuterniciți, ofițeri și agenți de poliție, ofițeri, maiștri militari și subofițeri din jandarmerie, polițiști de frontieră în zona specifică de competență. Art. 6 alin. (2) · agentul constatator aplică amenda.
 
-[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693) · [Senat · Legea 92/2026 · art. 3 alin. (1) lit. c¹) și art. 5 lit. a)–b)](https://www.senat.ro/legis/PDF/2024/24L085FP.pdf?nocache=true#page=2)
+[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693) · [Senat · Legea 92/2026 · art. 3 alin. (1) lit. c¹) și art. 5 lit. a)–b)](https://www.senat.ro/legis/PDF/2024/24L085FP.pdf?nocache=true#page=2) · [Poliția Locală Suceava · ediție istorică, doar descrierea faptelor de la pct. 25–26](https://politialocalasuceava.ro/wp-content/uploads/2022/02/L-61-1991-R-Ordinea-Publica.pdf#page=3)
 
 ### 36. Consumul de băuturi alcoolice în locuri publice neautorizate
 
 art. 2 pct. 23 → art. 3 alin. (1) lit. e)
 
-Identifică locul enumerat la pct. 23 și consumul observat. Verifică delimitarea spațiului autorizat și excepțiile pentru alimentație publică și turism. Art. 3 alin. (3) și (6) · pentru local public, propune suspendarea activității 10–30 de zile. Emitentul autorizației dispune măsura și o comunică în scris organului constatator în 5 zile de la sesizare.
+Identifică locul enumerat la pct. 23 și consumul observat. Verifică delimitarea spațiului autorizat și excepțiile pentru alimentație publică și turism. Pentru persoanele sub 18 ani verifică interdicția din ultima teză a pct. 23. Nu extinde lista la orice loc public. Art. 3 alin. (3) și (6) · pentru local public, propune suspendarea activității 10–30 de zile. Emitentul autorizației dispune măsura și o comunică în scris organului constatator în 5 zile de la sesizare.
 
 Art. 6 alin. (1) · primar sau împuterniciți, ofițeri și agenți de poliție, ofițeri, maiștri militari și subofițeri din jandarmerie, polițiști de frontieră în zona specifică de competență. Art. 6 alin. (2) · agentul constatator aplică amenda.
 
-[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693) · [Poliția Locală Brașov · exemplu de aplicare, 2020](https://politialocalabrasov.ro/presa/Comunicat-de-presa-20201027.pdf)
+[Legea 61/1991 (rep.)](https://legislatie.just.ro/Public/DetaliiDocument/125693) · [Poliția Locală Brașov · exemplu de aplicare, 2020](https://politialocalabrasov.ro/presa/Comunicat-de-presa-20201027.pdf) · [Poliția Locală Suceava · ediție istorică, pct. 23 și art. 3 alin. (1) lit. e), nu măsurile complementare](https://politialocalasuceava.ro/wp-content/uploads/2022/02/L-61-1991-R-Ordinea-Publica.pdf#page=3)
 
 ### 37. Refuzul furnizării datelor de identificare sau al prezentării la sediul poliției
 
@@ -637,7 +637,7 @@ Probează tulburarea fără drept prin zgomote, strigăte ori larmă. Pct. 25 nu
 
 Art. 6 alin. (1) · primar sau împuterniciți, ofițeri și agenți de poliție, ofițeri, maiștri militari și subofițeri din jandarmerie, polițiști de frontieră în zona specifică de competență. Art. 6 alin. (2) · agentul constatator aplică amenda.
 
-[Legea 61/1991 (r)](https://legislatie.just.ro/Public/DetaliiDocument/125693) · [Senat · Legea 92/2026 · art. 3 alin. (1) lit. c¹) și art. 5 lit. a)–b)](https://www.senat.ro/legis/PDF/2024/24L085FP.pdf?nocache=true#page=2)
+[Legea 61/1991 (r)](https://legislatie.just.ro/Public/DetaliiDocument/125693) · [Senat · Legea 92/2026 · art. 3 alin. (1) lit. c¹) și art. 5 lit. a)–b)](https://www.senat.ro/legis/PDF/2024/24L085FP.pdf?nocache=true#page=2) · [Poliția Locală Suceava · ediție istorică, doar descrierea faptelor de la pct. 25–26](https://politialocalasuceava.ro/wp-content/uploads/2022/02/L-61-1991-R-Ordinea-Publica.pdf#page=3)
 
 ### 55. Nerespectarea normelor de circulație de către conducătorii de biciclete sau trotinete electrice
 
