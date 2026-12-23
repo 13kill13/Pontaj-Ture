@@ -851,7 +851,7 @@ function renderCompareSelect() {
   sel.innerHTML =
     `<option value="">${firstLbl}</option>` +
     others.map(o => `<option value="${o.id}" ${o.id === c.compareWithId ? 'selected' : ''}>👥 ${escapeHtml(o.name)}</option>`).join('') +
-    `<option value="__io__">📱 QR / Import / Export coleg…</option>` +
+    `<option value="__io__">QR / Import / Export coleg…</option>` +
     `<option value="__new__">+ Calendar nou coleg / partener…</option>`;
   sel.classList.toggle('active-cmp', !!activeCmp);
 }
@@ -1025,10 +1025,10 @@ function renderCalendar() {
       const isTemp = !!(cmpCal._tempQr);
       cmpBanner.style.display = 'flex';
       cmpBanner.innerHTML =
-        `<span>👥 ${isTemp ? 'Suprapus din QR (temporar)' : 'Suprapus peste calendar'}: <b>${escapeHtml(cmpCal.name)}</b></span>` +
+        `<span>${isTemp ? 'Suprapus din QR (temporar)' : 'Suprapus peste calendar'}: <b>${escapeHtml(cmpCal.name)}</b></span>` +
         `<span class="cmp-banner-actions">` +
-          `<button type="button" class="mini-btn" id="cmp-io-banner-btn" title="Cod QR, cameră sau Import/Export calendare">📱 QR / Import</button>` +
-          (!isTemp ? `<button type="button" class="mini-btn" id="cmp-switch-btn">Deschide „${escapeHtml(cmpCal.name)}”</button>` : '') +
+          `<button type="button" class="mini-btn" id="cmp-io-banner-btn" title="Cod QR, cameră sau Import/Export calendare">QR / Import</button>` +
+          (!isTemp ? `<button type="button" class="mini-btn" id="cmp-switch-btn">Deschide</button>` : '') +
           `<button type="button" class="mini-btn" id="cmp-clear-btn">✕ Oprește</button>` +
         `</span>`;
       const iob = document.getElementById('cmp-io-banner-btn');
@@ -1137,7 +1137,7 @@ function renderCalendar() {
       if (cmpTypes.length) {
         const cmpCode = cmpTypes.map(t => t.code || t.id).join('+');
         const cmpTip = `${cmpCal.name}: ${cmpTypes.map(t => t.name).join(' + ')}`;
-        cmpHtml = `<span class="cmp-badge" title="${escapeHtml(cmpTip)}">👥 ${escapeHtml(cmpCode)}</span>`;
+        cmpHtml = `<span class="cmp-badge" title="${escapeHtml(cmpTip)}">👥 <b>${escapeHtml(cmpCode)}</b></span>`;
       }
     }
 
@@ -1146,7 +1146,15 @@ function renderCalendar() {
     const editBtn = explicitBlank ? '' : `<span class="day-edit-btn" data-editday="${d}" title="Editează ziua ${d}">✎</span>`;
     html += `<div class="${cls}" data-d="${d}"${styleAttr}>${editBtn}<span class="dnum">${d}</span>${hoursBadge}<div class="badges">${badges}</div>${holHtml}${cmpHtml}${noteChip}</div>`;
   }
+  const rows=Math.ceil((days+offset)/7);
+  monthGrid.style.setProperty('--weeks',rows);
+  for(let i=days+offset;i<rows*7;i++)html+='<div class="day empty"></div>';
   monthGrid.innerHTML = html;
+  monthGrid.querySelectorAll('.day.empty').forEach((el,i)=>{
+    const date=new Date(y,m,i<offset?i+1-offset:days+i-offset+1);
+    el.setAttribute('aria-hidden','true');
+    el.dataset.adjacent=date.getDate();
+  });
   monthGrid.querySelectorAll('.note-chip').forEach(button=>button.onclick=e=>{
     e.stopPropagation();
     const dialog=document.getElementById('read-note');
@@ -1154,6 +1162,10 @@ function renderCalendar() {
     dialog.showModal();
   });
   monthGrid.querySelectorAll('.day:not(.empty)').forEach(el => {
+    el.tabIndex=0;
+    el.setAttribute('role','button');
+    el.setAttribute('aria-label',new Date(y,m,Number(el.dataset.d)).toLocaleDateString('ro-RO',{day:'numeric',month:'long'})+' '+[...el.querySelectorAll('[title]:not(.day-edit-btn)')].map(e=>e.title).join(', '));
+    el.onkeydown=e=>{if(e.target===el && [' ','Enter'].includes(e.key)){e.preventDefault();el.click();}};
     el.onclick = () => onDayClick(parseInt(el.dataset.d));
   });
   monthGrid.querySelectorAll('[data-editday]').forEach(el => {
@@ -2021,6 +2033,7 @@ function renderConfiguredLedger(precomputed) {
     const pct = reqH > 0 ? Math.max(0, Math.min(100, Math.round((doneH / reqH) * 100))) : 0;
     const overH = reqH > 0 ? round2(doneH - reqH) : 0;
 
+    window.PontajWorkspace?.totals(reqH,doneH,pct);
     const tierBadge = { hero: 'Mare', normal: 'Mediu', compact: 'Mic' };
     const cardHtml = (x, kind) => {
       const isSigned = x.format === 'ore+';
@@ -4503,9 +4516,11 @@ function openDayEditor(d) {
     if (Object.keys(c.assignments || {}).length > 0) activateWizard(3);
   };
   document.getElementById('day-close').onclick = closeDayEditor;
-  box.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  if(window.PontajWorkspace)PontajWorkspace.panel('day-editor');
+  else box.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function closeDayEditor() {
+  window.PontajWorkspace?.closeEditor();
   const box = document.getElementById('day-editor');
   if (box) { box.style.display = 'none'; box.innerHTML = ''; }
 }

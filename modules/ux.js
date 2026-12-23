@@ -87,14 +87,14 @@
     var off = function () { pl.classList.add('done'); setTimeout(function () { pl.remove(); }, 700); try { sessionStorage.setItem('pt-pl', '1'); } catch (e) {} };
     if (seen || reduce || !prefs.motion) { pl.remove(); return; }
     pl.classList.add('run');
-    setTimeout(off, 1500);
+    setTimeout(off, 350);
   })();
 
   /* ---------- Înălțimea barelor lipite ---------- */
   function setBars() {
     var t = $('topbar'), n = $('section-nav');
     if (t) root.style.setProperty('--topbar-h', t.offsetHeight + 'px');
-    if (n) root.style.setProperty('--nav-h', window.innerWidth <= 760 ? '0px' : n.offsetHeight + 'px');
+    if (n) root.style.setProperty('--nav-h', '0px');
   }
   setBars(); window.addEventListener('resize', setBars); window.addEventListener('load', setBars);
   var _rps = window.renderPaintState;
@@ -110,7 +110,7 @@
 
   /* ---------- Navigare pe categorii (File separate sau Tot pe o pagină) ---------- */
   var track = $('nav-track'), nav = $('section-nav'), topbar = $('topbar');
-  function stickyH() { return (topbar ? topbar.offsetHeight : 0) + (nav && window.innerWidth > 760 ? nav.offsetHeight : 0); }
+  function stickyH() { return (topbar ? topbar.offsetHeight : 0); }
 
   var CAL_VIEWS = { program: 1, calcule: 1 };
 
@@ -419,25 +419,6 @@
       }
     });
   })();
-
-  /* ---------- Pe PC: Stânga = Alege tura + Ture libere/Concedii · Centru = Calendar (sticky) · Dreapta = Raport lunar ---------- */
-  var wide = window.matchMedia('(min-width:1000px)');
-  function placeStats() {
-    var tools = $('wb-tools'), right = $('wb-right'), calw = document.querySelector('.wb-cal'), bp = $('bilant-panel'), fw = $('free-widget');
-    if (!tools || !calw || !bp) return;
-    if (wide.matches && right) {
-      right.appendChild(bp);
-      if (fw) right.appendChild(fw);
-      right.append($('hol-det'),$('legend-section'));
-    } else {
-      $('year-hint').after($('hol-det'));
-      $('day-editor').before($('legend-section'));
-      var anchor = $('hol-det') || $('holiday-filters-main');
-      if (anchor) { anchor.after(bp); if (fw) bp.after(fw); }
-    }
-  }
-  (wide.addEventListener ? wide.addEventListener.bind(wide, 'change') : wide.addListener.bind(wide))(placeStats);
-  placeStats();
 
   /* ---------- Buton plutitor „Sus” (Up) ---------- */
   (function scrollTopBtn() {

@@ -1584,6 +1584,15 @@
     }
     return hits===terms.length || (terms.length>=3 && hits/terms.length>=0.66) ? hits*100+score : 0;
   }
+  function offenseScore(o,query){
+    const act=ACTS.find(a=>a.id===o.actId);
+    const focus=[o.title,o.prevArt,o.sancArt].join(' ');
+    const text=[focus,o.law,o.classification,o.reviewFlow,o.legalSummary,o.fieldGuide,
+      o.competenceConst,o.competenceApply,o.minorRule,o.complementary,o.retainsDoc,o.pvDescTemplate,
+      o.source,o.keywords,o.guidance?.flat().join(' '),o.variants?.flat().join(' '),
+      act?.code,act?.title,act?.summary].join(' ');
+    return searchScore(text,query,focus);
+  }
   function matchesQuery(hayRaw,queryRaw){return searchScore(hayRaw,queryRaw)>0;}
   function searchActs(queryRaw) {
     var q = String(queryRaw || '').trim();
@@ -2028,7 +2037,7 @@
     RETRAINING_QUIZ: RETRAINING_QUIZ,
     normRo: normRo,
     roStem: roStem,
-    matchesQuery: matchesQuery, searchScore,
+    matchesQuery: matchesQuery, searchScore, offenseScore,
     searchActs: searchActs,
     getAllOffenses: getAllOffenses
   };

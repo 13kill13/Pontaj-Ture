@@ -18,7 +18,7 @@ const moduleFiles = fs.readdirSync(path.join(root, 'modules'))
 
 const staticFiles = [
   'index.html', 'calculator-salariu.html', 'instalare.html', 'iphone.html',
-  'styles.css', 'theme.js', 'app.js', 'guides.js',
+  'styles.css', 'workspace.css', 'vendor/manrope/Manrope.ttf', 'vendor/manrope/OFL.txt', 'theme.js', 'app.js', 'guides.js',
   'mechanics-data.json', 'holidays-data.json', 'guides-data.json',
   'robots.txt', 'sitemap.xml', 'manifest.json', 'icon.svg', 'sw.js', 'PV Contraventie.pdf'
 ].concat(moduleFiles);
@@ -274,7 +274,7 @@ hdr[6] = 192; hdr[7] = 192; hdr.writeUInt16LE(1, 10); hdr.writeUInt16LE(32, 12);
 hdr.writeUInt32LE(icon192.length, 14); hdr.writeUInt32LE(22, 18);
 const ico = Buffer.concat([hdr, icon192]);
 fs.writeFileSync(path.join(dist, 'icon.ico'), ico);
-for (const dir of ['ocr','qr']) {
+for (const dir of ['ocr','qr','manrope']) {
   for (const file of fs.readdirSync(path.join(dist,'vendor',dir))) {
     const rel = 'vendor/' + dir + '/' + file;
     zipEntries.push({name:'app/'+rel,data:fs.readFileSync(path.join(dist,rel))});

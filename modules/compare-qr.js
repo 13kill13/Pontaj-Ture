@@ -351,9 +351,10 @@
     if (!panel) {
       panel = document.createElement('div');
       panel.id = 'cmp-qr-panel';
+      panel.dataset.comparePage='qr';
       panel.className = 'cmp-io-box cmp-qr-box';
       panel.innerHTML =
-        '<h3>Compară calendare</h3><p class="hint">Arată codul unui coleg sau scanează codul primit.</p>' +
+        '<p class="hint">Arată codul unui coleg sau scanează codul primit.</p>' +
         '<div class="cmp-qr-grid">' +
           '<div class="cmp-qr-left">' +
             '<canvas id="cmp-qr-canvas" width="216" height="216" aria-label="Cod QR calendar"></canvas>' +
@@ -379,18 +380,18 @@
         '</div>' +
         '<div class="cmp-code-alt">' +
           '<div class="cmp-code-col">' +
-            '<b>🔑 Fără cameră · Codul TĂU de calendar</b>' +
+            '<b>Codul tău de calendar</b>' +
             '<div class="row" style="gap:6px">' +
               '<input type="text" id="cmp-code-out" readonly aria-label="Codul calendarului tău" class="grow" />' +
               '<button type="button" class="mini-btn primary" id="cmp-code-copy">📋 Copiază cod</button>' +
             '</div>' +
           '</div>' +
           '<div class="cmp-code-col">' +
-            '<b>📥 Introdu codul colegului (PTQ1:... sau link)</b>' +
+            '<b>Codul colegului</b>' +
             '<div class="row wrap-row" style="gap:6px">' +
               '<input type="text" id="cmp-code-in" placeholder="Lipește aici codul PTQ1:... primit de la coleg" class="grow" />' +
               '<input type="text" id="cmp-code-name" placeholder="Nume coleg (opțional)" maxlength="28" style="max-width:155px" />' +
-              '<button type="button" class="mini-btn primary" id="cmp-code-apply">⚡ Compară (Slide-to-Reveal)</button>' +
+              '<button type="button" class="mini-btn primary" id="cmp-code-apply">Compară calendarele</button>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -521,7 +522,7 @@
 
       var holHtml = hols.length
         ? '<div class="hols">' + hols.map(function (h) {
-            return '<span class="hol-name hol-' + h.cat + '"><span class="hol-tag">' + (typeof holTag === 'function' ? holTag(h.cat) : '') + '</span>' + esc(h.name) + '</span>';
+            return '<span class="hol-name hol-' + h.cat + '"><span class="hol-tag">' + (typeof holTag === 'function' ? holTag(h.cat) : '') + '</span><span class="holiday-caption">' + esc(h.name) + '</span></span>';
           }).join('') + '</div>'
         : '';
 
@@ -534,6 +535,17 @@
 
   function syncOverlayRowHeights(grid, overlayGrid) {
     if (!grid || !overlayGrid) return;
+    if(window.PontajWorkspace){
+      overlayGrid.style.setProperty('--weeks',grid.style.getPropertyValue('--weeks'));
+      for(let i=0;i<grid.children.length;i++){
+        const cell=grid.children[i];
+        if(cell.classList.contains('empty')){
+          if(!overlayGrid.children[i])overlayGrid.append(cell.cloneNode(true));
+          else overlayGrid.children[i].dataset.adjacent=cell.dataset.adjacent;
+        }
+      }
+      return;
+    }
     var aKids = grid.children;
     var bKids = overlayGrid.children;
     var n = Math.min(aKids.length, bKids.length);
@@ -590,7 +602,7 @@
         sbtn.id = 'cmp-slide-toggle-btn';
         sbtn.className = 'mini-btn' + (slideModeActive ? ' primary' : '');
         sbtn.title = 'Împarte calendarul în două cu o bară glisantă (Stânga = al tău · Dreapta = al colegului)';
-        sbtn.textContent = slideModeActive ? '🪟 Slide-to-Reveal: ON' : '🪟 Slide to Reveal';
+        sbtn.textContent = slideModeActive ? 'Glisare activă' : 'Glisează';
         sbtn.onclick = function () {
           slideModeActive = !slideModeActive;
           renderCalendar();
@@ -634,9 +646,9 @@
       host.parentNode.insertBefore(hdr, host);
     }
     hdr.innerHTML =
-      '<span class="csl-pill left">◀ 👤 Stânga: ' + esc(c.name) + '</span>' +
-      '<span class="csl-mid-hint">Trage bara ◂⋮▸</span>' +
-      '<span class="csl-pill right">Dreapta: 👥 ' + esc(cmp.name) + ' ▶</span>';
+      '<span class="csl-pill left">← ' + esc(c.name) + '</span>' +
+      '<span class="csl-mid-hint">Trage separatorul</span>' +
+      '<span class="csl-pill right">' + esc(cmp.name) + ' →</span>';
 
     // Stratul colegului (identic .cal-grid!)
     var overlay = host.querySelector('.cal-slide-overlay');
@@ -690,10 +702,10 @@
       bar.id = 'cmp-slide-bar';
       bar.className = 'cmp-slide-bar';
       bar.innerHTML =
-        '<button type="button" class="mini-btn" data-snap="96">👤 Al meu</button>' +
+        '<button type="button" class="mini-btn" data-snap="96">Al meu</button>' +
         '<input type="range" id="cmp-slide-range" min="4" max="96" value="' + Math.round(splitPct) + '" aria-label="Slide to Reveal poziție" />' +
         '<button type="button" class="mini-btn" data-snap="50">50 / 50</button>' +
-        '<button type="button" class="mini-btn" data-snap="4">👥 Coleg</button>';
+        '<button type="button" class="mini-btn" data-snap="4">Coleg</button>';
       host.after(bar);
       $('cmp-slide-range').oninput = function (e) { applySplitVisual(host, Number(e.target.value)); };
       bar.querySelectorAll('[data-snap]').forEach(function (b) {

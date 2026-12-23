@@ -1843,7 +1843,7 @@
 
     var selectedBranch=D().BRANCHES.find(b=>b.id===opState.branch) || D().BRANCHES[0];
     var branchHtml='<button class="op-structure" id="op-structure" type="button" aria-haspopup="dialog"><small>Structură ▾</small><strong>'+esc(selectedBranch.name)+'</strong></button>'+
-      '<button class="mini-btn" id="op-help" type="button">Ajutor Operativ</button>';
+      '<button class="mini-btn" id="op-help" type="button" aria-label="Ajutor Operativ" title="Ajutor Operativ">?</button>';
     var guideHtml = (window.OperativeActivity && OperativeActivity.renderQuickGuideBanner) ? OperativeActivity.renderQuickGuideBanner() : '';
 
     var subtabsHtml = '<div class="cs-tabs op-subtabs">' +
@@ -1865,6 +1865,10 @@
 
     host.innerHTML = '<div class="op-shell"><aside class="op-rail"><strong>Operativ</strong>' + subtabsHtml +
       branchHtml+'</aside><div class="op-body">'+(guideHtml?'<details id="op-help-panel" class="op-options" hidden><summary>Ghid rapid</summary><p>Ciornele se păstrează local. Roșu indică o verificare restantă, galben un câmp opțional, verde un câmp completat și gri un câmp inactiv. Procentul este orientativ.</p>'+guideHtml+'</details>':'')+bodyHtml+'</div></div>';
+    const symbols={leg:'resurse',pv:'file',verify:'operativ',proc:'key',access:'settings',admin:'community'};
+    if(window.PontajWorkspace)host.querySelectorAll('.op-subtabs [data-st]').forEach(btn=>{
+      btn.insertAdjacentHTML('afterbegin',PontajWorkspace.icon(symbols[btn.dataset.st]));
+    });
     bindOperativeEvents(host);
     var wizard=opState.subtab==='pv' && opState.pvView==='wizard';
     if(wizard){
@@ -1972,18 +1976,8 @@
     acts.forEach(function (a) { actMap[a.id] = a; });
 
     const referencesAct=(o,id)=>o.actId===id || o.relatedActs?.includes(id);
-    function offenseHaystack(o) {
-      var act = o.actId ? actMap[o.actId] : null;
-      return [
-        o.title, o.law, o.prevArt, o.sancArt, o.classification, o.reviewFlow,
-        o.legalSummary, o.fieldGuide, o.competenceConst, o.competenceApply,
-        o.minorRule, o.complementary, o.retainsDoc, o.pvDescTemplate, o.source, o.keywords, o.guidance?.flat().join(' '), o.variants?.flat().join(' '),
-        act ? (act.code + ' ' + act.title + ' ' + act.summary) : ''
-      ].join(' ');
-    }
-
     var textMatchedAll = hasQuery
-      ? all.map(o=>({o,score:OperativeLaws.searchScore(offenseHaystack(o),qRaw,o.title+' '+o.prevArt+' '+o.sancArt)}))
+      ? all.map(o=>({o,score:OperativeLaws.offenseScore(o,qRaw)}))
         .filter(row=>row.score>0).sort((a,b)=>b.score-a.score).map(row=>row.o)
       : all;
 
@@ -1997,6 +1991,7 @@
       return true;
     });
 
+    const otherScope=hasQuery && !list.length && textMatchedAll.length>0;
     var hiddenByFilterCount = hasQuery ? Math.max(0, textMatchedAll.length - list.length) : 0;
     var matchedActs = (hasQuery && window.OperativeLaws && OperativeLaws.searchActs)
       ? OperativeLaws.searchActs(qRaw)
@@ -2004,21 +1999,19 @@
 
     var cats = (window.OperativeLaws && OperativeLaws.CATEGORIES) ? OperativeLaws.CATEGORIES : [];
 
-    var catChips = cats.length ? ('<div class="op-cat-chips">' + cats.map(function (c) {
-      var cnt = c.id === 'all' ? scoped.length : scoped.filter(function (o) { return o.cat === c.id; }).length;
-      if(!cnt)return '';
-      return '<button type="button" class="op-cat-chip' + (opState.catFilter === c.id ? ' on' : '') + '" data-cat-f="' + c.id + '">' +
-        c.icon + ' ' + esc(c.name) + ' <small>' + cnt + '</small></button>';
-    }).join('') + '</div>') : '';
+    const categorySelect='<select id="op-category" aria-label="Categorie">'+cats.map(c=>{
+      const cnt=c.id==='all'?scoped.length:scoped.filter(o=>o.cat===c.id).length;
+      return cnt?'<option value="'+esc(c.id)+'"'+(opState.catFilter===c.id?' selected':'')+'>'+(c.id==='all'?'Categorie':esc(c.name)+' ('+cnt+')')+'</option>':'';
+    }).join('')+'</select>';
 
     function actDirectory(rows){
       return rows.map(a=>'<div class="act-line"><button class="mini-btn" data-pick-act="'+esc(a.id)+'">'+esc(a.code)+' · '+esc(a.title)+'</button><a href="'+esc(a.url)+'" target="_blank" rel="noopener">Sursă ↗</a></div>').join('');
     }
     var actSel = acts.length ? (
       '<select id="op-act-filter" class="op-act-sel" aria-label="Filtrează după act normativ">' +
-        '<option value="all">📘 Toate actele (' + scopedActs.length + ')</option>' +
+        '<option value="all">Act normativ</option>' +
         scopedActs.map(function (a) {
-          return '<option value="' + a.id + '"' + (opState.actFilter === a.id ? ' selected' : '') + '>' + a.icon + ' ' + esc(a.code) + ' — ' + esc(a.title) + '</option>';
+          return '<option value="' + a.id + '"' + (opState.actFilter === a.id ? ' selected' : '') + '>' + esc(a.code) + ' — ' + esc(a.title) + '</option>';
         }).join('') +
       '</select>'
     ) : '';
@@ -2040,8 +2033,8 @@
               '<div><b>' + a.icon + ' ' + highlightText(a.code + ' — ' + a.title, qRaw) + '</b>' +
               '<p>' + highlightText(a.summary, qRaw) + '</p></div>' +
               '<div class="row wrap-row" style="gap:6px;margin-top:6px">' +
-                '<button type="button" class="mini-btn primary" data-pick-act="' + esc(a.id) + '">🔎 Vezi articolele (' + artCnt + ')</button>' +
-                (gid ? '<button type="button" class="mini-btn" data-open-guide="' + esc(gid) + '">🎓 Ghid</button>' : '') +
+                (artCnt?'<button type="button" class="mini-btn primary" data-pick-act="' + esc(a.id) + '">Vezi articolele (' + artCnt + ')</button>':'') +
+                (gid ? '<button type="button" class="mini-btn" data-open-guide="' + esc(gid) + '">Ghid</button>' : '') +
                 '<a class="mini-btn" href="' + esc(a.url) + '" target="_blank" rel="noopener" style="text-decoration:none">just.ro ↗</a>' +
               '</div>' +
             '</div>';
@@ -2064,7 +2057,7 @@
       var fineTxt = o.isCrimeAlert
         ? '⛔ INFRACȚIUNE (sesizare penală — NU PV contravențional)'
         : (o.isGuideNote
-          ? '📖 Orientare · fără amendă automată'
+          ? 'Orientare · fără amendă automată'
           : (o.pointsMin ? (o.pointsMin + '–' + o.pointsMax + ' pct. (' + minL + '–' + maxL + ' lei)') : (minL + '–' + maxL + ' lei')) +
             (o.halfIn15Days && minL > 0 ? (halfApplied(o) ? ' · ½ din amenda aplicată' : ' · Plată redusă în 15 zile · ' + (minL / 2) + ' lei') : '') +
             (o.penalPoints ? (' · ' + o.penalPoints + ' pct. pen.') : ''));
@@ -2088,7 +2081,7 @@
         '<a href="'+esc(o.lawUrl)+'" target="_blank" rel="noopener">'+esc(o.law)+' · text oficial ↗</a>'+
         (o.additionalSources?.length?'<a href="'+esc(o.additionalSources[0][0])+'" target="_blank" rel="noopener">'+esc(o.additionalSources[0][1])+' ↗</a>':'')+
         '<div class="op-off-actions">' +
-          '<button type="button" class="mini-btn" data-open-art="' + esc(o.id) + '">📖 Fișă & Ghid teren</button>' +
+          '<button type="button" class="mini-btn" data-open-art="' + esc(o.id) + '">Deschide fișa →</button>' +
           (o.isCrimeAlert
             ? '<button type="button" class="mini-btn danger" data-goto-tipizate="1">📑 Vezi PV Flagrant (Tipizate)</button>'
             : (o.isGuideNote
@@ -2097,7 +2090,7 @@
                 ? '<button type="button" class="mini-btn primary" data-open-wiz-only="1">Vezi în asistent</button>' +
                   '<button type="button" class="mini-btn danger" data-rm-pv="' + o.id + '" title="Scoate această faptă din PV">✕ Scoate din PV</button>'
                 : ''))) +
-          (gid ? ('<button type="button" class="mini-btn" data-open-guide="' + esc(gid) + '">🎓 Ghid</button>') : '') +
+          (gid ? ('<button type="button" class="mini-btn" data-open-guide="' + esc(gid) + '">Ghid</button>') : '') +
         '</div></div></div></article>';
     }
     const groupByAct=!hasQuery && opState.actFilter==='all' && !opState.favOnly && list.length>8;
@@ -2107,26 +2100,26 @@
       if(!groups.has(label))groups.set(label,[]);
       groups.get(label).push(o);
     }
-    const cards=groupByAct?Array.from(groups,([label,rows])=>
+    const cards=otherScope?'<div class="other-scope"><h3>Rezultate în afara filtrelor selectate</h3>'+textMatchedAll.slice(0,5).map(offenseCard).join('')+'</div>':groupByAct?Array.from(groups,([label,rows])=>
       '<section class="law-group"><h3>'+esc(label)+' <small>'+esc(actMap[rows[0].actId]?.title||rows[0].title)+' · '+rows.length+'</small></h3>'+
       rows.map(offenseCard).join('')+'</section>').join(''):list.length?list.map(offenseCard).join('') : '<div class="op-wiz-card"><p class="hint" style="margin:0">Nicio faptă găsită pentru filtrul curent. Încearcă alt cuvânt-cheie sau apasă <b>Resetează filtrele</b>.</p><button type="button" class="mini-btn primary" id="op-reset-filters">↻ Resetează filtrele</button></div>';
 
-    return '<div class="op-search-bar">' +
-      '<input type="search" id="op-search" value="' + esc(opState.query) + '" placeholder="Caută o faptă, un act sau un articol…" />' +
-      actSel +
+    const filters='<div class="op-search-bar law-filters">' +
+      '<input type="search" aria-label="Caută în legislație" id="op-search" value="' + esc(opState.query) + '" placeholder="Caută o faptă, un act sau un articol…" />' +
+      categorySelect + actSel +
       '<button type="button" class="mini-btn' + (opState.favOnly ? ' primary' : '') + '" id="op-fav-toggle">★ Favorite</button>' +
       (opState.pv.items.length ? '<button type="button" class="mini-btn primary" id="op-go-pv">📝 PV · fapte (' + opState.pv.items.length + ') →</button>' : '') +
-    '</div>' +
-    '<nav class="law-nav" aria-label="Instrumente legislative">'+
-      [['cases','Fișe'],['books','Bibliotecă'],...(['igpf','all'].includes(opState.branch)?[['border','Competențe PFR']]:[])].map(([key,title])=>
+    '</div>';
+    return '<nav class="law-nav" aria-label="Instrumente legislative">'+
+      [['cases','Fișe'],['books','Bibliotecă'],...(opState.branch==='igpf'?[['border','Competențe PFR']]:[])].map(([key,title])=>
         '<button type="button" aria-pressed="'+(key==='cases')+'" data-law-view="'+key+'">'+title+'</button>').join('')+'</nav>'+
     '<div data-law-pane="books" hidden><h3>Acte normative · toate structurile</h3>'+actDirectory(acts)+'</div>'+
-    '<div data-law-pane="border" hidden><h3>Poliția de Frontieră</h3><p>Verifică articolul, locul și calitatea agentului. Selectarea unui act arată fișele tuturor structurilor.</p>'+actDirectory(acts.filter(a=>OperativeLaws.PFR.includes(a.id)))+'</div>'+
-    '<div data-law-pane="cases">'+catChips+
+    (opState.branch==='igpf'?'<div data-law-pane="border" hidden><h3>Poliția de Frontieră</h3><p>Verifică articolul, locul și calitatea agentului. Selectarea unui act arată fișele tuturor structurilor.</p>'+actDirectory(acts.filter(a=>OperativeLaws.PFR.includes(a.id)))+'</div>':'')+
+    '<div data-law-pane="cases">'+filters+
     actInfoBanner +
-    (!list.length?matchedActsHtml:'') +
+    (!textMatchedAll.length?matchedActsHtml:'') +
     hiddenWarnHtml +
-    '<div class="op-leg-count">Afișate <b>' + list.length + '</b> din ' + scoped.length + ' fișe · ' + scopedActs.length + ' acte · Fișe orientative. Verifică încadrarea în actul în vigoare.</div>' +
+    (otherScope?'':'<div class="op-leg-count">Afișate <b>' + list.length + '</b> din ' + scoped.length + ' fișe · ' + scopedActs.length + ' acte · Fișe orientative. Verifică încadrarea în actul în vigoare.</div>') +
     '<div class="op-off-list">' + cards + '</div>'+(list.length?matchedActsHtml:'')+'</div>';
   }
 
@@ -2944,7 +2937,7 @@
       find.oninput = function(){
         var shown = options.filter(function(opt){
           var o = catalog.get(opt.value);
-          return matchLawText([opt.textContent,o.prevArt,o.sancArt,o.keywords].join(' '),find.value);
+          return !find.value.trim() || OperativeLaws.offenseScore(o,find.value)>0;
         });
         quickAdd.replaceChildren(quickAdd.options[0],...shown);
         quickAdd.options[0].textContent = shown.length ? 'Adaugă din catalog · ' + shown.length : 'Niciun rezultat';
@@ -3124,9 +3117,8 @@
       var s2 = $('op-search');
       if (s2) { s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (e) {} }
     };
-    host.querySelectorAll('[data-cat-f]').forEach(function (b) {
-      b.onclick = function () { opState.catFilter = b.dataset.catF; opState.actFilter = 'all'; renderOperative(); };
-    });
+    const category=$('op-category');
+    if(category)category.onchange=()=>{opState.catFilter=category.value;opState.actFilter='all';renderOperative()};
     host.querySelectorAll('[data-pick-act]').forEach(function (b) {
       b.onclick = function () { opState.favOnly=false; opState.actFilter = b.dataset.pickAct; opState.catFilter = 'all'; opState.branch = 'all'; opState.query = ''; renderOperative(); };
     });
@@ -3710,9 +3702,11 @@
   window.addEventListener('online', refreshAccess);
   document.addEventListener('visibilitychange', refreshAccess);
   window.OperativeModule = {
-    findLaw: function(id,query){
+    findLaw: function(id,query,articleId){
       if(!isVerified()) return;
       Object.assign(opState,{subtab:'leg',branch:'all',actFilter:id||'all',catFilter:'all',favOnly:false,query:query||''});renderOperative();
+      if(articleId) Array.from(document.querySelectorAll('[data-open-art]'))
+        .find(el=>el.dataset.openArt===articleId)?.click();
     },
     detachDraft: function(id){
       if(!id || opState.pv._draftId===id){opState.pv=makeFreshPv();opState.pvStep=1;opState.copy=1;}

@@ -201,6 +201,7 @@
     if (badgeCount > 0) html += ' <span class="op-nav-alert" title="Cereri sau mesaje necitite">' + badgeCount + '</span>';
     html += '</span>';
     link.innerHTML = html;
+    if(window.PontajWorkspace)link.querySelector('.nav-ico').innerHTML=PontajWorkspace.icon('operativ');
     link.style.display = '';
     var sec = $('sec-operativ');
     if (sec) sec.classList.remove('op-locked');

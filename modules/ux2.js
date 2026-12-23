@@ -368,7 +368,7 @@
     function save() { try { var open = []; document.querySelectorAll('[data-menu-id]').forEach(function (h) { if (h.getAttribute('aria-expanded') === 'true') open.push(h.dataset.menuId); }); sessionStorage.setItem(KEY, JSON.stringify({ y: window.pageYOffset, open: open })); } catch (e) {} }
     var t = null; window.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(save, 150); }, { passive: true });
     window.addEventListener('pagehide', save); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') save(); });
-    function toCalendar() { var el = document.querySelector('.wb-cal'); if (!el) return; var bars = (($('topbar') || {}).offsetHeight || 0) + (window.innerWidth > 760 ? (($('section-nav') || {}).offsetHeight || 0) : 0); window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - bars - 8)); }
+    function toCalendar() { var el = document.querySelector('.wb-cal'); if (!el) return; var bars = (($('topbar') || {}).offsetHeight || 0); window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - bars - 8)); }
     var saved = null; try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
     if ((navType === 'back_forward' || navType === 'reload') && saved) {
       (saved.open || []).forEach(function (id) { if (menuOpen(id) === false) applyMenuOpen(id, true); });

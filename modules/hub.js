@@ -48,13 +48,21 @@
       const op=fn=>()=>{if(!OperativeModule.isVerified())return;goToSection('sec-operativ');fn()};
       rows.push(...links.slice(-4),['Ciorne PV · documente în lucru',op(()=>OperativeModule.setSubtab('activity'))]);
       for(const act of OperativeLaws.ACTS)rows.push([act.code+' · '+act.title,op(()=>OperativeModule.findLaw(act.id)),act.summary]);
-      for(const o of OperativeLaws.getAllOffenses())rows.push([o.title+' · '+o.law,op(()=>OperativeModule.findLaw(null,o.title)),[o.prevArt,o.sancArt,o.keywords,o.classification,o.complementary].join(' ')]);
+      for(const o of OperativeLaws.getAllOffenses()){
+        const match=OperativeLaws.offenseScore(o,query);
+        if(match)rows.push([o.title+' · '+o.law,op(()=>OperativeModule.findLaw(null,query,o.id)),null,match]);
+      }
       for(const ch of OperativeGuides.CHAPTERS)rows.push(['Ghid · '+ch.title,op(()=>OperativeModule.openGuideChapter(ch.id)),JSON.stringify(ch)]);
       for(const pr of OperativeGuides.CHECKLISTS)rows.push(['În teren · '+pr.title,op(()=>OperativeModule.openChecklist(pr.id)),JSON.stringify(pr.steps)]);
       for(const label of ['VIN · serie șasiu','CNP · cod numeric personal','MRZ · pașaport','Viteză radar'])rows.push([label,op(()=>OperativeModule.setSubtab('verify'))]);
     }
+    if(!window.OperativeModule?.isVerified() && window.OperativeLaws &&
+        OperativeLaws.getAllOffenses().some(o=>OperativeLaws.offenseScore(o,query)>0)){
+      rows.push(['Rezultate în Operativ · verifică accesul',()=>goToSection('sec-operativ'),null,1]);
+    }
     const scored=[];
     for(const row of new Map(rows.map(row=>[row[0],row])).values()){
+      if(row[3]){scored.push({row,score:1+1/row[3]});continue;}
       const title=words(row[0]),more=words(typeof row[1]==='function'?String(row[2]||''):'');
       let score=0;
       for(const term of terms){
@@ -111,9 +119,10 @@
     const q = fold(search.value.trim());
     const list = $('hub-links');
     list.replaceChildren();
-    for(const [name,target,menus] of (q ? ranked(q) : shortcuts(window.getAppView?.() || 'calendar'))){
+    for(const [name,target,menus,legal] of (q ? ranked(q) : shortcuts(window.getAppView?.() || 'calendar'))){
       const button = document.createElement('button');
       button.textContent = name;
+      if(legal)button.classList.add('result-law');
       button.onclick = () => {
         hub.close();
         if(typeof target === 'function') target();
@@ -153,7 +162,9 @@
   };
   function refresh(){
     $('current-cal').textContent = cal().name;
-    fab.textContent = ui.paint ? '✓ Gata · ' + (typeById(cal(),ui.selected)?.code || '') : '＋ Tură';
+    fab.textContent = ui.paint ? '✓ Gata · ' + (typeById(cal(),ui.selected)?.code || '') : (innerWidth>=1000?'＋ Adaugă tură':'＋ Tură');
+    fab.setAttribute('aria-label',ui.paint?'Încheie marcarea turelor':'Adaugă tură');
+    fab.title = fab.getAttribute('aria-label');
     fab.hidden = document.body.classList.contains('view-tabs') && getAppView() !== 'calendar';
     if(fab.hidden) {tools.classList.remove('editing');if(ui.paint){ui.paint=false;renderPaintState()}}
   }
@@ -164,9 +175,10 @@
   function restore(){
     try{const pos=JSON.parse(localStorage.getItem('pt-fab'));if(pos)place(pos.x,pos.y)}catch{}
   }
-  fab.title='Trage pentru a muta butonul';
+
   fab.onpointerdown=e=>{
     moved=false;
+    if(getComputedStyle(fab).position!=='fixed')return;
     drag={x:e.clientX,y:e.clientY,left:fab.offsetLeft,top:fab.offsetTop};
     fab.setPointerCapture(e.pointerId);
   };
@@ -180,7 +192,7 @@
     drag=null;
     if(moved)try{localStorage.setItem('pt-fab',JSON.stringify({x:fab.offsetLeft,y:fab.offsetTop}))}catch{}
   };
-  window.addEventListener('resize',restore);
+  window.addEventListener('resize',()=>{refresh();restore()});
   requestAnimationFrame(restore);
   fab.onclick = e=>{
     if(moved && e.detail){moved=false;return}
@@ -202,6 +214,6 @@
   new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:['data-active-view','class']});
   new MutationObserver(refresh).observe($('calendar-select'),{childList:true});
   $('btn-range-paint').addEventListener('click',()=>filter.oninput());
-  $('direct-edit').onclick = ()=>$('bilant-panel').scrollIntoView({block:'start'});
+
   refresh();
 })();

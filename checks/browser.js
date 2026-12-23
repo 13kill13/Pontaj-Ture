@@ -12,7 +12,7 @@ window.addEventListener('load',async()=>{
  await Promise.race([navigator.serviceWorker.ready, wait(7000)]);
  await wait(300);
  ok(navigator.serviceWorker.controller,'sw controller');
- for(const url of ['index.html','modules/operative-pv.js','instalare.html','calculator-salariu.html','app.js']){
+ for(const url of ['index.html','workspace.css','modules/workspace.js','vendor/manrope/Manrope.ttf','modules/operative-pv.js','instalare.html','calculator-salariu.html','app.js']){
    const res=await fetch(url+'?outage=1');
    ok(res.ok && (await res.text()).length>1000,'offline '+url);
  }
@@ -35,11 +35,27 @@ window.addEventListener('load',async()=>{
    ok(q('.op-off-card [data-open-art]')?.dataset.openArt==='igpf-pescuit-frontiera','căutare '+term);
  }
  m.findLaw('all','');
+ ok(!q('[data-law-view="border"]')&&!q('[data-law-pane="border"]'),'PFR fără structură');
+ for(const term of ['undite','bețe de pescuit','pescuitul in','aviz pescuit fără','pescuti']){
+   click('#hub-open');
+   const field=q('#hub-search');
+   field.value=term;field.dispatchEvent(new Event('input'));
+   ok(q('#hub-links button')?.textContent.includes('Pescuit în sector'),term+' căutare globală');
+   click('#hub-links button');
+   ok(q('.op-off-card [data-open-art]')?.dataset.openArt==='igpf-pescuit-frontiera','destinație '+term);
+   ok(q('.op-art-title')?.textContent.includes('Pescuit în sector'),'fișa aleasă '+term);
+   click('#op-art-close');
+ }
+ click('#op-structure');
+ const pfr=[...document.querySelectorAll('.dlg-actions button')].find(b=>b.textContent.includes('(IGPF)'));
+ ok(pfr,'alegere PFR');pfr.click();await wait(90);
+ ok(q('#op-structure').textContent.includes('(IGPF)'),'selectare PFR '+q('#op-structure').textContent+' '+q('.dlg-text')?.textContent);
  for(const view of ['books','border','cases']){
    click('[data-law-view="'+view+'"]');
    ok(!q('[data-law-pane="'+view+'"]').hidden,'panou '+view);
    ok(document.documentElement.scrollWidth<=innerWidth+2,'overflow '+view);
  }
+ m.findLaw('all','');
  const rows=OperativeLaws.getAllOffenses();let n=0;
  for(const o of rows){
    if(n%10===0)await stage(o.id);
@@ -184,6 +200,7 @@ window.addEventListener('load',async()=>{
  let topics=0;
  for(const link of document.querySelectorAll('#nav-track a[data-view]')){
    link.click();await wait(70);
+   if(['operativ','resurse','mai-mult'].includes(link.dataset.view))ok(!q('#manage-cal').offsetWidth,'titlu '+link.dataset.view);
    for(const topic of document.querySelectorAll('.view-intro[data-view="'+link.dataset.view+'"] [data-jump]')){
      topic.click();await wait(40);
      const panel=document.getElementById(topic.dataset.jump);
@@ -194,6 +211,36 @@ window.addEventListener('load',async()=>{
  }
  log.push('Subiecte '+topics+' · '+innerWidth+'px');
  click('#nav-track a[data-view="calendar"]');
+ for(const id of ['hol-det','legend-section','free-widget','bilant-panel']){
+   click('button[data-panel="'+id+'"]');
+   ok(document.getElementById(id).offsetHeight>0,'instrument '+id);
+   click('#calendar-panel .modal-close');
+ }
+ const peer=makeCalendar('Exemplu local pentru comparație');
+ peer.assignments[key(cal().year,cal().month,3)]=['N'];
+ state.calendars.push(peer);
+ click('#calendar-actions [data-target-btn="btn-compare-io"]');
+ for(const tab of ['saved','export','import','qr']){
+   click('[data-compare="'+tab+'"]');
+   await wait(100);
+   const pane=q('[data-compare-page="'+tab+'"]');
+   ok(pane?.clientHeight>35 && pane.getBoundingClientRect().bottom<=innerHeight+2,'comparație '+tab);
+   ok(pane.scrollWidth<=pane.clientWidth+2,'depășire QR '+tab);
+ }
+ click('[data-compare="saved"]');
+ ok(q('#cmp-io-list').textContent.includes(peer.name),'calendar salvat');
+ click('[data-cmp-pick="'+peer.id+'"]');
+ click('#cmp-io-close');
+ click('#cmp-slide-toggle-btn');await wait(140);
+ const own=q('#cal [data-d="3"]').getBoundingClientRect(),other=q('.cmp-slide-grid [data-d="3"]').getBoundingClientRect();
+ ok(Math.abs(own.y-other.y)<2 && Math.abs(own.x-other.x)<2 && own.height>20 && Math.abs(own.height-other.height)<2,'aliniere calendare '+own.height+' / '+other.height);
+ click('#cmp-clear-btn');
+ state.calendars=state.calendars.filter(c=>c.id!==peer.id);
+ log.push('Calendar, raport, legendă, QR și suprapunere OK');
+ cal().year=2026;cal().month=2;renderAll();
+ const rect=q('#cal').getBoundingClientRect();
+ ok(rect.left>=0 && rect.right<=innerWidth && rect.bottom<innerHeight,'calendar șase rânduri');
+ if(innerWidth>=1000)ok(rect.left>=q('#section-nav').getBoundingClientRect().right,'calendar sub meniu');
  cal().year=2026;cal().month=11;cal().assignments['2026-12-31']=['N'];saveState();
  changeMonth(1);ok(cal().month===0&&cal().year===2027,'January');
  changeMonth(-1);ok(cal().assignments['2026-12-31'][0]==='N','night');

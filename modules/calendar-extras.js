@@ -70,6 +70,7 @@
     if (!host || typeof cal !== 'function') return;
     var c = cal();
     var next = findNextShift(c);
+    window.PontajWorkspace?.agenda(next);
     if (!next) {
       host.style.display = 'none';
       host.innerHTML = '';
@@ -82,6 +83,15 @@
     var duration=next.active?next.endAt-next.startAt:86400000;
     var pct=Math.min(100,Math.max(0,100-100*left/duration));
     host.style.display = 'flex';
+    if(window.PontajWorkspace){
+      host.textContent=next.active?'Timp rămas · '+diff:'Începe '+diff;
+      host.title=dayWord+' · '+(next.type.code||next.type.name)+clk;
+      const progress=document.createElement('progress');
+      progress.max=100;progress.value=pct;
+      progress.setAttribute('aria-label',next.active?'Progres tură':'Ultimele 24 de ore înainte de tură');
+      host.append(progress);
+      return;
+    }
     host.innerHTML =
       '<span class="nsp-dot"></span>' +
       '<span>'+ (next.active?'Din tură mai rămân ':'Următoarea tură în ') + '<b>'+esc(diff)+'</b> · ' + esc(dayWord) + ' · ' + esc(next.type.code || next.type.name) + esc(clk) + '</span><progress max="100" value="'+pct+'" aria-label="'+(next.active?'Progres tură':'Ultimele 24 de ore înainte de tură')+'"></progress>';
@@ -127,7 +137,7 @@
       btn.id = 'cmp-common-free-btn';
       btn.className = 'mini-btn' + (commonFreeActive ? ' primary' : '');
       btn.title = 'Evidențiază zilele în care amândoi sunteți liberi';
-      btn.textContent = '✨ Libere comune (' + commonDays.length + ')';
+      btn.textContent = 'Libere comune (' + commonDays.length + ')';
       btn.onclick = function () {
         commonFreeActive = !commonFreeActive;
         renderCalendar();
