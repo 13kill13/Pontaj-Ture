@@ -54,7 +54,7 @@
       }
       for(const ch of OperativeGuides.CHAPTERS)rows.push(['Ghid · '+ch.title,op(()=>OperativeModule.openGuideChapter(ch.id)),JSON.stringify(ch)]);
       for(const pr of OperativeGuides.CHECKLISTS)rows.push(['În teren · '+pr.title,op(()=>OperativeModule.openChecklist(pr.id)),JSON.stringify(pr.steps)]);
-      for(const label of ['VIN · serie șasiu','CNP · cod numeric personal','MRZ · pașaport','Viteză radar'])rows.push([label,op(()=>OperativeModule.setSubtab('verify'))]);
+      ['CNP · cod numeric personal','VIN · serie șasiu','Viteză radar','MRZ · pașaport','Portaluri oficiale'].forEach((label,i)=>rows.push([label,op(()=>OperativeModule.openVerifier(i))]));
     }
     if(!window.OperativeModule?.isVerified() && window.OperativeLaws &&
         OperativeLaws.getAllOffenses().some(o=>OperativeLaws.offenseScore(o,query)>0)){

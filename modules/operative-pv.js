@@ -16,6 +16,35 @@
   function S() { return window.OperativeScanners || {}; }
 
   var ACCESS_KEY = 'pt-operative-access-v1';
+  // Doar identificatori publici, pe durata vizitei și pentru contul activ.
+  let recentIds=[];
+  function renderRecent(){
+    const shelf=$('op-recent');
+    if(!shelf)return;
+    const entries=recentIds.map(id=>allOffenses().find(item=>item.id===id))
+      .filter(o=>o && (opState.branch==='all'||!o.branch||o.branch.includes(opState.branch)));
+    shelf.parentElement.hidden=!entries.length;
+    shelf.replaceChildren();
+    for(const entry of entries){
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=entry.title;
+      button.onclick=()=>{
+        if(!isVerified())return;
+        Object.assign(opState,{actFilter:'all',catFilter:'all',favOnly:false,query:''});
+        renderOperative();
+        const target=Array.from(document.querySelectorAll('.op-off-card [data-open-art]')).find(el=>el.dataset.openArt===entry.id);
+        target?.closest('.op-off-card')?.scrollIntoView({block:'center'});
+        target?.click();
+      };
+      shelf.append(button);
+    }
+    const clear=document.createElement('button');
+    clear.textContent='Golește lista';
+    clear.className='clear-recent';
+    clear.onclick=()=>{recentIds=[];renderRecent();};
+    shelf.append(clear);
+  }
   var FAV_KEY = 'pt-operative-favs-v1';
   var AGENT_KEY = 'pt-operative-agent-v1';
 
@@ -289,7 +318,34 @@
   function markFields(host){
     var issues=reviewPv();
     var meter=host.querySelector('.pv-storage');
-    if(meter)meter.textContent=meter.textContent.replace(/\d+%/,draftProgress()+'%');
+    if(meter){
+      const pct=draftProgress();
+      meter.textContent=pct+'%';
+      host.querySelector('.pv-percent').value=pct;
+      for(const button of host.querySelectorAll('.op-step-btn')){
+        const isReview=button.dataset.pvStep==='5';
+        const count=isReview?issues.length:issues.filter(issue=>issue.step===Number(button.dataset.pvStep)).length;
+        button.dataset.clear=String(count===0);
+        const status=button.querySelector('small');
+        status.textContent=isReview?'Control final':(count?count+(count===1?' verificare':' verificări'):'Fără alerte');
+        button.title=button.querySelector('b').textContent+' · '+status.textContent;
+      }
+      const here=issues.filter(i=>i.step===opState.pvStep);
+      const next=host.querySelector('.pv-next-field');
+      if(next){
+        next.hidden=!here.length;
+        next.textContent=here.length?'De verificat · '+here.length+' ↗':'';
+        next.title=here[0]?.message||'';
+        next.onclick=()=>{
+          const field=here.map(e=>host.querySelector(e.target)).find(el=>el&&!el.disabled);
+          if(field){
+            for(let el=field.parentElement;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true;
+            field.focus({preventScroll:true});
+            field.scrollIntoView({block:'center'});
+          }
+        };
+      }
+    }
     host.querySelectorAll('[data-pv],[data-it-k],[data-pv-chk]').forEach(function(el){
       var invalid=issues.some(e=>el.matches(e.target));
       var filled=el.type==='checkbox'?el.checked:!!el.value.trim();
@@ -342,6 +398,16 @@
       if(!isVerified())return;
       if(pick===0)startNewPvFlow();
       else if(docs[pick-1])resumePvDraft(docs[pick-1]);
+  }
+  async function openProcedurePv(model){
+    if(!isVerified())return;
+    if(hasPvWorkInProgress() && (!model || model===opState.pv.model)){
+      const current=opState.pv;
+      const choice=await uiChoice('Document în lucru',['Continuă · '+documentName(current),'Începe alt PV']);
+      if(current!==opState.pv||!isVerified()||![0,1].includes(choice))return;
+      if(choice===0){setSubtab('pv');return;}
+    }
+    startNewPvFlow(model);
   }
   function startNewPvFlow(preferredModel){
     if(!preserveCurrent())return false;
@@ -1801,14 +1867,14 @@
   function renderOperative() {
     var uid=typeof currentUser!=='undefined' && currentUser?.id || '';
     if(draftOwner!==undefined && draftOwner!==uid){
-      stopCamera();
+      stopCamera();recentIds=[];
       opState.pv=makeFreshPv();opState.pvStep=1;opState.copy=1;
     }
     draftOwner=uid;
     var host = $('operativ-root');
     if (!host) return;
     if (!isVerified()) {
-      stopCamera();
+      stopCamera();recentIds=[];
       if (window.OperativeAdmin && OperativeAdmin.renderLockedShowcase) {
         OperativeAdmin.renderLockedShowcase(host);
         if (OperativeAdmin.isAdmin()) {
@@ -1852,7 +1918,7 @@
       '<button type="button" class="cs-tab' + (opState.subtab === 'proc' ? ' on' : '') + '" data-st="proc">Proceduri</button>' +
       '<button type="button" class="cs-tab' + (opState.subtab === 'verify' ? ' on' : '') + '" data-st="verify">Verificări</button>' +
       '<button type="button" class="cs-tab' + (opState.subtab === 'access' ? ' on' : '') + '" data-st="access">Acces</button>' +
-      (isAdm ? ('<button type="button" class="cs-tab' + (opState.subtab === 'admin' ? ' on' : '') + '" data-st="admin">👑 Admin' + (admAlerts ? (' <b class="op-nav-alert">' + admAlerts + '</b>') : '') + '</button>') : '') +
+      (isAdm ? ('<button type="button" class="cs-tab' + (opState.subtab === 'admin' ? ' on' : '') + '" data-st="admin">Admin' + (admAlerts ? (' <b class="op-nav-alert">' + admAlerts + '</b>') : '') + '</button>') : '') +
     '</div>';
 
     var bodyHtml = '';
@@ -1863,15 +1929,35 @@
     else if (opState.subtab === 'admin' && isAdm) bodyHtml = OperativeAdmin.renderAdminTabHtml();
     else bodyHtml = renderAccessTab(acc);
 
-    host.innerHTML = '<div class="op-shell"><aside class="op-rail"><strong>Operativ</strong>' + subtabsHtml +
+    host.innerHTML = '<div class="op-shell" data-area="'+opState.subtab+'"><aside class="op-rail"><strong>Operativ</strong>' + subtabsHtml +
       branchHtml+'</aside><div class="op-body">'+(guideHtml?'<details id="op-help-panel" class="op-options" hidden><summary>Ghid rapid</summary><p>Ciornele se păstrează local. Roșu indică o verificare restantă, galben un câmp opțional, verde un câmp completat și gri un câmp inactiv. Procentul este orientativ.</p>'+guideHtml+'</details>':'')+bodyHtml+'</div></div>';
     const symbols={leg:'resurse',pv:'file',verify:'operativ',proc:'key',access:'settings',admin:'community'};
     if(window.PontajWorkspace)host.querySelectorAll('.op-subtabs [data-st]').forEach(btn=>{
+      btn.setAttribute('aria-pressed',String(btn.dataset.st===opState.subtab));
       btn.insertAdjacentHTML('afterbegin',PontajWorkspace.icon(symbols[btn.dataset.st]));
     });
     bindOperativeEvents(host);
+    renderRecent();
+    const wizardRoot=host.querySelector('.pv-work');
+    if(wizardRoot){
+      const step=String(opState.pvStep);
+      // Schimbă poziția numai la trecerea la alt pas, fără a muta câmpurile în timpul editării.
+      if(host.dataset.step && host.dataset.step!==step && !restoring){
+        const top=wizardRoot.getBoundingClientRect().top;
+        if(top<55) window.scrollBy({top:top-80,behavior:'instant'});
+      }
+      host.dataset.step=step;
+    }else delete host.dataset.step;
+    host.querySelectorAll('[data-pv-view],[data-proc-mode],[data-tpl-mode],[data-tpl-filt]').forEach(b=>b.setAttribute('aria-pressed',String(b.matches('.on,.primary'))));
     var wizard=opState.subtab==='pv' && opState.pvView==='wizard';
     if(wizard){
+      const subnav=host.querySelector('.pv-work .op-wiz-steps');
+      if(subnav)subnav.addEventListener('keydown',e=>{
+        if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+        e.preventDefault();
+        const step=Number(e.target.closest('[data-pv-step]')?.dataset.pvStep);
+        subnav.querySelector('[data-pv-step="'+(step+(e.key==='ArrowRight'?1:-1))+'"]')?.focus();
+      });
       const ids=opState.pv.items.map(it=>it.offenseId);
       if(ids.length && opState.pv.model==='rutiera'){
         const speed=ids.some(id=>id?.startsWith('rut-viteza-')),alcohol=ids.includes('rut-alcool-contraventie');
@@ -1884,7 +1970,7 @@
         if(value && alcohol){value.placeholder='Ex. 0,24';value.parentElement.firstChild.textContent='Rezultat în aer expirat (mg/l)';}
       }
       markFields(host);
-      host.querySelector('.pv-context button')?.insertAdjacentHTML('afterend','<small class="pv-storage">Local · '+draftProgress()+'%</small>');
+
     }
     host.oninput=host.onchange=function(event){
       if(event.type==='input' && event.target.tagName==='SELECT')return;
@@ -1910,8 +1996,8 @@
         '</div>' +
         (v==='wizard'?'':'<button type="button" id="pv-switch" class="mini-btn">PV nou sau continuă ▾</button>')+
         '<details class="op-options pv-more"><summary>Instrumente</summary>' +
-          '<button type="button" class="mini-btn" id="pv-goto-leg" title="Caută și adaugă fapte din Legislație">⚖️ + Faptă din Legislație</button>' +
-          '<button type="button" class="mini-btn" id="pv-goto-og2" title="Deschide ghidul anti-nulitate OG 2/2001">🎓 Ghid OG 2/2001</button>' +
+          '<button type="button" class="mini-btn" id="pv-goto-leg" title="Caută și adaugă fapte din Legislație">Adaugă faptă din legislație</button>' +
+          '<button type="button" class="mini-btn" id="pv-goto-og2" title="Deschide ghidul anti-nulitate OG 2/2001">Ghid OG 2/2001</button>' +
         '</details>' +
       '</div>';
 
@@ -2108,7 +2194,7 @@
       '<input type="search" aria-label="Caută în legislație" id="op-search" value="' + esc(opState.query) + '" placeholder="Caută o faptă, un act sau un articol…" />' +
       categorySelect + actSel +
       '<button type="button" class="mini-btn' + (opState.favOnly ? ' primary' : '') + '" id="op-fav-toggle">★ Favorite</button>' +
-      (opState.pv.items.length ? '<button type="button" class="mini-btn primary" id="op-go-pv">📝 PV · fapte (' + opState.pv.items.length + ') →</button>' : '') +
+      (opState.pv.items.length ? '<button type="button" class="mini-btn primary" id="op-go-pv">PV · fapte (' + opState.pv.items.length + ') →</button>' : '') +
     '</div>';
     return '<nav class="law-nav" aria-label="Instrumente legislative">'+
       [['cases','Fișe'],['books','Bibliotecă'],...(opState.branch==='igpf'?[['border','Competențe PFR']]:[])].map(([key,title])=>
@@ -2116,6 +2202,7 @@
     '<div data-law-pane="books" hidden><h3>Acte normative · toate structurile</h3>'+actDirectory(acts)+'</div>'+
     (opState.branch==='igpf'?'<div data-law-pane="border" hidden><h3>Poliția de Frontieră</h3><p>Verifică articolul, locul și calitatea agentului. Selectarea unui act arată fișele tuturor structurilor.</p>'+actDirectory(acts.filter(a=>OperativeLaws.PFR.includes(a.id)))+'</div>':'')+
     '<div data-law-pane="cases">'+filters+
+    (!hasQuery&&!opState.favOnly&&opState.catFilter==='all'&&opState.actFilter==='all'?'<details class="recent-shelf" hidden><summary>Fișe deschise recent</summary><div id="op-recent"></div></details>':'')+
     actInfoBanner +
     (!textMatchedAll.length?matchedActsHtml:'') +
     hiddenWarnHtml +
@@ -2190,7 +2277,7 @@
       '<details class="op-options"><summary>Completează descrierea pe rubrici</summary><div class="op-form-grid">'+
       rule.facts.map((key,n)=>identity && n===1?'':field('fact'+n,key)).join('')+
       '</div><button type="button" class="mini-btn" data-write-facts="'+idx+'">Transferă în descriere</button></details>'+
-      '<details class="op-options"><summary>Temei, condiții și surse</summary>'+(showDecision?'':'<p>'+esc(rule.decision)+'</p>')+'<p>'+esc(selectedArticle(rule,it)||rule.prevArt)+' → '+esc(it.sancArt||rule.sancArt)+'</p><p>'+esc(rule.edition)+'</p>'+
+      '<details class="op-options"><summary>Temei, condiții și surse</summary>'+(showDecision?'':'<p>'+esc(rule.decision)+'</p>')+'<p>Prevăzută de <b>'+esc(selectedArticle(rule,it)||rule.prevArt)+'</b><br>Sancționată de <b>'+esc(it.sancArt||rule.sancArt)+'</b></p><p>'+esc(rule.edition)+'</p>'+
       [[rule.evidenceUrl,'Sursa instituției'],[rule.lawUrl,'Act normativ'],...(rule.additionalSources||[])].filter(x=>x[0]).map(([url,label])=>'<a class="mini-btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+' ↗</a>').join(' ')+'</details></aside>';
   }
 
@@ -2240,7 +2327,7 @@
       if(it.mode==='amenda' && it.halfIn15Days)lines.push('Plată redusă pentru această faptă · '+reducedAmount(it,offenseBounds(it,p.minorStatus))+' lei. Verifică și totalul în caz de concurs.');
       if(it.mode==='avertisment' && !o.noWarning)lines.push('Nu înscrie o sumă pentru avertisment. Verifică măsurile care rămân aplicabile.');
       }
-      return lines.length?'<div class="pv-specific"><b>'+esc(o.title)+'</b><p>'+esc(lines.join(' '))+'</p></div>':'';
+      return lines.length?'<div class="pv-specific"><b>'+esc(o.title)+'</b><ul>'+lines.filter(Boolean).map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul></div>':'';
     }).join('');
   }
 
@@ -2284,17 +2371,24 @@
       [4, 'Semnare'],
       [5, 'Exemplare']
     ];
-    var nav = '<div class="op-wiz-steps">' +
-      steps.map(function (st) {
-        return '<button type="button" class="op-step-btn' + (opState.pvStep === st[0] ? ' on' : '') + '" data-pv-step="' + st[0] + '">' + '<span>' + st[0] + '</span>' + esc(st[1]) + '</button>';
-      }).join('') +
-      '</div><div class="pv-context"><button type="button" id="pv-switch" class="mini-btn" aria-haspopup="dialog" title="PV nou sau continuă alt document"><strong>' + esc(documentName(p)) + '</strong> ▾</button><details class="op-options"><summary>Acțiuni</summary>' +
-      '<button type="button" class="mini-btn primary" id="pv-new-btn" title="Păstrează documentul curent și începe altul">➕ PV nou</button>' +
-      '<button type="button" class="mini-btn" id="pv-quick-blank" title="Vezi/printează formularul gol necompletat">⬜ Model alb</button>' +
-      '<button type="button" class="mini-btn danger" id="pv-wipe-pii" title="Șterge toate datele personale ale contravenientului">🗑️ Curăță date</button>' +
-    '</details></div>';
-
-
+    const stepNo=opState.pvStep;
+    const nav='<div class="pv-work" data-stage="'+stepNo+'">'+
+      '<aside class="pv-index" aria-label="Pașii procesului-verbal">'+
+      '<div class="pv-context"><button type="button" id="pv-switch" class="mini-btn" aria-haspopup="dialog" title="PV nou sau continuă alt document"><strong>'+esc(documentName(p))+'</strong> ▾</button>'+
+      '<details class="op-options"><summary>Acțiuni</summary>'+
+        '<button type="button" class="mini-btn primary" id="pv-new-btn">＋ PV nou</button>'+
+        '<button type="button" class="mini-btn" id="pv-quick-blank">Model alb</button>'+
+        '<button type="button" class="mini-btn danger" id="pv-wipe-pii">Curăță datele personale</button>'+
+      '</details></div>'+
+      '<div class="pv-tracker"><span>Completare estimată</span><strong class="pv-storage"></strong>'+
+      '<progress class="pv-percent" aria-label="Completare estimată" max="100"></progress></div>'+
+      '<nav class="op-wiz-steps" aria-label="Pași">'+steps.map(([n,label])=>
+        '<button type="button" class="op-step-btn'+(n===stepNo?' on':'')+'" data-pv-step="'+n+'"'+(n===stepNo?' aria-current="step"':'')+'>'+
+        '<span>'+n+'</span><b>'+esc(label)+'</b><small></small></button>').join('')+'</nav>'+
+      (p.items.length?'<div class="pv-contents"><b>'+p.items.length+(p.items.length===1?' faptă':' fapte')+'</b>'+
+        p.items.map(it=>'<div>'+esc(allOffenses().find(o=>o.id===it.offenseId)?.title || it.title || it.law || 'Faptă')+'</div>').join('')+'</div>':'')+
+      '</aside><div class="pv-main"><div class="pv-stage"><span>Pasul '+stepNo+' din 5</span>'+
+      '<button class="pv-next-field" type="button" hidden></button></div>';
     var body = '';
     if (opState.pvStep === 1) {
       body = '<div class="op-wiz-card">' +
@@ -2655,7 +2749,7 @@
           '<div class="op-ho-box"><h4>🛡️ Ce păstrezi la AGENT / UNITATE</h4><ul>' + mdl.handoverAgent.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
         '</div></details>' +
         (p.model === 'igpf' ? '<a id="official-copy" target="_blank" rel="noopener" href="PV%20Contraventie.pdf">Consultă scanul oficial IGPF ↗</a>' : '') +
-        '<div class="quick-links" id="pv-copies">' + [1,2,3].map(function(i){return '<button class="mini-btn" type="button" data-copy="'+i+'">Exemplar '+i+'</button>';}).join('') + '</div>' +
+        '<div class="quick-links" id="pv-copies">' + [1,2,3].map(function(i){return '<button class="mini-btn" type="button" data-copy="'+i+'">Exemplarul '+i+'</button>';}).join('') + '</div>' +
         '<div id="copy-checks"></div>' +
         '<div class="pv-advice" id="copy-advice"></div><p class="hint">Simulare pentru verificare. Compară cu formularul aprobat înainte de utilizare.</p><div class="pv-preview-wrap" id="pv-preview-wrap">' + buildAllExemplarsHtml(opState.pvBlankMode, opState.showMarkers) + '</div>' +
       '</div>';
@@ -2663,12 +2757,13 @@
 
     var footerNav = '<div class="pv-controls">' +
       '<button type="button" class="mini-btn" id="pv-prev-step"' + (opState.pvStep <= 1 ? ' disabled' : '') + '>← ' + (steps[opState.pvStep-2] || [0,'Înapoi'])[1] + '</button>' +
-      (opState.pvStep < 5 ? '<button type="button" class="mini-btn" id="pv-save-draft" title="Salvează datele pe acest dispozitiv">Salvează local</button>' : '') +
+      (opState.pvStep < 5 ? '<button type="button" class="mini-btn" id="pv-save-draft" title="Salvează datele pe acest dispozitiv">Salvează</button>' : '') +
+      '<button type="button" class="mini-btn" id="pv-top" title="Înapoi sus" aria-label="Înapoi la pașii procesului-verbal">↑</button>'+
       '<button type="button" class="mini-btn primary" id="pv-next-step"' + (opState.pvStep >= 5 ? ' style="display:none"' : '') + '>' + (steps[opState.pvStep] || [0,'Final'])[1] + ' →</button>' +
     '</div>';
 
     if (opState.pvStep === 4 && nullErrs.length) body += '<p class="hint">La pasul Exemplare poți reveni direct la datele lipsă.</p>';
-    return nav + body + footerNav;
+    return nav + body + footerNav + '</div></div>';
   }
 
   /* ---------- Sub-fila 3: Ghid & Proceduri (>100% stil JAC: 12 Capitole, 12 Checklist-uri complexe, 20 Quiz) ---------- */
@@ -2686,7 +2781,7 @@
       '<div class="op-inner-seg">' +
         '<div class="seg" id="op-proc-seg">' +
           '<button type="button" class="' + (mode === 'guides' ? 'on' : '') + '" data-proc-mode="guides">Ghiduri (' + chapters.length + ')</button>' +
-          '<button type="button" class="' + (mode === 'checklist' ? 'on' : '') + '" data-proc-mode="checklist">Liste de control (' + checklists.length + ')</button>' +
+          '<button type="button" class="' + (mode === 'checklist' ? 'on' : '') + '" data-proc-mode="checklist">Liste (' + checklists.length + ')</button>' +
           '<button type="button" class="' + (mode === 'quiz' ? 'on' : '') + '" data-proc-mode="quiz">Test (' + quizAll.length + ')</button>' +
         '</div>' +
       '</div>';
@@ -2702,15 +2797,11 @@
         }
         return true;
       });
-      var catBar = '<div class="op-cat-chips">' +
-        (gd.GUIDE_CATS || []).map(function (c) {
-          var cnt = c.id === 'all' ? chapters.length : chapters.filter(function (x) { return x.cat === c.id; }).length;
-          if(!cnt)return '';
-          return '<button type="button" class="op-cat-chip' + (opState.guideCat === c.id ? ' on' : '') + '" data-gcat="' + esc(c.id) + '">' +
-            c.icon + ' ' + esc(c.name) + ' <small>' + cnt + '</small></button>';
-        }).join('') +
-      '</div>';
-
+      const catBar='<select id="guide-domain" aria-label="Domeniul procedurii">'+(gd.GUIDE_CATS||[]).map(c=>{
+        const count=c.id==='all'?chapters.length:chapters.filter(ch=>ch.cat===c.id).length;
+        if(!count)return '';
+        return '<option value="'+esc(c.id)+'"'+(opState.guideCat===c.id?' selected':'')+'>'+esc(c.name)+' ('+count+')</option>';
+      }).join('')+'</select>';
       var cardsHtml = filtered.length ? filtered.map(function (ch, idx) {
         var isOpen = opState.openGuideId ? (opState.openGuideId === ch.id) : filtered.length===1;
         var tblHtml = ch.table ? (
@@ -2728,7 +2819,7 @@
           return '<button type="button" class="mini-btn' + (ai === 0 ? ' primary' : '') + '" data-gact-ch="' + esc(ch.id) + '" data-gact-idx="' + ai + '">' + esc(a.label) + '</button>';
         }).join('');
         return '<details name="operative-guide" id="op-guide-' + esc(ch.id) + '" class="op-proc-card op-guide-card"' + (isOpen ? ' open' : '') + '>' +
-          '<summary><span><b>' + ch.icon + ' ' + highlightText(ch.title, gq) + '</b></span><small>' + esc(ch.legalRef) + '</small></summary>' +
+          '<summary><span><b>' + highlightText(ch.title, gq) + '</b></span><small>' + esc(ch.legalRef) + '</small></summary>' +
           '<p class="hint">Material de instruire. Verificarea legislativă este parțială.</p>' +
           '<p class="op-guide-sum">' + highlightText(ch.summary, gq) + '</p>' +
           '<ol class="op-guide-pts">' +
@@ -2742,8 +2833,7 @@
       }).join('') : '<div class="op-wiz-card"><p class="hint" style="margin:0">Niciun capitol nu corespunde filtrului curent.</p><button type="button" class="mini-btn primary" id="op-g-reset">↻ Arată toate cele ' + chapters.length + ' capitole</button></div>';
 
       return modeBar +
-        '<div class="op-search-bar" style="margin-bottom:8px"><input type="search" id="op-g-search" value="' + esc(gq) + '" placeholder="🔎 Caută în ghiduri (ex. nulitate, SUMAL, OPP, etilotest, dovadă, minor, pirotehnice, flagrant, ultraj)…" /></div>' +
-        '<details class="op-options"><summary>Domeniu · '+esc(gd.GUIDE_CATS?.find(x=>x.id===opState.guideCat)?.name||'Toate')+'</summary>'+catBar+'</details>' +
+        '<div class="guide-filter"><input type="search" aria-label="Caută în ghiduri" id="op-g-search" value="'+esc(gq)+'" placeholder="Caută în ghiduri, de exemplu SUMAL…" />'+catBar+'</div>'+
         '<div class="op-proc-list" style="margin-top:8px">' + cardsHtml + '</div>';
     }
 
@@ -2766,27 +2856,28 @@
         }
       });
       var pct = answered ? Math.round((correctCnt / answered) * 100) : 0;
-      var qCatBar = '<div class="op-cat-chips" style="margin:8px 0">' +
-        qCats.map(function (c) {
-          var cnt = c.id === 'all' ? quizAll.length : quizAll.filter(function (x) { return x.cat === c.id; }).length;
-          return '<button type="button" class="op-cat-chip' + (opState.quizCat === c.id ? ' on' : '') + '" data-qcat="' + esc(c.id) + '">' +
-            c.icon + ' ' + esc(c.name) + ' <small>' + cnt + '</small></button>';
-        }).join('') +
-      '</div>';
-
+      if(!wrongCnt && opState.quizWrongOnly){opState.quizWrongOnly=false;return renderProcTab();}
+      const qi=Math.min(opState.quizIndex||0,Math.max(0,qFiltered.length-1));
+      const qCatBar='<div class="quiz-nav"><select id="quiz-domain" aria-label="Domeniul testului">'+qCats.map(c=>{
+        const count=c.id==='all'?quizAll.length:quizAll.filter(q=>q.cat===c.id).length;
+        if(!count)return '';
+        return '<option value="'+esc(c.id)+'"'+(opState.quizCat===c.id?' selected':'')+'>'+esc(c.id==='all'?'Toate':c.name)+' ('+count+')</option>';
+      }).join('')+'</select>'+
+      (qFiltered.length?'<div class="quiz-pages" data-index="'+qi+'"><button class="mini-btn" id="quiz-prev" aria-label="Întrebarea anterioară" '+(qi===0?'disabled':'')+'>‹</button>'+
+      '<span aria-live="polite">'+(qi+1)+' din '+qFiltered.length+'</span><button class="mini-btn" id="quiz-next" aria-label="Întrebarea următoare" '+(qi===qFiltered.length-1?'disabled':'')+'>›</button></div>':'')+'</div>';
       return modeBar +
         '<div class="op-wiz-card">' +
           '<div class="row wrap-row" style="justify-content:space-between;align-items:center;gap:8px">' +
-            '<div><h3 style="margin:0">🧠 Quiz Complet Reinstruire Cadre (' + quizAll.length + ' întrebări)</h3><p class="hint" style="margin:2px 0 0">Testează pragurile critice din OG 2/2001, Cod Rutier, Penal/OPP, Silvic SUMAL 2.0, Arme/Explozivi și Frontieră/ISU.</p></div>' +
+            '<div><h3 style="margin:0">Test de pregătire</h3><p class="hint" style="margin:2px 0 0">Testează pragurile critice din OG 2/2001, Cod Rutier, Penal/OPP, Silvic SUMAL 2.0, Arme/Explozivi și Frontieră/ISU.</p></div>' +
             '<div class="row wrap-row" style="gap:6px;align-items:center">' +
               '<span class="op-offline-pill">Scor: <b>' + correctCnt + ' / ' + quizAll.length + '</b>' + (answered ? (' · ' + pct + '% din ' + answered) : '') + '</span>' +
-              (wrongCnt ? ('<button type="button" class="mini-btn' + (opState.quizWrongOnly ? ' primary' : '') + '" id="op-quiz-wrong">🔁 Doar greșite (' + wrongCnt + ')</button>') : '') +
+              (wrongCnt ? ('<button type="button" class="mini-btn' + (opState.quizWrongOnly ? ' primary' : '') + '" id="op-quiz-wrong">Doar greșite (' + wrongCnt + ')</button>') : '') +
               '<button type="button" class="mini-btn" id="op-quiz-reset">↻ Reia</button>' +
             '</div>' +
           '</div>' +
           qCatBar +
           '<div class="op-quiz-list">' +
-            (qFiltered.length ? qFiltered.map(function (q, qi) {
+            (qFiltered.length ? qFiltered.slice(qi,qi+1).map(function (q) {
               var picked = opState.quizAnswers[q.id];
               var done = picked !== undefined;
               return '<div class="op-quiz-card">' +
@@ -2815,7 +2906,7 @@
       return opState.branch === 'all' || !pr.branch || pr.branch.indexOf('all') >= 0 || pr.branch.indexOf(opState.branch) >= 0;
     });
     return modeBar +
-      '<div class="op-guide-intro">📋 <b>Checklist-uri Operative de Teren (' + chkList.length + ' proceduri)</b> — bifează pașii pe măsură ce îi parcurgi (starea se păstrează local); pașii marcați <span class="op-crit-pill">CRITIC</span> sunt esențiali împotriva nulității sau a erorilor procedurale.</div>' +
+      '<div class="op-guide-intro"><b>Liste de control (' + chkList.length + ' proceduri)</b> — bifează pașii pe măsură ce îi parcurgi (starea se păstrează local); pașii marcați <span class="op-crit-pill">CRITIC</span> sunt esențiali împotriva nulității sau a erorilor procedurale.</div>' +
       '<div class="op-proc-list">' +
         chkList.map(function (pr, idx) {
           var steps = pr.steps || [];
@@ -2824,7 +2915,7 @@
           var pct = steps.length ? Math.round((doneCnt / steps.length) * 100) : 0;
           return '<details id="cl-'+esc(pr.id)+'" class="op-proc-card op-chk-card"' + (opState.selectedCase===pr.id?' open':'') + '>' +
             '<summary>' +
-              '<span><b>' + (pr.icon || '📋') + ' ' + esc(pr.title) + '</b></span>' +
+              '<span><b>' + esc(pr.title) + '</b></span>' +
               '<span class="row" style="gap:8px;align-items:center"><span class="op-chk-cnt">' + doneCnt + '/' + steps.length + ' (' + pct + '%)</span><small>' + esc(pr.ref) + '</small></span>' +
             '</summary>' +
             '<div class="op-chk-prog"><i style="width:' + pct + '%"></i></div>' +
@@ -2838,8 +2929,8 @@
               }).join('') +
             '</ol>' +
             '<div class="row wrap-row" style="gap:6px;margin-top:6px">' +
-              (pr.pvModel ? ('<button type="button" class="mini-btn primary" data-chk-pv="' + esc(pr.pvModel) + '">📝 Întocmește PV (' + esc(pr.pvModel.toUpperCase()) + ')</button>') : '') +
-              (doneCnt > 0 ? ('<button type="button" class="mini-btn" data-chk-reset="' + esc(pr.id) + '">↻ Resetează bifările</button>') : '') +
+              (pr.pvModel ? ('<button type="button" class="mini-btn primary" data-chk-pv="' + esc(pr.pvModel) + '">Întocmește PV (' + esc(pr.pvModel.toUpperCase()) + ')</button>') : '') +
+              '<button type="button" class="mini-btn" data-chk-reset="'+esc(pr.id)+'"'+(doneCnt?'':' hidden')+'>Resetează bifările</button>' +
             '</div>' +
           '</details>';
         }).join('') +
@@ -2910,7 +3001,7 @@
   /* ---------- Sub-fila 5: Acces & Statut ---------- */
   function renderAccessTab(acc) {
     return '<div class="op-wiz-card">' +
-      '<h3>🔐 Statut Acces Operativ</h3>' +
+      '<h3>Acces Operativ</h3>' +
       '<div class="op-alert ok">✓ <b>Acces activ și salvat offline pe acest dispozitiv</b><br>Metodă: ' + esc(acc.method === 'supabase' ? 'Cont aprobat manual' : 'Cod de acces verificat') + ' · ' + esc(acc.label || '') + '<br>Ultima actualizare bază legislativă offline: <b>' + esc(D().UPDATED_AT) + '</b></div>' +
       '<p class="hint">Legislația României (<code>legislatie.just.ro</code>) nu oferă un API public automat pentru browsere; baza offline din aplicație este actualizată periodic și include link direct către textul consolidat oficial la fiecare articol pentru verificare live.</p>' +
       '<p class="hint"><b>Confidențialitate & GDPR:</b> Datele personale ale contravenienților introduse în Completare PV se salvează automat în ciorne locale, inclusiv după închiderea browserului. Șterge documentele când nu mai sunt necesare.</p>' +
@@ -2923,6 +3014,7 @@
   /* ---------- Event Binding ---------- */
   function bindOperativeEvents(host) {
     var instruments = host.querySelector('.pv-more'), menu = host.querySelector('.pv-context details');
+    if(menu)menu.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}});
     if (instruments && menu) {
       instruments.querySelectorAll('button').forEach(function(button){menu.append(button);});
       instruments.remove();
@@ -3003,9 +3095,10 @@
       var g2 = $('op-g-search');
       if (g2) { g2.focus(); try { g2.setSelectionRange(pos, pos); } catch (e) {} }
     };
-    host.querySelectorAll('[data-gcat]').forEach(function (b) {
-      b.onclick = function () { opState.guideCat = b.dataset.gcat; opState.openGuideId = null; renderOperative(); };
-    });
+    const guideDomain=$('guide-domain');
+    if(guideDomain)guideDomain.onchange=()=>{
+      opState.guideCat=guideDomain.value;opState.openGuideId=null;renderOperative();
+    };
     var grst = $('op-g-reset');
     if (grst) grst.onclick = function () { opState.guideCat = 'all'; opState.guideQuery = ''; opState.branch = 'all'; renderOperative(); };
     host.querySelectorAll('[data-gact-ch]').forEach(function (b) {
@@ -3022,15 +3115,7 @@
           saveUiSess();
           renderOperative();
         } else if (act.type === 'pv') {
-          opState.subtab = 'pv';
-          opState.pvView = 'wizard';
-          if (act.model && D().PV_MODELS[act.model]) {
-            opState.pv.modelLocked = true; opState.pvBlankMode = false; opState.pv.model = act.model;
-            opState.pv.series = D().PV_MODELS[act.model].defaultSeries || opState.pv.series;
-          }
-          opState.pvStep = 1;
-          saveUiSess();
-          renderOperative();
+          openProcedurePv(act.model);
         } else if (act.type === 'verify') {
           opState.subtab = 'verify';
           saveUiSess();
@@ -3042,12 +3127,25 @@
         }
       };
     });
+    host.querySelectorAll('.op-chk-card').forEach(card=>card.ontoggle=()=>{
+      if(!card.isConnected)return;
+      if(card.open)opState.selectedCase=card.id.slice(3);
+      else if(opState.selectedCase===card.id.slice(3))opState.selectedCase=null;
+    });
     host.querySelectorAll('[data-chk-key]').forEach(function (el) {
       el.onchange = function () {
         if (el.checked) opState.chkDone[el.dataset.chkKey] = 1;
         else delete opState.chkDone[el.dataset.chkKey];
         saveChkDone(opState.chkDone);
-        renderOperative();
+        const card=el.closest('.op-chk-card');
+        opState.selectedCase=card.id.slice(3);
+        el.closest('li').classList.toggle('is-done',el.checked);
+        const total=card.querySelectorAll('[data-chk-key]').length;
+        const count=card.querySelectorAll('[data-chk-key]:checked').length;
+        const pct=Math.round(count*100/total);
+        card.querySelector('.op-chk-cnt').textContent=count+'/'+total+' ('+pct+'%)';
+        card.querySelector('.op-chk-prog i').style.width=pct+'%';
+        card.querySelector('[data-chk-reset]').hidden=!count;
       };
     });
     host.querySelectorAll('[data-chk-reset]').forEach(function (b) {
@@ -3060,25 +3158,24 @@
     });
     host.querySelectorAll('[data-chk-pv]').forEach(function (b) {
       b.onclick = function () {
-        var mdlId = b.dataset.chkPv;
-        opState.subtab = 'pv';
-        opState.pvView = 'wizard';
-        if (mdlId && D().PV_MODELS[mdlId]) {
-          opState.pv.modelLocked = true; opState.pvBlankMode = false; opState.pv.model = mdlId;
-          opState.pv.series = D().PV_MODELS[mdlId].defaultSeries || opState.pv.series;
-        }
-        opState.pvStep = 1;
-        saveUiSess();
-        renderOperative();
+        openProcedurePv(b.dataset.chkPv);
       };
     });
 
     // Quiz
-    host.querySelectorAll('[data-qcat]').forEach(function (b) {
-      b.onclick = function () { opState.quizCat = b.dataset.qcat; opState.quizWrongOnly = false; renderOperative(); };
-    });
+    if($('quiz-domain'))$('quiz-domain').onchange=e=>{
+      opState.quizCat=e.target.value;opState.quizIndex=0;opState.quizWrongOnly=false;renderOperative();
+    };
+    for(const [id,delta] of [['quiz-prev',-1],['quiz-next',1]]){
+      const button=$(id);
+      if(button)button.onclick=()=>{
+        opState.quizIndex=Number(button.parentElement.dataset.index)+delta;
+        renderOperative();
+        $(id)?.focus({preventScroll:true});
+      };
+    }
     var qwo = $('op-quiz-wrong');
-    if (qwo) qwo.onclick = function () { opState.quizWrongOnly = !opState.quizWrongOnly; renderOperative(); };
+    if (qwo) qwo.onclick = function () { opState.quizIndex=0;opState.quizWrongOnly = !opState.quizWrongOnly; renderOperative(); };
     host.querySelectorAll('[data-quiz-id]').forEach(function (b) {
       b.onclick = function () {
         opState.quizAnswers[b.dataset.quizId] = Number(b.dataset.quizOpt);
@@ -3086,7 +3183,7 @@
       };
     });
     var qrst = $('op-quiz-reset');
-    if (qrst) qrst.onclick = function () { opState.quizAnswers = {}; opState.quizWrongOnly = false; renderOperative(); };
+    if (qrst) qrst.onclick = function () { opState.quizIndex=0;opState.quizAnswers = {}; opState.quizWrongOnly = false; renderOperative(); };
 
     // Ghid rapid operativ
     var qgh = $('op-qg-hide');
@@ -3146,6 +3243,8 @@
         var off = allOffenses().find(function (x) { return x.id === el.dataset.openArt; });
         if (off && window.OperativeActivity && OperativeActivity.openArticleModal) {
           if (!restoring && history.state?.ptView === 'operativ') window.pushAppHistory({ptView:'operativ',opSubtab:'leg',opRoute:route(),articleId:off.id});
+          recentIds=[off.id,...recentIds.filter(id=>id!==off.id)].slice(0,5);
+          renderRecent();
           OperativeActivity.openArticleModal(off, Number(opState.pv.pointValue) || Number(opState.pointValue) || 216.25, id=>chooseOffense(id,'stay'),id=>chooseOffense(id,'open'));
         }
       };
@@ -3174,12 +3273,14 @@
         if (b.dataset.focus) {
           var field = host.querySelector(b.dataset.focus);
           if(field) {
+            for(let el=field.parentElement;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true;
             field.focus({preventScroll:true});
             field.scrollIntoView({block:'center',behavior:'instant'});
           }
         }
       };
     });
+    if($('pv-top'))$('pv-top').onclick=()=>$('btn-scroll-top')?.click();
     var qb = $('pv-quick-blank');
     if (qb) qb.onclick = function () { stopCamera(); opState.pvBlankMode = true; opState.pvStep = 5; renderOperative(); };
     var wp = $('pv-wipe-pii');
@@ -3717,6 +3818,10 @@
       finally {opState.pv=previous;}
     },
     chooseDocument:chooseDocument,
+    openVerifier:function(index){
+      if(!isVerified())return;
+      opState.verTool=index;setSubtab('verify');
+    },
     isVerified: isVerified,
     grantVerified: saveAccess,
     openAccessModal: openAccessModal,

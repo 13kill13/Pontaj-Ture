@@ -397,7 +397,7 @@
     if (!u) {
       verifyRightHtml =
         '<p class="hint" style="margin:0 0 10px">Pentru a solicita verificarea și a discuta în <b>chat privat</b> cu administratorul, conectează-te sau creează un cont gratuit (durează 30 de secunde).</p>' +
-        '<button type="button" class="mini-btn primary" id="op-lock-login">👤 Conectează-te / Creează cont pentru verificare</button>' +
+        '<button type="button" class="mini-btn primary" id="op-lock-login">Conectare sau cont nou</button>' +
         '<p class="hint" style="margin:10px 0 0;font-size:11.5px">După aprobare, accesul se salvează local pe dispozitiv și funcționează și <b>100% offline</b>.</p>';
     } else if (!hasReq) {
       verifyRightHtml =
@@ -434,7 +434,7 @@
         '</div>' +
         (acc.status==='pending'?photoControl()+'<button class="mini-btn" id="photo-send">Atașează fotografia</button> <button class="mini-btn" id="photo-delete">Retrage fotografia</button>':'')+
         '<div class="op-chat-wrap">' +
-          '<div class="op-chat-head"><b>💬 Chat privat cu Administratorul</b><button type="button" class="mini-btn" id="opr-recheck">↻ Verifică aprobarea</button></div>' +
+          '<div class="op-chat-head"><b>Mesaje cu administratorul</b><button type="button" class="mini-btn" id="opr-recheck">↻ Verifică aprobarea</button></div>' +
           '<div id="op-user-chat-log" class="op-chat-log"><p class="hint">Se încarcă conversația…</p></div>' +
           '<div class="op-chat-send">' +
             '<input type="text" id="op-user-chat-in" maxlength="1500" placeholder="Scrie un mesaj privat către administrator…" />' +
@@ -450,15 +450,15 @@
         '<div class="op-unlock-grid">' +
           '<div class="op-wiz-card">' +
             '<h3>Cod de acces</h3>' +
-            '<p class="hint" style="margin:0">Introdu codul primit de la administrator (se validează securizat în Supabase, apoi rămâne activ offline pe acest dispozitiv).</p>' +
+            '<p class="hint" style="margin:0">Folosește codul primit de la administrator. După validare ai acces și offline pe acest dispozitiv.</p>' +
             '<div class="row wrap-row" style="gap:8px">' +
               '<input type="text" id="op-inline-code" class="grow" placeholder="ex. MAI-XXXX-2026" autocomplete="off" style="min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-main);font-weight:700;text-transform:uppercase" />' +
-              '<button type="button" class="mini-btn primary" id="op-inline-redeem">🔓 Activează</button>' +
+              '<button type="button" class="mini-btn primary" id="op-inline-redeem">Activează</button>' +
             '</div>' +
             '<div id="op-inline-msg" class="hint" style="margin:0"></div>' +
           '</div>' +
           '<div class="op-wiz-card">' +
-            '<h3>💬 Verificare cont și mesaje</h3>' +
+            '<h3>Verificare cont și mesaje</h3>' +
             verifyRightHtml +
           '</div>' +
         '</div>' +
@@ -634,8 +634,8 @@
     var subBar =
       '<div class="row wrap-row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">' +
         '<div class="seg" id="op-adm-sub">' +
-          '<button type="button" class="' + (state.adminSubView === 'requests' ? 'on' : '') + '" data-asub="requests">📬 Cereri & Chat' + (pendingN ? (' (' + pendingN + ')') : '') + '</button>' +
-          '<button type="button" class="' + (state.adminSubView === 'codes' ? 'on' : '') + '" data-asub="codes">🔑 Coduri de Acces (' + state.adminCodes.length + ')</button>' +
+          '<button type="button" class="' + (state.adminSubView === 'requests' ? 'on' : '') + '" data-asub="requests">Cereri și mesaje' + (pendingN ? (' (' + pendingN + ')') : '') + '</button>' +
+          '<button type="button" class="' + (state.adminSubView === 'codes' ? 'on' : '') + '" data-asub="codes">Coduri de acces (' + state.adminCodes.length + ')</button>' +
         '</div>' +
         '<button type="button" class="mini-btn" id="op-adm-refresh">↻ Reîmprospătează</button>' +
       '</div>';
@@ -643,17 +643,17 @@
     if (state.adminSubView === 'codes') {
       var rows = state.adminCodes.length ? state.adminCodes.map(function (c) {
         return '<tr>' +
-          '<td><b>' + esc(c.label || 'Cod') + '</b></td>' +
-          '<td>' + esc(branchLabel(c.branch)) + '</td>' +
-          '<td>' + c.uses_count + (c.max_uses ? (' / ' + c.max_uses) : ' / ∞') + '</td>' +
-          '<td><span class="op-st-pill ' + (c.active ? 'approved' : 'rejected') + '">' + (c.active ? 'Activ' : 'Dezactivat') + '</span></td>' +
-          '<td><button type="button" class="mini-btn" data-toggle-code="' + c.id + '" data-next="' + (c.active ? '0' : '1') + '">' + (c.active ? 'Dezactivează' : 'Reactivează') + '</button></td>' +
+          '<td data-label="Etichetă"><b>' + esc(c.label || 'Cod') + '</b></td>' +
+          '<td data-label="Structură">' + esc(branchLabel(c.branch)) + '</td>' +
+          '<td data-label="Utilizări">' + c.uses_count + (c.max_uses ? (' / ' + c.max_uses) : ' / ∞') + '</td>' +
+          '<td data-label="Statut"><span class="op-st-pill ' + (c.active ? 'approved' : 'rejected') + '">' + (c.active ? 'Activ' : 'Dezactivat') + '</span></td>' +
+          '<td data-label="Acțiune"><button type="button" class="mini-btn" data-toggle-code="' + c.id + '" data-next="' + (c.active ? '0' : '1') + '">' + (c.active ? 'Dezactivează' : 'Reactivează') + '</button></td>' +
         '</tr>';
       }).join('') : '<tr><td colspan="5" class="hint">Nu există coduri create.</td></tr>';
 
       host.innerHTML = subBar +
         '<div class="op-wiz-card">' +
-          '<h3>🔑 Generează cod de acces nou (fără SQL)</h3>' +
+          '<h3>Cod nou de acces</h3>' +
           '<p class="hint" style="margin:0">Poți genera un cod de unică folosință (max 1 utilizare) pentru un coleg anume sau un cod de echipă (ex. 20 utilizări). Codurile sunt salvate securizat cu hash SHA-256 în Supabase.</p>' +
           '<div class="op-form-grid">' +
             '<label>Cod de acces' +
@@ -725,7 +725,7 @@
     if (sel) state.selectedReqUserId = sel.user_id;
 
     var filterBar = '<div class="row wrap-row" style="gap:6px;margin-bottom:8px">' +
-      [['pending', '⏳ În așteptare'], ['approved', '✅ Aprobate'], ['rejected', '❌ Respinse'], ['all', 'Toate']].map(function (f) {
+      [['pending', 'În așteptare'], ['approved', 'Aprobate'], ['rejected', 'Respinse'], ['all', 'Toate']].map(function (f) {
         var cnt = f[0] === 'all' ? state.adminRequests.length : state.adminRequests.filter(function (x) { return x.status === f[0]; }).length;
         return '<button type="button" class="mini-btn' + (state.adminFilter === f[0] ? ' primary' : '') + '" data-afilt="' + f[0] + '">' + f[1] + ' (' + cnt + ')</button>';
       }).join('') +
@@ -752,7 +752,7 @@
             (sel.contact_info ? ('<br>Contact verificare: <b>' + esc(sel.contact_info) + '</b>') : '') +
           '</div>' +
         '</div>' +
-        '<span class="op-st-pill ' + esc(sel.status) + '">' + (sel.status === 'approved' ? '✅ Aprobat' : (sel.status === 'rejected' ? '❌ Respins' : '⏳ În așteptare')) + '</span>' +
+        '<span class="op-st-pill ' + esc(sel.status) + '">' + (sel.status === 'approved' ? '✅ Aprobat' : (sel.status === 'rejected' ? '❌ Respins' : 'În așteptare')) + '</span>' +
       '</div>' +
       '<div class="op-adm-actions">' +
         '<label>Structură<select id="adm-edit-branch">' + D().BRANCHES.map(b=>'<option value="'+esc(b.id)+'" '+(b.id===sel.branch?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></label>' +
@@ -767,14 +767,14 @@
               '<button type="button" class="mini-btn danger" id="adm-reject">❌ Respinge</button>')) +
       '</div>' +
       '<div class="op-chat-wrap">' +
-        '<div class="op-chat-head"><b>💬 Chat privat 1-la-1 cu solicitantul</b><small class="hint" style="margin:0">Doar tu și solicitantul vedeți această conversație</small></div>' +
+        '<div class="op-chat-head"><b>Mesaje private</b><small class="hint" style="margin:0">Doar tu și solicitantul vedeți această conversație</small></div>' +
         '<div id="op-adm-chat-log" class="op-chat-log"><p class="hint">Se încarcă mesajele…</p></div>' +
         '<div class="op-chat-send">' +
           '<input type="text" id="op-adm-chat-in" maxlength="1500" placeholder="Scrie un mesaj de verificare (ex. solicitare confirmare)…" />' +
           '<button type="button" class="mini-btn primary" id="op-adm-chat-go">Trimite</button>' +
         '</div>' +
       '</div>'
-    ) : '<div class="op-wiz-card"><p class="hint">Selectează o cerere din stânga pentru a vedea detaliile și chatul privat.</p></div>';
+    ) : '<div class="op-wiz-card"><p class="hint">Selectează o cerere pentru a vedea detaliile și mesajele private.</p></div>';
 
     host.innerHTML = subBar + filterBar +
       '<div class="op-adm-split">' +

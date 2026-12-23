@@ -2,10 +2,10 @@
    Fișierele statice sunt cache-uite pe URL-ul propriu; rețeaua se încearcă prima dată,
    iar offline se servește copia exactă a paginii sau resursei cerute.
    __BUILD_VERSION__ este înlocuit de build cu un hash nou la fiecare reconstrucție. */
-const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui19';
+const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui23';
 const ASSETS = [
   './', './index.html', './calculator-salariu.html', './instalare.html', './iphone.html',
-  './styles.css', './workspace.css', './modules/workspace.js', './vendor/manrope/Manrope.ttf', './vendor/manrope/OFL.txt', './theme.js', './app.js', './supabase.js',
+  './styles.css', './workspace.css', './sections.css', './modules/workspace.js', './vendor/manrope/Manrope.ttf', './vendor/manrope/OFL.txt', './theme.js', './app.js', './supabase.js',
   './holidays-data.js', './holidays-data.json',
   './mechanics-data.js', './mechanics-data.json',
   './guides-data.js', './guides-data.json', './guides.js',

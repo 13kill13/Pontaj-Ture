@@ -1064,7 +1064,7 @@ function renderCalendar() {
     const allTypes = ids.map(id => typeById(c, id)).filter(Boolean);
     // A free day (L) keeps its 0 hours in the data but draws as a completely
     // empty cell — no X, no L, no colour and no holiday text — exactly like an
-    // untouched day on app.calculatorture.ro.
+    // untouched day in the original calendar.
     // Tura liberă pusă de tine pe o zi se vede (ex. „Z X”); generarea de program nu pune ture libere, deci zilele nelucrate rămân goale.
     const types = allTypes;
     const explicitBlank = (!!(c.blankDays && c.blankDays[k]) && types.length === 0);
@@ -1342,7 +1342,7 @@ function patternPlan(c) {
     shifts.push({id,k,old,conflict});
   });
   const date=([y,m,d])=>[d,m+1,y].join('.');
-  return {shifts,conflicts,period:date(targets[0])+' – '+date(targets[targets.length-1]),first:targets[0]};
+  return {shifts,conflicts,preview:targets.slice(0,7),period:date(targets[0])+' – '+date(targets[targets.length-1]),first:targets[0]};
 }
 function previewPattern(){
   const c=cal(), plan=patternPlan(c);
@@ -1352,6 +1352,27 @@ function previewPattern(){
   const invalid=Array.from(inputs).some(input=>!input.value || !input.validity.valid);
   if(invalid)el.textContent='Completează corect perioada de generare.';
   else if(!plan.error && !plan.shifts.length)el.textContent='Nu există zile de lucru în perioada aleasă pentru acest tipar.';
+  const strip=document.getElementById('plan-strip');
+  if(strip){
+    strip.replaceChildren();
+    const days=invalid?[]:plan.preview||[];
+    document.getElementById('plan-limit').textContent=days.length===7?'Primele 7 zile':'';
+    const shifts=new Map((plan.shifts||[]).slice(0,7).map(item=>[item.k,item]));
+    for(const [y,m,d] of days){
+      const k=key(y,m,d), item=shifts.get(k);
+      const type=item&&typeById(c,item.id);
+      const day=document.createElement('span'), tag=document.createElement('b');
+      const date=new Date(y,m,d);
+      const label=date.toLocaleDateString('ro-RO',{weekday:'short'}).replace('.','');
+      day.append(label+' '+d,tag);
+      day.className=item?(item.conflict?'clash':type?.isNight||item.id==='N'?'night':'shift'):'rest';
+      tag.textContent=item?(type?.code||item.id):'–';
+      day.title=date.toLocaleDateString('ro-RO')+' · '+(item?(type?.name||item.id)+(item.conflict?' · suprapunere':''):'Fără modificare');
+      day.setAttribute('aria-label',day.title);
+      strip.append(day);
+    }
+    strip.parentElement.classList.toggle('has-conflict',!!plan.conflicts||invalid||!!plan.error);
+  }
   document.getElementById('gen-pattern').disabled=invalid || !!plan.error || !plan.shifts.length;
 }
 async function generatePattern(){

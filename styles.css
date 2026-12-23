@@ -765,10 +765,6 @@ details p { margin-top:8px; }
 .ot-detail-articles { margin-top: 10px; }
 .ot-detail-articles a { display: block; margin-bottom: 4px; }
 
-/* ===== Subsolul aplicației ===== */
-.app-footer { text-align: center; font-size: 10.5px; color: var(--text-soft); margin: 1.75rem 0 0;
-  border-top: 1px solid var(--border); padding-top: 8px; }
-
 /* ===== Detalii zi complete (module/day-details.js — la apăsarea unei zile) ===== */
 .dd-section { margin-bottom: 8px; }
 .dd-title { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
@@ -2713,7 +2709,6 @@ details:is(.op-options,.ledger-more,.ledger-actions,.copy-help)[open]>summary:be
 }
 @media(min-width:1000px) and (min-height:640px){
  body.view-tabs[data-active-view=calendar]:not(.calc-studio-open) {overflow:hidden;height:100dvh}
- body.view-tabs[data-active-view=calendar]:not(.calc-studio-open) .app-footer {position:fixed;bottom:0;left:1vw;margin:0;padding:4px;line-height:14px;font-size:10px}
  body.view-tabs[data-active-view=calendar]:not(.calc-studio-open) #sec-calendar .wb-cal .day {min-height:clamp(36px,calc((100dvh - 350px)/6),100px)}
  #wb-right #legend-section {width:100%;margin:4px 0}
  #wb-right .hol-det {margin:4px 0}

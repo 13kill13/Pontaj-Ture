@@ -53,18 +53,18 @@
   studio.setAttribute('aria-label', 'Studio de calcul');
   studio.innerHTML =
     '<div class="cs-head">' +
-      '<div class="cs-title"><strong>🧮 Studio de calcul</strong><span id="cs-month-tag" class="tag"></span></div>' +
+      '<div class="cs-title"><strong>Studio de calcul</strong><span id="cs-month-tag" class="tag"></span></div>' +
       '<div class="cs-head-actions">' +
         '<button type="button" class="mini-btn ghost cs-peek-btn" id="cs-peek" title="Ascunde temporar ca să lucrezi pe calendar">👁 Calendar</button>' +
         '<button type="button" class="modal-close" id="cs-close" aria-label="Închide studioul de calcul">✕</button>' +
       '</div>' +
     '</div>' +
     '<div class="cs-tabs" role="tablist">' +
-      '<button type="button" class="cs-tab" data-ctab="profil">Profil & Normă</button>' +
-      '<button type="button" class="cs-tab" data-ctab="ture">Ture & Roluri</button>' +
+      '<button type="button" class="cs-tab" data-ctab="profil">Profil și normă</button>' +
+      '<button type="button" class="cs-tab" data-ctab="ture">Ture și roluri</button>' +
       '<button type="button" class="cs-tab" data-ctab="variabile">Variabile</button>' +
       '<button type="button" class="cs-tab" data-ctab="formule">Formule</button>' +
-      '<button type="button" class="cs-tab" data-ctab="afisare">Carduri & Legături</button>' +
+      '<button type="button" class="cs-tab" data-ctab="afisare">Carduri și legături</button>' +
     '</div>' +
     '<div class="cs-body" id="cs-body"></div>' +
     '<div class="cs-foot" id="cs-foot"></div>';
@@ -695,7 +695,7 @@
     var r = _ra.apply(this, arguments);
     fillRoleSelects();
     if (isOpen) {
-      // Dacă s-a schimbat luna în calendar și suntem pe fila Profil & Normă, re-randăm cifrele zilelor lunii
+      // Dacă s-a schimbat luna în calendar și suntem pe fila Profil și normă, re-randăm cifrele zilelor lunii
       if (activeTab === 'profil' && (!document.activeElement || !studio.contains(document.activeElement))) renderStudio();
       else refreshLive();
     }

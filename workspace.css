@@ -49,7 +49,6 @@ body .wrap,body.view-tabs .wrap{padding:0 var(--gutter) var(--gutter)!important;
 #section-nav #brand-home{color:var(--text-main);font-size:20px;letter-spacing:-.85px;font-weight:800;display:flex;align-items:center;gap:11px;text-align:left;padding:0 8px}
 #section-nav #brand-home img{height:36px;width:36px}
 #nav-utilities{display:none}
-body .app-footer{color:var(--text-muted)}
 /* Calendar */
 body:not(.calc-studio-open) #sec-calendar.workbench{gap:var(--gap);margin:0;align-items:start;grid-template-columns:minmax(0,1fr) clamp(286px,23vw,358px)}
 body #sec-calendar .wb-cal,body #sec-calendar .summary-tile,body #sec-calendar .month-links,body #sec-calendar .agenda{
@@ -154,7 +153,6 @@ body #sec-calendar .wb-right{display:flex;position:static;flex-direction:column;
   #topbar #quick-compare,#topbar #preferences-open,#topbar .brand-group:has(#prof-badge[style*="display: none"]){display:none}
   #topbar .brand-group{order:2}
   body.view-tabs[data-active-view=calendar]:not(.calc-studio-open){height:auto;overflow:auto}
-  body.view-tabs[data-active-view=calendar]:not(.calc-studio-open) .app-footer{position:fixed;left:8px;width:calc(var(--side) - 16px);font-size:8px;text-align:center;padding:0 0 5px;bottom:0;pointer-events:none;z-index:92}
   #sec-calendar .wb-cal,#sec-calendar #wb-right{height:var(--month-height)}
   #sec-calendar .wb-cal:has(#view-year.active){overflow:auto;scrollbar-width:thin}
   #sec-calendar .cal-slide-host{min-height:calc(var(--weeks,6)*47px + 44px);flex:1}
@@ -166,7 +164,6 @@ body #sec-calendar .wb-right{display:flex;position:static;flex-direction:column;
   #sec-calendar .wb-cal:has(#view-year.active) .cal-header{position:sticky;top:0;background:var(--paper);z-index:5}
   #sec-calendar #cal-year{padding:10px}
   #sec-calendar #year-summary,#sec-calendar #year-hint{margin-inline:14px}
-  .app-footer{max-width:100%}
 
   #sec-calendar #wb-right{min-height:0;overflow:auto;scrollbar-width:thin}
   #sec-calendar #wb-right .month-links{flex:0 0 auto}
@@ -205,7 +202,6 @@ body #sec-calendar .wb-right{display:flex;position:static;flex-direction:column;
   #section-nav #nav-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:0;margin:0;overflow:visible;mask-image:none}
   #section-nav #nav-track a{flex-direction:column;gap:4px;height:52px;padding:0;min-width:0;font-size:clamp(9px,2.4vw,12px);white-space:nowrap;letter-spacing:-.25px}
   #sec-calendar #wb-tools.editing{inset:64px 10px auto auto;max-height:calc(100dvh - 130px)}
-  .app-footer{margin:0 12px 86px}
 }
 @media screen and (max-width:760px){
   body #sec-calendar .wb-right .agenda{height:123px}

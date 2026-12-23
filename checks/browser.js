@@ -2,6 +2,10 @@ window.addEventListener('load',async()=>{
  const log=[], q=s=>document.querySelector(s), wait=ms=>new Promise(r=>setTimeout(r,ms));
  const ok=(test,msg)=>{if(!test)throw Error(msg)};
  const click=s=>{ok(q(s),s);q(s).click()};
+ const fits=(root,name)=>{
+   ok(root?.clientWidth>0,name+' ascuns');
+   ok(root.scrollWidth<=root.clientWidth+3,name+' depășire '+root.scrollWidth+' / '+root.clientWidth);
+ };
  const report=()=>fetch('/result',{method:'POST',body:log.join('\n')});
  window.confirm=()=>true;
  window.addEventListener('error',e=>log.push('FAIL '+e.message+' '+e.lineno));
@@ -12,7 +16,7 @@ window.addEventListener('load',async()=>{
  await Promise.race([navigator.serviceWorker.ready, wait(7000)]);
  await wait(300);
  ok(navigator.serviceWorker.controller,'sw controller');
- for(const url of ['index.html','workspace.css','modules/workspace.js','vendor/manrope/Manrope.ttf','modules/operative-pv.js','instalare.html','calculator-salariu.html','app.js']){
+ for(const url of ['index.html','workspace.css','sections.css','modules/workspace.js','vendor/manrope/Manrope.ttf','modules/operative-pv.js','instalare.html','calculator-salariu.html','app.js']){
    const res=await fetch(url+'?outage=1');
    ok(res.ok && (await res.text()).length>1000,'offline '+url);
  }
@@ -46,6 +50,10 @@ window.addEventListener('load',async()=>{
    ok(q('.op-art-title')?.textContent.includes('Pescuit în sector'),'fișa aleasă '+term);
    click('#op-art-close');
  }
+ m.findLaw('all','');
+ ok(q('.recent-shelf:not([hidden])')&&q('#op-recent button')?.textContent.includes('Pescuit'),'fișe recent deschise');
+ click('#op-recent button');ok(q('.op-art-title')?.textContent.includes('Pescuit'),'reluare fișă');
+ click('#op-art-close');click('.clear-recent');ok(q('.recent-shelf').hidden,'golire recente');
  click('#op-structure');
  const pfr=[...document.querySelectorAll('.dlg-actions button')].find(b=>b.textContent.includes('(IGPF)'));
  ok(pfr,'alegere PFR');pfr.click();await wait(90);
@@ -76,6 +84,16 @@ window.addEventListener('load',async()=>{
    for(let i=1;i<=5;i++){
      click('.op-step-btn[data-pv-step="'+i+'"]');
      ok(q('.op-step-btn.on')?.dataset.pvStep===String(i),o.id+' step '+i);
+     if(n<3||i===3){
+       fits(q('.pv-main'),o.id+' PV '+i);
+       const active=q('.pv-index [aria-current=step]');
+       ok(active?.dataset.pvStep===String(i),o.id+' pas activ');
+       fits(q('.pv-index'),o.id+' meniu PV');
+       if(i===1){
+         click('.pv-next-field');
+         ok(document.activeElement.matches('[data-pv]'),'câmp de completat');
+       }
+     }
      if(i===3){
        ok(q('[data-write-facts]'),o.id+' description');
        for(let j=0;j<o.facts.length;j++){
@@ -200,6 +218,9 @@ window.addEventListener('load',async()=>{
  let topics=0;
  for(const link of document.querySelectorAll('#nav-track a[data-view]')){
    link.click();await wait(70);
+   if(link.dataset.view==='program'){
+     ok(q('#plan-strip').children.length===7,'previzualizare program');fits(q('#plan-strip'),'planificare');
+   }
    if(['operativ','resurse','mai-mult'].includes(link.dataset.view))ok(!q('#manage-cal').offsetWidth,'titlu '+link.dataset.view);
    for(const topic of document.querySelectorAll('.view-intro[data-view="'+link.dataset.view+'"] [data-jump]')){
      topic.click();await wait(40);
@@ -209,6 +230,7 @@ window.addEventListener('load',async()=>{
      topics++;
    }
  }
+ ok(!document.querySelector('.app-footer'),'fără notă de inspirație');
  log.push('Subiecte '+topics+' · '+innerWidth+'px');
  click('#nav-track a[data-view="calendar"]');
  for(const id of ['hol-det','legend-section','free-widget','bilant-panel']){
@@ -261,9 +283,14 @@ window.addEventListener('load',async()=>{
  for(const btn of document.querySelectorAll('.set-tab')){
    if(btn.dataset.tab==='formule')continue;
    btn.click();
+   fits(q('#settings-modal .settings-body'),'setări '+btn.dataset.tab);
    ok(q('[data-pane="'+btn.dataset.tab+'"]')?.offsetHeight>0,'settings '+btn.dataset.tab);
  }
- click('[data-tab="formule"]');CalcUI.close();closeSettings();
+ click('[data-tab="formule"]');
+ for(const tab of document.querySelectorAll('#calc-studio [data-ctab]')){
+   tab.click();fits(q('#cs-body'),'studio '+tab.dataset.ctab);
+ }
+ CalcUI.close();closeSettings();
  log.push('Setări, studio, CSV, ICS, JSON, alarmă, concediu și X OK');
  const snapshot=JSON.stringify(state);
  const restore=async(data,pick,merge=true)=>{
@@ -294,10 +321,40 @@ window.addEventListener('load',async()=>{
  click('#nav-operativ');await wait(80);m.render();ok(m.isVerified(),'test approval');
  for(const id of ['verify','proc','access','leg','pv']){
    click('[data-st="'+id+'"]');ok(m.getSubtab()===id,id);
+   if(id==='verify'){
+     m.openVerifier(1);ok(q('#v-vin-in').offsetWidth>0,'deschidere directă VIN');
+   }
    if(id==='verify')for(const btn of document.querySelectorAll('[data-tool]')){
      btn.click();ok(btn.getAttribute('aria-pressed')==='true','tool '+btn.textContent);
    }
-   if(id==='proc')for(const name of ['guides','checklist','quiz'])click('[data-proc-mode="'+name+'"]');
+   if(id==='proc'){
+     click('[data-proc-mode=guides]');
+     for(const guide of document.querySelectorAll('.op-guide-card')){
+       guide.open=true;fits(guide,guide.id);guide.open=false;
+     }
+     click('[data-proc-mode=checklist]');
+     for(const card of document.querySelectorAll('.op-chk-card')){
+       card.open=true;fits(card,card.id);
+       const step=card.querySelector('[data-chk-key]');
+       if(step){
+         step.click();ok(card.isConnected && card.open && step.checked,'bifare '+card.id);
+         step.click();
+       }
+       card.open=false;
+     }
+     click('[data-proc-mode=quiz]');
+     const seen=new Set();
+     for(let i=0;i<20;i++){
+       const test=q('[data-quiz-id]');
+       ok(test && !seen.has(test.dataset.quizId),'întrebarea '+i);
+       seen.add(test.dataset.quizId);test.click();
+       fits(q('.op-quiz-card'),'test '+i);
+       ok(q('.op-quiz-exp')&&!q('.quiz-nav').textContent.includes('undefined'),'explicație test');
+       if(i<19)click('#quiz-next');
+     }
+     click('#op-quiz-reset');
+     log.push('Ghiduri, liste de control și '+seen.size+' întrebări OK');
+   }
    if(id==='pv')for(const name of ['tipizate','activity','wizard'])click('[data-pv-view="'+name+'"]');
  }
  m.detachDraft();
@@ -310,6 +367,13 @@ window.addEventListener('load',async()=>{
    window.uiChoice=async()=>{throw Error('unexpected prompt')};
    ok(await m.addOffenseToPv('rut-lipsa-rca'),'road');
    ok(a.loadDrafts().length===2 && a.loadDrafts()[0].model==='rutiera','separate');
+   const roadId=a.loadDrafts()[0].id;
+   m.setSubtab('proc');click('[data-proc-mode=checklist]');
+   click('[data-chk-pv="op"]');
+   ok(q('[data-pv="model"]')?.value==='op','formular din listă');
+   ok(a.loadDrafts().find(d=>d.id===roadId)?.model==='rutiera','PV rutier păstrat');
+   click('[data-pv-step="3"]');ok(!q('.op-pv-item'),'fapta nu a trecut la alt model');
+   log.push('PV separat la pornire din proceduri OK');
  }finally{window.uiChoice=choose}
 
  if(!sessionStorage.getItem('reload')){

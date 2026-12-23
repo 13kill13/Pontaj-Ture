@@ -227,13 +227,13 @@
     var filterBar =
       '<div class="op-tpl-bar">' +
         '<div class="row wrap-row" style="gap:6px">' +
-          [['all', '📚 Toate tipizatele'], ['pv', '📄 PV Contravenție (pe arme)'], ['anexa', '📋 Acte & Anexe operative']].map(function (f) {
+          [['all', 'Toate'], ['pv', 'Procese-verbale'], ['anexa', 'Acte și anexe']].map(function (f) {
             return '<button type="button" class="mini-btn' + (uiState.tplFilter === f[0] ? ' primary' : '') + '" data-tpl-filt="' + f[0] + '">' + f[1] + '</button>';
           }).join('') +
         '</div>' +
         '<div class="seg" id="op-tpl-mode">' +
-          '<button type="button" class="' + (uiState.tplMode === 'filled' ? 'on' : '') + '" data-tpl-mode="filled">✍️ Exemple completate</button>' +
-          '<button type="button" class="' + (uiState.tplMode === 'blank' ? 'on' : '') + '" data-tpl-mode="blank">⬜ Modele necompletate (Albe)</button>' +
+          '<button type="button" class="' + (uiState.tplMode === 'filled' ? 'on' : '') + '" data-tpl-mode="filled">Exemple completate</button>' +
+          '<button type="button" class="' + (uiState.tplMode === 'blank' ? 'on' : '') + '" data-tpl-mode="blank">Formulare goale</button>' +
         '</div>' +
       '</div>';
 
@@ -245,7 +245,7 @@
           '<div class="op-tpl-head">' +
             '<span class="op-tpl-ico">' + t.icon + '</span>' +
             '<div>' +
-              '<span class="op-law-tag">' + (isBlank ? '⬜ MODEL NECOMPLETAT (ALB) · 3 EXEMPLARE' : '✍️ EXEMPLU FICTIV COMPLETAT · 3 EXEMPLARE') + '</span>' +
+              '<span class="op-law-tag">' + (isBlank ? 'Formular gol · 3 exemplare' : 'Exemplu fictiv · 3 exemplare') + '</span>' +
               '<h4>' + esc(t.title) + '</h4>' +
               '<p class="hint" style="margin:3px 0 0">' + esc(t.subtitle) + '</p>' +
             '</div>' +
@@ -255,9 +255,9 @@
             : '<div class="op-tpl-preview">Începi cu datele agentului. Poți consulta sau tipări formularul gol din Acțiuni.</div>') +
           '<div class="row wrap-row" style="gap:6px">' +
             '<button type="button" class="mini-btn primary" data-load-pv-tpl="' + esc(t.id) + '" data-blank="' + (isBlank ? '1' : '0') + '">' +
-              (isBlank ? 'Completează acest model' : '✍️ Încarcă exemplul completat în Asistentul PV') +
+              (isBlank ? 'Completează acest model' : 'Deschide exemplul') +
             '</button>' +
-            (!isBlank ? '<button type="button" class="mini-btn" data-load-pv-tpl="' + esc(t.id) + '" data-blank="1">Începe fără exemplu</button>' : '<button type="button" class="mini-btn" data-load-pv-tpl="' + esc(t.id) + '" data-blank="0">✍️ Vezi exemplul completat</button>') +
+            (!isBlank ? '<button type="button" class="mini-btn" data-load-pv-tpl="' + esc(t.id) + '" data-blank="1">Începe fără exemplu</button>' : '<button type="button" class="mini-btn" data-load-pv-tpl="' + esc(t.id) + '" data-blank="0">Vezi exemplul completat</button>') +
           '</div>' +
         '</article>';
       }
@@ -342,7 +342,7 @@
       return '<div class="op-draft-card">' +
         '<div class="op-draft-top">' +
           '<div>' +
-            '<span class="op-st-pill ' + (d.status === 'finalizat' ? 'approved' : 'pending') + '">' + (d.status === 'finalizat' ? '✓ Finalizat' : '📝 În lucru') + '</span> ' +
+            '<span class="op-st-pill ' + (d.status === 'finalizat' ? 'approved' : 'pending') + '">' + (d.status === 'finalizat' ? '✓ Finalizat' : 'În lucru') + '</span> ' +
             '<b>'+esc(d.model.toUpperCase())+' · PV ' + esc(d.seriesNr) + '</b> · ' + esc(d.personLabel) +
           '</div>' +
           '<span>Pasul '+Number(d.pv._step||1)+' · '+Number(d.pv._progress||0)+'% <progress max="100" value="'+Number(d.pv._progress||0)+'"></progress></span><small class="hint" style="margin:0">' + esc(fmtDateShort(d.updatedAt)) + '</small>' +
@@ -354,34 +354,34 @@
           '<button type="button" class="mini-btn danger" data-del-draft="' + esc(d.id) + '">🗑 Șterge</button>' +
         '</div>' +
       '</div>';
-    }).join('') : '<p class="hint" style="margin:0">Nu ai niciun PV salvat în lucru. Din <b>Asistentul PV</b> poți apăsa <b>💾 Salvează în „PV în lucru”</b> ca să păstrezi o ciornă locală.</p>';
+    }).join('') : '<p class="hint" style="margin:0">Nu ai ciorne. Folosește „PV nou” ca să începi un document.</p>';
 
     var logsRows = logs.length ? logs.slice(0, 30).map(function (x) {
       return '<tr>' +
-        '<td>' + esc(x.date) + '</td>' +
-        '<td>' + esc(String(x.model || '').toUpperCase()) + '</td>' +
-        '<td>' + esc(x.laws) + '</td>' +
-        '<td><span class="op-st-pill ' + (x.sanction === 'Amendă' ? 'pending' : 'approved') + '">' + esc(x.sanction) + '</span></td>' +
-        '<td><b>' + (x.totalFine ? (x.totalFine + ' lei') : '—') + '</b></td>' +
-        '<td><button type="button" class="mini-btn danger" data-del-log="' + esc(x.id) + '" title="Șterge intrarea">✕</button></td>' +
+        '<td data-label="Data">' + esc(x.date) + '</td>' +
+        '<td data-label="Structura">' + esc(String(x.model || '').toUpperCase()) + '</td>' +
+        '<td data-label="Temei legal">' + esc(x.laws) + '</td>' +
+        '<td data-label="Sancțiune"><span class="op-st-pill ' + (x.sanction === 'Amendă' ? 'pending' : 'approved') + '">' + esc(x.sanction) + '</span></td>' +
+        '<td data-label="Cuantum"><b>' + (x.totalFine ? (x.totalFine + ' lei') : '—') + '</b></td>' +
+        '<td data-label="Acțiune"><button type="button" class="mini-btn danger" data-del-log="' + esc(x.id) + '" title="Șterge intrarea">✕</button></td>' +
       '</tr>';
     }).join('') : '<tr><td colspan="6" class="hint">Nu există încă intrări în jurnalul de activitate. Când finalizezi un PV în Pasul 5, îl poți înregistra anonimizat (fără nume/CNP) aici.</td></tr>';
 
     return '<div class="op-wiz-card">' +
       '<div class="row wrap-row" style="justify-content:space-between;align-items:center">' +
-        '<h3>📝 PV-uri în lucru (ciorne strict locale pe acest dispozitiv)</h3>' +
+        '<h3>Ciorne pe acest dispozitiv</h3>' +
         '<div class="row wrap-row" style="gap:6px">' +
-          '<button type="button" class="mini-btn primary" id="op-act-new-pv">+ PV Nou în Asistentul PV</button>' +
-          (drafts.length || finished.length ? '<button type="button" class="mini-btn danger" id="op-act-wipe-drafts">🗑️ Șterge toate ciornele (GDPR)</button>' : '') +
+          '<button type="button" class="mini-btn primary" id="op-act-new-pv">＋ PV nou</button>' +
+          (drafts.length || finished.length ? '<button type="button" class="mini-btn danger" id="op-act-wipe-drafts">Șterge toate ciornele</button>' : '') +
         '</div>' +
       '</div>' +
-      '<p class="hint" style="margin:0">Ciornele rămân strict în memoria browserului de pe dispozitivul tău (nu se trimit niciodată în cloud). Șterge ciornele cu date personale după încheierea turei!</p>' +
+      '<p class="hint" style="margin:0">Ciornele se păstrează local. Șterge documentele cu date personale când nu mai sunt necesare.</p>' +
       '<div class="op-draft-list">' + draftsHtml + '</div><details><summary>Finalizate ('+finished.length+')</summary>'+finished.map(d=>'<p>'+esc(d.seriesNr)+' · '+esc(d.model)+' <button class="mini-btn" data-toggle-draft="'+esc(d.id)+'">Redeschide</button> <button class="mini-btn" data-del-draft="'+esc(d.id)+'">Șterge</button></p>').join('')+'</details>' +
     '</div>' +
     '<div class="op-wiz-card">' +
       '<div class="row wrap-row" style="justify-content:space-between;align-items:center">' +
-        '<h3>📊 Jurnal Activitatea Mea (statistică anonimizată — fără nume / CNP)</h3>' +
-        (logs.length ? '<button type="button" class="mini-btn" id="op-act-copy-log">📋 Copiază raport activitate</button>' : '') +
+        '<h3>Jurnal de activitate</h3>' +
+        (logs.length ? '<button type="button" class="mini-btn" id="op-act-copy-log">Copiază raportul</button>' : '') +
       '</div>' +
       '<div class="ys-kpis">' +
         '<div class="ys-box"><span>Total PV-uri înregistrate</span><b>' + logs.length + '</b></div>' +
@@ -389,7 +389,7 @@
         '<div class="ys-box"><span>Amenzi aplicate</span><b>' + finesCount + '</b></div>' +
         '<div class="ys-box pos"><span>Valoare totală amenzi</span><b>' + totalFines + ' lei</b></div>' +
       '</div>' +
-      '<div style="overflow-x:auto"><table class="ys-tbl"><thead><tr><th>Data</th><th>Armă</th><th>Temei legal</th><th>Sancțiune</th><th>Cuantum</th><th></th></tr></thead><tbody>' + logsRows + '</tbody></table></div>' +
+      '<div style="overflow-x:auto"><table class="ys-tbl activity-history"><thead><tr><th>Data</th><th>Armă</th><th>Temei legal</th><th>Sancțiune</th><th>Cuantum</th><th></th></tr></thead><tbody>' + logsRows + '</tbody></table></div>' +
     '</div>';
   }
 

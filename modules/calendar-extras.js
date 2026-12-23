@@ -207,14 +207,14 @@
       modal.className = 'modal-overlay';
       modal.innerHTML =
         '<div class="modal-card req-modal-card">' +
-          '<div class="modal-header"><h2>📄 Generator Cereri & Rapoarte (completate din calendar)</h2><button type="button" class="modal-close" id="req-close" aria-label="Închide">✕</button></div>' +
+          '<div class="modal-header"><h2>Cereri și rapoarte</h2><button type="button" class="modal-close" id="req-close" aria-label="Închide">✕</button></div>' +
           '<div class="cs-tabs" id="req-tabs" style="margin:-2px 0 10px;border-radius:12px">' +
-            '<button type="button" class="cs-tab on" data-rtab="co">🏖 Cerere Concediu (CO / COS)</button>' +
-            '<button type="button" class="cs-tab" data-rtab="recup">🔄 Cerere Recuperare / Timp liber</button>' +
-            '<button type="button" class="cs-tab" data-rtab="sdsl">📊 Centralizator Ore & SDSL</button>' +
+            '<button type="button" class="cs-tab on" data-rtab="co">Concediu</button>' +
+            '<button type="button" class="cs-tab" data-rtab="recup">Recuperare</button>' +
+            '<button type="button" class="cs-tab" data-rtab="sdsl">Ore și SDSL</button>' +
           '</div>' +
           '<div class="req-fields">' +
-            '<label>Grad / Funcție & Nume prenume <input type="text" id="req-name" placeholder="ex. Ag. șef pr. Popescu Andrei" /></label>' +
+            '<label>Grad, funcție și nume <input type="text" id="req-name" placeholder="ex. Ag. șef pr. Popescu Andrei" /></label>' +
             '<label>Unitate / Structură / Angajator <input type="text" id="req-unit" placeholder="ex. I.P.J. / S.P.F. / Spitalul …" /></label>' +
             '<label>Către (Șef / Director / Comandant) <input type="text" id="req-to" placeholder="ex. Domnului Șef al …" /></label>' +
             '<label>Telefon / Loc de plecare (opțional) <input type="text" id="req-contact" placeholder="ex. 07xx xxx xxx · domiciliu" /></label>' +
