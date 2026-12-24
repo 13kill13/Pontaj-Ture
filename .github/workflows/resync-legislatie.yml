@@ -1,0 +1,59 @@
+name: Sincronizare legislație
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * 1'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: resync-legislatie-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  resync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Instalează clientul HTTP și parserul
+        run: python -m pip install -r mcp-legislatie/requirements-sync.txt
+      - name: Teste locale
+        run: python -m unittest discover -s mcp-legislatie -p test_resync.py -v
+      - name: Recuperează ultima copie de pe ramura principală
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          runs=$(gh run list -w resync-legislatie.yml --branch main --status completed --limit 16 \
+            --json databaseId,event --jq '.[] | select(.event=="schedule" or .event=="workflow_dispatch") | .databaseId')
+          for run_id in $runs; do
+            dest="$RUNNER_TEMP/legislatie-$run_id"
+            if gh run download "$run_id" -n arhiva-legislatie -D "$dest" && test -d "$dest/acte"; then
+              echo "Copie de referință din rularea $run_id"
+              echo "PREVIOUS=$dest/acte" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          done
+          echo "Prima copie disponibilă. Actele vor fi marcate drept inițiale."
+      - name: Verifică SOAP și sincronizează actele oficiale
+        run: python mcp-legislatie/resync.py --previous "${PREVIOUS:-$RUNNER_TEMP/fara-referinta}" --out rezultat
+      - name: Afișează raportul
+        if: always() && hashFiles('rezultat/report.md') != ''
+        run: cat rezultat/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Arhivează textele și rapoartele JSON și Markdown
+        if: always() && hashFiles('rezultat/report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: arhiva-legislatie
+          path: rezultat/
+          retention-days: 90
+          if-no-files-found: error

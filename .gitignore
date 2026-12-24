@@ -4,3 +4,9 @@ dist/
 *.log
 .env
 .env.*
+mcp-legislatie/.venv/
+mcp-legislatie/cache/
+mcp-legislatie/sync/
+mcp-legislatie/__pycache__/
+.dev.vars
+.dev.vars.*
