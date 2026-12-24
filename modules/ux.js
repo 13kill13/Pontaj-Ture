@@ -73,11 +73,8 @@
   var sr = $('set-reset-ui'); if (sr) sr.onclick = function () { prefs = Object.assign({}, defaults); savePrefs(); applyPrefs(); uiToast('Preferințele de aspect au fost resetate.', 'ok'); };
   var sf = $('set-refresh');
   if (sf) sf.onclick = function () {
-    var done = function () { location.reload(); };
-    var jobs = [];
-    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
-    if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
-    Promise.all(jobs).then(done, done);
+    if(navigator.onLine===false){uiToast('Copia offline rămâne disponibilă. Actualizează când ai internet.');return;}
+    window.PontajOffline?.refresh();
   };
 
   /* ---------- Ecran de pornire (o singură dată pe sesiune) ---------- */

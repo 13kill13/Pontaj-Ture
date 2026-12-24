@@ -14,10 +14,10 @@
     return null;
   }
   function getUser() {
-    return (typeof currentUser !== 'undefined' && currentUser && !currentUser._p) ? currentUser : null;
+    return (typeof currentUser !== 'undefined' && currentUser && !currentUser._offline && !currentUser._p) ? currentUser : null;
   }
   const topics={chat:'Discuții',ideas:'Idei',requests:'Cereri',exchange:'Schimburi'};
-  const topicOptions=Object.entries(topics).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');
+
   function community(){
     const sb=getSb(), user=getUser();
     if(!sb || !user){uiToast('Conectează-te pentru a folosi comunitatea.', 'err');$('account-btn').click();return;}
@@ -68,7 +68,7 @@
           if(prefix.length+body.value.length>650)return uiToast('Scurtează mesajul înainte să citezi.', 'err');
           body.value=prefix+body.value;count();body.focus();
         };
-        if(post.user_id===user.id || state.isAdmin || scope===post.topic){
+        if(post.user_id===user.id || hasRole(post.topic) || scope===post.topic){
           const del=document.createElement('button');
           del.className='mini-btn';del.textContent='Șterge';
           del.onclick=async()=>{
@@ -214,7 +214,7 @@
   async function refreshStatus(quiet) {
     var sb = getSb(), u = getUser();
     if (!sb || !u) {
-      state.isAdmin = false;
+      state.isAdmin = false; state.roles=[]; state.rightsUid=null;
       state.myAccess = null;
       state.adminAlerts = 0;
       state.pendingCount = 0;
@@ -226,14 +226,19 @@
     }
     try {
       if (window.OperativeModule && OperativeModule.isVerified() && $('operativ-root')?.querySelector('.op-showcase')) OperativeModule.render();
-      var r = await sb.rpc('get_operative_my_status');
+      const [r,permissions]=await Promise.all([sb.rpc('get_operative_my_status'),sb.rpc('pt_rights')]);
+      if(permissions.error||!permissions.data)throw Error('Drepturi indisponibile');
       if (r.error) throw r.error;
       if (!getUser() || getUser().id !== u.id) return;
       var d = r.data || {};
       var prevAlerts = state.adminAlerts;
       var prevIsAdmin = state.isAdmin;
-      state.isAdmin = !!d.is_admin;
-      state.myAccess = d.access || null;
+      const rights=permissions.data;
+      if(state.rightsUid!==u.id){state.adminRequests=[];state.adminCodes=[];state.selectedReqUserId=null;}
+      const changedRights=state.rightsUid!==u.id||JSON.stringify(rights)!==state.rightsSig;
+      state.rightsUid=u.id;state.rightsSig=JSON.stringify(rights);state.roles=rights.roles||[];
+      state.isAdmin = !!d.is_admin && !!rights.owner;
+      state.myAccess = state.isAdmin?{...d.access,approved:true,status:'approved',branch:d.access?.branch||'all'}:d.access||null;
       state.adminAlerts = Number(d.admin_alerts) || 0;
       state.pendingCount = Number(d.pending_count) || 0;
       state.unreadUser = (d.access && Number(d.access.unread_user)) || 0;
@@ -245,12 +250,12 @@
         OperativeModule.grantVerified(null);
       }
       if (approved && window.OperativeModule) {
-        if (!OperativeModule.isVerified() || state.lastBranch !== state.myAccess.branch) {
+        if (changedRights || !OperativeModule.isVerified() || state.lastBranch !== state.myAccess.branch) {
           state.lastBranch = state.myAccess.branch;
           grantedNow = true;
           OperativeModule.grantVerified({
             verified: true,
-            method: 'supabase',
+            method: 'supabase',rights,
             branch: (state.myAccess && state.myAccess.branch) || 'all',
             label: state.isAdmin ? 'Administrator Pontaj Ture' : ((state.myAccess && state.myAccess.note) || 'Cont aprobat'),
             verifiedAt: (state.myAccess && state.myAccess.updated_at) || new Date().toISOString()
@@ -276,7 +281,7 @@
 
       // Nu re-randăm tot #sec-operativ dacă suntem deja în #op-admin-root (evită sacadarea!)
       var adminMounted = !!$('op-admin-root');
-      if (window.OperativeModule && (revoked || grantedNow || (prevIsAdmin !== state.isAdmin) || (changed && !adminMounted))) {
+      if (window.OperativeModule && (revoked || grantedNow || changedRights || (prevIsAdmin !== state.isAdmin) || (changed && !adminMounted))) {
         OperativeModule.render();
       } else if (adminMounted && changed) {
         var admTabBtn = document.querySelector('.op-subtabs [data-st="admin"]');
@@ -589,12 +594,115 @@
 
   /* ---------- 2. Panou Administrator (Cereri + Chat Privat + Manager Coduri) ---------- */
   var lastAdminSig = '';
+  function hasRole(role){
+    return !!getUser() && state.rightsUid===getUser().id && (state.isAdmin||state.roles?.includes('coadmin')||state.roles?.includes(role));
+  }
+  const hasPanel=()=>hasRole('approve')||hasRole('audit')||Object.keys(topics).some(hasRole);
+  const adminRules='<p class="pt-policy">Verifică identitatea și unitatea înainte de aprobare. Cere clarificări pentru date incomplete. Nu publica acte sau date personale în comunitate. Elimină doar spamul, abuzurile și datele expuse. Modificările sunt înregistrate.</p>';
+  async function roleEditor(node,id){
+    const rpc=values=>getSb().rpc('pt_set_permissions',{p_user_id:id,p_values:values});
+    const result=await rpc(null);
+    if(!node.isConnected)return;
+    const rights=result.data;
+    if(result.error||!rights){node.textContent='Drepturi indisponibile. Reîncarcă panoul.';return;}
+    if(rights.owner){node.textContent='Administrator principal · acces integral protejat';return;}
+    const entries=list=>Object.fromEntries(list.filter(x=>x.id!=='all').map(x=>[x.id,x.name]));
+    const sets=[
+      ['roles','Roluri cumulative',{coadmin:'CoAdmin',approve:'Aprobă cereri',audit:'Citește și exportă jurnalul',...Object.fromEntries(Object.entries(topics).map(([v,t])=>[v,'Moderator · '+t]))}],
+      ['branches','Structuri',entries(D().BRANCHES)],
+      ['menus','Meniuri Operativ',{leg:'Legislație',pv:'Proces-verbal',proc:'Proceduri',verify:'Verificări'}],
+      ['categories','Categorii legislative',entries(OperativeLaws.CATEGORIES)]
+    ];
+    node.innerHTML='<h3>Roluri și limite</h3><p>CoAdmin poate modera toate canalele, aproba cereri și consulta jurnalul. Numai administratorul principal gestionează roluri, coduri și revocări. Rolurile sunt active după aprobare. Accesul la propriul statut rămâne disponibil.</p>'+
+      sets.map(([key,title,values])=>'<fieldset><legend>'+title+'</legend>'+Object.entries(key==='roles'?values:{'*':'Toate, inclusiv cele viitoare',...values}).map(([value,label])=>
+        '<label><input type="checkbox" name="'+key+'" value="'+esc(value)+'" '+(rights[key]?.includes(value)?'checked':'')+'> '+esc(label)+'</label>').join('')+'</fieldset>').join('')+
+        '<button type="button" class="mini-btn primary">Salvează drepturile</button><output role="status"></output>';
+    for(const box of node.querySelectorAll('fieldset')){
+      const all=box.querySelector('[value="*"]');
+      if(!all)continue;
+      all.onchange=()=>box.querySelectorAll('input:not([value="*"])').forEach(el=>{
+        el.disabled=all.checked;
+        if(all.checked)el.checked=false;
+      });
+      all.onchange();
+    }
+    const save=node.querySelector('button');
+    save.onclick=async()=>{
+      const values=Object.fromEntries(sets.map(([key])=>[key,[...node.querySelectorAll('input[name="'+key+'"]:checked')].map(t=>t.value)]));
+      const msg=node.querySelector('output');
+      if(!values.branches.length || !values.categories.length || !values.menus.length){
+        msg.textContent='Selectează cel puțin o structură, un meniu și o categorie. Pentru retragerea completă folosește Revocă accesul.';return;
+      }
+      save.disabled=true;
+      const res=await rpc(values);
+      save.disabled=false;
+      msg.textContent=res.error?'Salvarea a eșuat. Verifică drepturile.':'Drepturi salvate.';
+    };
+  }
+  async function showLog(node){
+    const rows=[];
+    node.innerHTML='<h3>Jurnal modificări</h3><p>Se încarcă…</p>';
+    let cursor;
+    do{
+      let req=getSb().from('pt_history').select('*').order('id',{ascending:false}).limit(250);
+      if(cursor)req=req.lt('id',cursor);
+      const r=await req;
+      if(!node.isConnected||!hasRole('audit'))return;
+      if(r.error){node.textContent='Jurnal indisponibil.';return;}
+      rows.push(...r.data);
+      cursor=r.data.length===250?r.data.at(-1).id:null;
+    }while(cursor);
+    node.innerHTML='<h3>Jurnal modificări · '+rows.length+'</h3><button class="mini-btn" id="pt-export-log">Export JSON</button><div class="pt-log"></div><button class="mini-btn" id="pt-more-log">Mai multe</button>';
+    const list=node.querySelector('.pt-log'), more=node.querySelector('#pt-more-log');
+    const who=id=>state.adminRequests.find(x=>x.user_id===id)?.email||id||'Sistem';
+    let index=0;
+    more.onclick=()=>{
+      for(const row of rows.slice(index,index+30)){
+        const line=document.createElement('article');
+        const info=document.createElement('small');
+        info.textContent=new Date(row.created_at).toLocaleString('ro-RO')+' · '+who(row.actor)+' → '+who(row.target);
+        line.append(info,document.createElement('br'),row.action);
+        list.append(line);
+      }
+      index+=30;more.hidden=index>=rows.length;
+    };
+    more.click();
+    node.querySelector('#pt-export-log').onclick=()=>{
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));
+      link.download='jurnal-operativ-'+new Date().toISOString().slice(0,10)+'.json';
+      link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    };
+  }
+  async function delegated(node,id=null,approve=null){
+    node.inert=true;
+    const r=await getSb().rpc('pt_pending',{p_user_id:id,p_approve:approve});
+    node.inert=false;
+    if(!node.isConnected||!hasRole('approve'))return;
+    if(r.error){node.textContent='Cerere indisponibilă sau drepturi modificate. Reîmprospătează.';return;}
+    node.innerHTML='<h3>Cereri în verificare · '+r.data.length+'</h3><p>Aprobarea acordă numai structura cerută, în limitele meniurilor și categoriilor tale. Nu transmite roluri. Dacă nu poți verifica identitatea, lasă cererea administratorului.</p>';
+    for(const row of r.data){
+      const item=document.createElement('article');
+      item.innerHTML='<b>'+esc(row.name||'Solicitant')+'</b><p>'+esc(row.unit||'Unitate nespecificată')+' · '+esc(branchLabel(row.branch))+'</p>';
+      for(const ok of [true,false]){
+        const b=document.createElement('button');b.className='mini-btn'+(ok?' primary':' danger');b.textContent=ok?'Aprobă':'Respinge';
+        b.onclick=async()=>{
+          if(await uiChoice('Confirmi decizia pentru '+(row.name||'solicitant')+'?', [b.textContent,'Înapoi'])===0&&node.isConnected)delegated(node,row.id,ok);
+        };
+        item.append(b);
+      }
+      node.append(item);
+    }
+  }
   async function loadAdminData(silent) {
     var sb = getSb();
-    if (!sb || !state.isAdmin || adminLoading) return;
+    if (!sb || !hasPanel() || adminLoading) return;
+    if(!state.isAdmin){paintAdminRoot($('op-admin-root'));return;}
+    const owner=getUser().id;
     adminLoading = true;
     try {
       var r1 = await sb.rpc('admin_list_operative_requests');
+      if(getUser()?.id!==owner||!state.isAdmin)return;
       if (!r1.error && r1.data && r1.data.ok) {
         state.adminRequests = r1.data.requests || [];
         if (!state.selectedReqUserId && state.adminRequests.length) {
@@ -603,6 +711,7 @@
         }
       }
       var r2 = await sb.rpc('admin_list_codes');
+      if(getUser()?.id!==owner||!state.isAdmin)return;
       if (!r2.error && r2.data && r2.data.ok) {
         state.adminCodes = r2.data.codes || [];
       }
@@ -622,7 +731,7 @@
   }
 
   function renderAdminTabHtml() {
-    if (!state.isAdmin) {
+    if (!hasPanel()) {
       return '<div class="op-wiz-card"><p class="hint">Acces rezervat administratorilor.</p></div>';
     }
     return '<div id="op-admin-root" class="op-admin-root"><p class="hint">Se încarcă Panoul Administrator…</p></div>';
@@ -631,15 +740,25 @@
   function paintAdminRoot(host) {
     if (!host) return;
     var pendingN = state.adminRequests.filter(function (r) { return r.status === 'pending'; }).length;
-    var subBar =
-      '<div class="row wrap-row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">' +
-        '<div class="seg" id="op-adm-sub">' +
-          '<button type="button" class="' + (state.adminSubView === 'requests' ? 'on' : '') + '" data-asub="requests">Cereri și mesaje' + (pendingN ? (' (' + pendingN + ')') : '') + '</button>' +
-          '<button type="button" class="' + (state.adminSubView === 'codes' ? 'on' : '') + '" data-asub="codes">Coduri de acces (' + state.adminCodes.length + ')</button>' +
-        '</div>' +
-        '<button type="button" class="mini-btn" id="op-adm-refresh">↻ Reîmprospătează</button>' +
-      '</div>';
-
+    const tabs=[];
+    if(hasRole('approve'))tabs.push(['requests',state.isAdmin?'Cereri și acces · '+pendingN:'Cereri']);
+    if(state.isAdmin)tabs.push(['codes','Coduri · '+state.adminCodes.length]);
+    if(Object.keys(topics).some(hasRole))tabs.push(['moderate','Moderare']);
+    if(hasRole('audit'))tabs.push(['history','Jurnal']);
+    if(!tabs.length){host.textContent='Acces restricționat.';return;}
+    if(!tabs.some(t=>t[0]===state.adminSubView))state.adminSubView=tabs[0][0];
+    const subBar='<header class="pt-staff"><small>'+(state.isAdmin?'Administrator principal · acces protejat':state.roles.includes('coadmin')?'CoAdmin':'Drepturi delegate')+'</small><h2>Administrare</h2>'+
+      '<nav id="op-adm-sub">'+tabs.map(([key,title])=>'<button type="button" class="mini-btn" aria-pressed="'+(key===state.adminSubView)+'" data-asub="'+key+'">'+esc(title)+'</button>').join('')+'<button type="button" class="mini-btn" id="op-adm-refresh">Actualizează</button></nav></header>'+adminRules;
+    if(!state.isAdmin||['history','moderate'].includes(state.adminSubView)){
+      host.innerHTML=subBar+'<section class="pt-admin-page"></section>';
+      const node=host.querySelector('section');
+      bindAdminCommon(host);
+      if(state.adminSubView==='history')return showLog(node);
+      if(state.adminSubView==='requests')return delegated(node);
+      node.innerHTML='<h3>Moderare comunitate</h3><p>Poți elimina mesaje din '+Object.keys(topics).filter(hasRole).map(k=>topics[k]).join(', ')+'. Autorii își pot șterge propriile mesaje. Rolul de moderator nu acordă acces la cererile private.</p><button class="mini-btn primary">Deschide comunitatea</button>';
+      node.querySelector('button').onclick=()=>$('community-open').click();
+      return;
+    }
     if (state.adminSubView === 'codes') {
       var rows = state.adminCodes.length ? state.adminCodes.map(function (c) {
         return '<tr>' +
@@ -782,20 +901,6 @@
         '<div class="op-adm-detail">' + detailHtml + '</div>' +
       '</div>';
 
-    host.insertAdjacentHTML('beforeend','<details class="op-options"><summary>Jurnal modificări</summary><div id="adm-history"></div></details>');
-    $('adm-history').parentElement.ontoggle=async function(){
-      if(!this.open)return;
-      const log=this.querySelector('div');
-      log.textContent='Se încarcă…';
-      const r=await getSb().from('pt_history').select('*').order('id',{ascending:false}).limit(100);
-      const name=id=>state.adminRequests.find(x=>x.user_id===id)?.email || id || 'Sistem';
-      log.textContent=r.error?'Jurnal indisponibil.':r.data.length?'':'Încă nu sunt modificări.';
-      for(const row of r.data||[]){
-        const item=document.createElement('p');
-        item.textContent=new Date(row.created_at).toLocaleString('ro-RO')+' · '+name(row.actor)+' · '+row.action+' · '+name(row.target);
-        log.append(item);
-      }
-    };
     bindAdminCommon(host);
     host.querySelectorAll('[data-afilt]').forEach(function (b) {
       b.onclick = function () { state.adminFilter = b.dataset.afilt; paintAdminRoot(host); };
@@ -808,7 +913,13 @@
       };
     });
     if (sel) {
-      $('adm-edit').insertAdjacentHTML('afterend','<label>Moderare comunitate<select disabled id="adm-role"><option value="">Fără moderare</option>'+topicOptions+'</select></label><button class="mini-btn" disabled id="adm-role-save">Salvează rolul</button>');
+      if(sel.user_id===getUser()?.id){
+        host.querySelector('.op-adm-actions').innerHTML='<strong>Administrator principal · acces integral protejat</strong>';
+        return;
+      }
+      host.querySelector('.op-adm-actions').insertAdjacentHTML('afterend','<section class="pt-permissions"><button type="button" class="mini-btn">Configurează roluri și limite</button></section>');
+      const panel=host.querySelector('.pt-permissions');
+      panel.querySelector('button').onclick=()=>roleEditor(panel,sel.user_id);
       if(sel.status==='pending'){
         $('adm-edit').insertAdjacentHTML('beforebegin','<details class="op-options" id="adm-photo"><summary>Verifică fotografia</summary><div></div></details>');
         $('adm-photo').ontoggle=async function(){
@@ -825,17 +936,6 @@
           setTimeout(()=>img.remove(),Math.max(0,Math.min(60000,Date.parse(r.data.expires)-Date.now())));
         };
       }
-      const role=$('adm-role'), save=$('adm-role-save');
-      getSb().from('pt_roles').select('scope').eq('user_id',sel.user_id).maybeSingle().then(r=>{
-        if(!r.error){role.value=r.data?.scope||'';role.disabled=save.disabled=false;}
-      });
-      save.onclick=async()=>{
-        save.disabled=true;
-        const table=getSb().from('pt_roles');
-        const result=await (role.value?table.upsert({user_id:sel.user_id,scope:role.value}):table.delete().eq('user_id',sel.user_id));
-        save.disabled=false;
-        uiToast(result.error?'Eroare la salvarea rolului.':'Rol salvat.', result.error?'err':'ok');
-      };
       function decision(id,status) {
         var btn = $(id);
         if (!btn) return;
@@ -898,7 +998,7 @@
 
   function bindAdminCommon(host) {
     host.querySelectorAll('[data-asub]').forEach(function (b) {
-      b.onclick = function () { state.adminSubView = b.dataset.asub; paintAdminRoot(host); };
+      b.onclick = function () { state.adminSubView = b.dataset.asub; paintAdminRoot(host);if(state.isAdmin&&b.dataset.asub==='requests'&&state.selectedReqUserId)loadMessages(state.selectedReqUserId,true); };
     });
     var ref = $('op-adm-refresh');
     if (ref) ref.onclick = function () { refreshStatus(true); loadAdminData(); };
@@ -916,8 +1016,8 @@
         if (ev === 'SIGNED_OUT') {
           document.querySelector('.pt-community')?.close();
           state.adminRequests=[];state.adminCodes=[];state.selectedReqUserId=null;
-          if(window.OperativeModule) OperativeModule.grantVerified(null);
-          state.isAdmin = false; state.myAccess = null; state.adminAlerts = 0; state.unreadUser = 0;
+          if(window.OperativeModule&&!currentUser?._offline) OperativeModule.render();
+          state.isAdmin = false; state.roles=[]; state.rightsUid=null; state.myAccess = null; state.adminAlerts = 0; state.unreadUser = 0;
           stopRealtime(); updateNavBadge();
           if (window.OperativeModule) OperativeModule.render();
         }
@@ -926,7 +1026,8 @@
   }
 
   window.OperativeAdmin = {
-    isAdmin: function () { return !!state.isAdmin; },
+    isAdmin: hasPanel,
+    isOwner:()=>!!state.isAdmin&&hasPanel(),
     adminAlerts: function () { return state.adminAlerts || 0; },
     refreshStatus: refreshStatus,
     updateNavBadge: updateNavBadge,

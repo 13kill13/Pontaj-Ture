@@ -286,8 +286,8 @@
       competenceApply: 'Polițiștii de frontieră',
       minLei: 100, maxLei: 1000, halfIn15Days: true,
       minorRule: '14–18 ani: limitele se reduc la jumătate (50–500 lei).',
-      complementary: 'Verifică separat dacă există temei pentru alte măsuri.',
-      retainsDoc: 'Nu (eventual confiscare unelte doar dacă actul special prevede expres).',
+      complementary: 'Art. 76 alin. (1) lit. e) stabilește amenda. Lipsa avizului de frontieră nu atrage prin ea însăși confiscarea uneltelor potrivit Legii 176/2024.',
+      retainsDoc: 'Dacă există și o faptă piscicolă distinctă, verifică art. 59 din Legea 176/2024. Alin. (1) privește uneltele folosite la infracțiuni, iar alin. (2) privește captura rezultată din infracțiuni sau contravenții.',
       pvDescTemplate: 'În sectorul ___ al apelor ___ s-a constatat pescuitul în următoarele împrejurări ___. Precizează locul nepermis ori lipsa avizului competent și verificările ___.',
       source: 'OUG nr. 105/2001 art. 40, 75–76',
       keywords: 'pescuit vanatoare ape frontiera aviz spf dunare prut tisa igpf'

@@ -46,15 +46,20 @@
     }
     if(window.OperativeModule?.isVerified()){
       const op=fn=>()=>{if(!OperativeModule.isVerified())return;goToSection('sec-operativ');fn()};
-      rows.push(...links.slice(-4),['Ciorne PV · documente în lucru',op(()=>OperativeModule.setSubtab('activity'))]);
-      for(const act of OperativeLaws.ACTS)rows.push([act.code+' · '+act.title,op(()=>OperativeModule.findLaw(act.id)),act.summary]);
-      for(const o of OperativeLaws.getAllOffenses()){
+      const can=k=>OperativeModule.allowed('menus',k),branch=OperativeModule.branch();
+      const catalog=OperativeModule.allOffenses();
+      rows.push(...links.slice(-4).filter((_,i)=>can(['leg','pv','proc','verify'][i])));
+      if(can('pv'))rows.push(['Ciorne PV · documente în lucru',op(()=>OperativeModule.setSubtab('activity'))]);
+      if(can('leg')){
+      for(const act of OperativeLaws.ACTS)if(OperativeModule.allowed('categories',act.cat)&&(OperativeModule.allowed('branches','*')||catalog.some(o=>o.actId===act.id)))rows.push([act.code+' · '+act.title,op(()=>OperativeModule.findLaw(act.id)),act.summary]);
+      for(const o of catalog){
         const match=OperativeLaws.offenseScore(o,query);
-        if(match)rows.push([o.title+' · '+o.law,op(()=>OperativeModule.findLaw(null,query,o.id)),null,match]);
+        if(match)rows.push([o.title+' · '+o.law,op(()=>OperativeModule.findLaw(null,query,o.id,true)),null,match,branch!=='all'&&!o.branch.includes(branch)]);
       }
-      for(const ch of OperativeGuides.CHAPTERS)rows.push(['Ghid · '+ch.title,op(()=>OperativeModule.openGuideChapter(ch.id)),JSON.stringify(ch)]);
-      for(const pr of OperativeGuides.CHECKLISTS)rows.push(['În teren · '+pr.title,op(()=>OperativeModule.openChecklist(pr.id)),JSON.stringify(pr.steps)]);
-      ['CNP · cod numeric personal','VIN · serie șasiu','Viteză radar','MRZ · pașaport','Portaluri oficiale'].forEach((label,i)=>rows.push([label,op(()=>OperativeModule.openVerifier(i))]));
+      }
+      if(can('proc'))for(const ch of OperativeGuides.CHAPTERS.filter(ch=>!ch.branch||ch.branch.some(b=>b==='all'||OperativeModule.allowed('branches',b))))rows.push(['Ghid · '+ch.title,op(()=>OperativeModule.openGuideChapter(ch.id)),JSON.stringify(ch)]);
+      if(can('proc'))for(const pr of OperativeGuides.CHECKLISTS)rows.push(['În teren · '+pr.title,op(()=>OperativeModule.openChecklist(pr.id)),JSON.stringify(pr.steps)]);
+      if(can('verify'))['CNP · cod numeric personal','VIN · serie șasiu','Viteză radar','MRZ · pașaport','Portaluri oficiale'].forEach((label,i)=>rows.push([label,op(()=>OperativeModule.openVerifier(i))]));
     }
     if(!window.OperativeModule?.isVerified() && window.OperativeLaws &&
         OperativeLaws.getAllOffenses().some(o=>OperativeLaws.offenseScore(o,query)>0)){
@@ -62,7 +67,7 @@
     }
     const scored=[];
     for(const row of new Map(rows.map(row=>[row[0],row])).values()){
-      if(row[3]){scored.push({row,score:1+1/row[3]});continue;}
+      if(row[3]){scored.push({row,score:(row[4]?1000:1)+1/row[3]});continue;}
       const title=words(row[0]),more=words(typeof row[1]==='function'?String(row[2]||''):'');
       let score=0;
       for(const term of terms){
@@ -96,9 +101,9 @@
         section('Ore suplimentare','sec-legi',['overtime']),section('Articole și ghiduri','sec-articole',['articole'])];
       case 'operativ':
         if(!window.OperativeModule?.isVerified())return [['Acces Operativ',()=>OperativeModule.openAccessModal()]];
-        return [['PV nou sau continuă',()=>OperativeModule.chooseDocument()],
+        return [...(OperativeModule.allowed('menus','pv')?[['PV nou sau continuă',()=>OperativeModule.chooseDocument()]]:[]),
           ['Structură',()=>$('op-structure')?.click()],
-          ...[['pv','Asistent PV'],['leg','Legislație'],['proc','Proceduri'],['verify','Verificări'],['tipizate','Modele PV']].map(([tab,name])=>[name,()=>OperativeModule.setSubtab(tab)])];
+          ...[['pv','Asistent PV'],['leg','Legislație'],['proc','Proceduri'],['verify','Verificări'],['tipizate','Modele PV']].filter(([tab])=>OperativeModule.allowed('menus',tab==='tipizate'?'pv':tab)).map(([tab,name])=>[name,()=>OperativeModule.setSubtab(tab)])];
       case 'mai-mult':return [
         ['Fișă de pontaj',()=>Professions.openTimesheetPrint()],['Export tabel lunar',()=>Professions.exportCsv()],
         section('Export calendar','menu-ics-body',['ics']),['Trimite unui coleg',()=>openShareModal()],
@@ -119,7 +124,16 @@
     const q = fold(search.value.trim());
     const list = $('hub-links');
     list.replaceChildren();
-    for(const [name,target,menus,legal] of (q ? ranked(q) : shortcuts(window.getAppView?.() || 'calendar'))){
+    let otherStarted=false,localMatch=false;
+    for(const [name,target,menus,legal,other] of (q ? ranked(q) : shortcuts(window.getAppView?.() || 'calendar'))){
+      if(other&&!otherStarted){
+        otherStarted=true;
+        const info=document.createElement('strong');
+        info.className='scope-separator';
+        info.textContent=localMatch?'Alte competențe':'Nicio fișă pentru structura selectată. Rezultate din alte competențe';
+        list.append(info);
+      }
+      if(legal&&!other)localMatch=true;
       const button = document.createElement('button');
       button.textContent = name;
       if(legal)button.classList.add('result-law');

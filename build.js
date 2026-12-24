@@ -20,7 +20,7 @@ const staticFiles = [
   'index.html', 'calculator-salariu.html', 'instalare.html', 'iphone.html',
   'styles.css', 'workspace.css', 'sections.css', 'vendor/manrope/Manrope.ttf', 'vendor/manrope/OFL.txt', 'theme.js', 'app.js', 'guides.js',
   'mechanics-data.json', 'holidays-data.json', 'guides-data.json',
-  'robots.txt', 'sitemap.xml', 'manifest.json', 'icon.svg', 'sw.js', 'PV Contraventie.pdf'
+  'robots.txt', 'sitemap.xml', 'manifest.json', 'icon.svg', 'sw.js', 'PV Contraventie.pdf', 'lege-141-2025.pdf', 'lege-176-2024.pdf'
 ].concat(moduleFiles);
 
 for (const file of staticFiles) {
@@ -60,7 +60,7 @@ emitDataScript('guides-data.json', 'guides-data.js', 'GUIDES_DATA', 'Generated f
 // ---------- Cache busting: hash peste TOATE resursele aplicației ----------
 const versionHash = crypto.createHash('sha256');
 const ocrFiles = fs.readdirSync(path.join(root,'vendor/ocr')).map(f => 'vendor/ocr/' + f);
-const hashFiles = staticFiles.concat(['vendor/supabase.js'],ocrFiles);
+const hashFiles = staticFiles.concat(['vendor/supabase.js','vendor/qr/qrcode.js','vendor/qr/jsQR.js'],ocrFiles);
 // Browsers block fetch(file://...). Package worker and language as a lazy local script.
 const ocrDir = path.join(dist,'vendor/ocr');
 const readOcr = f => fs.readFileSync(path.join(ocrDir,f));

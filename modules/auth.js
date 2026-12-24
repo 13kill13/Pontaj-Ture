@@ -77,7 +77,7 @@
         (su ? '<div class="pw-meter" id="pw-meter"><i></i><i></i><i></i><i></i></div>' + pwField('auth-pass2', 'Repetă parola', 'new-password') : '') +
         '<div id="auth-msg" class="auth-msg" hidden></div>' +
         '<button class="auth-submit" type="submit">' + (su ? 'Creează contul' : 'Conectează-te') + '</button>' +
-        (su ? '' : '<button type="button" class="auth-link" data-v="forgot">Ai uitat parola?</button>') +
+        (su ? '' : '<button type="button" id="offline-login" class="auth-submit ghost">Deschide profilul offline</button><p class="auth-sub">Introdu adresa contului și parola locală stabilită în Cont → Acces offline pe acest dispozitiv.</p><button type="button" class="auth-link" data-v="forgot">Ai uitat parola?</button>') +
         '</form>' +
         '<p class="auth-foot">' + (su ? 'Ai deja cont? <button class="auth-link" data-v="login">Conectează-te</button>' : 'Nu ai cont? <button class="auth-link" data-v="signup">Creează unul gratuit</button>') + '</p>' +
         '<p class="auth-skip">Poți folosi aplicația și fără cont — datele rămân pe acest dispozitiv. <button class="auth-link" id="auth-skip">Continuă fără cont</button></p>';
@@ -100,6 +100,12 @@
       h = '<div class="acc-head"><div class="acc-avatar">' + esc((em[0] || '?').toUpperCase()) + '</div><div><h1>' + esc(em) + '</h1><p class="auth-sub" id="acc-sync">' + syncText() + '</p></div></div>' +
         '<div class="acc-actions"><button class="auth-submit" id="acc-sync-btn">↻ Sincronizează acum</button><button class="auth-submit ghost" id="acc-logout">Deconectare</button></div>' +
         '<div id="auth-msg" class="auth-msg" hidden></div>' +
+        '<p class="auth-sub" data-offline-status></p>'+
+        (currentUser._offline?'<button class="auth-submit" id="offline-connect">Reconectează acest cont la Supabase</button>':
+          '<details class="acc-box"><summary>Acces offline pe acest dispozitiv</summary><p class="auth-sub">Folosește o parolă locală distinctă, de minimum 10 caractere. Activează doar pe un dispozitiv personal. Codul de acces protejează deschiderea din aplicație. Datele locale nu sunt criptate integral.</p>'+
+          '<form id="offline-setup">'+pwField('local-pass','Parolă locală','new-password')+pwField('local-repeat','Repetă parola locală','new-password')+
+          '<button class="auth-submit">'+(PontajOffline.enabled(em)?'Schimbă parola locală':'Activează accesul offline')+'</button></form>'+
+          (PontajOffline.enabled(em)?'<button class="auth-link" id="offline-forget">Dezactivează accesul cu parolă locală</button>':'')+'</details>')+
         '<details class="acc-box"><summary>Schimbă parola</summary><form id="auth-form" novalidate>' + pwField('auth-pass', 'Parolă nouă', 'new-password') + pwField('auth-pass2', 'Repetă parola nouă', 'new-password') + '<button class="auth-submit" type="submit">Schimbă parola</button></form></details>' +
         '<details class="acc-box"><summary>Copie de siguranță</summary><p class="auth-sub">Un fișier JSON cu toate calendarele tale, independent de cont.</p><div class="acc-actions"><button class="auth-submit ghost" id="acc-export">📤 Exportă</button><button class="auth-submit ghost" id="acc-import">📥 Importă</button></div></details>' +
         '<details class="acc-box"><summary>🛡️ Modul Operativ (MAI / structuri)</summary><p class="auth-sub">Legislație contravențională offline, Wizard PV pe arme, scanare CI/MRZ, proceduri și verificări — disponibil cu cod de acces sau aprobare manuală.</p><div class="acc-actions"><button class="auth-submit ghost" id="acc-op-btn">🔐 Gestionează accesul operativ</button></div></details>';
@@ -109,12 +115,48 @@
   }
   function syncText() {
     if (!currentUser) return '';
+    if (currentUser._offline) return 'Profil offline · '+(state.pendingSync?'modificări salvate local. ':'calendar local. ')+(navigator.onLine===false?'Sincronizarea necesită o sesiune validă la revenirea conexiunii.':'Reconectează același cont pentru sincronizare.');
     if (navigator.onLine === false) return 'Ești offline — modificările se trimit când revine internetul.';
     if (typeof deferredConflict !== 'undefined' && deferredConflict) return 'Două versiuni în așteptare. Apasă Sincronizează pentru a alege.';
     return (typeof cloudPending !== 'undefined' && cloudPending) ? 'Modificări în așteptare — se trimit automat.' : '✓ Datele se sincronizează automat în cont.';
   }
 
   function bind() {
+    PontajOffline.report();
+    const local=$('offline-login');
+    if(local)local.onclick=async()=>{
+      const email=$('auth-email').value.trim().toLowerCase(),pass=$('auth-pass').value;
+      local.disabled=true;
+      try{
+        const user=await PontajOffline.unlock(email,pass);
+        if(!user||currentUser||!local.isConnected)throw Error();
+        useLocalAccount(user);view='account';render();close();uiToast('Profil deschis local.','ok');
+      }catch{msg('err','Profil indisponibil sau parolă locală incorectă. Activează accesul mai întâi din contul conectat.');}
+      finally{local.disabled=false;}
+    };
+    const setup=$('offline-setup');
+    if(setup)setup.onsubmit=async e=>{
+      e.preventDefault();
+      const pass=$('local-pass').value;
+      if(pass.length<10||pass!==$('local-repeat').value)return msg('err','Folosește cel puțin 10 caractere și repetă identic parola locală.');
+      try{
+        await PontajOffline.enable(currentUser,pass);
+        render();msg('ok','Acces offline activ pe acest dispozitiv.');
+        navigator.storage?.persist?.().catch(()=>{});
+      }catch{msg('err','Profilul nu a putut fi salvat. Verifică spațiul disponibil și conexiunea securizată.');}
+    };
+    if($('offline-forget'))$('offline-forget').onclick=()=>{PontajOffline.disable(currentUser.email);render();msg('ok','Parola locală a fost eliminată. Calendarele rămân salvate.');};
+    if(currentUser?._offline&&view==='account'){
+      $('acc-sync-btn')?.setAttribute('hidden','');
+      if($('auth-form'))$('auth-form').closest('details').hidden=true;
+      const connect=$('offline-connect');
+      if(connect)connect.onclick=()=>{
+        if(navigator.onLine===false)return msg('err','Reconectarea necesită internet.');
+        pendingEmail=currentUser.email;
+        useLocalAccount(null);
+        view='login';render();
+      };
+    }
     page.querySelectorAll('[data-v]').forEach(function (el) { el.onclick = function (e) { e.preventDefault(); var em = $('auth-email'); if (em) pendingEmail = em.value.trim(); view = el.dataset.v; render(); var f = page.querySelector('input'); if (f) f.focus(); }; });
     page.querySelectorAll('[data-eye]').forEach(function (el) { el.onclick = function () { var i = $(el.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; el.classList.toggle('on', i.type === 'text'); }; });
     var skip = $('auth-skip'); if (skip) skip.onclick = close;
@@ -136,6 +178,7 @@
     return supabaseClient;
   }
   async function submit(btn) {
+    if(view==='login'&&navigator.onLine===false){$('offline-login')?.click();return;}
     var sb = client(); if (!sb) return;
     var email = ($('auth-email') ? $('auth-email').value : (currentUser && currentUser.email) || '').trim().toLowerCase();
     var pass = $('auth-pass') ? $('auth-pass').value : '', pass2 = $('auth-pass2') ? $('auth-pass2').value : '';
@@ -213,10 +256,7 @@
 
   // După autentificare: dacă există date și local, și în cont, întrebăm care se păstrează.
   async function onSignedIn(user, okText) {
-    currentUser = user; renderAccountButton();
-    if (window.OperativeAdmin) OperativeAdmin.refreshStatus(true);
-    lastCloudUpdatedAt = readSavedCloudTs(user.id);
-    await loadDataFromSupabase(user.id);
+    await connectAccount(user,true);
     view = 'account'; render(); uiToast(okText, 'ok'); close();
   }
 

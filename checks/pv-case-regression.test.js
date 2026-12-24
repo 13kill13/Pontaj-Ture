@@ -90,9 +90,9 @@ global.window = { OperativeData:data };
 const catalog = laws.getAllOffenses();
 const byId = new Map(catalog.map(o=>[o.id,o]));
 const scanners = require('../modules/operative-scanners');
-Object.assign(sandbox,{D:()=>data,S:()=>scanners,loadAgent:()=>({}),allOffenses:()=>catalog});
+Object.assign(sandbox,{D:()=>data,S:()=>scanners,loadAgent:()=>({}),allOffenses:()=>catalog,allowed:()=>true});
 sandbox.opState.branch='igpf';
-for(const name of ['offensePlan','speedCheck','caseSummary','todayRo','nowTimeRo','makeFreshPv','parsePvDate','ageAtOffense','addOffenseToPv','composeFacts','selectedArticle','identityDeadline','pyroCheck','reviewPv']){
+for(const name of ['allowsModel','offensePlan','speedCheck','caseSummary','todayRo','nowTimeRo','makeFreshPv','parsePvDate','ageAtOffense','addOffenseToPv','composeFacts','selectedArticle','identityDeadline','pyroCheck','reviewPv']){
   const start = src.indexOf('  function '+name+'(');
   assert.notEqual(start,-1,name);
   vm.runInContext(src.slice(start,src.indexOf('\n  }',start)+4),sandbox);
@@ -204,7 +204,7 @@ assert.equal(drafts.loadDrafts()[0].pv._step,2);
 console.log('PFR, alegere automată model și ciorne separate pe cont OK');
 
 const automatic=catalog.filter(o=>!o.isCrimeAlert&&!o.isGuideNote);
-assert.equal(automatic.length,64);
+assert.equal(automatic.length,69);
 for(const o of automatic){
   assert.ok(o.facts?.length>=2 && o.decision && o.edition,o.id);
   for(const label of o.facts)assert.ok(o.pvDescTemplate.includes(label),o.id);
@@ -286,7 +286,7 @@ assert.ok(wood.isGuideNote && wood.guidance.length>=7);
 assert.ok(wood.guidance.some(([,s])=>s.includes('100,01–500') && s.includes('30.000–50.000')));
 console.log('CI, câini și regim silvic · termene, variante, sancțiuni și blocaje OK');
 
-assert.equal(new Set(catalog.map(o=>o.reviewFlow)).size,86);
+assert.equal(new Set(catalog.map(o=>o.reviewFlow)).size,91);
 assert.match(byId.get('spec-drone').prevArt,/126 lit\. g/);
 assert.match(byId.get('spec-drone').sancArt,/127 alin\. \(1\) lit\. b/);
 form=fresh('op-injurii');

@@ -31,7 +31,7 @@ for(const o of cases){
   const act=catalog.ACTS.find(a=>a.id===o.actId);
   if(act && !expected.has(o.lawUrl))expected.set(o.lawUrl,act.code);
   for(const link of [o.evidenceUrl,...(o.additionalSources||[]).map(row=>row[0])]){
-    if(!link)continue;
+    if(!link || /^lege-\d+-\d{4}\.pdf#page=\d+$/.test(link))continue;
     const url=new URL(link);
     if(url.protocol!=='https:' || url.hostname==='legislatie.just.ro')continue;
     url.hash='';

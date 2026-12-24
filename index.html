@@ -444,6 +444,7 @@
       <p class="hint">Cifrele de mai jos se recalculează automat din calendar la fiecare schimbare (ture, ore, zile libere legale) — nu trebuie apăsat nimic.</p>
       <p class="hint">Se ține cont de orele fiecărei ture și de orele lucrate în SDSL (sâmbătă, duminică și zile libere legale). <b>O zi se termină la 23:59; de la 00:00 începe o altă zi.</b> Turele care trec de miezul nopții se împart: orele până la 23:59 rămân în ziua de start, iar cele de după 00:00 trec în ziua următoare. <b>Ce ore sunt lucrate în afara SDSL nu se iau în considerare ca fiind SDSL.</b></p>
       </details>
+      <section id="sdsl-limit" class="pt-limit" hidden></section>
       <p class="hint" id="sdsl-principle"></p>
       <div class="sdsl-breakdown" id="sdsl-breakdown"></div>
       <div class="sdsl-free">
@@ -872,7 +873,8 @@
           <p class="hint">Contul ține datele sincronizate între dispozitive; fișierul JSON e copia ta, independentă de cont.</p>
           <label class="sub-label" style="margin-top:14px">Aplicația</label>
           <div class="row wrap-row">
-            <button class="mini-btn" id="set-refresh">↻ Reîncarcă ultima versiune</button>
+            <p class="hint" data-offline-status role="status">Se verifică disponibilitatea offline…</p>
+            <button class="mini-btn" id="set-refresh">Actualizează copia offline</button>
             <button class="mini-btn danger" id="set-reset-ui">Resetează preferințele de aspect</button>
           </div>
           <p class="hint" id="set-version">Versiune: —</p>
@@ -1001,6 +1003,7 @@
   <script src="guides-data.js"></script>
   <script src="guides.js"></script>
   <script src="modules/day-details.js"></script>
+  <script src="modules/offline.js"></script>
   <script src="app.js"></script>
   <script src="modules/sectors.js"></script>
   <script src="modules/ux.js"></script>

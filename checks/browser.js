@@ -34,9 +34,10 @@ window.addEventListener('load',async()=>{
    m.findLaw(act,'jnepenișuri');
    ok(q('[data-open-art="silv-taiere-fara-drept"]'),'legătură '+act);
  }
+ const rods=t=>/^(undite|bețe)/.test(t);
  for(const term of ['undite','bețe de pescuit','pescuitul in','aviz pescuit fără','pescuti']){
    m.findLaw('all',term);
-   ok(q('.op-off-card [data-open-art]')?.dataset.openArt==='igpf-pescuit-frontiera','căutare '+term);
+   ok(q('.op-off-card [data-open-art]')?.dataset.openArt===(rods(term)?'pescuit-51-e':'igpf-pescuit-frontiera'),'căutare '+term);
  }
  m.findLaw('all','');
  ok(!q('[data-law-view="border"]')&&!q('[data-law-pane="border"]'),'PFR fără structură');
@@ -44,10 +45,10 @@ window.addEventListener('load',async()=>{
    click('#hub-open');
    const field=q('#hub-search');
    field.value=term;field.dispatchEvent(new Event('input'));
-   ok(q('#hub-links button')?.textContent.includes('Pescuit în sector'),term+' căutare globală');
+   ok(q('#hub-links button')?.textContent.includes(rods(term)?'undițe':'Pescuit în sector'),term+' căutare globală');
    click('#hub-links button');
-   ok(q('.op-off-card [data-open-art]')?.dataset.openArt==='igpf-pescuit-frontiera','destinație '+term);
-   ok(q('.op-art-title')?.textContent.includes('Pescuit în sector'),'fișa aleasă '+term);
+   ok(q('.op-off-card [data-open-art]')?.dataset.openArt===(rods(term)?'pescuit-51-e':'igpf-pescuit-frontiera'),'destinație '+term);
+   ok(q('.op-art-title')?.textContent.includes(rods(term)?'undițe':'Pescuit în sector'),'fișa aleasă '+term);
    click('#op-art-close');
  }
  m.findLaw('all','');
@@ -174,7 +175,7 @@ window.addEventListener('load',async()=>{
    a.deleteDraft(d.id); n++;
    if(n%10===0)await wait(10);
  }
- ok(n===64&&rows.length===86,'catalog');
+ ok(n===69&&rows.length===91,'catalog');
    const salary=document.createElement('iframe');
    salary.style.width='100%';
    const ready=new Promise(resolve=>salary.onload=resolve);

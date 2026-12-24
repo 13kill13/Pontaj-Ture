@@ -2,7 +2,7 @@
 
 Registrul reproduce datele folosite în aplicație. Nu atestă că toate actele sunt consolidate la zi. O trimitere către Portal poate indica o versiune istorică. Pentru utilizarea reală verifică data faptei, norma aplicabilă, competența materială și teritorială, eventualele derogări și formularul unității.
 
-86 fișe în catalog. Rubrica „calcul” indică funcționarea aplicației. Fiecare caz necesită verificare juridică.
+91 fișe în catalog. Rubrica „calcul” indică funcționarea aplicației. Fiecare caz necesită verificare juridică.
 
 ## Temeiuri și sancțiuni
 
@@ -94,6 +94,11 @@ Registrul reproduce datele folosite în aplicație. Nu atestă că toate actele 
 | Abandonarea deșeurilor | [OUG 92/2021](https://legislatie.just.ro/Public/DetaliiDocument/297183) | art. 20 alin. (3) | art. 62 alin. (1) lit. b) | 30000–45000 lei / PJ 50000–70000 | Calcul |
 | Executarea sau desființarea lucrărilor de construcții fără autorizație de construire / desființare | [Legea 50/1991 (r)](https://legislatie.just.ro/Public/DetaliiDocument/1515) | art. 26 alin. (1) lit. a) | art. 26 alin. (2) | 1000–100000 lei | Calcul |
 | Depășirea limitei maxime de viteză cu 10–20 km/h (Cl. I) sau 21–30 km/h (Cl. II) | [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458) | Art. 121 alin. (1) din Regulamentul de aplicare | 10–20 km/h · art. 99 alin. (2) și art. 108 alin. (1) lit. a) pct. 4, 2–3 puncte-amendă și 2 de penalizare. 21–30 km/h · art. 100 alin. (2) și art. 108 alin. (1) lit. b) pct. 2, 4–5 puncte-amendă și 3 de penalizare | — | Ghid · Încadrare de verificat. Fără sancțiune automată. |
+| Pescuit recreativ fără permis sau fără dovada legalității | [Legea 176/2024](https://legislatie.just.ro/Public/DetaliiDocumentAfis/283479) | art. 51 lit. a) | art. 51 partea introductivă și lit. a) | 1000–1500 lei | Calcul |
+| Încălcarea condițiilor din permisul de pescuit recreativ | [Legea 176/2024](https://legislatie.just.ro/Public/DetaliiDocumentAfis/283479) | art. 51 lit. b) | art. 51 partea introductivă și lit. b) | 1000–1500 lei | Calcul |
+| Refuz de prezentare a permisului, licenței sau autorizației de pescuit | [Legea 176/2024](https://legislatie.just.ro/Public/DetaliiDocumentAfis/283479) | art. 51 lit. c) | art. 51 partea introductivă și lit. c) | 1000–1500 lei | Calcul |
+| Pescuit recreativ peste cota zilnică de pește sau păstrăv | [Legea 176/2024](https://legislatie.just.ro/Public/DetaliiDocumentAfis/283479) | art. 51 lit. d) | art. 51 partea introductivă și lit. d) | 1000–1500 lei | Calcul |
+| Pescuit recreativ cu prea multe undițe sau lansete | [Legea 176/2024](https://legislatie.just.ro/Public/DetaliiDocumentAfis/283479) | art. 51 lit. e) | art. 51 partea introductivă și lit. e) | 1000–1500 lei | Calcul |
 
 ## Verificări la instrumentarea fiecărei spețe
 
@@ -113,11 +118,11 @@ Art. 77 alin. (1) · după caz, personalul PFR, al Poliției Române sau împute
 
 art. 75 lit. f) → art. 76 alin. (1) lit. e)
 
-Localizează sectorul de pescuit și precizează dacă locul era interzis sau lipsea avizul serviciului teritorial ori al Gărzii de Coastă.
+Localizează sectorul de pescuit și precizează dacă locul era interzis sau lipsea avizul serviciului teritorial ori al Gărzii de Coastă. Verifică separat regimul piscicol al apei și permisul. Art. 59 din Legea 176/2024 nu se aplică automat unei abateri de frontieră.
 
 Art. 77 alin. (1) · după caz, personalul PFR, al Poliției Române sau împuterniciții autorităților administrației publice locale. Art. 77 alin. (1) · după caz, personalul PFR, al Poliției Române sau împuterniciții autorităților administrației publice locale.
 
-[OUG 105/2001](https://legislatie.just.ro/Public/DetaliiDocument/292545) · [Poliția de Frontieră · art. 75–77, ediție istorică](https://www.politiadefrontiera.ro/files/docu/1475062662353-oug105.pdf#page=14)
+[OUG 105/2001](https://legislatie.just.ro/Public/DetaliiDocument/292545) · [Poliția de Frontieră · art. 75–77, ediție istorică](https://www.politiadefrontiera.ro/files/docu/1475062662353-oug105.pdf#page=14) · [PDF offline · Legea 176/2024, art. 58–59](lege-176-2024.pdf#page=33) · [Legea 176/2024 · art. 58–59](https://www.senat.ro/legis/PDF/2022/22L276FP.pdf#page=33)
 
 ### 3. Refuz de legitimare sau de furnizare a datelor pentru stabilirea identității
 
@@ -959,6 +964,56 @@ Alege intervalul 10–20 sau 21–30 km/h. Cele două au clase diferite.
 
 [OUG 195/2002](https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458) · [Brigada Rutieră · OUG 195/2002 · art. 99, 100 și 108](https://bpr.politiaromana.ro/files/pages_files/1796201178-68643165bf569124.pdf#page=50) · [Brigada Rutieră · regulament, art. 121 alin. (1), ediție istorică](https://bpr.politiaromana.ro/files/pages_files/REGULAMENTUL_de_aplicare_a_OUG_195.pdf) · [Regulamentul de aplicare HG 1391/2006](https://legislatie.just.ro/Public/DetaliiDocument/285008)
 
+### 87. Pescuit recreativ fără permis sau fără dovada legalității
+
+art. 51 lit. a) → art. 51 partea introductivă și lit. a)
+
+Verifică atât existența permisului cât și posibilitatea prezentării dovezii pe hârtie sau electronic. Distinge lipsa dovezii de refuz.
+
+Art. 58 alin. (1) · ofițeri și agenți din Poliția Română și PFR, ofițeri și subofițeri din Jandarmerie, personal de inspecție și control ANPA, comisari GNM, inspectori și agenți ARBDD în zonele administrate și personalul beneficiarilor în condițiile art. 29 alin. (6)–(7). Art. 58 alin. (1) · ofițeri și agenți din Poliția Română și PFR, ofițeri și subofițeri din Jandarmerie, personal de inspecție și control ANPA, comisari GNM, inspectori și agenți ARBDD în zonele administrate și personalul beneficiarilor în condițiile art. 29 alin. (6)–(7).
+
+[Legea 176/2024](https://legislatie.just.ro/Public/DetaliiDocumentAfis/283479) · [PDF offline · forma adoptată, art. 51](lege-176-2024.pdf#page=25) · [PDF offline · competențe și confiscare](lege-176-2024.pdf#page=33) · [Senat · art. 51](https://www.senat.ro/legis/PDF/2022/22L276FP.pdf#page=25) · [Senat · art. 58–59](https://www.senat.ro/legis/PDF/2022/22L276FP.pdf#page=33)
+
+### 88. Încălcarea condițiilor din permisul de pescuit recreativ
+
+art. 51 lit. b) → art. 51 partea introductivă și lit. b)
+
+Identifică permisul și reproduce condiția efectiv încălcată. Compară cu activitatea observată și verifică încadrarea specială.
+
+Art. 58 alin. (1) · ofițeri și agenți din Poliția Română și PFR, ofițeri și subofițeri din Jandarmerie, personal de inspecție și control ANPA, comisari GNM, inspectori și agenți ARBDD în zonele administrate și personalul beneficiarilor în condițiile art. 29 alin. (6)–(7). Art. 58 alin. (1) · ofițeri și agenți din Poliția Română și PFR, ofițeri și subofițeri din Jandarmerie, personal de inspecție și control ANPA, comisari GNM, inspectori și agenți ARBDD în zonele administrate și personalul beneficiarilor în condițiile art. 29 alin. (6)–(7).
+
+[Legea 176/2024](https://legislatie.just.ro/Public/DetaliiDocumentAfis/283479) · [PDF offline · forma adoptată, art. 51](lege-176-2024.pdf#page=25) · [PDF offline · competențe și confiscare](lege-176-2024.pdf#page=33) · [Senat · art. 51](https://www.senat.ro/legis/PDF/2022/22L276FP.pdf#page=25) · [Senat · art. 58–59](https://www.senat.ro/legis/PDF/2022/22L276FP.pdf#page=33)
+
+### 89. Refuz de prezentare a permisului, licenței sau autorizației de pescuit
+
+art. 51 lit. c) → art. 51 partea introductivă și lit. c)
+
+Precizează calitatea persoanei împuternicite, solicitarea și răspunsul. Nu deduce refuzul exclusiv din absența documentului.
+
+Art. 58 alin. (1) · ofițeri și agenți din Poliția Română și PFR, ofițeri și subofițeri din Jandarmerie, personal de inspecție și control ANPA, comisari GNM, inspectori și agenți ARBDD în zonele administrate și personalul beneficiarilor în condițiile art. 29 alin. (6)–(7). Art. 58 alin. (1) · ofițeri și agenți din Poliția Română și PFR, ofițeri și subofițeri din Jandarmerie, personal de inspecție și control ANPA, comisari GNM, inspectori și agenți ARBDD în zonele administrate și personalul beneficiarilor în condițiile art. 29 alin. (6)–(7).
+
+[Legea 176/2024](https://legislatie.just.ro/Public/DetaliiDocumentAfis/283479) · [PDF offline · forma adoptată, art. 51](lege-176-2024.pdf#page=25) · [PDF offline · competențe și confiscare](lege-176-2024.pdf#page=33) · [Senat · art. 51](https://www.senat.ro/legis/PDF/2022/22L276FP.pdf#page=25) · [Senat · art. 58–59](https://www.senat.ro/legis/PDF/2022/22L276FP.pdf#page=33)
+
+### 90. Pescuit recreativ peste cota zilnică de pește sau păstrăv
+
+art. 51 lit. d) → art. 51 partea introductivă și lit. d)
+
+Peste 10 păstrăvi de persoană pe zi în ape de munte cu salmonide. Peste 5 kg de persoană pe zi în zona colinară și de șes, Dunăre, brațe, Deltă și ape maritime, exceptând captura unui singur exemplar de peste 5 kg.
+
+Art. 58 alin. (1) · ofițeri și agenți din Poliția Română și PFR, ofițeri și subofițeri din Jandarmerie, personal de inspecție și control ANPA, comisari GNM, inspectori și agenți ARBDD în zonele administrate și personalul beneficiarilor în condițiile art. 29 alin. (6)–(7). Art. 58 alin. (1) · ofițeri și agenți din Poliția Română și PFR, ofițeri și subofițeri din Jandarmerie, personal de inspecție și control ANPA, comisari GNM, inspectori și agenți ARBDD în zonele administrate și personalul beneficiarilor în condițiile art. 29 alin. (6)–(7).
+
+[Legea 176/2024](https://legislatie.just.ro/Public/DetaliiDocumentAfis/283479) · [PDF offline · forma adoptată, art. 51](lege-176-2024.pdf#page=25) · [PDF offline · competențe și confiscare](lege-176-2024.pdf#page=33) · [Senat · art. 51](https://www.senat.ro/legis/PDF/2022/22L276FP.pdf#page=25) · [Senat · art. 58–59](https://www.senat.ro/legis/PDF/2022/22L276FP.pdf#page=33)
+
+### 91. Pescuit recreativ cu prea multe undițe sau lansete
+
+art. 51 lit. e) → art. 51 partea introductivă și lit. e)
+
+Verifică art. 30 alin. (1) lit. b) și art. 51 lit. e). Pentru zona colinară, șes, Dunăre și brațe verifică pragurile de 3 undițe și/sau 4 lansete și configurația cârligelor. Nu extinde automat lit. e) la alte ape.
+
+Art. 58 alin. (1) · ofițeri și agenți din Poliția Română și PFR, ofițeri și subofițeri din Jandarmerie, personal de inspecție și control ANPA, comisari GNM, inspectori și agenți ARBDD în zonele administrate și personalul beneficiarilor în condițiile art. 29 alin. (6)–(7). Art. 58 alin. (1) · ofițeri și agenți din Poliția Română și PFR, ofițeri și subofițeri din Jandarmerie, personal de inspecție și control ANPA, comisari GNM, inspectori și agenți ARBDD în zonele administrate și personalul beneficiarilor în condițiile art. 29 alin. (6)–(7).
+
+[Legea 176/2024](https://legislatie.just.ro/Public/DetaliiDocumentAfis/283479) · [PDF offline · forma adoptată, art. 51](lege-176-2024.pdf#page=25) · [PDF offline · competențe și confiscare](lege-176-2024.pdf#page=33) · [Senat · art. 51](https://www.senat.ro/legis/PDF/2022/22L276FP.pdf#page=25) · [Senat · art. 58–59](https://www.senat.ro/legis/PDF/2022/22L276FP.pdf#page=33)
+
 
 ## Verificarea celor 31 de fișe și a celor două variante pentru repetare
 
@@ -1361,7 +1416,7 @@ Verifică anexa legii. Pct. 28 nu figurează în enumerările art. 130 alin. (2)
 - Măsuri — Verifică separat celelalte măsuri.
 - Surse — [Legea 295/2004 (r)](https://legislatie.just.ro/Public/DetaliiDocument/307798) · [Poliția Română · art. 129–130, ediție istorică, fără actualizarea plății din 2026](https://politiaromana.ro/files/pages_files/LEGEA_295_din_2004_actualizata.pdf#page=55)
 
-## Rubrici suplimentare pentru 31 fișe cu calcul
+## Rubrici suplimentare pentru 36 fișe cu calcul
 
 Rubricile ajută la individualizarea descrierii. Nu certifică actualitatea legislației.
 
@@ -1396,6 +1451,11 @@ Rubricile ajută la individualizarea descrierii. Nu certifică actualitatea legi
 - **Introducere sau tentativă de introducere a băuturilor în arenă** — Eveniment și punct de acces · Conținut, recipiente și cantitate · Acțiunea ori tentativa și probele
 - **Abandonarea deșeurilor** — Locul și operațiunea efectivă · Tip, volum și proveniență · Impact, caracter repetat și evaluarea penală · Mijloace utilizate și măsuri
 - **Executarea sau desființarea lucrărilor de construcții fără autorizație de construire / desființare** — Imobil și calitatea persoanei · Lucrări, dimensiuni și stadiu · Perioada executării și verificarea autorizației · Excepții verificate și măsuri
+- **Pescuit recreativ fără permis sau fără dovada legalității** — Apă, sector, localizare și regim · Permis, elemente de identificare și verificarea în evidențe · Captură rezultată, probe, măsuri și documente de predare
+- **Încălcarea condițiilor din permisul de pescuit recreativ** — Apă, sector, localizare și regim · Condiție din permis și abatere concretă · Captură rezultată, probe, măsuri și documente de predare
+- **Refuz de prezentare a permisului, licenței sau autorizației de pescuit** — Apă, sector, localizare și regim · Solicitant, document, oră și conduita observată · Captură rezultată, probe, măsuri și documente de predare
+- **Pescuit recreativ peste cota zilnică de pește sau păstrăv** — Apă, sector, localizare și regim · Specii, număr, greutăți pe persoană și zi, excepție verificată · Captură rezultată, probe, măsuri și documente de predare
+- **Pescuit recreativ cu prea multe undițe sau lansete** — Apă, sector, localizare și regim · Undițe și lansete folosite, număr de cârlige pe fiecare · Captură rezultată, probe, măsuri și documente de predare
 
 ## Ghiduri și alerte fără calcul
 
@@ -1506,7 +1566,7 @@ Tabelul furnizat nu indică data consolidării. Prezența actului în listă nu 
 - [HG 1061/2008 · Transportul deșeurilor periculoase și nepericuloase](https://legislatie.just.ro/Public/DetaliiDocument/97706) — 0 fișe în catalog, indiferent de structură
 - [Legea 61/1991 (r) · Norme de conviețuire socială, ordine și liniște publică](https://legislatie.just.ro/Public/DetaliiDocument/125693) — 7 fișe în catalog, indiferent de structură
 - [OUG 105/2001 · Frontiera de stat a României](https://legislatie.just.ro/Public/DetaliiDocument/292545) — 3 fișe în catalog, indiferent de structură
-- [Legea 176/2024 · Pescuitul și protecția resursei acvatice vii](https://legislatie.just.ro/Public/DetaliiDocumentAfis/283479) — 0 fișe în catalog, indiferent de structură
+- [Legea 176/2024 · Pescuitul și protecția resursei acvatice vii](https://legislatie.just.ro/Public/DetaliiDocumentAfis/283479) — 5 fișe în catalog, indiferent de structură
 - [Legea 407/2006 · Vânătoarea și protecția fondului cinegetic](https://legislatie.just.ro/Public/DetaliiDocument/303208) — 0 fișe în catalog, indiferent de structură
 
 ## Proceduri și formulare

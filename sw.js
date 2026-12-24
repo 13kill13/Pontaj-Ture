@@ -1,8 +1,8 @@
 /* Service worker: instalare ca aplicație și funcționare offline.
-   Fișierele statice sunt cache-uite pe URL-ul propriu; rețeaua se încearcă prima dată,
+   Fișierele statice sunt cache-uite pe URL-ul propriu; actualizarea se face în fundal,
    iar offline se servește copia exactă a paginii sau resursei cerute.
    __BUILD_VERSION__ este înlocuit de build cu un hash nou la fiecare reconstrucție. */
-const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui23';
+const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui24';
 const ASSETS = [
   './', './index.html', './calculator-salariu.html', './instalare.html', './iphone.html',
   './styles.css', './workspace.css', './sections.css', './modules/workspace.js', './vendor/manrope/Manrope.ttf', './vendor/manrope/OFL.txt', './theme.js', './app.js', './supabase.js',
@@ -18,35 +18,75 @@ const ASSETS = [
   './vendor/ocr/tesseract-core-lstm.wasm.js', './vendor/ocr/ocrb.traineddata.gz',
   './vendor/qr/qrcode.js', './vendor/qr/jsQR.js',
   './modules/operative-scanners.js', './modules/operative-data.js', './modules/operative-laws.js', './modules/operative-guides.js', './modules/operative-activity.js', './modules/operative-pv.js', './modules/operative-admin.js',
-  './modules/auth.js', './modules/i18n.js',
-  './PV%20Contraventie.pdf', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'
+  './modules/offline.js', './modules/auth.js', './modules/i18n.js',
+  './PV%20Contraventie.pdf', './lege-141-2025.pdf', './lege-176-2024.pdf', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'
 ];
-self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) {
-    return c.addAll(ASSETS);
-  }).then(function () { return self.skipWaiting(); }));
+const urlOf=file=>new URL(file,self.registration.scope);
+const files=new Map(ASSETS.map(file=>[urlOf(file).pathname,file]));
+for(const [path,file] of [...files]){
+  if(path.endsWith('.html'))files.set(path.slice(0,-5),file);
+}
+// Cloudflare Pages redirecționează /index.html și celelalte pagini la URL-uri curate.
+// O navigare offline nu poate folosi un răspuns redirecționat cu redirect=manual.
+async function installRelease(){
+  const cache=await caches.open(CACHE);
+  const queue=ASSETS.slice();
+  async function next(){
+    while(queue.length){
+      const asset=queue.shift(),url=urlOf(asset);
+      for(let attempt=0;;attempt++){
+        try{
+          const res=await fetch(url,{cache:'reload',credentials:'same-origin'});
+          if(res.status!==200||new URL(res.url).origin!==url.origin ||
+              (!asset.endsWith('.html')&&asset!=='./'&&/text\/html/.test(res.headers.get('Content-Type')||'')))throw Error(asset);
+          const plain=res.redirected?new Response(res.body,{status:200,headers:res.headers}):res;
+          await cache.put(url,plain);
+          break;
+        }catch(e){
+          if(attempt>=2)throw e;
+          await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)));
+        }
+      }
+    }
+  }
+  await Promise.all(Array.from({length:5},next));
+  await self.skipWaiting();
+}
+self.addEventListener('install',e=>e.waitUntil(installRelease()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  await self.clients.claim();
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(k=>k.startsWith('pontaj-ture-v')&&k!==CACHE).map(k=>caches.delete(k)));
+})()));
+async function cachedResponse(req,asset){
+  const cache=await caches.open(CACHE);
+  const res=await cache.match(urlOf(asset));
+  if(!res)return fetch(req);
+  const range=req.headers.get('range');
+  if(!range)return res;
+  const bytes=await res.arrayBuffer(),size=bytes.byteLength;
+  const match=/^bytes=(\d*)-(\d*)$/i.exec(range);
+  if(!match||(!match[1]&&!match[2]))return new Response(bytes,{headers:res.headers});
+  const start=match[1]?Number(match[1]):Math.max(0,size-Number(match[2]));
+  const end=match[1]&&match[2]?Math.min(size-1,Number(match[2])):size-1;
+  if(start>end)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
+  return new Response(bytes.slice(start,end+1),{status:206,headers:{
+    'Content-Range':'bytes '+start+'-'+end+'/'+size,'Accept-Ranges':'bytes','Content-Length':String(end-start+1),
+    'Content-Type':res.headers.get('Content-Type')||'application/octet-stream'
+  }});
+}
+self.addEventListener('fetch',e=>{
+  const req=e.request,url=new URL(req.url);
+  if(req.method!=='GET'||url.origin!==self.location.origin)return;
+  const asset=files.get(url.pathname);
+  if(asset)e.respondWith(cachedResponse(req,asset));
 });
-self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k.startsWith("pontaj-ture-v") && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
-});
-self.addEventListener('fetch', function (e) {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  // Nu păstra răspunsuri dinamice, adrese cu tokenuri sau copii din altă versiune.
-  const path = new URL(req.url).pathname;
-  const asset = ASSETS.find(a => new URL(a, self.registration.scope).pathname === path);
-  if (!asset || req.headers.has('Range')) return;
-  e.respondWith((async () => {
-    let response;
-    try {
-      response = await fetch(req);
-      if (response.status < 500) return response;
-    } catch (_) { /* dispozitiv offline */ }
-    const cache = await caches.open(CACHE);
-    return await cache.match(asset) || response || new Response('', {status:503});
-  })());
+self.addEventListener('message',e=>{
+  if(e.data?.type!=='offline-status'||!e.ports[0])return;
+  e.waitUntil(caches.open(CACHE).then(async cache=>{
+    const present=new Set((await cache.keys()).map(req=>req.url));
+    e.ports[0].postMessage({ready:ASSETS.every(a=>present.has(urlOf(a).href)),version:CACHE,count:ASSETS.length});
+  }));
 });
 self.addEventListener('message', function (e) {
   const msg = e.data || {};

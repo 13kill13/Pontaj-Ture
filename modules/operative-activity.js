@@ -188,7 +188,7 @@
           '</div></details>' : '')+
         '<div class="row wrap-row" style="margin-top:12px;gap:8px;justify-content:space-between;align-items:center">' +
           '<div class="row wrap-row" style="gap:6px">' +
-            ((!offense.isCrimeAlert && !offense.isGuideNote)
+            ((!offense.isCrimeAlert && !offense.isGuideNote && window.OperativeModule?.allowed?.('menus','pv')!==false)
               ? '<button type="button" class="mini-btn" id="op-art-add">Adaugă și rămâi aici</button>' +
                 '<button type="button" class="mini-btn primary" id="op-art-open">Deschide PV</button>'
               : (offense.isCrimeAlert ? '<span class="op-crime-note">Verifică sesizarea penală și condițiile de flagranță separat.</span>' : '')) +
@@ -221,6 +221,7 @@
   /* ---------- 3. Sub-fila „📑 Tipizate & Modele (Completate / Albe)” ---------- */
   function renderTipizateTabHtml() {
     var list = (L().TIPIZATE || []).filter(function (t) {
+      if(t.kind==='pv'&&window.OperativeModule?.allowsModel&&!OperativeModule.allowsModel(t.pvModel))return false;
       if (uiState.tplFilter === 'all') return true;
       return t.kind === uiState.tplFilter;
     });
@@ -252,8 +253,9 @@
           '</div>' +
           (!isBlank
             ? '<div class="op-tpl-preview"><b>Exemplu inclus:</b> Seria ' + esc(sp.series) + ' nr. ' + esc(sp.number) + ' · ' + esc(sp.agentUnit) + ' · ' + esc(sp.fullName) + ' · Loc: ' + esc(sp.actPlace) + '</div>'
-            : '<div class="op-tpl-preview">Începi cu datele agentului. Poți consulta sau tipări formularul gol din Acțiuni.</div>') +
+            : '<div class="op-tpl-preview">Vezi fiecare exemplar înainte să începi. Previzualizarea nu modifică ciorna curentă.</div>') +
           '<div class="row wrap-row" style="gap:6px">' +
+            '<button type="button" class="mini-btn" data-preview-form="'+esc(t.id)+'">Vezi formularul alb</button>'+
             '<button type="button" class="mini-btn primary" data-load-pv-tpl="' + esc(t.id) + '" data-blank="' + (isBlank ? '1' : '0') + '">' +
               (isBlank ? 'Completează acest model' : 'Deschide exemplul') +
             '</button>' +
@@ -330,7 +332,7 @@
 
   /* ---------- 4. Sub-fila „📊 Activitatea mea & PV în lucru” ---------- */
   function renderActivityTabHtml() {
-    var drafts = loadDrafts();
+    var drafts = loadDrafts().filter(d=>window.OperativeModule?.availableDraft?.(d)!==false);
     var logs = loadLog();
     var totalFines = logs.reduce(function (s, x) { return s + (Number(x.totalFine) || 0); }, 0);
     var warnsCount = logs.filter(function (x) { return x.sanction === 'Avertisment'; }).length;
@@ -397,7 +399,7 @@
     var np = $('op-act-new-pv');
     if (np) np.onclick = function () { if (onNewPv) onNewPv(); };
     var wd = $('op-act-wipe-drafts');
-    if (wd) wd.onclick = function () { if (!confirm('Ștergi definitiv toate ciornele locale?') || !saveDrafts([])) return; OperativeModule.detachDraft(); uiToast('🗑️ Toate ciornele locale au fost șterse.', 'ok'); if (window.OperativeModule) OperativeModule.render(); };
+    if (wd) wd.onclick = function () { if (!confirm('Ștergi definitiv toate ciornele locale?') || !saveDrafts(loadDrafts().filter(d=>window.OperativeModule?.availableDraft?.(d)===false))) return; OperativeModule.detachDraft(); uiToast('🗑️ Toate ciornele locale au fost șterse.', 'ok'); if (window.OperativeModule) OperativeModule.render(); };
     host.querySelectorAll('[data-resume-draft]').forEach(function (b) {
       b.onclick = function () {
         var d = loadDrafts().find(function (x) { return x.id === b.dataset.resumeDraft; });

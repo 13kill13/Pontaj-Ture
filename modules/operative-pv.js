@@ -49,9 +49,19 @@
   var AGENT_KEY = 'pt-operative-agent-v1';
 
   /* ---------- Stare acces verificat (Supabase + cache offline) ---------- */
+  function scopedKey(key){
+    return typeof currentUser!=='undefined'&&currentUser?.id&&!currentUser._p?key+':'+currentUser.id:key;
+  }
   function loadAccess() {
     try {
-      var v = JSON.parse(localStorage.getItem(ACCESS_KEY) || 'null');
+      const key=scopedKey(ACCESS_KEY);
+      var v=JSON.parse(localStorage.getItem(key)||'null');
+      if(!v&&key!==ACCESS_KEY){
+        const legacy=JSON.parse(localStorage.getItem(ACCESS_KEY)||'null');
+        if(legacy?.userId===currentUser.id){
+          localStorage.setItem(key,JSON.stringify(legacy));localStorage.removeItem(ACCESS_KEY);v=legacy;
+        }
+      }
       if (!v || !v.verified || v.method === 'admin') return null;
       if (v.method === 'code') return typeof currentUser === 'undefined' || !currentUser || currentUser._p ? v : null;
       return v.userId && typeof currentUser !== 'undefined' && currentUser && currentUser.id === v.userId ? v : null;
@@ -60,13 +70,13 @@
   function saveAccess(info) {
     try {
       if (!info) {
-        localStorage.removeItem(ACCESS_KEY);
+        localStorage.removeItem(scopedKey(ACCESS_KEY));
         if(opState?.pv){opState.pv=makeFreshPv();opState.pvStep=1;opState.copy=1;}
         $('op-art-modal')?.remove();
       }
       else {
         if (typeof currentUser !== 'undefined' && currentUser && !currentUser._p) info.userId = currentUser.id;
-        localStorage.setItem(ACCESS_KEY, JSON.stringify(info));
+        localStorage.setItem(scopedKey(ACCESS_KEY), JSON.stringify(info));
       }
     } catch (e) {}
     syncNavVisibility();
@@ -74,21 +84,21 @@
   function isVerified() { return !!loadAccess(); }
 
   function loadFavs() {
-    try { return JSON.parse(localStorage.getItem(FAV_KEY) || '{}') || {}; } catch (e) { return {}; }
+    try { return JSON.parse(localStorage.getItem(scopedKey(FAV_KEY)) || '{}') || {}; } catch (e) { return {}; }
   }
-  function saveFavs(f) { try { localStorage.setItem(FAV_KEY, JSON.stringify(f)); } catch (e) {} }
+  function saveFavs(f) { try { localStorage.setItem(scopedKey(FAV_KEY), JSON.stringify(f)); } catch (e) {} }
 
   function loadAgent() {
-    try { return JSON.parse(localStorage.getItem(AGENT_KEY) || '{}') || {}; } catch (e) { return {}; }
+    try { return JSON.parse(localStorage.getItem(scopedKey(AGENT_KEY)) || '{}') || {}; } catch (e) { return {}; }
   }
-  function saveAgent(a) { try { localStorage.setItem(AGENT_KEY, JSON.stringify(a)); } catch (e) {} }
+  function saveAgent(a) { try { localStorage.setItem(scopedKey(AGENT_KEY), JSON.stringify(a)); } catch (e) {} }
 
   var UI_SESS_KEY = 'pt-op-ui-v1';
   var CHK_KEY = 'pt-op-chk-v1';
   function loadChkDone() {
-    try { return JSON.parse(localStorage.getItem(CHK_KEY) || '{}') || {}; } catch (e) { return {}; }
+    try { return JSON.parse(localStorage.getItem(scopedKey(CHK_KEY)) || '{}') || {}; } catch (e) { return {}; }
   }
-  function saveChkDone(m) { try { localStorage.setItem(CHK_KEY, JSON.stringify(m || {})); } catch (e) {} }
+  function saveChkDone(m) { try { localStorage.setItem(scopedKey(CHK_KEY), JSON.stringify(m || {})); } catch (e) {} }
 
   function loadUiSess() {
     try { return JSON.parse(sessionStorage.getItem(UI_SESS_KEY) || '{}') || {}; } catch (e) { return {}; }
@@ -113,8 +123,28 @@
       }));
     } catch (e) {}
   }
+  function allowed(group,key){
+    const rules=loadAccess()?.rights?.[group];
+    return !rules || rules.includes('*') || rules.includes(key);
+  }
+  const visibleBranches=()=>D().BRANCHES.filter(b=>b.id==='all'||allowed('branches',b.id));
+  const namesFor=o=>visibleBranches().filter(b=>o.branch?.includes(b.id)).map(b=>b.name.split(' (')[0]).join(' · ');
+  function allowsModel(id){
+    if(allowed('branches','*'))return true;
+    if(id==='silvic')return allowed('categories','silvic')&&allOffenses().some(o=>o.defaultModel==='silvic');
+    return allowed('branches',id)||id==='general'&&allowed('branches','anp');
+  }
+  function availableDraft(draft){
+    if(!draft?.pv||!allowed('menus','pv')||!allowsModel(draft.pv.model))return false;
+    if(allowed('categories','*')&&allowed('branches','*'))return true;
+    const ids=new Set(allOffenses().map(o=>o.id));
+    return (draft.pv.items||[]).every(it=>!it.offenseId||it.offenseId==='custom'||ids.has(it.offenseId));
+  }
+  function permitted(o){
+    return allowed('categories',o.cat) && (!o.branch || o.branch.some(b=>allowed('branches',b)));
+  }
   function allOffenses() {
-    if (window.OperativeLaws && typeof OperativeLaws.getAllOffenses === 'function') return OperativeLaws.getAllOffenses();
+    if (window.OperativeLaws && typeof OperativeLaws.getAllOffenses === 'function') return OperativeLaws.getAllOffenses().filter(permitted);
     return D().OFFENSES || [];
   }
   function G() {
@@ -393,7 +423,7 @@
   }
   async function chooseDocument(){
       if(!isVerified())return;
-      const docs=OperativeActivity.loadDrafts().filter(d=>d.status!=='finalizat');
+      const docs=OperativeActivity.loadDrafts().filter(availableDraft).filter(d=>d.status!=='finalizat');
       const pick=await uiChoice('Continuă un document sau începe altul', ['＋ PV nou',...docs.map(d=>(d.id===opState.pv._draftId?'✓ ':'')+documentName(d.pv)+' · '+(d.pv._progress||0)+'% · '+(d.pv.items[0]?.title||'Pasul '+(d.pv._step||1))), 'Anulează']);
       if(!isVerified())return;
       if(pick===0)startNewPvFlow();
@@ -420,7 +450,7 @@
     const fixed=['rutiera','silvic','igsu'];
     const eligible=o=>fixed.includes(o.defaultModel)?[o.defaultModel]:
       [...new Set([o.defaultModel,...(o.branch||[]).filter(x=>!fixed.includes(x)&&D().PV_MODELS[x])])];
-    const models=off?eligible(off):[p.model];
+    const models=off?eligible(off).filter(allowsModel):[p.model];
     const model=models.includes(branch)?branch:models[0];
     const variants=[['rut-telefon','rut-telefon-simultan'],['rut-rosu','rut-rosu-pagube'],['rut-depasire','rut-depasire-pagube'],['op-injurii','op-injurii-scandal'],['op-liniste-noapte','op-liniste-repetare'],['silv-transport-fara-aviz','silv-transport-fara-aviz-2','silv-transport-fara-aviz-3'],['rut-lipsa-itp','rut-itp-expirat']];
     const duplicate=off && p.items.some(it=>it.offenseId===off.id || (off.base112 && it.offenseId===off.base112) ||
@@ -442,6 +472,7 @@
     if(id!=='custom' && (!off || off.isCrimeAlert || off.isGuideNote))return false;
     const previous=opState.pv;
     const plan=offensePlan(previous,off,opState.branch==='all'?loadAccess()?.branch:opState.branch);
+    if(!allowed('menus','pv')||!plan.model){uiToast('Modelul necesar nu este disponibil pentru acest profil.','err');return false;}
     if(off && opState.branch!=='all' && plan.model===opState.branch && previous.model!==plan.model)plan.compatible=false;
     const started=hasPvWorkInProgress() || !!previous._draftId;
     let separate=started && !plan.compatible;
@@ -644,6 +675,7 @@
 
   /* ---------- Verificare Supabase la pornire / conectare ---------- */
   async function syncSupabaseApproval(quiet) {
+    if(window.OperativeAdmin)return OperativeAdmin.refreshStatus(quiet);
     try {
       var client = getSupabase();
       if (!client || typeof currentUser === 'undefined' || !currentUser || currentUser._p) return;
@@ -791,17 +823,18 @@
     var miss = !blank && showMarkers && required && s.length < 13;
     var out = '<span class="pv-cnp-boxes' + (miss ? ' pv-cnp-miss' : '') + '">';
     for (var i = 0; i < 13; i++) out += '<i>' + esc(s[i] || '\u00A0') + '</i>';
-    return out + '</span>' + (miss ? ' <span class="pv-missing">[DE COMPLETAT: CNP 13 cifre]</span>' : '');
+    return out + '</span>' + (miss ? ' <span class="pv-missing" data-sheet-key="cnp" data-sheet-label="CNP 13 cifre">[DE COMPLETAT: CNP 13 cifre]</span>' : '');
   }
-  function fld(val, dots, blank, missingLabel, showMarkers) {
+  function fld(val, dots, blank, missingLabel, showMarkers, field) {
+    const edit=field&&!blank?' data-sheet-key="'+field+'" data-sheet-label="'+esc(missingLabel||'Completează')+'"':'';
     var v = blank ? '' : String(val || '').trim();
     if (!v) {
       if (!blank && showMarkers && missingLabel) {
-        return '<span class="pv-missing">[DE COMPLETAT: ' + esc(missingLabel) + ']</span>';
+        return '<span class="pv-missing"'+edit+'>[DE COMPLETAT: ' + esc(missingLabel) + ']</span>';
       }
       return '<span class="pv-blank">' + (dots || '............................') + '</span>';
     }
-    return '<span class="pv-filled">' + esc(v) + '</span>';
+    return '<span class="pv-filled"'+edit+'>' + esc(v) + '</span>';
   }
 
   function exemplarCustodyBanner(exNum, mdl) {
@@ -928,28 +961,28 @@
           '<div class="pv-hdr">ROMÂNIA<br>MINISTERUL AFACERILOR INTERNE<br>INSPECTORATUL GENERAL AL POLIȚIEI ROMÂNE<br>DIRECȚIA RUTIERĂ · BRIGADA / SERVICIUL RUTIER<br><small>Simulare rutieră · art. 180–181 din regulament</small></div>' +
           '<div class="pv-series-box">' +
             '<div class="pv-ex-num">Exemplar nr. ' + exNum + ' · RUTIERĂ</div>' +
-            '<div class="pv-sn-line">Seria ' + fld(p.series, '....', blank, 'Seria', mk) + ' Nr. <strong class="pv-red">' + fld(p.number, '000000', blank, 'Număr PV', mk) + '</strong></div>' +
+            '<div class="pv-sn-line">Seria ' + fld(p.series, '....', blank, 'Seria', mk, 'series') + ' Nr. <strong class="pv-red">' + fld(p.number, '000000', blank, 'Număr PV', mk, 'number') + '</strong></div>' +
           '</div>' +
         '</div>' +
         '<div class="pv-title-row"><h4>PROCES-VERBAL DE CONSTATARE A CONTRAVENȚIEI</h4></div>' +
-        '<p>Încheiat astăzi ' + fld(p.date, '..................', blank, 'Data', mk) + ', ora ' + fld(p.time, '........', blank, 'Ora', mk) + ', în localitatea ' + fld(p.locality, '........................', blank, 'Localitate', mk) + ', județul / sectorul ' + fld(p.county, '..................', blank, 'Județ/Sector', mk) + '.</p>' +
-        '<p><b>Agent constatator:</b> ' + fld(p.agentName, '............................................', blank, 'Grad, nume și prenume agent (art. 17!)', mk) + ' din cadrul ' + fld(p.agentUnit, '....................................', blank, 'Brigada / Serviciul Rutier', mk) + ', constat că:</p>' +
+        '<p>Încheiat astăzi ' + fld(p.date, '..................', blank, 'Data', mk, 'date') + ', ora ' + fld(p.time, '........', blank, 'Ora', mk, 'time') + ', în localitatea ' + fld(p.locality, '........................', blank, 'Localitate', mk, 'locality') + ', județul / sectorul ' + fld(p.county, '..................', blank, 'Județ/Sector', mk, 'county') + '.</p>' +
+        '<p><b>Agent constatator:</b> ' + fld(p.agentName, '............................................', blank, 'Grad, nume și prenume agent (art. 17!)', mk, 'agentName') + ' din cadrul ' + fld(p.agentUnit, '....................................', blank, 'Brigada / Serviciul Rutier', mk, 'agentUnit') + ', constat că:</p>' +
         '<div class="pv-spec-box">' +
           '<b>1. DATE CONTRAVENIENT (Rutieră):</b> ' +
           (p.personType === 'pj'
-            ? ('Persoana juridică ' + fld(p.companyName, '................................', blank, 'Denumire firmă', mk) + ', CUI ' + fld(p.cui, '............', blank, 'CUI', mk) + ', sediu ' + fld(p.domCity, '..................', blank, 'Sediu', mk) + ' str. ' + fld(p.domStr, '..................', blank, '', false) + ', reprezentată de ' + fld(p.companyRep, '........................', blank, '', false))
-            : ('Dl./Dna. ' + fld(p.fullName, '......................................', blank, 'Nume și prenume (art. 17!)', mk) + ', C.N.P. ' + cnpBoxesHtml(p.cnp, blank, mk, true) + ', act identitate ' + fld(p.idType, '....', blank, 'Tip act', mk) + ' seria ' + fld(p.idSeries, '....', blank, 'Serie', mk) + ' nr. ' + fld(p.idNumber, '........', blank, 'Nr.', mk) + ' eliberat de ' + fld(p.idIssuedBy, '..............', blank, '', false) + '<br>' +
-               'Domiciliul: ' + fld(p.domCity, '....................', blank, 'Localitate', mk) + ', str. ' + fld(p.domStr, '....................', blank, 'Stradă', mk) + ' nr. ' + fld(p.domNr, '....', blank, '', false) + ' bl. ' + fld(p.domBl, '....', blank, '', false) + ' sc./ap. ' + fld(p.domApt, '......', blank, '', false) + ', jud./sect. ' + fld(p.domCounty, '..............', blank, 'Județ', mk) + '<br>' +
+            ? ('Persoana juridică ' + fld(p.companyName, '................................', blank, 'Denumire firmă', mk, 'companyName') + ', CUI ' + fld(p.cui, '............', blank, 'CUI', mk, 'cui') + ', sediu ' + fld(p.domCity, '..................', blank, 'Sediu', mk, 'domCity') + ' str. ' + fld(p.domStr, '..................', blank, '', false) + ', reprezentată de ' + fld(p.companyRep, '........................', blank, '', false))
+            : ('Dl./Dna. ' + fld(p.fullName, '......................................', blank, 'Nume și prenume (art. 17!)', mk, 'fullName') + ', C.N.P. ' + cnpBoxesHtml(p.cnp, blank, mk, true) + ', act identitate ' + fld(p.idType, '....', blank, 'Tip act', mk, 'idType') + ' seria ' + fld(p.idSeries, '....', blank, 'Serie', mk, 'idSeries') + ' nr. ' + fld(p.idNumber, '........', blank, 'Nr.', mk, 'idNumber') + ' eliberat de ' + fld(p.idIssuedBy, '..............', blank, '', false) + '<br>' +
+               'Domiciliul: ' + fld(p.domCity, '....................', blank, 'Localitate', mk, 'domCity') + ', str. ' + fld(p.domStr, '....................', blank, 'Stradă', mk, 'domStr') + ' nr. ' + fld(p.domNr, '....', blank, '', false) + ' bl. ' + fld(p.domBl, '....', blank, '', false) + ' sc./ap. ' + fld(p.domApt, '......', blank, '', false) + ', jud./sect. ' + fld(p.domCounty, '..............', blank, 'Județ', mk, 'domCounty') + '<br>' +
                '<b>Ocupația:</b> ' + fld(p.occupation, '........................', blank, '', false) + ' &nbsp;·&nbsp; <b>Locul de muncă:</b> ' + fld(p.workplace, '............................', blank, '', false) + '<br>' +
-               (nonDriver?'<s>Permis de conducere</s>':'<b>Permis de conducere:</b> cat. ' + fld(p.licenseCat, '........', blank, 'Categorii permis', mk) + ', nr. ' + fld(p.licenseNo, '................', blank, 'Nr. permis', mk) + ', eliberat de ' + fld(p.licenseIssuedBy, '..................', blank, '', false)))) +
+               (nonDriver?'<s>Permis de conducere</s>':'<b>Permis de conducere:</b> cat. ' + fld(p.licenseCat, '........', blank, 'Categorii permis', mk, 'licenseCat') + ', nr. ' + fld(p.licenseNo, '................', blank, 'Nr. permis', mk, 'licenseNo') + ', eliberat de ' + fld(p.licenseIssuedBy, '..................', blank, '', false)))) +
         '</div>' +
         '<div class="pv-spec-box">' +
           '<b>2. AUTOVEHICUL / TRAMVAI & MIJLOC TEHNIC OMOLOGAT:</b><br>' +
-          (pedestrian?'<s>Vehicul</s><br>':'Marca / tipul: ' + fld(p.carMake, '....................', blank, 'Marca auto', mk) + ' · Nr. înmatriculare: <b>' + fld(p.plateNo, '................', blank, 'Nr. înmatriculare', mk) + '</b> · Proprietar / Deținător: ' + fld(p.vehOwner, '............................', blank, '', false) + '<br>' ) +
-          'Drum / Stradă / Km / Sens deplasare: ' + fld(p.actPlace, '................................', blank, 'Loc/Drum/Km', mk) + (p.roadDirection || blank ? (' · Sens: ' + fld(p.roadDirection, '........................', blank, '', false)) : '') + '<br>' +
+          (pedestrian?'<s>Vehicul</s><br>':'Marca / tipul: ' + fld(p.carMake, '....................', blank, 'Marca auto', mk, 'carMake') + ' · Nr. înmatriculare: <b>' + fld(p.plateNo, '................', blank, 'Nr. înmatriculare', mk, 'plateNo') + '</b> · Proprietar / Deținător: ' + fld(p.vehOwner, '............................', blank, '', false) + '<br>' ) +
+          'Drum / Stradă / Km / Sens deplasare: ' + fld(p.actPlace, '................................', blank, 'Loc/Drum/Km', mk, 'actPlace') + (p.roadDirection || blank ? (' · Sens: ' + fld(p.roadDirection, '........................', blank, '', false)) : '') + '<br>' +
           (pedestrian?'<s>Mijloc tehnic</s>':'Mijloc tehnic certificat & verificat metrologic (Radar / Etilotest): Aparat ' + fld(p.radarDevice, '........................', blank, '', false) + ' · Buletin metrologic (BVM) ' + fld(p.radarCert, '................', blank, '', false) + ' · Valoare măsurată: <b>' + fld(speeds.length && !p.items.some(it=>it.offenseId==='rut-alcool-contraventie')?speeds.map(it=>it.measuredKmh||'___').join(', ')+' km/h':p.radarValue, '........................', blank, '', false) + '</b>.' ) +
         '</div>' +
-        '<p><b>3. DESCRIEREA FAPTEI:</b> În ziua de ' + fld(p.actDate, '................', blank, 'Data faptei (art. 17!)', mk) + ', ora ' + fld(p.actTime, '......', blank, 'Ora', mk) + ', a săvârșit următoarele fapte: ' +
+        '<p><b>3. DESCRIEREA FAPTEI:</b> În ziua de ' + fld(p.actDate, '................', blank, 'Data faptei (art. 17!)', mk, 'actDate') + ', ora ' + fld(p.actTime, '......', blank, 'Ora', mk, 'actTime') + ', a săvârșit următoarele fapte: ' +
           fld(descList, '........................................................................................................................................................................', blank, 'Descrierea faptei (Pas 3 — art. 17!)', mk) + '</p>' +
         '<table class="pv-tbl">' +
           '<thead><tr><th>Nr.</th><th>Act normativ / Art. prev. & sancț.</th><th>Clasă / Puncte-amendă</th><th>Val. pct.</th><th>Amendă (lei)</th><th>½ în 15 zile</th><th>Pct. pen.</th></tr></thead>' +
@@ -968,7 +1001,7 @@
             chkBox(hasTechMeasures && p.dovadaMode === 'cu15', blank) + ' CU drept de circulație 15 zile &nbsp; ' +
             chkBox(hasTechMeasures && p.dovadaMode === 'fara', blank) + ' FĂRĂ drept de circulație.</div>' +
         '</div>' +
-        (!blank && (!tot.totalHalf15 || !p.commitHalf15) ? '<p class="pv-unused">Plată redusă</p>' : '<p><b>Plată amendă:</b> Contravenientul poate achita în <b>15 zile</b> suma redusă de la înmânare sau comunicare (<b>' + fld((tot.totalHalf15 > 0 && p.commitHalf15) ? (tot.totalHalf15 + ' lei') : '', '.......... lei', blank, '', false) + '</b>) prin ghișeul.ro / Trezorerie cont ' + fld(p.treasuryAccount, '........................', blank, 'Cont Trezorerie', mk) + '.</p>') +
+        (!blank && (!tot.totalHalf15 || !p.commitHalf15) ? '<p class="pv-unused">Plată redusă</p>' : '<p><b>Plată amendă:</b> Contravenientul poate achita în <b>15 zile</b> suma redusă de la înmânare sau comunicare (<b>' + fld((tot.totalHalf15 > 0 && p.commitHalf15) ? (tot.totalHalf15 + ' lei') : '', '.......... lei', blank, '', false) + '</b>) prin ghișeul.ro / Trezorerie cont ' + fld(p.treasuryAccount, '........................', blank, 'Cont Trezorerie', mk, 'treasuryAccount') + '.</p>') +
         '<p><b>Alte mențiuni / Obiecțiuni contravenient:</b> ' + fld(caseState(p).absent ? '—' : p.hasObjections ? p.objections : '', '......................................................................', blank, 'Obiecțiuni / „Nu are obiecțiuni”', mk) + '</p>' +
         '<p>Contravenientul ' + (blank ? 'nu este de față / refuză / nu poate să semneze' : (p.absentOrRefuses ? ('<b>' + esc(p.absentReason) + '</b>') : '<s>nu este de față / refuză / nu poate să semneze</s>')) +
           ', fapt atestat de martorul ' + fld(caseState(p).witness ? p.witName : '', '........................', blank, caseState(p).witness ? 'Martor asistent' : '', mk) +
@@ -976,7 +1009,7 @@
           ', act ' + fld(caseState(p).witness ? [p.witIdType,p.witIdSeries,p.witIdNr].join(' ') : '', '..........', blank, '', false) +
           ', CNP ' + cnpBoxesHtml(caseState(p).witness ? p.witCnp : '', blank, false, false) + '. ' +
           'Motiv lipsă martor (art. 19): ' + fld((caseState(p).reason || caseState(p).recorded) ? (caseState(p).recorded ? 'Înregistrare audio-video a instituției (art. 19 alin. 4)' : p.noWitnessReason) : '', '..........................................', blank, (caseState(p).reason || caseState(p).recorded) ? 'Motiv obiectiv lipsă martor!' : '', mk) + '.</p>' +
-        '<p>Împotriva prezentului proces-verbal se poate face plângere în termen de 15 zile la <b>' + fld(p.court, '................................', blank, 'Judecătoria competentă', mk) + '</b>.</p>' +
+        '<p>Împotriva prezentului proces-verbal se poate face plângere în termen de 15 zile la <b>' + fld(p.court, '................................', blank, 'Judecătoria competentă', mk, 'court') + '</b>.</p>' +
         '<div class="pv-signs">' +
           '<div><b>Agent constatator (Poliția Rutieră)</b>' + (mk ? '<small class="pv-sign-note">(semnătură obligatorie art. 17)</small>' : '') + '<br><br>_____________________</div>' +
           '<div><b>Contravenient (Am primit copia)</b>' + (mk ? '<small class="pv-sign-note"></small>' : '') + '<br><br>_____________________</div>' +
@@ -1001,51 +1034,51 @@
         '<div class="pv-hdr">ROMÂNIA<br>MINISTERUL AFACERILOR INTERNE / GARDA FORESTIERĂ / OCOLUL SILVIC<br>CONSTATAREA ȘI SANCȚIONAREA CONTRAVENȚIILOR SILVICE (Legea nr. 171/2010)</div>' +
         '<div class="pv-series-box">' +
           '<div class="pv-ex-num">Exemplar nr. ' + exNum + ' · SILVIC</div>' +
-          '<div class="pv-sn-line">Seria ' + fld(p.series, '....', blank, 'Seria', mk) + ' Nr. <strong class="pv-red">' + fld(p.number, '000000', blank, 'Număr PV', mk) + '</strong></div>' +
+          '<div class="pv-sn-line">Seria ' + fld(p.series, '....', blank, 'Seria', mk, 'series') + ' Nr. <strong class="pv-red">' + fld(p.number, '000000', blank, 'Număr PV', mk, 'number') + '</strong></div>' +
         '</div>' +
       '</div>' +
       '<div class="pv-title-row"><h4>PROCES-VERBAL DE CONSTATARE ȘI SANCȚIONARE A CONTRAVENȚIILOR SILVICE</h4></div>' +
-      '<p>Încheiat astăzi ' + fld(p.date, '..................', blank, 'Data', mk) + ', ora ' + fld(p.time, '........', blank, 'Ora', mk) + ', în localitatea ' + fld(p.locality, '........................', blank, 'Localitatea', mk) + ', județul ' + fld(p.county, '..................', blank, 'Județul', mk) + '.</p>' +
-      '<p><b>Agent constatator (art. 24 L. 171/2010):</b> ' + fld(p.agentName, '............................................', blank, 'Grad, nume, prenume agent (art. 17!)', mk) + ' din cadrul ' + fld(p.agentUnit, '....................................', blank, 'Unitatea / Garda Forestieră', mk) + '.</p>' +
+      '<p>Încheiat astăzi ' + fld(p.date, '..................', blank, 'Data', mk, 'date') + ', ora ' + fld(p.time, '........', blank, 'Ora', mk, 'time') + ', în localitatea ' + fld(p.locality, '........................', blank, 'Localitatea', mk, 'locality') + ', județul ' + fld(p.county, '..................', blank, 'Județul', mk, 'county') + '.</p>' +
+      '<p><b>Agent constatator (art. 24 L. 171/2010):</b> ' + fld(p.agentName, '............................................', blank, 'Grad, nume, prenume agent (art. 17!)', mk, 'agentName') + ' din cadrul ' + fld(p.agentUnit, '....................................', blank, 'Unitatea / Garda Forestieră', mk, 'agentUnit') + '.</p>' +
       '<p><b>Contravenient (' + (p.personType === 'pj' ? 'Operator economic / PJ' : 'Conducător auto / PF') + '):</b> ' +
         fld(p.personType === 'pj' ? p.companyName : p.fullName, '......................................', blank, p.personType === 'pj' ? 'Denumire operator economic' : 'Nume și prenume contravenient', mk) +
         (p.personType === 'pj'
-          ? (', CUI ' + fld(p.cui, '............', blank, 'CUI', mk) + ', Reg. Com. ' + fld(p.regCom, '................', blank, '', false) + ', reprezentat de ' + fld(p.companyRep, '........................', blank, '', false))
-          : (', C.N.P. ' + cnpBoxesHtml(p.cnp, blank, mk, true) + ', act identitate ' + fld(p.idType, '....', blank, 'Tip act', mk) + ' seria ' + fld(p.idSeries, '....', blank, 'Serie', mk) + ' nr. ' + fld(p.idNumber, '........', blank, 'Nr.', mk))) +
-        ', domiciliul/sediul în ' + fld(p.domCity, '....................', blank, 'Localitate', mk) + ', str. ' + fld(p.domStr, '....................', blank, '', false) + ' nr. ' + fld(p.domNr, '....', blank, '', false) + ', jud. ' + fld(p.domCounty, '..............', blank, 'Județ', mk) + '.</p>' +
+          ? (', CUI ' + fld(p.cui, '............', blank, 'CUI', mk, 'cui') + ', Reg. Com. ' + fld(p.regCom, '................', blank, '', false) + ', reprezentat de ' + fld(p.companyRep, '........................', blank, '', false))
+          : (', C.N.P. ' + cnpBoxesHtml(p.cnp, blank, mk, true) + ', act identitate ' + fld(p.idType, '....', blank, 'Tip act', mk, 'idType') + ' seria ' + fld(p.idSeries, '....', blank, 'Serie', mk, 'idSeries') + ' nr. ' + fld(p.idNumber, '........', blank, 'Nr.', mk, 'idNumber'))) +
+        ', domiciliul/sediul în ' + fld(p.domCity, '....................', blank, 'Localitate', mk, 'domCity') + ', str. ' + fld(p.domStr, '....................', blank, '', false) + ' nr. ' + fld(p.domNr, '....', blank, '', false) + ', jud. ' + fld(p.domCounty, '..............', blank, 'Județ', mk, 'domCounty') + '.</p>' +
       '<div class="pv-spec-box pv-spec-silvic">' +
         '<b>1. VERIFICARE SUMAL 2.0 / INSPECTORUL PĂDURII & MIJLOC DE TRANSPORT:</b><br>' +
-        'Mijloc de transport: Marca/tip ' + fld(p.carMake, '....................', blank, 'Marca auto/camion', mk) + ' · Nr. înmatriculare (cap + remorcă): <b>' + fld(p.plateNo, '......................', blank, 'Nr. înmatriculare', mk) + '</b><br>' +
-        'Cod aviz de însoțire SUMAL 2.0 / Situație verificare: <b>' + fld(p.silvicAviz, '..........................................', blank, 'Cod SUMAL 2.0 / Lipsă aviz', mk) + '</b>' +
+        'Mijloc de transport: Marca/tip ' + fld(p.carMake, '....................', blank, 'Marca auto/camion', mk, 'carMake') + ' · Nr. înmatriculare (cap + remorcă): <b>' + fld(p.plateNo, '......................', blank, 'Nr. înmatriculare', mk, 'plateNo') + '</b><br>' +
+        'Cod aviz de însoțire SUMAL 2.0 / Situație verificare: <b>' + fld(p.silvicAviz, '..........................................', blank, 'Cod SUMAL 2.0 / Lipsă aviz', mk, 'silvicAviz') + '</b>' +
       '</div>' +
       '<table class="pv-tbl pv-tbl-silvic">' +
         '<thead><tr><th>Nr.</th><th>Specie material lemnos</th><th>Sortiment / Formă</th><th>Volum constatat (m³)</th><th>Prejudiciu / Valoare (lei)</th><th>Regim confiscare</th></tr></thead>' +
         '<tbody><tr>' +
           '<td>1</td>' +
-          '<td>' + fld(p.silvicSpecies, '....................', blank, 'Specia lemnului', mk) + '</td>' +
-          '<td>' + fld(p.silvicSort, '....................', blank, 'Sortiment', mk) + '</td>' +
-          '<td><b>' + fld(p.silvicVolume, '............ m³', blank, 'Volum m³', mk) + '</b></td>' +
+          '<td>' + fld(p.silvicSpecies, '....................', blank, 'Specia lemnului', mk, 'silvicSpecies') + '</td>' +
+          '<td>' + fld(p.silvicSort, '....................', blank, 'Sortiment', mk, 'silvicSort') + '</td>' +
+          '<td><b>' + fld(p.silvicVolume, '............ m³', blank, 'Volum m³', mk, 'silvicVolume') + '</b></td>' +
           '<td>' + fld(p.silvicDamage, '.............. lei', blank, '', false) + '</td>' +
           '<td>' + chkBox(p.silvicConfType !== 'valorica', blank) + ' Fizică &nbsp; ' + chkBox(p.silvicConfType === 'valorica', blank) + ' Valorică</td>' +
         '</tr></tbody>' +
       '</table>' +
       '<div class="pv-spec-box pv-spec-silvic">' +
         '<b>2. CONFISCARE MATERIAL LEMNOS & REȚINERE MIJLOC TRANSPORT:</b><br>' +
-        '<b>Proprietar material lemnos confiscat:</b> ' + fld(p.silvicOwner || p.confOwner, '....................................', blank, 'Proprietar material lemnos', mk) + '<br>' +
-        '<b>Predat în custodie către Ocolul Silvic / Custode:</b> ' + fld(p.silvicCustodian || p.confDeposit, '....................................', blank, 'Ocol Silvic / Custode', mk) + '<br>' +
+        '<b>Proprietar material lemnos confiscat:</b> ' + fld(p.silvicOwner || p.confOwner, '....................................', blank, 'Proprietar material lemnos', mk, 'silvicOwner') + '<br>' +
+        '<b>Predat în custodie către Ocolul Silvic / Custode:</b> ' + fld(p.silvicCustodian || p.confDeposit, '....................................', blank, 'Ocol Silvic / Custode', mk, 'silvicCustodian') + '<br>' +
         chkBox(p.silvicVehicleRetained, blank) + ' <b>Dispusă măsura complementară de REȚINERE / CONFISCARE a mijlocului de transport</b> · ' + (p.silvicVehicleRetained || blank ? fld(p.silvicVehicleBasis,'........',blank,'Temei și act',mk) : '—') + '<br>' +
         'Cont venituri buget de stat ' + fld(p.treasuryAccount,'........',blank,'Cont',mk) + ' · Cod fiscal instituție ' + fld(p.silvicInstitutionCif,'........',blank,'Cod fiscal',mk) +
       '</div>' +
-      '<p><b>3. FAPTA CONSTATATĂ:</b> În ziua de ' + fld(p.actDate, '................', blank, 'Data faptei (art. 17!)', mk) + ', ora ' + fld(p.actTime, '......', blank, 'Ora', mk) + ', locul ' + fld(p.actPlace, '................................', blank, 'Locul exact (drum/km/UP/ua)', mk) + ': ' +
+      '<p><b>3. FAPTA CONSTATATĂ:</b> În ziua de ' + fld(p.actDate, '................', blank, 'Data faptei (art. 17!)', mk, 'actDate') + ', ora ' + fld(p.actTime, '......', blank, 'Ora', mk, 'actTime') + ', locul ' + fld(p.actPlace, '................................', blank, 'Locul exact (drum/km/UP/ua)', mk, 'actPlace') + ': ' +
         fld(descList, '................................................................................................................................................', blank, 'Descriere concretă (Pas 3 — art. 17!)', mk) + '</p>' +
       '<p>Prevăzută de ' + fld(prevList, '....................................', blank, 'Art. prevedere', mk) + ' și sancționată de ' + fld(sancList, '....................................', blank, 'Art. sancționare', mk) + '.</p>' +
-      '<p><b>4. SANCȚIUNE & DESPĂGUBIRI:</b> Stabilesc <b>' + (blank ? 'AMENDĂ .................... lei / AVERTISMENT' : (sancSummary ? esc(sancSummary) : fld('', '.................. lei', false, 'Sancțiune (Pas 3)', mk))) + '</b>' + (blank || (tot.totalHalf15 && p.commitHalf15) ? ' (plată redusă în 15 zile: <b>' + fld((tot.totalHalf15 > 0 && p.commitHalf15) ? (tot.totalHalf15 + ' lei') : '', '.......... lei', blank, '', false) + '</b>, cont ' + fld(p.treasuryAccount, '........................', blank, 'Cont Trezorerie', mk) + ')' : '') + '' +
+      '<p><b>4. SANCȚIUNE & DESPĂGUBIRI:</b> Stabilesc <b>' + (blank ? 'AMENDĂ .................... lei / AVERTISMENT' : (sancSummary ? esc(sancSummary) : fld('', '.................. lei', false, 'Sancțiune (Pas 3)', mk))) + '</b>' + (blank || (tot.totalHalf15 && p.commitHalf15) ? ' (plată redusă în 15 zile: <b>' + fld((tot.totalHalf15 > 0 && p.commitHalf15) ? (tot.totalHalf15 + ' lei') : '', '.......... lei', blank, '', false) + '</b>, cont ' + fld(p.treasuryAccount, '........................', blank, 'Cont Trezorerie', mk, 'treasuryAccount') + ')' : '') + '' +
         ' și despăgubiri silvice în cuantum de ' + fld(p.hasDamages ? p.damagesAmount : p.silvicDamage, '................ lei', blank, '', false) + '.</p>' +
       '<p><b>Obiecțiuni contravenient:</b> ' + fld(caseState(p).absent ? '—' : p.hasObjections ? p.objections : '', '..................................................................', blank, 'Obiecțiuni / „Nu are obiecțiuni”', mk) + '</p>' +
       '<p>Contravenientul ' + (blank ? 'nu este de față / refuză / nu poate semna' : (p.absentOrRefuses ? ('<b>' + esc(p.absentReason) + '</b>') : '<s>nu este de față / refuză / nu poate semna</s>')) +
         ', atestat de martorul ' + fld(caseState(p).witness ? p.witName : '', '........................', blank, caseState(p).witness ? 'Martor' : '', mk) +
         ' / Motiv lipsă martor: ' + fld((caseState(p).reason || caseState(p).recorded) ? (caseState(p).recorded ? 'Înregistrare audio-video a instituției (art. 19 alin. 4)' : p.noWitnessReason) : '', '....................................', blank, (caseState(p).reason || caseState(p).recorded) ? 'Motiv lipsă martor!' : '', mk) + '.</p>' +
-      '<p>Plângere contravențională în termen de 15 zile la <b>' + fld(p.court, '................................', blank, 'Judecătoria competentă', mk) + '</b>.</p>' +
+      '<p>Plângere contravențională în termen de 15 zile la <b>' + fld(p.court, '................................', blank, 'Judecătoria competentă', mk, 'court') + '</b>.</p>' +
       '<div class="pv-signs pv-signs-4">' +
         '<div><b>Agent constatator</b>' + (mk ? '<small class="pv-sign-note">(art. 17)</small>' : '') + '<br><br>________________</div>' +
         '<div><b>Contravenient</b>' + (mk ? '<small class="pv-sign-note">(sau Refuză)</small>' : '') + '<br><br>________________</div>' +
@@ -1070,25 +1103,25 @@
         '<div class="pv-hdr">ROMÂNIA<br>MINISTERUL AFACERILOR INTERNE<br>DEPARTAMENTUL PENTRU SITUAȚII DE URGENȚĂ · I.G.S.U.<br>INSPECTORATUL PENTRU SITUAȚII DE URGENȚĂ (INSPECȚIA DE PREVENIRE)</div>' +
         '<div class="pv-series-box">' +
           '<div class="pv-ex-num">Exemplar nr. ' + exNum + ' · P.S.I.</div>' +
-          '<div class="pv-sn-line">Seria ' + fld(p.series, '....', blank, 'Seria', mk) + ' Nr. <strong class="pv-red">' + fld(p.number, '000000', blank, 'Număr PV', mk) + '</strong></div>' +
+          '<div class="pv-sn-line">Seria ' + fld(p.series, '....', blank, 'Seria', mk, 'series') + ' Nr. <strong class="pv-red">' + fld(p.number, '000000', blank, 'Număr PV', mk, 'number') + '</strong></div>' +
         '</div>' +
       '</div>' +
       '<div class="pv-title-row"><h4>PROCES-VERBAL DE CONSTATARE ȘI SANCȚIONARE A CONTRAVENȚIILOR (P.S.I.)</h4></div>' +
-      '<p>Încheiat astăzi ' + fld(p.date, '..................', blank, 'Data', mk) + ', ora ' + fld(p.time, '........', blank, 'Ora', mk) + ', în localitatea ' + fld(p.locality, '........................', blank, 'Localitatea', mk) + ', județul ' + fld(p.county, '..................', blank, 'Județul', mk) + '.</p>' +
-      '<p><b>Inspector de prevenire / Agent constatator:</b> ' + fld(p.agentName, '............................................', blank, 'Grad, nume, prenume (art. 17!)', mk) + ' din cadrul ' + fld(p.agentUnit, '....................................', blank, 'I.S.U. Județean', mk) + '.</p>' +
+      '<p>Încheiat astăzi ' + fld(p.date, '..................', blank, 'Data', mk, 'date') + ', ora ' + fld(p.time, '........', blank, 'Ora', mk, 'time') + ', în localitatea ' + fld(p.locality, '........................', blank, 'Localitatea', mk, 'locality') + ', județul ' + fld(p.county, '..................', blank, 'Județul', mk, 'county') + '.</p>' +
+      '<p><b>Inspector de prevenire / Agent constatator:</b> ' + fld(p.agentName, '............................................', blank, 'Grad, nume, prenume (art. 17!)', mk, 'agentName') + ' din cadrul ' + fld(p.agentUnit, '....................................', blank, 'I.S.U. Județean', mk, 'agentUnit') + '.</p>' +
       '<table class="pv-tbl">' +
         '<tbody>' +
           '<tr><th style="width:32%">Operator economic / Contravenient</th><td>' + fld(p.personType === 'pj' ? p.companyName : p.fullName, '....................................', blank, 'Denumire PJ / Nume PF', mk) + ' · CUI/CNP: ' + fld(p.personType === 'pj' ? p.cui : p.cnp, '................', blank, 'CUI / CNP', mk) + ' · Reg. Com.: ' + fld(p.regCom, '................', blank, '', false) + '</td></tr>' +
-          '<tr><th>Sediu / Punct de lucru & Reprezentant</th><td>' + fld(p.domCity, '..................', blank, 'Localitate', mk) + ', str. ' + fld(p.domStr, '..................', blank, '', false) + ' nr. ' + fld(p.domNr, '....', blank, '', false) + ' · Reprezentat de: ' + fld(p.companyRep, '........................', blank, '', false) + '</td></tr>' +
-          '<tr><th>Obiectiv controlat & Destinație</th><td><b>' + fld(p.isuObjective, '................................................', blank, 'Obiectiv & destinație P.S.I.', mk) + '</b></td></tr>' +
+          '<tr><th>Sediu / Punct de lucru & Reprezentant</th><td>' + fld(p.domCity, '..................', blank, 'Localitate', mk, 'domCity') + ', str. ' + fld(p.domStr, '..................', blank, '', false) + ' nr. ' + fld(p.domNr, '....', blank, '', false) + ' · Reprezentat de: ' + fld(p.companyRep, '........................', blank, '', false) + '</td></tr>' +
+          '<tr><th>Obiectiv controlat & Destinație</th><td><b>' + fld(p.isuObjective, '................................................', blank, 'Obiectiv & destinație P.S.I.', mk, 'isuObjective') + '</b></td></tr>' +
           '<tr><th>Termen remediere & Măsură HG 915/2015</th><td>Termen remediere: ' + fld(p.isuRemedyTerm, '..................', blank, '', false) + ' · ' + chkBox(p.isuStopActivity, blank) + ' <b>OPRIREA FUNCȚIONĂRII / SIGILARE OBIECTIV</b></td></tr>' +
         '</tbody>' +
       '</table>' +
-      '<p><b>Deficiențe / Fapte P.S.I. constatate</b> la data de ' + fld(p.actDate, '................', blank, 'Data faptei', mk) + ', ora ' + fld(p.actTime, '......', blank, '', false) + ', locul ' + fld(p.actPlace, '..............................', blank, 'Adresă obiectiv', mk) + ': ' +
+      '<p><b>Deficiențe / Fapte P.S.I. constatate</b> la data de ' + fld(p.actDate, '................', blank, 'Data faptei', mk, 'actDate') + ', ora ' + fld(p.actTime, '......', blank, '', false) + ', locul ' + fld(p.actPlace, '..............................', blank, 'Adresă obiectiv', mk, 'actPlace') + ': ' +
         fld(descList, '................................................................................................................................................', blank, 'Descrierea deficiențelor (Pas 3)', mk) + '</p>' +
       '<p>Prevăzute de ' + fld(prevList, '....................................', blank, 'Art. prevedere', mk) + ' și sancționate de ' + fld(sancList, '....................................', blank, 'Art. sancționare', mk) + '.</p>' +
-      '<p><b>Sancțiune aplicată:</b> <b>' + (blank ? 'AMENDĂ .................... lei / AVERTISMENT' : (sancSummary ? esc(sancSummary) : fld('', '.................. lei', false, 'Sancțiune (Pas 3)', mk))) + '</b>' + (blank || (tot.totalHalf15 && p.commitHalf15) ? ' (plată redusă în 15 zile: <b>' + fld((tot.totalHalf15 > 0 && p.commitHalf15) ? (tot.totalHalf15 + ' lei') : '', '.......... lei', blank, '', false) + '</b>, cont ' + fld(p.treasuryAccount, '........................', blank, 'Cont Trezorerie', mk) + ')' : '') + '.</p>' +
-      '<p><b>Obiecțiuni:</b> ' + fld(caseState(p).absent ? '—' : p.hasObjections ? p.objections : '', '..................................................................', blank, 'Obiecțiuni', mk) + ' · Plângere în 15 zile la <b>' + fld(p.court, '..............................', blank, 'Judecătoria', mk) + '</b>.</p>' +
+      '<p><b>Sancțiune aplicată:</b> <b>' + (blank ? 'AMENDĂ .................... lei / AVERTISMENT' : (sancSummary ? esc(sancSummary) : fld('', '.................. lei', false, 'Sancțiune (Pas 3)', mk))) + '</b>' + (blank || (tot.totalHalf15 && p.commitHalf15) ? ' (plată redusă în 15 zile: <b>' + fld((tot.totalHalf15 > 0 && p.commitHalf15) ? (tot.totalHalf15 + ' lei') : '', '.......... lei', blank, '', false) + '</b>, cont ' + fld(p.treasuryAccount, '........................', blank, 'Cont Trezorerie', mk, 'treasuryAccount') + ')' : '') + '.</p>' +
+      '<p><b>Obiecțiuni:</b> ' + fld(caseState(p).absent ? '—' : p.hasObjections ? p.objections : '', '..................................................................', blank, 'Obiecțiuni', mk) + ' · Plângere în 15 zile la <b>' + fld(p.court, '..............................', blank, 'Judecătoria', mk, 'court') + '</b>.</p>' +
       '<div class="pv-signs">' +
         '<div><b>Inspector I.S.U. (Agent constatator)</b>' + (mk ? '<small class="pv-sign-note">(art. 17)</small>' : '') + '<br><br>_____________________</div>' +
         '<div><b>Reprezentant operator / Contravenient</b><br><br>_____________________</div>' +
@@ -1139,29 +1172,29 @@
           '<div class="pv-hdr">' + esc(mdl.headerTop).replace(/\n/g, '<br>') + '</div>' +
           '<div class="pv-series-box">' +
             '<div class="pv-ex-num">Exemplar nr. ' + exNum + '</div>' +
-            '<div class="pv-sn-line">Seria ' + fld(p.series, '....', blank, 'Seria', mk) + ' Nr. <strong class="pv-red">' + fld(p.number, '000000', blank, 'Număr PV', mk) + '</strong></div>' +
+            '<div class="pv-sn-line">Seria ' + fld(p.series, '....', blank, 'Seria', mk, 'series') + ' Nr. <strong class="pv-red">' + fld(p.number, '000000', blank, 'Număr PV', mk, 'number') + '</strong></div>' +
           '</div>' +
         '</div>' +
         '<div class="pv-title-row"><h4>' + esc(mdl.title) + '</h4></div>' +
-        '<p>Încheiat astăzi ' + fld(p.date, '....................', blank, 'Data încheierii', mk) + ', ora ' + fld(p.time, '........', blank, 'Ora', mk) + ', în localitatea ' + fld(p.locality, '..........................', blank, 'Localitatea', mk) + ', județul ' + fld(p.county, '....................', blank, 'Județul', mk) + '.</p>' +
-        '<p>Agent constatator ' + fld(p.agentName, '..................................................', blank, 'Grad, nume și prenume agent (art. 17!)', mk) + ' <small>(grad, nume, prenume)</small> din cadrul ' + fld(p.agentUnit, '..................................', blank, 'Unitatea / Structura', mk) + ' <small>(unitatea)</small>.</p>' +
+        '<p>Încheiat astăzi ' + fld(p.date, '....................', blank, 'Data încheierii', mk, 'date') + ', ora ' + fld(p.time, '........', blank, 'Ora', mk, 'time') + ', în localitatea ' + fld(p.locality, '..........................', blank, 'Localitatea', mk, 'locality') + ', județul ' + fld(p.county, '....................', blank, 'Județul', mk, 'county') + '.</p>' +
+        '<p>Agent constatator ' + fld(p.agentName, '..................................................', blank, 'Grad, nume și prenume agent (art. 17!)', mk, 'agentName') + ' <small>(grad, nume, prenume)</small> din cadrul ' + fld(p.agentUnit, '..................................', blank, 'Unitatea / Structura', mk, 'agentUnit') + ' <small>(unitatea)</small>.</p>' +
         '<p>Constat că ' + fld(p.personType === 'pj' ? p.companyName : p.fullName, '..........................................', blank, p.personType === 'pj' ? 'Denumire firmă (art. 17!)' : 'Nume și prenume contravenient (art. 17!)', mk) +
           (p.personType === 'pf' ? (' fiul/fiica lui ' + fld(p.fatherName, '..................', blank, '', false) + ' și al ' + fld(p.motherName, '..................', blank, '', false)) : '') +
-          ' cu domiciliul (sediul) în ' + fld(p.domCity, '........................', blank, 'Localitate domiciliu', mk) +
-          ' str. ' + fld(p.domStr, '........................', blank, 'Stradă', mk) + ' nr. ' + fld(p.domNr, '......', blank, '', false) + ' bl. ' + fld(p.domBl, '......', blank, '', false) + ' sc. ' + fld(p.domSc, '....', blank, '', false) + ' apt. ' + fld(p.domApt, '....', blank, '', false) + ' județ ' + fld(p.domCounty, '................', blank, 'Județ domiciliu', mk) +
+          ' cu domiciliul (sediul) în ' + fld(p.domCity, '........................', blank, 'Localitate domiciliu', mk, 'domCity') +
+          ' str. ' + fld(p.domStr, '........................', blank, 'Stradă', mk, 'domStr') + ' nr. ' + fld(p.domNr, '......', blank, '', false) + ' bl. ' + fld(p.domBl, '......', blank, '', false) + ' sc. ' + fld(p.domSc, '....', blank, '', false) + ' apt. ' + fld(p.domApt, '....', blank, '', false) + ' județ ' + fld(p.domCounty, '................', blank, 'Județ domiciliu', mk, 'domCounty') +
           ' și reședința (filială, punct de lucru) în ' + fld(p.resAddress, '............................', blank, '', false) +
-          ', act de identitate ' + fld(p.idType, '......', blank, 'Tip act', mk) + ' seria ' + fld(p.idSeries, '....', blank, 'Serie act', mk) + ' nr. ' + fld(p.idNumber, '..........', blank, 'Număr act', mk) + ' eliberat de ' + fld(p.idIssuedBy, '................', blank, '', false) +
+          ', act de identitate ' + fld(p.idType, '......', blank, 'Tip act', mk, 'idType') + ' seria ' + fld(p.idSeries, '....', blank, 'Serie act', mk, 'idSeries') + ' nr. ' + fld(p.idNumber, '..........', blank, 'Număr act', mk, 'idNumber') + ' eliberat de ' + fld(p.idIssuedBy, '................', blank, '', false) +
           ', C.N.P. ' + cnpBoxesHtml(p.cnp, blank, mk, p.personType === 'pf') +
           (mdl.hasCompanyBlock ? (', nr. de înmatriculare la Registrul Comerțului ' + fld(p.regCom, '..................', blank, p.personType === 'pj' ? 'Nr. Reg. Comerț' : '', mk) + ' cod fiscal ' + fld(p.cui, '..............', blank, p.personType === 'pj' ? 'CUI / CIF' : '', mk) + ' reprezentată de ' + fld(p.companyRep, '........................', blank, p.personType === 'pj' ? 'Reprezentant legal' : '', mk)) : '') +
-          ', cetățenie ' + fld(p.citizenship, '............', blank, 'Cetățenie', mk) + ' naționalitate ' + fld(p.nationality, '............', blank, '', false) + '.</p>' +
+          ', cetățenie ' + fld(p.citizenship, '............', blank, 'Cetățenie', mk, 'citizenship') + ' naționalitate ' + fld(p.nationality, '............', blank, '', false) + '.</p>' +
         opBlock + igjrBlock +
-        '<p>În ziua de ' + fld(p.actDate, '..................', blank, 'Data săvârșirii faptei (art. 17!)', mk) + ', ora ' + fld(p.actTime, '........', blank, 'Ora faptei', mk) + ', locul ' + fld(p.actPlace, '....................................', blank, 'Locul exact al faptei', mk) + ' a săvârșit următoarele: ' +
+        '<p>În ziua de ' + fld(p.actDate, '..................', blank, 'Data săvârșirii faptei (art. 17!)', mk, 'actDate') + ', ora ' + fld(p.actTime, '........', blank, 'Ora faptei', mk, 'actTime') + ', locul ' + fld(p.actPlace, '....................................', blank, 'Locul exact al faptei', mk, 'actPlace') + ' a săvârșit următoarele: ' +
           fld(descList, '........................................................................................................................................................................', blank, 'Descrierea faptei (adaugă faptă în Pas 3 — art. 17!)', mk) + '</p>' +
         '<p>Faptele comise sunt prevăzute de ' + fld(prevList, '....................................................', blank, 'Articol prevedere legală', mk) + ' și sancționate de ' + fld(sancList, '....................................................', blank, 'Articol sancționare', mk) + '.</p>' +
         (!blank && (!p.paidOnSpot || !caseState(p).fine) ? '<p class="pv-unused">Achitare pe loc · chitanță</p>' : '<p>Contravenientul achită pe loc, pe baza chitanței de plată a amenzii seria ' + fld(p.paidOnSpot ? p.receiptSeries : '', '......', blank, p.paidOnSpot ? 'Seria chitanță' : '', mk) + ' nr. ' + fld(p.paidOnSpot ? p.receiptNumber : '', '..........', blank, p.paidOnSpot ? 'Număr chitanță' : '', mk) + '.</p>') +
         (!blank && (!tot.totalHalf15 || !p.commitHalf15) ? '<p class="pv-unused">Plata redusă</p>' : '<p>Contravenientul poate achita în termen de 15 zile de la data înmânării sau comunicării suma redusă conform temeiului aplicabil, respectiv ' +
           fld((tot.totalHalf15 > 0 && p.commitHalf15) ? (tot.totalHalf15 + ' lei') : '', '............ lei', blank, '', false) +
-          ', la Trezorerie / ghișeul.ro în contul nr. ' + fld(p.treasuryAccount, '............................', blank, 'Cont Trezorerie', mk) + '.</p>') +
+          ', la Trezorerie / ghișeul.ro în contul nr. ' + fld(p.treasuryAccount, '............................', blank, 'Cont Trezorerie', mk, 'treasuryAccount') + '.</p>') +
         '<p>Stabilesc ' + (blank ? '<b>AVERTISMENT / AMENDĂ</b> ' + fld('', '........................ lei', true) : (sancSummary ? ('<b>' + esc(sancSummary) + '</b>') : fld('', '........................ lei', false, 'Sancțiunea (Pas 3)', mk))) +
           (caseState(p).warning && !blank ? ' <s>Plata amenzii și chitanța</s>' : ', care va fi achitată la Trezorerie / CEC în contul nr. ' + fld(p.treasuryAccount, '........................', blank, '', false) +
           ', iar copia chitanței poate fi depusă la ' + fld(p.receiptSubmitUnit, '........................', blank, '', false) + ' până la ' + fld(p.receiptSubmitDate, '............', blank, '', false)) +
@@ -1178,7 +1211,7 @@
           ', C.N.P. ' + cnpBoxesHtml(caseState(p).witness ? p.witCnp : '', blank, false, false) + (blank || caseState(p).witness ? '' : '</s>') + '.</p>' +
         '<p' + (blank || caseState(p).reason || caseState(p).recorded ? '' : ' class="pv-unused"') + '>Confirmarea împrejurării sau motivul lipsei martorului · ' + fld((caseState(p).reason || caseState(p).recorded) ? (caseState(p).recorded ? 'Înregistrare audio-video a instituției (art. 19 alin. 4)' : p.noWitnessReason) : '', '..................................................................', blank, (caseState(p).reason || caseState(p).recorded) ? 'Motiv obiectiv lipsă martor (art. 19!)' : '', mk) + '.</p>' +
         '<p>Alte mențiuni (obiecțiuni): ' + fld(caseState(p).absent ? '—' : p.hasObjections ? p.objections : '', '..........................................................................', blank, 'Obiecțiuni / „Nu are obiecțiuni”', mk) + '.</p>' +
-        '<p>Contravenientul poate face plângere împotriva procesului-verbal de constatare în termen de 15 zile de la data înmânării sau comunicării și va fi depusă la ' + fld(p.court, '....................................', blank, 'Judecătoria competentă', mk) + '.</p>' +
+        '<p>Contravenientul poate face plângere împotriva procesului-verbal de constatare în termen de 15 zile de la data înmânării sau comunicării și va fi depusă la ' + fld(p.court, '....................................', blank, 'Judecătoria competentă', mk, 'court') + '.</p>' +
         (mdl.hasTranslatorBlock
           ? '<p data-optional="hasTranslator">La încheierea procesului-verbal a fost de față și ' + fld(p.hasTranslator ? p.transName : '', '............................', blank, p.hasTranslator ? 'Nume traducător' : '', mk) + ' domiciliat în ' + fld(p.hasTranslator ? p.transCity : '', '................', blank, '', false) + ' str. ' + fld(p.hasTranslator ? p.transStr : '', '................', blank, '', false) + ' nr. ' + fld(p.hasTranslator ? p.transNr : '', '....', blank, '', false) + ' în calitate de traducător (interpret).</p>'
           : '') +
@@ -1282,6 +1315,40 @@
       }
     }
     return sheet.outerHTML;
+  }
+  function inspectForm(host,p,tpl){
+    const dialog=document.createElement('dialog');
+    dialog.className='pt-paper-dialog';
+    dialog.setAttribute('aria-label',tpl?'Formular alb':'Compară formularul');
+    dialog.innerHTML='<header><b>'+esc(D().PV_MODELS[p.model]?.name||p.model)+'</b><button class="mini-btn" data-close>Închide</button></header>'+
+      '<nav>'+[1,2,3].map(n=>'<button class="mini-btn" data-sheet="'+n+'">Ex. '+n+'</button>').join('')+
+      (tpl?'<button class="mini-btn primary" data-start>Completează</button>':'')+'</nav>'+
+      (tpl?'':'<label>Alb <input type="range" min="0" max="100" value="50" aria-label="Compară formularul alb cu PV-ul completat"> Completat</label>')+
+      '<div class="pt-overlay"></div>';
+    host.append(dialog);
+    const overlay=dialog.querySelector('.pt-overlay'),slider=dialog.querySelector('input');
+    const resize=()=>{
+      const w=p.model==='igpf'?590:740;
+      overlay.querySelectorAll('.pv-page').forEach(el=>{
+        el.style.width=w+'px';el.style.maxWidth='none';el.style.zoom=Math.min(1,overlay.clientWidth/w);
+      });
+    };
+    const display=n=>{
+      const active=opState.pv;
+      try{
+        opState.pv=p;
+        overlay.innerHTML=renderSheet(n,true,false)+(tpl?'':renderSheet(n,false,true));
+      }finally{opState.pv=active;}
+      dialog.querySelectorAll('[data-sheet]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.sheet)===n)));
+      resize();
+    };
+    dialog.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>display(Number(b.dataset.sheet)));
+    if(slider)slider.oninput=()=>overlay.style.setProperty('--divide',slider.value+'%');
+    dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+    if(tpl)dialog.querySelector('[data-start]').onclick=()=>{dialog.close();loadPvTemplate(tpl,true);};
+    const observer=new ResizeObserver(resize);observer.observe(overlay);
+    dialog.onclose=()=>{observer.disconnect();dialog.remove();};
+    dialog.showModal();display(tpl?1:opState.copy||1);
   }
   function buildAllExemplarsHtml(blank, showMarkers) {
     var mk = showMarkers === undefined ? opState.showMarkers : !!showMarkers;
@@ -1727,11 +1794,23 @@
     }
   }
 
+  function identityConflict(r){
+    const c=r.cnpInfo;
+    return !!(c?.valid&&((r.sex&&r.sex!==c.sex)||(r.birthDate&&r.birthDate!==c.birthDate)));
+  }
+  function mrzIdentity(r){
+    const c=r.cnpInfo;
+    if(!c?.valid)return '<p class="hint">Nu s-a identificat un CNP cu cifră de control validă. Verifică documentul.</p>';
+    return '<section class="pt-identity"><strong>CNP · '+esc(c.cnp)+'</strong><p>'+esc(c.birthDate)+' · '+esc(c.sex)+' · '+esc(c.age)+' ani · '+(c.age<14?'sub 14 ani':c.age<18?'minor':'major')+'</p>'+
+      '<small>Cod '+esc(c.countyCode)+' · '+esc(c.county)+' · cifră de control validă. Verifică domiciliul separat.</small>'+
+      (identityConflict(r)?'<p class="bad">Datele din CNP diferă de MRZ. Verifică sexul și data nașterii înainte de transfer.</p>':'')+'</section>';
+  }
   function applyMrzToPv(raw) {
     var best = S().extractBestMrzFromText ? S().extractBestMrzFromText(raw) : null;
     var r = (best && best.parsed && best.parsed.valid) ? best.parsed : (S().parseMRZ ? S().parseMRZ(raw) : { valid: false, error: 'Scanner indisponibil.' });
     if (!r.valid) { uiToast('⚠ ' + (r.error || 'MRZ invalid.'), 'err'); return false; }
     var p = opState.pv;
+    if(identityConflict(r)){uiToast('CNP și MRZ neconcordante. Verifică documentul înainte de import.','err');return false;}
     p.personType = 'pf';
     p.fullName = r.fullName;
     p.idType = r.docType || 'C.I.';
@@ -1743,7 +1822,7 @@
     p.noCnp = false;
     p.guardian = ''; p.travelInfo = ''; p.travelDoc = false;
     p.birthDate = r.birthDate || '';
-    if (r.cnpInfo && r.cnpInfo.county && !p.domCounty) p.domCounty = r.cnpInfo.county;
+    // Județul codificat nu reprezintă adresa actuală.
     ageAtOffense(p);
     var warn = r.expired ? ' ⚠️ DOCUMENT EXPIRAT (' + r.expiryDate + ')!' : '';
     if (p.minorStatus === 'under14') warn += ' ⛔ MINOR SUB 14 ANI!';
@@ -1783,7 +1862,7 @@
     p.cnp = String(raw || '').replace(/\D/g, '').slice(0, 13);
     var r = S().parseCNP(p.cnp,parsePvDate(p.actDate));
     ageAtOffense(p);
-    if (r.valid && !p.domCounty && r.county) p.domCounty = r.county;
+
     return r;
   }
 
@@ -1864,10 +1943,49 @@
     return 4;
   }
   var draftOwner;
+  function startTour(host){
+    const instructions=[
+      'Alege modelul potrivit și verifică seria, data și unitatea agentului.',
+      'Completează identitatea. Compară CNP-ul cu MRZ și verifică separat domiciliul.',
+      'Adaugă fapta și descrie situația concretă. Verifică temeiul, limitele și măsurile.',
+      'Verifică prezența, semnarea, obiecțiunile și modul de comunicare.',
+      'Apasă pe câmpurile marcate direct pe formular. Confirmă apoi fiecare exemplar.'
+    ];
+    const paths={
+      leg:[['#op-structure','Selectează structura pentru a vedea întâi fișele potrivite.'],['.law-nav','Schimbă între fișe și bibliotecă. După alegerea structurii apar și competențele.'],['#scope-peer','Alege o a doua structură pentru a vedea atribuțiile comune.'],['#scope-act','Restrânge lista la actul care te interesează.'],['#op-search','Scrie în limbaj obișnuit sau indică articolul. De exemplu, „undițe” ori „art. 51 lit. e”.'],['.op-off-card','Deschide fișa pentru temei, sancțiune, măsuri și surse.']],
+      pv:[['[data-pv-view].on','Aici treci de la documentul activ la modele sau ciorne.'],['.op-wiz-steps','Poți reveni la orice pas deja parcurs.'],['.pv-main',instructions[opState.pvStep-1]],['.pv-next-field','Mergi direct la următoarea informație lipsă.'],['[data-preview-form]','Vezi formularul gol fără să înlocuiești ciorna.'],['.op-tpl-bar','Comută între exemple și formulare goale.'],['.pv-paper-bar','Compară varianta completată cu modelul gol trăgând de glisor.'],['#pv-switch','Poți relua un alt document salvat local.']],
+      proc:[['#op-structure','Alege structura pentru a filtra ghidurile și listele.'],['#op-proc-seg','Alege un ghid, o listă de control sau testul.'],['#op-g-search','Caută în reguli, explicații și pași.'],['.op-proc-list','Bifează pașii pe măsură ce îi parcurgi.']],
+      verify:[['.op-body','Alege ce vrei să verifici. CNP, VIN, radar și citirea MRZ funcționează local.'],['#v-mrz-in','Introdu liniile MRZ sau încarcă fotografia. Verifică cifrele de control înainte de transfer.'],['#v-cnp-in','Scrie cele 13 cifre pentru verificarea structurii.']],
+      admin:[['#op-adm-sub','Sunt afișate doar operațiunile permise rolurilor tale.'],['.op-req-list','Selectează o solicitare și verifică unitatea.'],['.pt-permissions','Gestionează roluri, structuri, meniuri și categorii.'],['#pt-export-log','Descarcă local jurnalul complet.']],
+      access:[['.op-body','Verifică starea contului și accesul. Aprobările și mesajele private necesită internet.']]
+    };
+    const steps=(paths[opState.subtab]||[]).map(([selector,label])=>[[...host.querySelectorAll(selector)].find(x=>x.getClientRects().length),label]).filter(([el])=>el);
+    if(!steps.length)steps.push([host.querySelector('.op-body'),'Folosește meniul Operativ pentru a alege o secțiune.']);
+    const tip=document.createElement('dialog');
+    tip.className='pt-tour';tip.setAttribute('aria-label','Ghid pas cu pas');
+    tip.innerHTML='<small></small><p aria-live="polite"></p><footer><button class="mini-btn">Închide</button><button class="mini-btn">Înapoi</button><button class="mini-btn primary">Înainte</button></footer>';
+    host.append(tip);
+    const [exit,back,next]=tip.querySelectorAll('button');
+    let active,index=0;
+    function draw(){
+      active?.classList.remove('pt-target');
+      const [el,text]=steps[index];active=el;active.classList.add('pt-target');
+      active.scrollIntoView({block:'center',behavior:'instant'});
+      tip.querySelector('small').textContent='Ghid Operativ · '+(index+1)+' / '+steps.length;
+      tip.querySelector('p').textContent=text;
+      back.disabled=!index;next.textContent=index===steps.length-1?'Am înțeles':'Înainte';
+      tip.classList.toggle('at-top',active.getBoundingClientRect().top>innerHeight*.55);
+      next.focus({preventScroll:true});
+    }
+    exit.onclick=()=>tip.close();back.onclick=()=>{index--;draw();};
+    next.onclick=()=>{if(index===steps.length-1)tip.close();else{index++;draw();}};
+    tip.onclose=()=>{active?.classList.remove('pt-target');tip.remove();$('op-help')?.focus({preventScroll:true});};
+    tip.showModal();draw();
+  }
   function renderOperative() {
     var uid=typeof currentUser!=='undefined' && currentUser?.id || '';
     if(draftOwner!==undefined && draftOwner!==uid){
-      stopCamera();recentIds=[];
+      stopCamera();recentIds=[];$('op-art-modal')?.remove();
       opState.pv=makeFreshPv();opState.pvStep=1;opState.copy=1;
     }
     draftOwner=uid;
@@ -1877,7 +1995,7 @@
       stopCamera();recentIds=[];
       if (window.OperativeAdmin && OperativeAdmin.renderLockedShowcase) {
         OperativeAdmin.renderLockedShowcase(host);
-        if (OperativeAdmin.isAdmin()) {
+        if (OperativeAdmin.isOwner?.()) {
           host.insertAdjacentHTML('afterbegin','<details class="op-wiz-card"><summary>Administrare acces · Operativ dezactivat</summary>'+OperativeAdmin.renderAdminTabHtml()+'</details>');
           OperativeAdmin.loadAdminData();
         }
@@ -1891,20 +2009,28 @@
       return;
     }
 
+    if(!visibleBranches().some(b=>b.id===opState.branch))opState.branch='all';
     var approvedBranch = (loadAccess() || {}).branch;
     if (!opState.pv.modelLocked && !hasPvWorkInProgress() && opState.branch === 'all' && D().PV_MODELS[approvedBranch] && opState.pv.model !== approvedBranch) {
       opState.pv.model = approvedBranch;
       opState.pv.series = D().PV_MODELS[approvedBranch].defaultSeries;
     }
-    if (opState.subtab==='pv' && opState.pvView==='wizard') autoDraft();
+    if(!allowsModel(opState.pv.model)||(!allowed('categories','*')||!allowed('branches','*'))&&!availableDraft({pv:opState.pv})){
+      const choice=Object.keys(D().PV_MODELS).filter(allowsModel);
+      freshDocument(choice.find(m=>m!=='silvic')||choice[0]);
+    }
+    if (opState.subtab==='pv' && allowed('menus','pv') && opState.pvView==='wizard') autoDraft();
     recordRoute();
     var pvCount = opState.pv.items.length;
-    var draftsCount = (window.OperativeActivity && OperativeActivity.loadDrafts) ? OperativeActivity.loadDrafts().filter(function (d) { return d.status !== 'finalizat'; }).length : 0;
+    var draftsCount = (window.OperativeActivity && OperativeActivity.loadDrafts) ? OperativeActivity.loadDrafts().filter(availableDraft).filter(function (d) { return d.status !== 'finalizat'; }).length : 0;
     var pvBadgeCnt = draftsCount;
     var acc = loadAccess() || {};
     var isAdm = !!(window.OperativeAdmin && OperativeAdmin.isAdmin && OperativeAdmin.isAdmin());
     var admAlerts = (isAdm && OperativeAdmin.adminAlerts) ? OperativeAdmin.adminAlerts() : 0;
     if (!isAdm && opState.subtab === 'admin') opState.subtab = 'leg';
+    if(!['access','admin'].includes(opState.subtab)&&!allowed('menus',opState.subtab)){
+      opState.subtab=['leg','pv','proc','verify'].find(k=>allowed('menus',k))||'access';
+    }
     saveUiSess();
 
     var selectedBranch=D().BRANCHES.find(b=>b.id===opState.branch) || D().BRANCHES[0];
@@ -1932,10 +2058,15 @@
     host.innerHTML = '<div class="op-shell" data-area="'+opState.subtab+'"><aside class="op-rail"><strong>Operativ</strong>' + subtabsHtml +
       branchHtml+'</aside><div class="op-body">'+(guideHtml?'<details id="op-help-panel" class="op-options" hidden><summary>Ghid rapid</summary><p>Ciornele se păstrează local. Roșu indică o verificare restantă, galben un câmp opțional, verde un câmp completat și gri un câmp inactiv. Procentul este orientativ.</p>'+guideHtml+'</details>':'')+bodyHtml+'</div></div>';
     const symbols={leg:'resurse',pv:'file',verify:'operativ',proc:'key',access:'settings',admin:'community'};
+    host.querySelectorAll('.op-subtabs [data-st]').forEach(b=>{
+      if(!['access','admin'].includes(b.dataset.st)&&!allowed('menus',b.dataset.st))b.remove();
+    });
     if(window.PontajWorkspace)host.querySelectorAll('.op-subtabs [data-st]').forEach(btn=>{
       btn.setAttribute('aria-pressed',String(btn.dataset.st===opState.subtab));
       btn.insertAdjacentHTML('afterbegin',PontajWorkspace.icon(symbols[btn.dataset.st]));
     });
+    const dependents={pv:'[data-add-pv],[data-add-open],[data-chk-pv],[data-open-wiz-only],#op-go-pv,#v-mrz-send-pv',proc:'[data-open-guide]',leg:'[data-pick-act],[data-open-art]'};
+    for(const [menu,selector] of Object.entries(dependents))if(!allowed('menus',menu))host.querySelectorAll(selector).forEach(e=>e.remove());
     bindOperativeEvents(host);
     renderRecent();
     const wizardRoot=host.querySelector('.pv-work');
@@ -2057,7 +2188,7 @@
     var all = allOffenses();
     var qRaw = opState.query.trim();
     var hasQuery = qRaw.length > 0;
-    var acts = (window.OperativeLaws && OperativeLaws.ACTS) ? OperativeLaws.ACTS : [];
+    var acts = (window.OperativeLaws && OperativeLaws.ACTS) ? OperativeLaws.ACTS.filter(a=>allowed('categories',a.cat)&& (allowed('branches','*')||all.some(o=>o.actId===a.id||o.relatedActs?.includes(a.id))||(allowed('branches','igpf')&&OperativeLaws.PFR.includes(a.id)))) : [];
     var actMap = {};
     acts.forEach(function (a) { actMap[a.id] = a; });
 
@@ -2077,10 +2208,12 @@
       return true;
     });
 
-    const otherScope=hasQuery && !list.length && textMatchedAll.length>0;
-    var hiddenByFilterCount = hasQuery ? Math.max(0, textMatchedAll.length - list.length) : 0;
+    const others=hasQuery && opState.branch!=='all'?textMatchedAll.filter(o=>!scoped.includes(o)&&
+      (!opState.favOnly||favs[o.id])&&(opState.actFilter==='all'||referencesAct(o,opState.actFilter))&&(opState.catFilter==='all'||opState.catFilter===o.cat)):[];
+    const otherScope=!list.length && others.length>0;
+    var hiddenByFilterCount = hasQuery ? Math.max(0, textMatchedAll.length - list.length - others.length) : 0;
     var matchedActs = (hasQuery && window.OperativeLaws && OperativeLaws.searchActs)
-      ? OperativeLaws.searchActs(qRaw)
+      ? OperativeLaws.searchActs(qRaw).filter(a=>actMap[a.id])
       : [];
 
     var cats = (window.OperativeLaws && OperativeLaws.CATEGORIES) ? OperativeLaws.CATEGORIES : [];
@@ -2186,10 +2319,26 @@
       if(!groups.has(label))groups.set(label,[]);
       groups.get(label).push(o);
     }
-    const cards=otherScope?'<div class="other-scope"><h3>Rezultate în afara filtrelor selectate</h3>'+textMatchedAll.slice(0,5).map(offenseCard).join('')+'</div>':groupByAct?Array.from(groups,([label,rows])=>
+    const otherCards=others.length?'<section class="other-scope"><h3>'+(otherScope?'Nicio fișă pentru structura selectată. ':'')+'Alte competențe · '+others.length+'</h3><p>Verifică atribuțiile prevăzute de act înainte de a întocmi un PV.</p>'+others.map(o=>'<small>'+esc(namesFor(o))+'</small>'+offenseCard(o)).join('')+'</section>':'';
+    const cards=otherScope?'':groupByAct?Array.from(groups,([label,rows])=>
       '<section class="law-group"><h3>'+esc(label)+' <small>'+esc(actMap[rows[0].actId]?.title||rows[0].title)+' · '+rows.length+'</small></h3>'+
       rows.map(offenseCard).join('')+'</section>').join(''):list.length?list.map(offenseCard).join('') : '<div class="op-wiz-card"><p class="hint" style="margin:0">Nicio faptă găsită pentru filtrul curent. Încearcă alt cuvânt-cheie sau apasă <b>Resetează filtrele</b>.</p><button type="button" class="mini-btn primary" id="op-reset-filters">↻ Resetează filtrele</button></div>';
 
+    const branchName=visibleBranches().find(b=>b.id===opState.branch)?.name;
+    function directory(){
+      const rows=scoped.filter(o=>!o.isCrimeAlert&&!o.isGuideNote);
+      const choices=visibleBranches().filter(b=>b.id!=='all'&&b.id!==opState.branch&&rows.some(o=>o.branch?.includes(b.id)));
+      const refs=acts.filter(a=>opState.branch==='igpf'&&OperativeLaws.PFR.includes(a.id)&&!rows.some(o=>referencesAct(o,a.id)));
+      return '<div class="scope-library" data-law-pane="border" hidden><h3>'+esc(branchName)+'</h3>'+
+        '<p>Structura filtrează fișele. Verifică separat calitatea agentului, raza teritorială și împuternicirea.</p>'+
+        '<label>Competențe comune cu <select id="scope-peer"><option value="">Toate structurile</option>'+choices.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>').join('')+'</select></label>'+
+        '<label>Act <select id="scope-act"><option value="">Toate actele</option>'+acts.filter(a=>rows.some(o=>referencesAct(o,a.id))).map(a=>'<option value="'+a.id+'">'+esc(a.code)+'</option>').join('')+'</select></label>'+
+        '<div id="scope-count" role="status"></div>'+rows.map(o=>'<article data-shared="'+esc(o.branch.join(' '))+'" data-acts="'+esc([o.actId,...(o.relatedActs||[])].join(' '))+'"><small>'+esc(o.law+' · '+o.prevArt)+'</small><button type="button" class="scope-open" data-open-art="'+esc(o.id)+'">'+esc(o.title)+' ↗</button>'+
+        '<b>'+esc(namesFor(o))+'</b><p><strong>'+(o.competenceConst===o.competenceApply?'Constată și aplică':'Constată')+'</strong> · '+esc(o.competenceConst||'Verifică actul special')+'</p>'+
+        (o.competenceApply!==o.competenceConst?'<p><strong>Aplică</strong> · '+esc(o.competenceApply||'Verifică actul special')+'</p>':'')+'<a href="'+esc(o.lawUrl)+'" target="_blank" rel="noopener">Text oficial ↗</a></article>').join('')+
+        (refs.length?'<section id="scope-refs"><h4>Referințe PFR fără fișă de sancționare</h4>'+actDirectory(refs)+'</section>':'')+
+        (scoped.some(o=>o.isCrimeAlert||o.isGuideNote)?'<h4>Ghiduri și alerte · fără amendă automată</h4>'+scoped.filter(o=>o.isCrimeAlert||o.isGuideNote).map(offenseCard).join(''):'')+'</div>';
+    }
     const filters='<div class="op-search-bar law-filters">' +
       '<input type="search" aria-label="Caută în legislație" id="op-search" value="' + esc(opState.query) + '" placeholder="Caută o faptă, un act sau un articol…" />' +
       categorySelect + actSel +
@@ -2197,17 +2346,18 @@
       (opState.pv.items.length ? '<button type="button" class="mini-btn primary" id="op-go-pv">PV · fapte (' + opState.pv.items.length + ') →</button>' : '') +
     '</div>';
     return '<nav class="law-nav" aria-label="Instrumente legislative">'+
-      [['cases','Fișe'],['books','Bibliotecă'],...(opState.branch==='igpf'?[['border','Competențe PFR']]:[])].map(([key,title])=>
+      [['cases','Fișe'],['books','Bibliotecă'],...(opState.branch!=='all'?[['border',opState.branch==='igpf'?'Competențe PFR':'Competențe']]:[])].map(([key,title])=>
         '<button type="button" aria-pressed="'+(key==='cases')+'" data-law-view="'+key+'">'+title+'</button>').join('')+'</nav>'+
     '<div data-law-pane="books" hidden><h3>Acte normative · toate structurile</h3>'+actDirectory(acts)+'</div>'+
-    (opState.branch==='igpf'?'<div data-law-pane="border" hidden><h3>Poliția de Frontieră</h3><p>Verifică articolul, locul și calitatea agentului. Selectarea unui act arată fișele tuturor structurilor.</p>'+actDirectory(acts.filter(a=>OperativeLaws.PFR.includes(a.id)))+'</div>':'')+
+    (opState.branch!=='all'?directory():'')+
     '<div data-law-pane="cases">'+filters+
     (!hasQuery&&!opState.favOnly&&opState.catFilter==='all'&&opState.actFilter==='all'?'<details class="recent-shelf" hidden><summary>Fișe deschise recent</summary><div id="op-recent"></div></details>':'')+
     actInfoBanner +
+    (activeActObj?.id==='l176'?'<a class="mini-btn" href="lege-176-2024.pdf#page=25" target="_blank" rel="noopener">Legea 176/2024 · PDF offline · forma adoptată</a>':'')+
     (!textMatchedAll.length?matchedActsHtml:'') +
     hiddenWarnHtml +
     (otherScope?'':'<div class="op-leg-count">Afișate <b>' + list.length + '</b> din ' + scoped.length + ' fișe · ' + scopedActs.length + ' acte · Fișe orientative. Verifică încadrarea în actul în vigoare.</div>') +
-    '<div class="op-off-list">' + cards + '</div>'+(list.length?matchedActsHtml:'')+'</div>';
+    '<div class="op-off-list">' + cards + otherCards+'</div>'+(textMatchedAll.length?matchedActsHtml:'')+'</div>';
   }
 
   /* ---------- Sub-fila 2: Completare PV (5 pași + Slider + Scanare CI/MRZ + 3 Exemplare) ---------- */
@@ -2313,7 +2463,7 @@
         if(o.id==='alt-ci-expirat')lines.push('Păstrează referința verificării în evidențe și dovada calității reprezentantului, dacă este cazul.');
       }
       if(!copy || copy===3){
-      if(o.suspensionDays || o.talon || o.requiresMeasure || o.penalPoints) lines.push(o.complementary);
+      if(o.actId==='l176' || o.suspensionDays || o.talon || o.requiresMeasure || o.penalPoints) lines.push(o.complementary);
       if(o.id==='rut-alcool-contraventie' && it.damage==='material')lines.push('Art. 103 alin. (9). Dacă fapta a provocat accidentul cu pagube exclusiv materiale, adaugă 30 de zile la cele 90 de bază.');
       if(o.suspensionDays)lines.push('Verifică art. 103 alin. (2) pentru o nouă faptă în șase luni de la expirarea suspendării anterioare.');
       if(o.testNotice)lines.push(o.testNotice);
@@ -2396,7 +2546,7 @@
         '<div class="op-form-grid">' +
           '<label class="full">Formular aplicabil' +
             '<select data-pv="model">' +
-              Object.keys(D().PV_MODELS).map(function (k) {
+              Object.keys(D().PV_MODELS).filter(allowsModel).map(function (k) {
                 var m = D().PV_MODELS[k];
                 return '<option value="' + k + '"' + (p.model === k ? ' selected' : '') + '>' + esc(m.name) + '</option>';
               }).join('') +
@@ -2772,7 +2922,7 @@
     var chapters = gd.CHAPTERS && gd.CHAPTERS.length ? gd.CHAPTERS : [];
     var checklists = gd.CHECKLISTS && gd.CHECKLISTS.length ? gd.CHECKLISTS : [];
     var quizAll = gd.QUIZ && gd.QUIZ.length ? gd.QUIZ : [];
-    const inBranch=ch=>opState.branch==='all'||!ch.branch||ch.branch.includes('all')||ch.branch.includes(opState.branch);
+    const inBranch=ch=>!ch.branch||ch.branch.includes('all')||ch.branch.some(b=>allowed('branches',b)&&(opState.branch==='all'||opState.branch===b));
     chapters=chapters.filter(inBranch);
     checklists=checklists.filter(inBranch);
     var mode = opState.procMode || 'guides';
@@ -3026,15 +3176,29 @@
       find.setAttribute('aria-label',find.placeholder);
       var options = Array.from(quickAdd.options).slice(1);
       var catalog = new Map(allOffenses().map(function(o){return [o.id,o];}));
+      const hint=document.createElement('p');
+      hint.className='pt-offline-note';hint.setAttribute('role','status');
       find.oninput = function(){
-        var shown = options.filter(function(opt){
-          var o = catalog.get(opt.value);
-          return !find.value.trim() || OperativeLaws.offenseScore(o,find.value)>0;
-        });
-        quickAdd.replaceChildren(quickAdd.options[0],...shown);
-        quickAdd.options[0].textContent = shown.length ? 'Adaugă din catalog · ' + shown.length : 'Niciun rezultat';
+        const query=find.value.trim();
+        const matches=options.map(opt=>{
+          const o=catalog.get(opt.value);
+          return {opt,score:query?OperativeLaws.offenseScore(o,query):1,
+            other:opState.branch!=='all'&&!o.branch.includes(opState.branch)};
+        }).filter(row=>row.score>0).sort((a,b)=>b.score-a.score);
+        const first=matches.filter(r=>!r.other).map(r=>r.opt);
+        const other=matches.filter(r=>r.other).map(r=>r.opt);
+        const placeholder=quickAdd.options[0];
+        placeholder.textContent=matches.length?'Adaugă din catalog · '+matches.length:'Niciun rezultat';
+        quickAdd.replaceChildren(placeholder,...first);
+        if(other.length){
+          const group=document.createElement('optgroup');group.label='Alte competențe · verifică atribuțiile';
+          group.append(...other);quickAdd.append(group);
+        }
+        quickAdd.selectedIndex=0;
+        hint.hidden=!query||!other.length;
+        hint.textContent=first.length?'Primele '+first.length+' rezultate vizează structura selectată. Urmează alte competențe.':'Nicio fișă pentru structura selectată. Sunt afișate alte competențe.';
       };
-      quickAdd.before(find);
+      quickAdd.before(find,hint);find.oninput();
     }
     var signMode = $('pv-sign-mode');
     if(signMode) signMode.onchange = function(){
@@ -3046,8 +3210,15 @@
       p.receiptMode = '';
       renderOperative();
     };
+    host.querySelectorAll('[data-preview-form]').forEach(b=>b.onclick=()=>{
+      const tpl=OperativeLaws.TIPIZATE.find(t=>t.id===b.dataset.previewForm);
+      if(!tpl)return;
+      const p=makeFreshPv();
+      p.model=tpl.pvModel;p.series=D().PV_MODELS[p.model]?.defaultSeries||'';
+      inspectForm(host,p,tpl);
+    });
     $('op-structure').onclick=async()=>{
-      const rows=D().BRANCHES;
+      const rows=visibleBranches();
       const pick=await uiChoice('Structura filtrează legislația și procedurile. Documentele începute rămân neschimbate.',rows.map(b=>(opState.branch===b.id?'✓ ':'')+b.name+' · '+allOffenses().filter(o=>b.id==='all'||o.branch?.includes(b.id)).length+' fișe').concat('Anulează'));
       if(!rows[pick] || !isVerified())return;
       Object.assign(opState,{branch:rows[pick].id,catFilter:'all',actFilter:'all',query:'',guideQuery:'',guideCat:'all',favOnly:false});
@@ -3056,11 +3227,7 @@
       opState.selectedCase=null;opState.openGuideId=null;
       renderOperative();
     };
-    $('op-help').onclick=()=>{
-      if(!$('op-help-panel')){OperativeActivity.setGuideHidden(false);renderOperative();}
-      const panel=$('op-help-panel');
-      if(panel){panel.hidden=!panel.hidden;panel.open=!panel.hidden;if(panel.open)panel.scrollIntoView({block:'nearest'});}
-    };
+    $('op-help').onclick=()=>startTour(host);
     if($('pv-switch'))$('pv-switch').onclick=chooseDocument;
     host.querySelectorAll('.op-subtabs [data-st]').forEach(function (b) {
       b.onclick = function () {
@@ -3206,6 +3373,19 @@
       host.querySelectorAll('[data-law-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
       host.querySelectorAll('[data-law-pane]').forEach(panel=>panel.hidden=panel.dataset.lawPane!==btn.dataset.lawView);
     });
+    if($('scope-peer')){
+      const updateScope=()=>{
+        let count=0;
+        const peer=$('scope-peer').value,act=$('scope-act').value;
+        host.querySelectorAll('[data-shared]').forEach(row=>{
+          row.hidden=!!((peer&&!row.dataset.shared.split(' ').includes(peer))||(act&&!row.dataset.acts.split(' ').includes(act)));
+          if(!row.hidden)count++;
+        });
+        if($('scope-refs'))$('scope-refs').hidden=!!(peer||act);
+        $('scope-count').textContent=count?count+' fișe contravenționale':'Nu există fișe contravenționale pentru această selecție. Consultă actele și ghidurile disponibile.';
+      };
+      $('scope-peer').onchange=$('scope-act').onchange=updateScope;updateScope();
+    }
     var srch = $('op-search');
     if (srch) srch.oninput = function () {
       opState.query = srch.value;
@@ -3217,7 +3397,8 @@
     const category=$('op-category');
     if(category)category.onchange=()=>{opState.catFilter=category.value;opState.actFilter='all';renderOperative()};
     host.querySelectorAll('[data-pick-act]').forEach(function (b) {
-      b.onclick = function () { opState.favOnly=false; opState.actFilter = b.dataset.pickAct; opState.catFilter = 'all'; opState.branch = 'all'; opState.query = ''; renderOperative(); };
+      b.onclick = function () { opState.favOnly=false; opState.actFilter = b.dataset.pickAct; opState.catFilter = 'all';
+        if(!allOffenses().some(o=>o.branch.includes(opState.branch)&&(o.actId===opState.actFilter||o.relatedActs?.includes(opState.actFilter))))opState.branch='all'; opState.query = ''; renderOperative(); };
     });
     host.querySelectorAll('[data-open-guide]').forEach(function (b) {
       b.onclick = function () { openGuideChapter(b.dataset.openGuide); };
@@ -3643,6 +3824,35 @@
       paperBar.className = 'pv-paper-bar';
       if(scanLink) paperBar.append(scanLink);
       paperBar.append(zoom);
+      if(!opState.pvBlankMode){
+        const compare=document.createElement('button');
+        compare.type='button'; compare.className='mini-btn';compare.textContent='Compară cu formularul alb';
+        compare.onclick=()=>inspectForm(host,opState.pv);
+        paperBar.append(compare);
+        output.querySelectorAll('[data-sheet-key]').forEach(field=>{
+          if(field.closest('.pv-unused'))return;
+          field.tabIndex=0;field.setAttribute('role','button');field.title='Editează · '+field.dataset.sheetLabel;
+          field.onclick=async()=>{
+            const p=opState.pv,key=field.dataset.sheetKey;
+            if(!Object.hasOwn(p,key)||typeof p[key]!=='string')return;
+            const value=await uiPrompt(field.dataset.sheetLabel,p[key],'Aplică pe toate exemplarele');
+            if(value==null||!field.isConnected||opState.pv!==p)return;
+            if(key==='cnp'){
+              if(!S().parseCNP(value).valid){uiToast('Verifică CNP-ul introdus.','err');return;}
+              applyCnpToPv(value);
+            }else{
+              p[key]=value.trim();
+              if(key==='actDate')ageAtOffense(p);
+            }
+            p._edited=true;
+            const y=window.scrollY,x=output.scrollLeft,z=output.classList.contains('zoomed');
+            renderOperative();
+            if(z)$('pv-preview-wrap').classList.add('zoomed');
+            requestAnimationFrame(()=>{$('pv-preview-wrap').scrollLeft=x;window.scrollTo({top:y,behavior:'instant'});});
+          };
+          field.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();field.click();}};
+        });
+      }
       output.before(paperBar);
       var disclaimer = card.querySelector('p.hint'); if(disclaimer) card.append(disclaimer);
       requestAnimationFrame(fitSheet);
@@ -3745,7 +3955,7 @@
       else out.innerHTML = '<span class="' + (r.checksPassed ? 'ok' : 'warn') + '">' + (r.checksPassed ? '✓ Cifre control ICAO valide' : '⚠ Atenție: verificare cifre control MRZ') + '</span> · <b>' + esc(r.format) + '</b><br>' +
         'Nume: <b>' + esc(r.fullName) + '</b> · Act: <b>' + esc(r.docType + ' ' + r.docSeries + r.docNumber) + '</b> · Cetățenie: <b>' + esc(r.nationality) + '</b> · Născut: <b>' + esc(r.birthDate) + '</b>' +
         ' · Expiră: <b class="' + (r.expired ? 'bad' : '') + '">' + esc(r.expiryDate) + (r.expired ? ' (EXPIRAT!)' : '') + '</b>' +
-        (r.cnp ? (' · CNP: <b>' + esc(r.cnp) + '</b>') : '');
+        ' · Sex MRZ '+esc(r.sex||'—')+mrzIdentity(r);
     };
     var vfile = $('v-mrz-file');
     if (vfile) vfile.onchange = function () {
@@ -3803,9 +4013,10 @@
   window.addEventListener('online', refreshAccess);
   document.addEventListener('visibilitychange', refreshAccess);
   window.OperativeModule = {
-    findLaw: function(id,query,articleId){
+    branch:()=>opState.branch, allowed, allOffenses, allowsModel, availableDraft,
+    findLaw: function(id,query,articleId,keepBranch){
       if(!isVerified()) return;
-      Object.assign(opState,{subtab:'leg',branch:'all',actFilter:id||'all',catFilter:'all',favOnly:false,query:query||''});renderOperative();
+      Object.assign(opState,{subtab:'leg',branch:keepBranch?opState.branch:'all',actFilter:id||'all',catFilter:'all',favOnly:false,query:query||''});renderOperative();
       if(articleId) Array.from(document.querySelectorAll('[data-open-art]'))
         .find(el=>el.dataset.openArt===articleId)?.click();
     },

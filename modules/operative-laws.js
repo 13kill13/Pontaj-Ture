@@ -27,7 +27,7 @@
     {"id": "oug102", "cat": "frontiera", "code": "OUG 102/2005", "icon": "📖", "title": "Libera circulație a cetățenilor UE și SEE", "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/63411", "summary": "Referință din tabelul PFR. Verifică forma aplicabilă la data faptei, limitele de competență și sancțiunea înainte de încadrare."},
     {"id": "hg1175", "cat": "rutier", "code": "HG 1175/2007", "icon": "📖", "title": "Norme de transport rutier al mărfurilor periculoase", "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/312690", "summary": "Referință din tabelul PFR. Verifică forma aplicabilă la data faptei, limitele de competență și sancțiunea înainte de încadrare."},
     {"id": "hg1061", "cat": "silvic", "code": "HG 1061/2008", "icon": "📖", "title": "Transportul deșeurilor periculoase și nepericuloase", "url": "https://legislatie.just.ro/Public/DetaliiDocument/97706", "summary": "Referință din tabelul PFR. Verifică forma aplicabilă la data faptei, limitele de competență și sancțiunea înainte de încadrare."},
-    {"id": "l176", "cat": "silvic", "code": "Legea 176/2024", "icon": "📖", "title": "Pescuitul și protecția resursei acvatice vii", "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/283479", "summary": "Referință din tabelul PFR. Verifică forma aplicabilă la data faptei, limitele de competență și sancțiunea înainte de încadrare."},
+    {"id": "l176", "cat": "silvic", "code": "Legea 176/2024", "icon": "📖", "title": "Pescuitul și protecția resursei acvatice vii", "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/283479", "summary": "Art. 51 lit. a)–e) · permis, condiții, refuz, cotă și unelte. Art. 58 stabilește competența, art. 59 regimul bunurilor. Pentru art. 52–57 consultă actul integral."},
     {"id": "l407", "cat": "silvic", "code": "Legea 407/2006", "icon": "📖", "title": "Vânătoarea și protecția fondului cinegetic", "url": "https://legislatie.just.ro/Public/DetaliiDocument/303208", "summary": "Referință din tabelul PFR. Verifică forma aplicabilă la data faptei, limitele de competență și sancțiunea înainte de încadrare."},
     { id:'l143', cat:'penal', icon:'⚖️', code:'Legea 143/2000', title:'Trafic și consum ilicit de droguri', url:'https://legislatie.just.ro/Public/DetaliiDocument/295513', summary:'Distinge operațiunea și destinația pentru consum propriu.' },
     { id:'l254', cat:'penal', icon:'⚖️', code:'Legea 254/2013', title:'Executarea pedepselor și măsurilor privative de libertate', url:'https://legislatie.just.ro/Public/DetaliiDocumentAfis/150699', summary:'Verifică forma în vigoare și condițiile speciale.' },
@@ -1536,7 +1536,9 @@
     return stripped.length >= 4 ? stripped : w;
   }
   const vocabulary = {
-    pescuit: 'undita undite unditele lanseta lansete pescuitul pescar pescari pescuiesc pescui pescuia pescuieste pesti',
+    pescuit: 'undita undite unditele lanseta lansete pescuitul pescar pescari pescuiesc pescui pescuia pescuieste pesti pescarii pescuitului pescarul pescuind unditze mulineta lansetele',
+    permis: 'permisul permise permisului',
+    frontiera: 'frontierei granita granitei',
     viteza: 'radar depasirea-vitezei vitezoman',
     rca: 'asigurare asigurarea neasigurat',
     alcool: 'alcoolice bautura bauturi beat baut ebrietate',
@@ -1552,7 +1554,7 @@
   }
   function tokens(text){
     return (normRo(text).replace(/\b(?:bete|bat|betele)\s+(?:de\s+)?pescuit\b/g,'pescuit')
-      .match(/[a-z]+|\d+/g)||[]).filter(t=>!/^(de|la|in|din|cu|si|sau|pe|prin|un|o|se|este|pentru|ce|cum|daca|care|mai|aici|vreau|caut|sa|am|pot|are|unui|unei)$/.test(t));
+      .match(/[a-z]+|\d+/g)||[]).filter(t=>!/^(de|la|in|din|cu|si|sau|pe|prin|un|o|se|este|pentru|ce|cum|daca|care|mai|aici|vreau|caut|sa|am|pot|are|unui|unei|apoi|cineva|fost|careva|prins|gasit|face|fac|cand|este|lui|niste)$/.test(t));
   }
   function nearWord(a,b){
     if(a.length<5 || b.length<5 || Math.abs(a.length-b.length)>1 || /\d/.test(a+b))return false;
@@ -1591,7 +1593,12 @@
       o.competenceConst,o.competenceApply,o.minorRule,o.complementary,o.retainsDoc,o.pvDescTemplate,
       o.source,o.keywords,o.guidance?.flat().join(' '),o.variants?.flat().join(' '),
       act?.code,act?.title,act?.summary].join(' ');
-    return searchScore(text,query,focus);
+    const parts=String(query).split(/\s*(?:[;,\n+]|\b(?:apoi|ori)\b)\s*/i).filter(Boolean);
+    const scores=(parts.length?parts:[query]).map(q=>searchScore(text,q,focus));
+    const score=Math.max(...scores);
+    if(!score)return 0;
+    const rods=/\b(?:undit\w*|lanset\w*|bete(?: de)? pescuit|bat de pescuit)\b/.test(normRo(query));
+    return score+(rods && o.id==='pescuit-51-e'?70:0)+(!rods && o.id==='igpf-pescuit-frontiera' && /^pesc/.test(normRo(query))?12:0);
   }
   function matchesQuery(hayRaw,queryRaw){return searchScore(hayRaw,queryRaw)>0;}
   function searchActs(queryRaw) {
@@ -1801,6 +1808,28 @@
       fieldGuide:'Verifică data aplicării sancțiunii anterioare pentru aceeași contravenție. '+o.fieldGuide};
   }
 
+  const fishingText='https://www.senat.ro/legis/PDF/2022/22L276FP.pdf';
+  const fishingAuthority='Art. 58 alin. (1) · ofițeri și agenți din Poliția Română și PFR, ofițeri și subofițeri din Jandarmerie, personal de inspecție și control ANPA, comisari GNM, inspectori și agenți ARBDD în zonele administrate și personalul beneficiarilor în condițiile art. 29 alin. (6)–(7).';
+  const catchRule='Art. 59 alin. (2)–(3) · confiscă peștele, icrele, celelalte viețuitoare și produsele acvatice rezultate din faptă. Individualizează bunurile, consemnează cantitatea, destinația și valorificarea legală. Alin. (1) privește bunurile folosite la infracțiuni.';
+  for(const [letter,title,check,details] of [
+    ['a','Pescuit recreativ fără permis sau fără dovada legalității','Verifică atât existența permisului cât și posibilitatea prezentării dovezii pe hârtie sau electronic. Distinge lipsa dovezii de refuz.','Permis, elemente de identificare și verificarea în evidențe'],
+    ['b','Încălcarea condițiilor din permisul de pescuit recreativ','Identifică permisul și reproduce condiția efectiv încălcată. Compară cu activitatea observată și verifică încadrarea specială.','Condiție din permis și abatere concretă'],
+    ['c','Refuz de prezentare a permisului, licenței sau autorizației de pescuit','Precizează calitatea persoanei împuternicite, solicitarea și răspunsul. Nu deduce refuzul exclusiv din absența documentului.','Solicitant, document, oră și conduita observată'],
+    ['d','Pescuit recreativ peste cota zilnică de pește sau păstrăv','Peste 10 păstrăvi de persoană pe zi în ape de munte cu salmonide. Peste 5 kg de persoană pe zi în zona colinară și de șes, Dunăre, brațe, Deltă și ape maritime, exceptând captura unui singur exemplar de peste 5 kg.','Specii, număr, greutăți pe persoană și zi, excepție verificată'],
+    ['e','Pescuit recreativ cu prea multe undițe sau lansete','Verifică art. 30 alin. (1) lit. b) și art. 51 lit. e). Pentru zona colinară, șes, Dunăre și brațe verifică pragurile de 3 undițe și/sau 4 lansete și configurația cârligelor. Nu extinde automat lit. e) la alte ape.','Undițe și lansete folosite, număr de cârlige pe fiecare']
+  ]){
+    const art='art. 51 lit. '+letter+')';
+    EXTRA_OFFENSES.push({id:'pescuit-51-'+letter,cat:'silvic',actId:'l176',branch:['igpf','op','igjr','rutiera'],defaultModel:'op',
+      law:'Legea 176/2024',lawUrl:ACTS.find(a=>a.id==='l176').url,prevArt:art,sancArt:'art. 51 partea introductivă și lit. '+letter+')',
+      title,classification:'Contravenție',competenceConst:fishingAuthority,competenceApply:fishingAuthority,
+      minLei:1000,maxLei:1500,halfIn15Days:true,minorRule:'14–18 ani · limite reduse la jumătate, 500–750 lei.',
+      legalSummary:check,fieldGuide:check,complementary:catchRule,retainsDoc:'Art. 51 nu prevede reținerea permisului sau suspendarea acestuia.',
+      facts:['Apă, sector, localizare și regim',details,'Captură rezultată, probe, măsuri și documente de predare'],
+      source:'Legea 176/2024 · art. 51, 58 și 59',edition:'Text parlamentar · M.Of. 517/2024. Verifică forma aplicabilă la data faptei.',
+      additionalSources:[['lege-176-2024.pdf#page=25','PDF offline · forma adoptată, art. 51'],['lege-176-2024.pdf#page=33','PDF offline · competențe și confiscare'],[fishingText+'#page=25','Senat · art. 51'],[fishingText+'#page=33','Senat · art. 58–59']],
+      keywords:letter==='e'?'undite bete de pescuit lansete carlige':letter==='a'?'permis pescuit pescar fara acte':'pescuit recreativ'});
+  }
+
   function getAllOffenses() {
     var base = (typeof window !== 'undefined' && window.OperativeData && window.OperativeData.OFFENSES)
       ? window.OperativeData.OFFENSES
@@ -1940,7 +1969,7 @@
     'l50-constructii-fara-autorizatie': [["https://www.primariadeva.ro/fisiere/module_fisiere/141/8.%20Legea%2050%201991.pdf#page=43","Primăria Deva · art. 26, ediția 2018"]]
   };
   function reviewedCase(item) {
-    const o={...item,reviewFlow:caseChecks[item.id]};
+    const o={...item,reviewFlow:caseChecks[item.id]||item.fieldGuide};
     const sources={
       oug105:['https://www.politiadefrontiera.ro/files/docu/1475062662353-oug105.pdf#page=14','Poliția de Frontieră · art. 75–77, ediție istorică'],
       oug194:['https://igi.mai.gov.ro/wp-content/uploads/2026/04/ORDONANTA-DE-URGENTA-nr.-194-din-12-decembrie-2002.pdf#page=111','IGI · art. 135–137, aprilie 2026'],
@@ -1963,6 +1992,10 @@
     if(o.actId==='oug105'){
       o.competenceConst=o.competenceApply='Art. 77 alin. (1) · după caz, personalul PFR, al Poliției Române sau împuterniciții autorităților administrației publice locale.';
       o.fieldGuide=o.competenceConst;
+    }
+    if(o.id==='igpf-pescuit-frontiera'){
+      o.additionalSources=[...(o.additionalSources||[]),['lege-176-2024.pdf#page=33','PDF offline · Legea 176/2024, art. 58–59'],[fishingText+'#page=33','Legea 176/2024 · art. 58–59']];
+      o.reviewFlow+=' Verifică separat regimul piscicol al apei și permisul. Art. 59 din Legea 176/2024 nu se aplică automat unei abateri de frontieră.';
     }
     if(o.id==='spec-drone'){
       o.competenceConst='Ediția AACR · art. 128 alin. (1) lit. e) pentru art. 126 lit. g). Verifică desemnarea AACR sau calitatea de polițist, jandarm, polițist de frontieră în zona specifică ori polițist local.';

@@ -1466,9 +1466,7 @@ body .modal-card:not(:has(.set-pane)) .modal-header { padding:0 0 8px !important
 @media (max-width:640px) { body .modal-card { max-height:92vh; } }
 .modal-card::-webkit-scrollbar, .set-pane::-webkit-scrollbar { width:8px; } .set-pane::-webkit-scrollbar-thumb { background:var(--border); border-radius:8px; }
 
-/* ----- float discret (ferestre) + hover ----- */
-@keyframes floaty { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
-html[data-motion="on"] .modal-card, html[data-motion="on"] .dlg, html[data-motion="on"] .auth-main > #auth-body { animation:floaty 7s ease-in-out infinite; }
+/* Ferestrele și câmpurile de autentificare rămân fixe în timpul citirii. */
 html[data-motion="on"] body .wrap > .section:not(.workbench), html[data-motion="on"] body .wrap > .info-block { transition:transform .25s, box-shadow .25s, border-color .25s; }
 html[data-motion="on"] body .wrap > .section:not(.workbench):hover { transform:translateY(-3px); box-shadow:0 14px 30px -18px var(--shadow); border-color:var(--accent); }
 .mini-btn, .co-cm-btn, .icon-btn, .filter-btn, .pal-btn, .view-btn, .set-tab, .btn-main, .btn-quiet, .btn-danger { transition:transform .15s, box-shadow .15s, background .15s, border-color .15s; }

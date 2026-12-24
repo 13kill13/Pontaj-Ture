@@ -1,0 +1,184 @@
+/* Run after npm run build with Playwright available. No real accounts or external writes. */
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),http=require('node:http'),path=require('node:path');
+const root=path.resolve(__dirname,'../dist');
+const types={svg:'image/svg+xml',png:'image/png',ttf:'font/ttf',js:'text/javascript',html:'text/html',css:'text/css',json:'application/json',pdf:'application/pdf'};
+const server=http.createServer((req,res)=>{
+  let p=decodeURIComponent(req.url.split('?')[0]);
+  if(p.endsWith('.html')){res.writeHead(308,{Location:p==='/index.html'?'/':p.slice(0,-5)});return res.end();}
+  if(p==='/')p='/index.html';
+  if(['/instalare','/iphone','/calculator-salariu'].includes(p))p+='.html';
+  const file=path.resolve(root,'.'+p);
+  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);return res.end();}
+  res.setHeader('content-type',types[p.split('.').at(-1)]||'application/octet-stream');
+  fs.createReadStream(file).pipe(res);
+});
+server.listen(0,'127.0.0.1',async()=>{
+  const base='http://127.0.0.1:'+server.address().port;
+  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH});
+  try{
+    const context=await browser.newContext({viewport:{width:390,height:844}});
+    const errors=[];
+    context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
+    await context.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
+    let page=await context.newPage();
+    page.setDefaultTimeout(7500);
+    await page.goto(base);
+    await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.querySelector('[data-offline-status]').textContent.includes('Disponibil'));
+    await page.evaluate(async()=>{
+      useLocalAccount({id:'one',email:'one@example.invalid'});
+      PontajOffline.remember(currentUser);
+      await PontajOffline.enable(currentUser,'local-test-code');
+      OperativeModule.grantVerified({verified:true,method:'supabase',branch:'igpf',rights:{branches:['igpf'],menus:['leg','pv','verify'],categories:['silvic','frontiera']}});
+      cal().assignments['2026-12-29']=['Z'];saveState();
+    });
+    await page.close();
+    await context.setOffline(true);
+    page=await context.newPage();
+    page.setDefaultTimeout(6500);
+    await page.goto(base+'/index.html?start=offline');
+    assert.equal(await page.evaluate(()=>currentUser?.id),'one');
+    assert.equal(await page.evaluate(()=>cal().assignments['2026-12-29']?.[0]),'Z');
+    assert.ok(await page.evaluate(()=>OperativeModule.isVerified()));
+    const ocr=await page.evaluate(async()=>{
+      const worker=await Promise.race([OperativeScanners.getOcrWorker(),new Promise(resolve=>setTimeout(resolve,12000))]);
+      return !!worker?.recognize;
+    });
+    assert.ok(ocr,'OCR engine offline');
+    const info=await page.evaluate(async()=>{
+      const files=['/','/instalare','/iphone','/calculator-salariu','/modules/operative-laws.js','/modules/operative-guides.js','/modules/operative-admin.js','/vendor/ocr/ocrb.traineddata.gz','/vendor/qr/jsQR.js'];
+      for(const path of files)if(!(await fetch(path)).ok)throw Error(path);
+      const slice=await fetch('PV%20Contraventie.pdf',{headers:{Range:'bytes=0-31'}});
+      return [slice.status,(await slice.arrayBuffer()).byteLength,OperativeLaws.getAllOffenses().length];
+    });
+    assert.deepEqual(info,[206,32,91]);
+    await page.evaluate(()=>{
+      document.querySelector('#nav-operativ').click();
+      OperativeModule.findLaw('l176');
+    });
+    assert.equal(await page.locator('.op-off-list .op-off-card').count(),5);
+    assert.equal(await page.locator('.op-subtabs [data-st="proc"]').count(),0);
+    await page.locator('#op-help').click();
+    await page.locator('.pt-tour .primary').click();
+    assert.match(await page.locator('.pt-tour small').textContent(),/2 /);
+    await page.keyboard.press('Escape');
+    await page.evaluate(async()=>{
+      cal().assignments['2026-12-30']=['N'];saveState();
+      await doAccountLogout();
+      useLocalAccount({id:'two',email:'two@example.invalid',_offline:true});
+    });
+    assert.equal(await page.evaluate(()=>cal().assignments['2026-12-30']),undefined);
+    assert.equal(await page.evaluate(()=>OperativeModule.isVerified()),false);
+    await page.evaluate(async()=>{
+      cal().assignments['2026-12-31']=['Z'];saveState();await doAccountLogout();
+      openAccountModal();
+    });
+    await page.fill('#auth-email','one@example.invalid');
+    await page.fill('#auth-pass','invalid-code');
+    await page.click('#offline-login');
+    await page.waitForSelector('#auth-msg:not([hidden])');
+    assert.equal(await page.evaluate(()=>currentUser),null);
+    await page.fill('#auth-pass','local-test-code');
+    await page.click('#offline-login');
+    await page.waitForFunction(()=>currentUser?.id==='one');
+    assert.equal(await page.evaluate(()=>cal().assignments['2026-12-30'][0]),'N');
+    assert.equal(await page.evaluate(()=>cal().assignments['2026-12-31']),undefined);
+    assert.equal(await page.evaluate(()=>state.pendingSync&&localCloudDirty&&cloudPending),true);
+    assert.ok(await page.evaluate(()=>OperativeModule.isVerified()));
+    await page.evaluate(()=>{
+      OperativeModule.setSubtab('tipizate');
+    });
+    await page.locator('[data-preview-form]').first().click();
+    await page.locator('[data-sheet="3"]').click();
+    assert.equal(await page.locator('.pt-paper-dialog .pv-page').count(),1);
+    await page.locator('[data-close]').click();
+    await page.evaluate(()=>OperativeModule.openVerifier(3));
+    await page.evaluate(()=>{
+      document.getElementById('v-mrz-in').value='IDROUPOPESCU<<ANDREI<<<<<<<<<<<<<<<<\nRX123456<9ROU9005156M320515014100100';
+      document.getElementById('v-mrz-go').click();
+    });
+    assert.match(await page.locator('#v-mrz-out').textContent(),/CNP · .*15.05.1990/);
+    await page.evaluate(()=>{
+      OperativeModule.setSubtab('tipizate');
+      document.querySelector('[data-load-pv-tpl][data-blank="0"]').click();
+    });
+    await page.locator('.pv-page:visible [data-sheet-key="agentName"]').first().click();
+    await page.locator('#dlg-in').fill('Agent <local>');
+    await page.keyboard.press('Enter');
+    assert.match(await page.locator('.pv-page:visible').first().textContent(),/Agent <local>/);
+    await page.getByText('Compară cu formularul alb',{exact:true}).click();
+    assert.equal(await page.locator('.pt-overlay .pv-page').count(),2);
+    await page.locator('[data-close]').click();
+    const counts=await page.evaluate(async()=>{
+      const values=[];
+      for(const path of ['lege-176-2024.pdf','lege-141-2025.pdf']){
+        const resp=await fetch(path,{headers:{Range:'bytes=0-3'}});
+        values.push(await resp.text());
+      }
+      return values;
+    });
+    assert.deepEqual(counts,['%PDF','%PDF']);
+    assert.deepEqual(await page.evaluate(()=>[planningLimit('pol',2026,160,63).remaining,planningLimit('isu',2026,160,65).remaining,planningLimit('anp',2027,160,65)]),[1,-1,null]);
+    await context.setOffline(false);
+    const sent=await page.evaluate(async()=>{
+      const sent=[];
+      supabaseClient.from=table=>{
+        const req={eq(){return req},select(){return req},maybeSingle(){return {data:null}},upsert(row){sent.push([table,row.user_id,row.config_json.calendars[0].assignments]);return req}};
+        return req;
+      };
+      supabaseClient.channel=()=>({on(){return this},subscribe(){return this}});
+      supabaseClient.rpc=async()=>({error:'fixture'});
+      await pushToSupabase();
+      if(sent.length)throw Error('Local-only profile contacted cloud');
+      await connectAccount({id:'one',email:'one@example.invalid'},true);
+      return sent;
+    });
+    assert.deepEqual(sent,[['user_data','one',{'2026-12-29':['Z'],'2026-12-30':['N']}]]);
+    await page.evaluate(async()=>{
+      window.fixtureRoles={owner:true,roles:[],menus:['*'],categories:['*'],branches:['*']};
+      const requests=[{user_id:'two',full_name:'Cont test',email:'two@example.invalid',status:'approved',branch:'op'},{user_id:'one',full_name:'Titular',status:'approved',branch:'all'}];
+      supabaseClient.rpc=async(name,args)=>{
+        const data={
+          pt_rights:window.fixtureRoles,
+          get_operative_my_status:{is_admin:window.fixtureRoles.owner,access:{approved:true,status:'approved',branch:'op'}},
+          admin_list_operative_requests:{ok:true,requests},admin_list_codes:{ok:true,codes:[]},pt_pending:[],
+          pt_set_permissions:args?.p_values||{roles:['approve','chat'],branches:['igpf'],menus:['leg'],categories:['frontiera']}
+        }[name];
+        return {data};
+      };
+      supabaseClient.from=()=>({select(){return this},eq(){return this},order(){return this},async limit(){return {data:[]}}});
+      await OperativeAdmin.refreshStatus(true);
+      OperativeModule.setSubtab('admin');
+    });
+    await page.locator('.pt-permissions > button').click();
+    assert.equal(await page.locator('.pt-permissions input[name=roles]:checked').count(),2);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'admin overflow');
+    await page.locator('[data-sel-req="one"]').click();
+    assert.equal(await page.locator('#adm-reject').count(),0);
+    await page.locator('[data-asub="history"]').click();
+    await page.locator('#pt-export-log').waitFor();
+    await page.evaluate(async()=>{
+      window.fixtureRoles={owner:false,roles:['approve'],menus:['leg'],categories:['*'],branches:['*']};
+      await OperativeAdmin.refreshStatus(true);
+      OperativeModule.setSubtab('admin');
+    });
+    assert.equal(await page.locator('[data-asub]').count(),1);
+    assert.equal(await page.locator('[data-asub="requests"]').count(),1);
+    await page.evaluate(()=>OperativeModule.setSubtab('leg'));
+    await page.click('#op-structure');
+    await page.locator('.dlg-actions button').filter({hasText:'(IGPF)'}).click();
+    await page.click('[data-law-view="border"]');
+    await page.selectOption('#scope-peer','igjr');
+    await page.selectOption('#scope-act','l176');
+    assert.equal(await page.locator('[data-shared]:visible').count(),5);
+    await page.click('[data-law-view="cases"]');
+    await page.locator('#op-search').fill('incendiu');
+    await page.waitForTimeout(100);
+    assert.match(await page.locator('.other-scope h3').textContent({timeout:2000}),/Alte competențe/);
+    assert.equal(await page.locator('[data-add-pv]').count(),0);
+    assert.deepEqual(errors,[]);
+    console.log('Offline OK · cold start, redirects, PDF, OCR, MRZ, 91 records, profile isolation, wrong password, local reopen, pending sync, guided tour, blank form, inline edit, comparison, role filters and shared powers');
+  }catch(e){console.error(e);process.exitCode=1;}
+  finally{await browser.close();server.close();}
+});

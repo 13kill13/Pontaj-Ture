@@ -32,7 +32,7 @@ try{
     process.exitCode=0;
     assert.equal(status,exit,fixture+mode);
     const report=JSON.parse(await readFile(join(dir,'report.json')));
-    assert.equal(report.coverage.length,86);
+    assert.equal(report.coverage.length,91);
     assert.equal(report.reportState,'parțial');
     assert.equal(JSON.parse(await readFile(join(dir,'baseline.json')))[portal],'known');
     assert.ok(report.supplementary.some(r=>r.url.endsWith('.pdf')&&r.status==='neverificat'));

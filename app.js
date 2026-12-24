@@ -474,7 +474,7 @@ const LEAVE_TYPES = [
 ];
 
 // ---------- State ----------
-const STORAGE_KEY = 'ore-ture-state-v1';
+let STORAGE_KEY = 'ore-ture-state-v1';
 let state = loadState();
 let liveStateSig = null;   // ultima stare salvată văzută de sincronizarea automată
 let localCloudDirty = !!(state && state.pendingSync); // păstrează modificările offline peste reîncărcări
@@ -1720,6 +1720,11 @@ function applySdslFreeCollapse() {
 
 // Panoul SDSL: arată orele fiecărei ture, cum se împart la miezul nopții și
 // câte ture libere (Z de 14h / N de 13h) ies din orele SDSL.
+function planningLimit(domain,year,norm,hours){
+  if(Number(year)!==2026||!['pol','pol-8h','isu','anp'].includes(domain)||!(norm>0))return null;
+  const cap=round2(norm*.4);
+  return {cap,remaining:round2(cap-hours),share:round2(100*hours/norm)};
+}
 function renderSDSL() {
   const c = cal();
   const det = computeSDSLDetails(c, c.year, c.month);
@@ -1729,6 +1734,27 @@ function renderSDSL() {
   set('sdsl-weekend', fmtHours(det.weekend));
   set('sdsl-legal', fmtHours(det.legal));
   set('sdsl-night', fmtHours(det.night));
+  const box=document.getElementById('sdsl-limit');
+  if(box){
+    const norm=effectiveNorma(c,c.year,c.month), plan=planningLimit(c.domain,c.year,norm,det.total);
+    box.hidden=!plan;
+    if(plan){
+      const message=value=>{
+        const remaining=round2(plan.cap-value);
+        return (remaining<0?'Depășire estimată · ':remaining===0?'Plafon atins · ':'Până la plafon · ')+fmtHours(Math.abs(remaining))+' h';
+      };
+      box.classList.toggle('over',plan.remaining<0);
+      box.innerHTML='<header><strong>Planificare în ture · '+plan.share.toLocaleString('ro-RO')+'%</strong><span>Maximum 40%</span></header>'+
+        '<progress max="'+plan.cap+'" value="'+Math.min(plan.cap,det.total)+'"></progress>'+
+        '<b>'+message(det.total)+'</b><p>'+fmtHours(det.total)+' h SDSL din '+fmtHours(norm)+' h normă lunară. Plafon orientativ '+fmtHours(plan.cap)+' h.</p>'+
+        '<label>Simulează orele fără să modifici pontajul <input type="range" min="0" max="'+Math.max(norm,det.total)+'" step="0.1" value="'+det.total+'"></label><output></output>'+
+        '<small>Estimare pentru personalul vizat în 2026. Repausul săptămânal, sărbătorile legale și celelalte zile nelucrătoare se verifică în planificarea reală. Calendarul folosește weekendul și sărbătorile marcate. '+
+        '<a href="https://www.senat.ro/legis/PDF/2025/25L200FP.pdf#page=34" target="_blank" rel="noopener">Legea 141/2025 · art. XVIII alin. (6) ↗</a> · <a href="lege-141-2025.pdf#page=34" target="_blank" rel="noopener">PDF offline · forma adoptată</a></small>';
+      const slider=box.querySelector('input');
+      slider.oninput=()=>box.querySelector('output').textContent=fmtHours(+slider.value)+' h · '+message(+slider.value);
+      slider.oninput();
+    }
+  }
   const tag = document.getElementById('sdsl-total-tag');
   if (tag) tag.textContent = `${MONTHS_RO[c.month]} ${c.year}`;
   // Regula explicată pe înțeles: tura de noapte nu e SDSL; SDSL e doar ziua pe care cade ora.
@@ -2571,6 +2597,7 @@ function syncFromStorage() {
   const next = loadState();
   if (!next || !Array.isArray(next.calendars) || !next.calendars.length) return;
   state = next;
+  localCloudDirty=cloudPending=!!state.pendingSync;
   liveStateSig = raw;
   ui.selectedPoss = null; ui.selectedFree = null;
   renderAll();
@@ -2969,42 +2996,79 @@ function canonicalStateJson(obj) {
   });
 }
 
-async function checkSupabaseSession() {
-  if (!supabaseClient) return;
-  let session = null;
-  try { ({ data: { session } } = await supabaseClient.auth.getSession()); }
-  catch (e) { /* offline / eroare rețea: aplicația continuă local */ }
-  if (session && session.user) {
-    currentUser = session.user;
-    if (!lastCloudUpdatedAt) lastCloudUpdatedAt = readSavedCloudTs(currentUser.id);
-    renderAccountButton();
-    updateAccountExtras();
-    if (navigator.onLine === false) { if (localCloudDirty) markCloudPending(); }
-    else await loadDataFromSupabase(currentUser.id);
+function useLocalAccount(user){
+  const next=PontajOffline.storageKey(user?.id);
+  const old=STORAGE_KEY;
+  if(cloudRealtimeChannel&&old!==next){
+    supabaseClient?.removeChannel(cloudRealtimeChannel).catch(()=>{});
+    cloudRealtimeChannel=null;
   }
-  supabaseClient.auth.onAuthStateChange(async (event, session) => {
-    if (event === 'SIGNED_IN') {
-      if (!currentUser) {
-        currentUser = session && session.user;
-        if (currentUser && !lastCloudUpdatedAt) lastCloudUpdatedAt = readSavedCloudTs(currentUser.id);
-        renderAccountButton();
-        updateAccountExtras();
-        if (currentUser) {
-          setAccountStatus(`✓ Autentificat ca ${currentUser.email}. Datele se sincronizează automat cu Supabase.`, 'ok');
-          if (navigator.onLine !== false) await loadDataFromSupabase(currentUser.id);
-        }
-      }
-    } else if (event === 'SIGNED_OUT') {
-      currentUser = null;
-      lastCloudUpdatedAt = null;
-      renderAccountButton();
-      updateAccountExtras();
-      hideAccountRecovery();
-      setAccountStatus('✓ Deconectat. Datele rămân salvate pe acest dispozitiv.');
+  clearTimeout(cloudTimer);clearTimeout(cloudRetryTimer);cloudRetryTimer=null;
+  clearInterval(cloudPollTimer);cloudPollTimer=null;
+  pendingCloudRow=null;deferredConflict='';cloudPushQueued=false;lastPollAt=0;
+  currentUser=user;
+  if(next!==old){
+    STORAGE_KEY=next;
+    state=loadState();
+    localCloudDirty=cloudPending=!!state.pendingSync;
+    rememberStateSignature();
+    ui.selectedPoss=ui.selectedFree=null;ui.paint=false;
+    renderAll();syncVisualsAfterCloudPull();
+  }
+  lastCloudUpdatedAt=user?readSavedCloudTs(user.id):null;
+  renderAccountButton();
+  window.OperativeModule?.render();
+}
+async function connectAccount(user,manual=false){
+  if(!user?.id||!user.email)return false;
+  if(!manual&&(PontajOffline.blocked()||currentUser?._p||currentUser?._offline&&currentUser.id!==user.id))return false;
+  const next=PontajOffline.storageKey(user.id);
+  if(STORAGE_KEY===PontajOffline.storageKey()&&hasLocalRecords(state.calendars||[])&&!localStorage.getItem(next)){
+    const before=STORAGE_KEY;
+    const pick=await uiChoice('Pe dispozitiv există calendare fără cont. Vrei să le copiezi în '+user.email+'? Copia locală va rămâne disponibilă separat.',
+      ['Deschide calendarele contului','Copiază și compară cu datele din cont']);
+    if(before!==STORAGE_KEY)return false;
+    if(pick===1){
+      localStorage.setItem(next,JSON.stringify({...state,pendingSync:true}));
+      const map=JSON.parse(localStorage.getItem(CLOUD_TS_KEY)||'{}');delete map[user.id];localStorage.setItem(CLOUD_TS_KEY,JSON.stringify(map));
+    }
+  }
+  PontajOffline.remember(user);
+  useLocalAccount(user);
+  updateAccountExtras();
+  window.OperativeAdmin?.refreshStatus(true);
+  if(navigator.onLine===false){if(localCloudDirty)markCloudPending();}
+  else await loadDataFromSupabase(user.id);
+  return true;
+}
+let resumingAccount=false;
+async function restoreOnlineAccount(){
+  if(!supabaseClient||resumingAccount||currentUser?._p||PontajOffline.blocked()||navigator.onLine===false)return;
+  resumingAccount=true;
+  try{
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(!error&&data.session?.user)await connectAccount(data.session.user);
+    else if(currentUser?._offline)updateAccountExtras();
+  }catch{/* Calendarul local rămâne deschis. */}
+  finally{resumingAccount=false;}
+}
+async function checkSupabaseSession() {
+  const remembered=PontajOffline.resume();
+  if(remembered)useLocalAccount(remembered);
+  if (!supabaseClient) return;
+  restoreOnlineAccount();
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_IN' && !resumingAccount && !currentUser?._p && (!currentUser||currentUser._offline)) {
+      setTimeout(()=>restoreOnlineAccount(),0);
+    } else if (event === 'SIGNED_OUT' && !currentUser?._offline && !currentUser?._p) {
+      PontajOffline.signOut();
+      useLocalAccount(null);
+      updateAccountExtras(); hideAccountRecovery();
+      setAccountStatus('Deconectat. Datele rămân salvate separat pe acest dispozitiv.');
     } else if (event === 'PASSWORD_RECOVERY') {
       showAccountRecovery();
     }
-    if (event === 'TOKEN_REFRESHED' && currentUser) {
+    if (event === 'TOKEN_REFRESHED' && currentUser && !currentUser._offline && session?.user?.id===currentUser.id) {
       renderAccountButton();
       updateAccountExtras();
       if (navigator.onLine !== false) {
@@ -3024,7 +3088,7 @@ function hasLocalRecords(calendars) {
 
 async function loadDataFromSupabase(userId, force) {
   if (!lastCloudUpdatedAt && hasLocalRecords(state.calendars || [])) localCloudDirty = true;
-  if (!supabaseClient) return false;
+  if (!supabaseClient||currentUser?._offline||currentUser?.id!==userId) return false;
   if (navigator.onLine === false) { if (localCloudDirty) markCloudPending(); return false; }
   try {
     const { data, error } = await supabaseClient
@@ -3165,7 +3229,7 @@ async function applyIncomingCloudRow(row, forceApply) {
 }
 
 async function pollCloudState(userId, forceNow) {
-  if (!supabaseClient || !userId || navigator.onLine === false || (document.hidden && !forceNow)) return;
+  if (!supabaseClient || currentUser?._offline || !userId || navigator.onLine === false || (document.hidden && !forceNow)) return;
   const now = Date.now();
   if (!forceNow && now - lastPollAt < 1500) return;
   lastPollAt = now;
@@ -3199,7 +3263,7 @@ function subscribeCloudChanges(userId) {
 }
 
 function ensureCloudAliveAndSync() {
-  if (!supabaseClient || !currentUser || currentUser._p || navigator.onLine === false) return;
+  if (!supabaseClient || !currentUser || currentUser._offline || currentUser._p || navigator.onLine === false) return;
   // Pe telefoane (iOS/Android PWA), WebSocket-ul Realtime adoarme în fundal: îl reconectăm dacă a căzut.
   const chState = cloudRealtimeChannel && cloudRealtimeChannel.state;
   if (!cloudRealtimeChannel || (chState && chState !== 'joined' && chState !== 'joining')) {
@@ -3239,7 +3303,7 @@ function clearCloudPending() {
 // Scriere sigură în cloud: verifică înainte dacă alt dispozitiv a actualizat rândul în timp ce eram offline,
 // ca să nu suprascrie silențios modificări mai noi.
 async function pushToSupabase(announce, forceOverwrite) {
-  if (!supabaseClient || !currentUser || currentUser._p) return false;
+  if (!supabaseClient || !currentUser || currentUser._offline || currentUser._p) return false;
   if (navigator.onLine === false) { markCloudPending(); return false; }
   if (cloudPushInFlight) { cloudPushQueued = true; return false; }
   const userId = currentUser.id;
@@ -3298,14 +3362,15 @@ async function pushToSupabase(announce, forceOverwrite) {
   }
 }
 function scheduleCloudPush() {
-  if (!supabaseClient || !currentUser || currentUser._p) return;
+  if (!supabaseClient || !currentUser || currentUser._offline || currentUser._p) return;
   if (navigator.onLine === false) { markCloudPending(); scheduleCloudRetry(); return; }
   clearTimeout(cloudTimer);
   cloudTimer = setTimeout(() => { pushToSupabase(false); }, 450);
 }
 // Când revine internetul sau utilizatorul revine în aplicație (PC ↔ telefon): sincronizează imediat și reconectează Realtime!
 window.addEventListener('online', () => {
-  if (!supabaseClient || !currentUser || currentUser._p) return;
+  if(!currentUser||currentUser._offline){restoreOnlineAccount();return;}
+  if (!supabaseClient || !currentUser || currentUser._offline || currentUser._p) return;
   clearTimeout(cloudTimer);
   ensureCloudAliveAndSync();
 });
@@ -3313,7 +3378,7 @@ window.addEventListener('offline', () => {
   if (currentUser && (localCloudDirty || cloudPending)) { markCloudPending(); scheduleCloudRetry(); }
 });
 document.addEventListener('visibilitychange', () => {
-  if (!supabaseClient || !currentUser || currentUser._p) return;
+  if (!supabaseClient || !currentUser || currentUser._offline || currentUser._p) return;
   if (document.visibilityState === 'hidden') {
     if (localCloudDirty || cloudPending) {
       clearTimeout(cloudTimer);
@@ -3339,13 +3404,12 @@ function setAccountStatus(text, kind) {
   el.innerHTML = `<span class="cloud-dot${kind === 'ok' ? ' on' : ''}"></span>${escapeHtml(text)}`;
 }
 async function doAccountLogout() {
-  if (cloudRealtimeChannel && supabaseClient) { try { await supabaseClient.removeChannel(cloudRealtimeChannel); } catch (e) {} cloudRealtimeChannel = null; }
-  clearInterval(cloudPollTimer); cloudPollTimer = null;
-  localCloudDirty = false;
-  lastCloudUpdatedAt = null;
-  clearCloudPending();
-  if (supabaseClient) await supabaseClient.auth.signOut();
-  currentUser = null;
+  const localOnly=currentUser?._offline;
+  PontajOffline.signOut();
+  useLocalAccount(null);
+  if(supabaseClient && (!localOnly||navigator.onLine!==false)){
+    try{await supabaseClient.auth.signOut({scope:'local'});}catch{}
+  }
   renderAccountButton();
   updateAccountExtras();
   hideAccountRecovery();
@@ -4582,6 +4646,6 @@ function fillSelects() {
   checkSupabaseSession();   // reia sesiunea și datele salvate în Supabase la pornire
   syncHolidaysHybrid({ quiet:true });  // actualizare automată, non-blocantă, cu cache offline
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>PontajOffline.report()).catch(()=>PontajOffline.report());
   }
 })();
