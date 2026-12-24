@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <title>Sync legislativ · Pontaj Ture</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="sync.css">
+  <script defer src="sync.js"></script>
+</head>
+<body>
+  <header><img src="icon-192.png" width="36" alt=""> Pontaj Ture</header>
+  <main>
+    <h1>Sync legislativ</h1>
+    <p>Compară copia locală cu forma publicată pe legislatie.just.ro. Lasă pagina deschisă până se încheie verificarea. Poți exporta și ultimele copii păstrate.</p>
+    <nav>
+      <button id="run" disabled>Verifică actele</button>
+      <button id="export" disabled>Exportă textele și raportul JSON</button>
+    </nav>
+    <progress id="progress" value="0" max="38"></progress>
+    <p role="status" id="status">Citesc arhiva locală…</p>
+    <div id="list"></div>
+  </main>
+</body></html>

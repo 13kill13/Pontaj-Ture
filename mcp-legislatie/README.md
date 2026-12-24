@@ -23,6 +23,20 @@ Dacă există deja un mediu virtual, folosește interpretul lui. Fișierele loca
 - O eroare păstrează ultima copie validă și marchează rularea ca eșuată. După trei răspunsuri HTTP 520 consecutive la paginile actelor, scriptul oprește cererile rămase. Un eșec la GetToken împiedică Search. Testează local cu `--probe` pentru a compara accesul din cele două rețele.
 - Sincronizarea actualizează arhivele de lucru. Modificările fișelor de sancționare, calculelor și instrucțiunilor PV se publică separat, după verificare. Workflow-ul are numai permisiuni de citire.
 
+## Sync Hub
+
+În **Operativ → Admin → Legislație**, alege metoda de lucru. Metodele locale descarcă documente publice și nu necesită autentificare GitHub. Datele rămân pe dispozitiv. Pachetul pentru browser citește paginile consolidate și exportă JSON. Copia inițială salvată în extensie poate fi mai veche decât ultima publicare a portalului.
+
+Pe Windows extrage pachetul complet și pornește `pontaj-sync-windows.cmd`. Pe Linux rulează `bash pontaj-sync-linux.sh`. În Termux, dacă browserul nu permite lansarea directă, deschide manual aplicația și folosește comanda afișată în panou. Instalarea handlerului este opțională. Descărcările folosesc doar ramura publică main și directorul `mcp-legislatie/`.
+
+La prima pornire confirmă numele dosarului local. Singura setare acceptată în `.env` este `SYNC_OUTPUT=sync` sau un alt nume simplu. Nu adăuga credențiale. Rezultatele rămân în afara copiei Git, sub `~/.local/share/pontaj-sync` sau `%LOCALAPPDATA%\PontajSync`. Actualizările înlocuiesc doar textele care trec verificările.
+
+## Runner propriu
+
+Folosește un [runner efemer, izolat](https://docs.github.com/en/actions/reference/security/secure-use#hardening-for-self-hosted-runners), fără acces la rețeaua internă sau date private. Repository-ul este public. Nu instala runnerul pe calculatorul personal. Creează în GitHub un runner Linux x64 dedicat, cu eticheta suplimentară `pontaj-legislatie`, Git și GitHub CLI disponibile. Permite instalarea Python 3.12 și accesul HTTPS la portal. Nu introduce coduri de înregistrare în Sync Hub.
+
+După testarea conexiunii, activează variabila de repository `PONTAJ_SELF_HOSTED=true`. Aceasta permite opțiunea manuală **Self-hosted** și mută rulările de luni pe runnerul dedicat. Pentru a reveni la cloud șterge variabila. Workflow-ul rulează doar de pe main. Pentru un diagnostic din GitHub folosește opțiunea `probe`.
+
 ## Activarea butonului Admin
 
 1. Creează un token GitHub cu acces limitat la repository-ul `13kill13/Pontaj-Ture` și permisiunea **Actions → Read and write**. [Permisiunile GitHub pentru dispatch](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event).

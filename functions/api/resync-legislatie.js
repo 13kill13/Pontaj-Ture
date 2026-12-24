@@ -1,9 +1,31 @@
 // Cloudflare Pages Functions. The client cannot choose a project, workflow or branch.
 const roleUrl = 'https://hhrrurdxryblpsifksuk.supabase.co/rest/v1/rpc/is_operative_admin';
-const workflow = 'https://api.github.com/repos/13kill13/Pontaj-Ture/actions/workflows/resync-legislatie.yml/dispatches';
+const actions = 'https://api.github.com/repos/13kill13/Pontaj-Ture/actions';
+const workflow = actions + '/workflows/resync-legislatie.yml';
 
-function result(status, code) {
-  return Response.json({code}, {status, headers: {'Cache-Control':'no-store'}});
+function result(status, code, extra={}) {
+  return Response.json({code,...extra}, {status, headers: {'Cache-Control':'no-store'}});
+}
+
+async function runState(headers, runId) {
+  const load=async path=>{
+    const r=await fetch(path,{headers,redirect:'error',signal:AbortSignal.timeout(8000)});
+    if(!r.ok)throw Error('GitHub');
+    return r.json();
+  };
+  const run=runId ? await load(actions+'/runs/'+runId)
+    : (await load(workflow+'/runs?branch=main&per_page=1')).workflow_runs?.[0];
+  if(!run)return result(200,'empty');
+  if(run.path!=='.github/workflows/resync-legislatie.yml'||run.head_branch!=='main'||
+     !Number.isSafeInteger(run.id))return result(400,'invalid');
+  const data={runId:run.id};
+  if(run.status!=='completed')return result(200,'running',data);
+  if(run.conclusion==='success')return result(200,'success',data);
+  if(run.conclusion==='skipped')return result(200,'skipped',data);
+  const {jobs}=await load(actions+'/runs/'+run.id+'/jobs');
+  const blocked=jobs.some(job=>job.steps?.some(step=>
+    step.name==='Portal Legislativ HTTP 520'&&step.conclusion==='success'));
+  return result(200,blocked?'http520':'failed',data);
 }
 
 export async function onRequest({request, env}) {
@@ -33,17 +55,36 @@ export async function onRequest({request, env}) {
 
   const token = env.GITHUB_LEGISLATION_TOKEN;
   if (!token) return result(503, 'unconfigured');
+  let input={};
+  if(request.body && request.headers.get('Content-Type')?.split(';')[0]!=='application/json'){
+    return result(415,'invalid');
+  }
+  if(request.body){
+    try { input=await request.json(); } catch { return result(400,'invalid'); }
+    if(!input || typeof input!=='object' || Array.isArray(input))return result(400,'invalid');
+  }
+  const headers={
+    'User-Agent':'Pontaj-Ture-Admin',
+    Authorization:'Bearer ' + token, Accept:'application/vnd.github+json',
+    'Content-Type':'application/json', 'X-GitHub-Api-Version':'2026-03-10'
+  };
   try {
-    const dispatched = await fetch(workflow, {
+    if(input.action==='status'){
+      if(input.runId!=null&&(!Number.isSafeInteger(input.runId)||input.runId<=0))return result(400,'invalid');
+      return await runState(headers,input.runId);
+    }
+    if(input.action && input.action!=='dispatch')return result(400,'invalid');
+    if(input.runner && !['cloud','self-hosted'].includes(input.runner))return result(400,'invalid');
+    const payload={ref:'main'};
+    if(input.runner==='self-hosted')payload.inputs={runner:'self-hosted'};
+    const dispatched = await fetch(workflow+'/dispatches', {
       method:'POST', redirect:'error', signal:AbortSignal.timeout(12000),
-      headers:{
-        'User-Agent':'Pontaj-Ture-Admin',
-        Authorization:'Bearer ' + token, Accept:'application/vnd.github+json',
-        'Content-Type':'application/json', 'X-GitHub-Api-Version':'2026-03-10'
-      },
-      body:JSON.stringify({ref:'main'})
+      headers, body:JSON.stringify(payload)
     });
-    if (dispatched.status === 200 || dispatched.status === 204) return result(202, 'queued');
+    if (dispatched.status === 200 || dispatched.status === 204) {
+      const run=dispatched.status===200 ? await dispatched.json().catch(()=>null) : null;
+      return result(202,'queued',Number.isSafeInteger(run?.workflow_run_id)?{runId:run.workflow_run_id}:{});
+    }
     if (dispatched.status === 429) return result(429, 'busy');
     return result(502, 'github');
   } catch {

@@ -631,3 +631,60 @@ html[data-connection="offline"] #brand-home::after{content:"";position:absolute;
 #brand-home{position:relative}
 #op-admin-root #adm-dec-note{flex-basis:100%}
 .pt-offline-note{font-size:.84rem;line-height:1.55;border-left:3px solid var(--accent);padding:8px 12px;color:var(--text-muted)}
+
+/* Admin · Legislație */
+.sync-hub{container-type:inline-size;color:var(--text-main);--sh-soft:color-mix(in srgb,var(--accent) 9%,var(--bg-card));--sh-ink:color-mix(in srgb,var(--accent) 65%,var(--text-main))}
+.sync-hub svg{display:block;flex:none;width:19px;height:19px}
+.sync-hub .sh-heading{display:flex;align-items:center;gap:14px;margin:12px 0 20px}
+.sync-hub .sh-heading>svg{width:26px;height:26px;color:var(--sh-ink)}
+.sync-hub :is(h3,h4,h5,p){margin:0;text-wrap:pretty}
+.sync-hub h3{font-size:1.55rem;letter-spacing:-.04em}
+.sync-hub .sh-heading p{color:var(--text-muted);font-size:.875rem}
+.sync-hub .sh-layout{display:grid;grid-template-columns:minmax(232px,31%) minmax(0,1fr);align-items:start;gap:18px}
+.sync-hub .sh-menu{display:grid;gap:6px;min-width:0}
+.sync-hub .sh-menu button{display:flex;align-items:center;gap:12px;padding:13px 12px;text-align:left;border:1px solid transparent;border-radius:14px;background:transparent;color:inherit;font-weight:720;line-height:1.35;font-size:.9rem;min-width:0;cursor:pointer;transition:background .16s,border-color .16s}
+.sync-hub .sh-menu button>svg{margin-left:auto;width:15px;opacity:.5}
+.sync-hub .sh-icon{display:grid;flex:none;place-items:center;width:34px;height:34px;color:var(--sh-ink);background:var(--sh-soft);border-radius:11px}
+.sync-hub .sh-menu small{display:block;margin-top:3px;font-size:.74rem;font-weight:500;color:var(--text-muted)}
+.sync-hub .sh-menu button:hover,.sync-hub .sh-btn:not(.sh-main):hover{background:var(--sh-soft)}
+.sync-hub .sh-menu [aria-pressed=true]{background:var(--sh-soft);border-color:color-mix(in srgb,var(--accent) 36%,transparent)}
+.sync-hub .sh-menu [aria-pressed=true] .sh-icon{background:var(--sh-ink);color:var(--bg-card)}
+.sync-hub .sh-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;padding:clamp(16px,3cqw,28px);border:1px solid var(--border);border-radius:18px;background:var(--bg-card);min-width:0;font-size:.9rem}
+.sync-hub .sh-panel h4{font-size:1.22rem;letter-spacing:-.025em;line-height:1.25}
+.sync-hub .sh-panel h5{font-size:.94rem;margin-bottom:8px}
+.sync-hub .sh-panel p{margin:0;line-height:1.6;color:var(--text-muted)}
+.sync-hub .sh-panel :is(ol,code){margin:0}
+.sync-hub .sh-panel ol{padding-left:22px}
+.sync-hub li+li{margin-top:8px}
+.sync-hub li::marker{font-weight:bold;color:var(--sh-ink)}
+.sync-hub code{overflow-wrap:anywhere;white-space:pre-wrap;font-size:.85em;color:var(--text-main);user-select:all}
+.sync-hub .sh-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.sync-hub .sh-btn,.sync-hub .sh-seg button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 13px;border-radius:11px;gap:7px;line-height:1.35;cursor:pointer;font-size:.84rem;font-weight:700;color:var(--text-main);background:var(--bg-card);border:1px solid var(--border);max-width:100%;text-decoration:none;overflow-wrap:anywhere}
+.sync-hub .sh-main{background:var(--sh-ink);color:var(--bg-card);border-color:var(--sh-ink)}
+.sync-hub button:disabled{opacity:.55;cursor:default}
+.sync-hub .sh-text,.sync-hub .sh-link{font:inherit;font-weight:650;text-decoration:underline;text-underline-offset:3px;color:var(--sh-ink);border:0;padding:0;background:transparent;cursor:pointer}
+.sync-hub .sh-actions .sh-link{margin-right:auto;font-size:.83rem}
+.sync-hub .sh-copy,.sync-hub .sh-panel .sh-note{padding:14px;background:var(--sh-soft);border-radius:12px;color:var(--text-main);font-size:.84rem}
+.sync-hub .sh-copy{display:grid;justify-items:start;gap:12px}
+.sync-hub .sh-panel :is([data-state="http520"],[data-state="unconfigured"],[data-state="failed"]){background:var(--warn-bg);color:var(--warn-text)}
+.sync-hub .sh-seg{display:flex;border-radius:12px;background:var(--sh-soft);padding:4px;gap:4px}
+.sync-hub .sh-seg button{flex:1;background:transparent;min-height:38px;border-color:transparent;padding:7px}
+.sync-hub .sh-seg [aria-pressed=true]{background:var(--bg-card);box-shadow:0 2px 6px #0001;border-color:var(--border)}
+.sync-hub #sh-environment ol{margin-top:12px}
+@container (max-width:695px){
+ .sync-hub .sh-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .sync-hub .sh-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sync-hub .sh-menu button{border-color:var(--border);padding:10px;gap:8px;font-size:.8rem}
+ .sync-hub .sh-menu button:last-child{grid-column:1/-1}
+ .sync-hub .sh-menu button>svg,.sync-hub .sh-menu small{display:none}
+ .sync-hub .sh-menu [aria-pressed=true]{border-color:var(--sh-ink)}
+ .sync-hub .sh-icon{height:27px;width:27px;border-radius:8px}
+ .sync-hub .sh-icon svg{width:16px}
+ .sync-hub .sh-heading{margin:10px 0 14px}
+ .sync-hub .sh-panel{font-size:.85rem}
+}
+@container (max-width:355px){
+ .sync-hub .sh-menu button{padding:9px 6px;gap:5px;font-size:.76rem}
+ .sync-hub .sh-actions .sh-btn{width:100%}
+ .sync-hub .sh-panel{padding:13px}
+}

@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Pontaj Ture · Sync legislativ",
+  "description": "Compară actele din catalog cu edițiile Portalului Legislativ și păstrează o copie locală.",
+  "version": "1.0.0",
+  "minimum_chrome_version": "110",
+  "icons": {"192": "icon-192.png"},
+  "action": {"default_title": "Deschide Sync legislativ"},
+  "background": {"service_worker": "open.js"},
+  "permissions": ["storage"],
+  "host_permissions": ["https://legislatie.just.ro/*"],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; object-src 'none'; connect-src 'self' https://legislatie.just.ro"
+  }
+}

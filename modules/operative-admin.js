@@ -738,58 +738,21 @@
   }
 
   function showLegislationSync(host) {
-    const workflow = 'https://github.com/13kill13/Pontaj-Ture/actions/workflows/resync-legislatie.yml';
-    host.innerHTML='<article><h3>Sincronizare legislație</h3>'+
-      '<p>În fiecare luni la 04:00 UTC, GitHub verifică textele oficiale și semnalează articolele modificate. În România, verificarea începe la 06:00 iarna și 07:00 vara.</p>'+
-      '<div class="row wrap-row"><button type="button" class="mini-btn primary" id="pt-law-sync">Sync acum</button>'+
-      '<a class="mini-btn" href="'+workflow+'" target="_blank" rel="noopener noreferrer">Rulări și rapoarte ↗</a></div>'+
-      '<p role="status" id="pt-law-status">Deschide o rulare pentru raport și arhiva actelor. Modificările fișelor PV se verifică separat.</p></article>';
-    const button=host.querySelector('#pt-law-sync'), status=host.querySelector('#pt-law-status');
-    if(location.protocol!=='https:' && !['localhost','127.0.0.1'].includes(location.hostname)){
-      button.disabled=true;
-      status.textContent='Deschide aplicația online pentru a porni sincronizarea.';
-      return;
-    }
-    const errors={
-      admin:'Doar administratorul principal poate porni sincronizarea.',
-      login:'Sesiunea a expirat. Autentifică-te din nou.',
-      roles:'Nu am putut verifica rolul de administrator. Reîncearcă.',
-      unconfigured:'Conexiunea cu GitHub nu este configurată pe server. Poți porni sincronizarea din Rulări și rapoarte.',
-      busy:'GitHub a limitat temporar solicitările. Reîncearcă mai târziu.',
-      github:'GitHub nu a confirmat pornirea. Verifică rulările înainte de a reîncerca.'
-    };
-    button.onclick=async()=>{
-      if(button.disabled || !state.isAdmin || !getUser() || state.rightsUid!==getUser().id)return;
-      if(!navigator.onLine){status.textContent='Ai nevoie de internet pentru a porni sincronizarea.';return;}
-      let queued=false;
-      button.disabled=true;
-      status.textContent='Verific accesul și trimit solicitarea…';
-      try{
-        const {data,error}=await getSb().auth.getSession();
-        const session=data?.session;
-        if(error || !session?.access_token || session.user?.id!==getUser()?.id){
-          status.textContent=errors.login;return;
-        }
-        const response=await fetch('./api/resync-legislatie',{
-          method:'POST',redirect:'error',cache:'no-store',
-          headers:{Authorization:'Bearer '+session.access_token,apikey:SUPABASE_KEY}
-        });
-        const result=await response.json();
-        if(response.status===202 && result.code==='queued'){
-          queued=true;
-          status.textContent='GitHub a primit solicitarea. Urmărește progresul în Rulări și rapoarte.';
-          button.textContent='Solicitare trimisă';
-          return;
-        }
-        status.textContent=errors[result.code]||errors.github;
-      }catch{
-        status.textContent='Nu am primit confirmarea. Verifică conexiunea și lista rulărilor.';
-      }finally{
-        button.disabled=queued;
-      }
-    };
+    window.PontajSyncHub.mount(host, async input=>{
+      if(!state.isAdmin || !getUser() || state.rightsUid!==getUser().id)return {code:'admin'};
+      const {data,error}=await getSb().auth.getSession();
+      const session=data?.session;
+      if(error || !session?.access_token || session.user?.id!==getUser()?.id)return {code:'login'};
+      const response=await fetch('./api/resync-legislatie',{
+        method:'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000),
+        headers:{Authorization:'Bearer '+session.access_token,apikey:SUPABASE_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify(input)
+      });
+      const result=await response.json();
+      if(result.code==='queued' && response.status!==202)return {code:'github'};
+      return result;
+    });
   }
-
 
   function paintAdminRoot(host) {
     if (!host) return;

@@ -1,0 +1,18 @@
+Pontaj Ture · Sync PC
+
+Extrage tot pachetul într-un dosar. Instalează Git și Python 3.10+ cu pip și venv.
+În Windows pornește pontaj-sync-windows.cmd. Păstrează fișierul .ps1 alături.
+Pe Linux rulează bash pontaj-sync-linux.sh în terminal.
+La prima rulare apasă Enter pentru dosarul sync sau scrie un nume simplu.
+Fișierul .env conține numai SYNC_OUTPUT=sync. Nu introduce credențiale.
+Datele se află în %LOCALAPPDATA%\PontajSync pe Windows sau ~/.local/share/pontaj-sync pe Linux.
+Consultă report.md și report.json. O eroare HTTP 520 păstrează copia anterioară.
+
+Pentru lansare din aplicație rulează install-handler.cmd pe Windows ori bash install-handler.sh pe Linux.
+Înregistrarea este limitată la utilizatorul curent. Confirmă doar solicitările pornite de tine.
+Dacă înregistrarea sau execuția scripturilor este blocată, deschide manual launcherul permis.
+Niciuna dintre metode nu publică automat documentele sau datele locale.
+
+Pentru a elimina asocierea creată de acest pachet, șterge numai cheia Pontaj Sync
+HKEY_CURRENT_USER\Software\Classes\pontaj-sync sau fișierul pontaj-sync.desktop din
+dosarul de aplicații al utilizatorului Linux. Copiile legislative rămân pe disc.

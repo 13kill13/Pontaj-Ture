@@ -61,6 +61,15 @@ emitDataScript('guides-data.json', 'guides-data.js', 'GUIDES_DATA', 'Generated f
 const versionHash = crypto.createHash('sha256');
 const ocrFiles = fs.readdirSync(path.join(root,'vendor/ocr')).map(f => 'vendor/ocr/' + f);
 const hashFiles = staticFiles.concat(['vendor/supabase.js','vendor/qr/qrcode.js','vendor/qr/jsQR.js'],ocrFiles);
+// Explicit inclusion only. Never copy a checkout, local configuration or credentials.
+const clients = ['pontaj-sync-windows.cmd','pontaj-sync-windows.ps1','pontaj-sync-linux.sh'];
+const handlers = ['install-handler.cmd','install-handler.ps1','install-handler.sh'];
+const extensionFiles = ['manifest.json','sync.html','sync.js','open.js','sync.css'];
+const catalogueFiles = ['acte.json','initial.json.gz'];
+const syncSources = [...catalogueFiles,'resync.py','requirements-sync.txt','test_resync.py','README.md']
+  .map(name=>'mcp-legislatie/'+name).concat('.github/workflows/resync-legislatie.yml');
+hashFiles.push('build.js', ...syncSources, ...[...clients,...handlers,'termux-bootstrap.sh','PC.txt']
+  .map(name=>'sync-tools/'+name),...extensionFiles.map(name=>'sync-tools/extension/'+name));
 // Browsers block fetch(file://...). Package worker and language as a lazy local script.
 const ocrDir = path.join(dist,'vendor/ocr');
 const readOcr = f => fs.readFileSync(path.join(ocrDir,f));
@@ -178,12 +187,12 @@ fs.writeFileSync(path.join(root, 'apple-touch-icon.png'), iconApple);
 // ---------- Pachet PC (.zip) cu lansator curat în rădăcină + subfolder app/ ----------
 function dosTime() { const d = new Date(); return ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF; }
 function dosDate() { const d = new Date(); return (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()) & 0xFFFF; }
-function zipStore(entries) {
+function zipStore(entries, stable=false) {
   const locals = [], central = [];
   let offset = 0;
   entries.forEach(e => {
     const name = Buffer.from(e.name, 'utf8'), data = e.data;
-    const crc = crc32(data), tm = dosTime(), dt = dosDate();
+    const crc = crc32(data), tm = stable?0:dosTime(), dt = stable?33:dosDate();
     const lh = Buffer.alloc(30);
     lh.writeUInt32LE(0x04034B50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(0, 6);
     lh.writeUInt16LE(0, 8); lh.writeUInt16LE(tm, 10); lh.writeUInt16LE(dt, 12);
@@ -258,7 +267,34 @@ const launcherHtml = `<!DOCTYPE html>
 </html>
 `;
 
+const hubDir=path.join(dist,'sync');
+fs.mkdirSync(hubDir,{recursive:true});
+const sourceFile=rel=>fs.readFileSync(path.join(root,rel));
+const pack=(name,entries)=>fs.writeFileSync(path.join(hubDir,name),zipStore(entries,true));
+const scripts=[...clients,...handlers,'termux-bootstrap.sh','PC.txt'].map(name=>{
+  let text=sourceFile('sync-tools/'+name).toString().replace(/\r\n/g,'\n');
+  if(name==='termux-bootstrap.sh'){
+    const linux=sourceFile('sync-tools/pontaj-sync-linux.sh').toString().replace(/\r\n/g,'\n');
+    text=text.replace(/^exec bash .*$/m,()=>linux.slice(linux.indexOf('\n')+1));
+  }
+  if(/\.(ps1|cmd)$/.test(name)) text=text.replace(/\n/g,'\r\n');
+  if(name.endsWith('.ps1')) text='\ufeff'+text;
+  const data=Buffer.from(text);
+  if(!name.endsWith('.txt')) fs.writeFileSync(path.join(hubDir,name),data);
+  return {name,data};
+});
+pack('sync-pc.zip',scripts.filter(e=>clients.includes(e.name)||e.name==='PC.txt'));
+pack('sync-handler.zip',scripts.filter(e=>e.name!=='termux-bootstrap.sh'));
+pack('extensie.zip',[
+  ...extensionFiles.map(name=>({name,data:sourceFile('sync-tools/extension/'+name)})),
+  ...catalogueFiles.map(name=>({name,data:sourceFile('mcp-legislatie/'+name)})),
+  {name:'icon-192.png',data:icon192}
+]);
+pack('github-actions.zip',syncSources.map(name=>({name,data:sourceFile(name)})));
 const zipEntries = [{ name: 'Pontaj Ture.html', data: Buffer.from(launcherHtml, 'utf8') }];
+for(const name of fs.readdirSync(hubDir)){
+  zipEntries.push({name:'app/sync/'+name,data:fs.readFileSync(path.join(hubDir,name))});
+}
 fs.readdirSync(dist)
   .filter(f => fs.statSync(path.join(dist, f)).isFile() && f !== 'Pontaj Ture.zip')
   .forEach(f => zipEntries.push({ name: 'app/' + f, data: fs.readFileSync(path.join(dist, f)) }));

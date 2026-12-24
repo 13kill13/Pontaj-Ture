@@ -11,6 +11,7 @@ on:
           - ubuntu-24.04-arm
           - ubuntu-latest
           - macos-15
+          - self-hosted
       probe:
         description: Verifică doar GetToken și Search pentru OUG 105/2001
         type: boolean
@@ -28,12 +29,19 @@ concurrency:
 
 jobs:
   resync:
-    runs-on: ${{ inputs.runner == 'macos-15' && 'macos-15' || inputs.runner == 'ubuntu-24.04-arm' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    if: github.ref == 'refs/heads/main' && (inputs.runner != 'self-hosted' || vars.PONTAJ_SELF_HOSTED == 'true')
+    runs-on: >-
+      ${{ ((inputs.runner == 'self-hosted' || github.event_name == 'schedule') && vars.PONTAJ_SELF_HOSTED == 'true')
+          && fromJSON('["self-hosted","linux","x64","pontaj-legislatie"]')
+          || inputs.runner == 'macos-15' && 'macos-15'
+          || inputs.runner == 'ubuntu-24.04-arm' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout: mcp-legislatie
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -53,7 +61,7 @@ jobs:
           runs=$(gh run list -w resync-legislatie.yml --branch main --status completed --limit 16 \
             --json databaseId,event --jq '.[] | select(.event=="schedule" or .event=="workflow_dispatch") | .databaseId')
           for run_id in $runs; do
-            dest="$RUNNER_TEMP/legislatie-$run_id"
+            dest=$(mktemp -d "$RUNNER_TEMP/legislatie.XXXXXX")
             if gh run download "$run_id" -n arhiva-legislatie -D "$dest" && test -d "$dest/acte"; then
               echo "Copie de referință din rularea $run_id"
               echo "PREVIOUS=$dest/acte" >> "$GITHUB_ENV"
@@ -65,8 +73,14 @@ jobs:
         if: ${{ !inputs.probe }}
         run: python mcp-legislatie/resync.py --previous "${PREVIOUS:-$RUNNER_TEMP/fara-referinta}" --out rezultat
       - name: Afișează raportul
+        id: report
         if: always() && hashFiles('rezultat/report.md') != ''
-        run: cat rezultat/report.md >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          cat rezultat/report.md >> "$GITHUB_STEP_SUMMARY"
+          if grep -Fq 'HTTP 520' rezultat/report.md; then echo 'http520=true' >> "$GITHUB_OUTPUT"; fi
+      - name: Portal Legislativ HTTP 520
+        if: always() && steps.report.outputs.http520 == 'true'
+        run: echo "::warning::Portalul a răspuns HTTP 520. Verifică ultima copie validă și reîncearcă local."
       - name: Arhivează textele și rapoartele JSON și Markdown
         if: always() && hashFiles('rezultat/report.json') != ''
         uses: actions/upload-artifact@v4

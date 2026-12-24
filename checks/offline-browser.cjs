@@ -159,11 +159,37 @@ server.listen(0,'127.0.0.1',async()=>{
     await page.locator('[data-asub="history"]').click();
     await page.locator('#pt-export-log').waitFor();
     await page.locator('[data-asub="legislation"]').click();
+    assert.equal(await page.locator('.sync-hub [data-method]').count(),5);
+    for (const width of [1366,320,390]) {
+      await page.setViewportSize({width,height:844});
+      for (const method of ['browser','pc','termux','handler','github']) {
+        await page.click('[data-method="'+method+'"]');
+        const files=await page.locator('#sh-panel a[download]').evaluateAll(links=>links.map(a=>a.download));
+        assert.ok(files.length && files.every(file=>fs.statSync(path.join(root,'sync',file)).size>0));
+        assert.ok(await page.locator('#sh-panel').evaluate(p=>p.scrollWidth<=p.clientWidth+1),method+' overflow at '+width);
+        if(method==='handler'){
+          assert.equal(await page.locator('[href="pontaj-sync://run"]').count(),1);
+          await page.click('[data-switch="pc"]');
+          await page.locator('[download="sync-pc.zip"]').waitFor();
+        }
+        if(method==='github'){
+          await page.click('[data-runner="self-hosted"]');
+          await page.locator('#sh-environment').filter({hasText:'PONTAJ_SELF_HOSTED'}).waitFor();
+          await page.click('[data-runner="cloud"]');
+        }
+        if(process.env.SYNC_SHOTS && width!==320 && ['github','termux','pc'].includes(method)){
+          await page.locator('.sync-hub').screenshot({path:path.join(process.env.SYNC_SHOTS,method+'-'+width+'.png')});
+        }
+      }
+    }
     await page.evaluate(()=>{
       supabaseClient.auth.getSession=async()=>({data:{session:{user:currentUser,access_token:'test-session'}}});
     });
     let dispatches=0;
     await page.route('**/api/resync-legislatie',async route=>{
+      if(route.request().postDataJSON().action==='status'){
+        return route.fulfill({status:200,json:{code:'http520',runId:1234}});
+      }
       dispatches++;
       assert.equal(route.request().method(),'POST');
       assert.equal(route.request().headers().authorization,'Bearer test-session');
@@ -174,6 +200,8 @@ server.listen(0,'127.0.0.1',async()=>{
     await page.locator('#pt-law-status').filter({hasText:'GitHub a primit'}).waitFor();
     assert.equal(dispatches,1);
     assert.ok(await page.locator('#pt-law-sync').isDisabled());
+    await page.click('#sh-check');
+    await page.locator('#pt-law-status').filter({hasText:'HTTP 520'}).waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'sync overflow');
     await page.evaluate(async()=>{
       window.fixtureRoles={owner:false,roles:['approve'],menus:['leg'],categories:['*'],branches:['*']};

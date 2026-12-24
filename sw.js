@@ -2,8 +2,12 @@
    Fișierele statice sunt cache-uite pe URL-ul propriu; actualizarea se face în fundal,
    iar offline se servește copia exactă a paginii sau resursei cerute.
    __BUILD_VERSION__ este înlocuit de build cu un hash nou la fiecare reconstrucție. */
-const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui25-sync';
+const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui26-hub';
 const ASSETS = [
+  './modules/sync-hub.js', './sync/extensie.zip', './sync/termux-bootstrap.sh',
+  './sync/pontaj-sync-windows.cmd', './sync/pontaj-sync-windows.ps1', './sync/pontaj-sync-linux.sh',
+  './sync/install-handler.sh', './sync/install-handler.cmd', './sync/install-handler.ps1',
+  './sync/sync-pc.zip', './sync/sync-handler.zip', './sync/github-actions.zip',
   './', './index.html', './calculator-salariu.html', './instalare.html', './iphone.html',
   './styles.css', './workspace.css', './sections.css', './modules/workspace.js', './vendor/manrope/Manrope.ttf', './vendor/manrope/OFL.txt', './theme.js', './app.js', './supabase.js',
   './holidays-data.js', './holidays-data.json',
