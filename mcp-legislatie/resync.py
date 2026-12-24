@@ -4,6 +4,7 @@
 import argparse
 from collections import Counter
 from datetime import datetime
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -14,7 +15,7 @@ import unicodedata
 from zoneinfo import ZoneInfo
 from xml.etree import ElementTree as ET
 
-from lxml import html
+from lxml import etree, html
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -182,10 +183,13 @@ def atomic_json(path, data):
     tmp.replace(path)
 
 
-def read_previous(path, key):
-    if not path.exists():
+def read_previous(path, key, initial=None):
+    if path.exists():
+        data = json.loads(path.read_text(encoding="utf-8"))
+    elif initial and key in initial:
+        data = initial[key]
+    else:
         return None
-    data = json.loads(path.read_text(encoding="utf-8"))
     if (data["id"] != key or sha(data["text"]) != data["sha256"]
             or not isinstance(data["articole"], dict)):
         raise Invalid("Copie anterioară invalidă")
@@ -210,21 +214,23 @@ def message(exc):
     return type(exc).__name__
 
 
-def sync_act(s, spec, previous, output, now):
+def sync_act(s, spec, previous, output, now, initial=None, blocked=False):
     key = spec["id"]
     label = spec.get("denumire") if key in ("norme1175", "reg1391") else ""
     code = f"{label or ''} {spec['tip']} {spec['numar']}/{spec['an']}".strip()
     row = {"id": key, "act": code, "stare": "eroare", "url": DOC + spec["document"]}
     old = None
     try:
-        old = read_previous(previous / f"{key}.json", key)
+        old = read_previous(previous / f"{key}.json", key, initial)
         row["sha256_anterior"] = old["sha256"] if old else None
+        if blocked:
+            raise Invalid("Neverificat după trei răspunsuri HTTP 520 consecutive")
         current = snapshot(s, spec, now)
         if old and old.get("consolidare") and (current["consolidare"] or "") < old["consolidare"]:
             raise Invalid("Consolidare mai veche decât copia salvată")
         state, changes = compare(old, current)
         row.update(stare=state, articole_modificate=changes, http=200)
-    except (Invalid, requests.RequestException, ValueError, KeyError, TypeError, ET.ParseError) as exc:
+    except (Invalid, requests.RequestException, ValueError, KeyError, TypeError, etree.ParserError) as exc:
         row["eroare"] = message(exc)
         current = old
     if current:
@@ -243,11 +249,12 @@ def markdown(log):
     lines += ["", " · ".join(f"{n} {state}" for state, n in log["total"].items()), "",
               "Se compară textul oficial normalizat, inclusiv anexele. "
               "Fișele de sancționare și calculele PV necesită verificare înainte de modificare.",
-              "", "| Act | Stare | Consolidare | Articole | SHA-256 (prefix) |",
-              "|---|---|---|---:|---|"]
+              "", "| Act | Stare | Ultima citire reușită | Consolidare | Articole | SHA-256 (prefix) |",
+              "|---|---|---|---|---:|---|"]
     for row in log["acte"]:
         lines.append(f"| [{row['act']}]({row['url']}) | {row['stare']} | "
-                     f"{row.get('consolidare') or '—'} | {row.get('nr_articole', '—')} | "
+                     f"{row.get('verificat', '—')[:10]} | {row.get('consolidare') or '—'} | "
+                     f"{row.get('nr_articole', '—')} | "
                      f"{row.get('sha256','—')[:12]} |")
     lines.append("")
     for row in log["acte"]:
@@ -283,11 +290,16 @@ def main():
             print("Eroare SOAP · " + log["eroare_soap"], file=sys.stderr)
         if args.probe:
             return int("eroare_soap" in log)
+        seed = ROOT / "initial.json.gz"
+        initial = json.loads(gzip.decompress(seed.read_bytes())) if seed.is_file() else {}
+        failures = 0
         for spec in specs:
-            row = sync_act(s, spec, args.previous or target, target, now)
+            row = sync_act(s, spec, args.previous or target, target, now, initial, failures >= 3)
             log["acte"].append(row)
             print(row["act"], row["stare"], row.get("eroare", row.get("sha256", "")[:12]), flush=True)
-            time.sleep(0.5)
+            if failures < 3:
+                failures = failures + 1 if row.get("eroare") == "HTTP 520" else 0
+                time.sleep(0.5)
     log["total"] = dict(Counter(row["stare"] for row in log["acte"]))
     atomic_json(args.out / "report.json", log)
     (args.out / "report.md").write_text(markdown(log), encoding="utf-8")

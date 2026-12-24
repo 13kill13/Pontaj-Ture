@@ -6,7 +6,7 @@ on:
       runner:
         description: Imaginea GitHub pentru verificarea conexiunii
         type: choice
-        default: ubuntu-24.04-arm
+        default: ubuntu-latest
         options:
           - ubuntu-24.04-arm
           - ubuntu-latest
@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   resync:
-    runs-on: ${{ inputs.runner == 'macos-15' && 'macos-15' || inputs.runner == 'ubuntu-latest' && 'ubuntu-latest' || 'ubuntu-24.04-arm' }}
+    runs-on: ${{ inputs.runner == 'macos-15' && 'macos-15' || inputs.runner == 'ubuntu-24.04-arm' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
@@ -60,7 +60,7 @@ jobs:
               exit 0
             fi
           done
-          echo "Prima copie disponibilă. Actele vor fi marcate drept inițiale."
+          echo "Folosesc referința inițială descărcată din Portalul Legislativ."
       - name: Verifică SOAP și sincronizează actele oficiale
         if: ${{ !inputs.probe }}
         run: python mcp-legislatie/resync.py --previous "${PREVIOUS:-$RUNNER_TEMP/fara-referinta}" --out rezultat

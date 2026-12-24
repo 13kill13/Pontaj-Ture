@@ -1,5 +1,6 @@
 from datetime import datetime
 import json
+import gzip
 from pathlib import Path
 import tempfile
 import unittest
@@ -11,6 +12,18 @@ import resync as sync
 class ResyncTest(unittest.TestCase):
     spec = {"id": "oug105", "tip": "OUG", "numar": "105", "an": "2001", "document": "29296"}
     now = datetime(2026, 11, 12, tzinfo=sync.RO)
+
+    def test_referinte_initiale_si_indisponibilitate(self):
+        seed = json.loads(gzip.decompress((sync.ROOT / "initial.json.gz").read_bytes()))
+        specs = json.loads((sync.ROOT / "acte.json").read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            for spec in specs:
+                row = sync.sync_act(None, spec, path, path, self.now, seed, blocked=True)
+                self.assertEqual(row["stare"], "eroare")
+                self.assertEqual(row["sha256"], seed[spec["id"]]["sha256"])
+                self.assertNotEqual(row["verificat"], self.now.isoformat())
+                self.assertTrue(row["url"].startswith(sync.DOC))
 
     def page(self, articles="Exemplu " * 36, history=""):
         return sync.html.fromstring(f"""

@@ -158,12 +158,30 @@ server.listen(0,'127.0.0.1',async()=>{
     assert.equal(await page.locator('#adm-reject').count(),0);
     await page.locator('[data-asub="history"]').click();
     await page.locator('#pt-export-log').waitFor();
+    await page.locator('[data-asub="legislation"]').click();
+    await page.evaluate(()=>{
+      supabaseClient.auth.getSession=async()=>({data:{session:{user:currentUser,access_token:'test-session'}}});
+    });
+    let dispatches=0;
+    await page.route('**/api/resync-legislatie',async route=>{
+      dispatches++;
+      assert.equal(route.request().method(),'POST');
+      assert.equal(route.request().headers().authorization,'Bearer test-session');
+      assert.match(route.request().headers().apikey,/^sb_publishable_/);
+      await route.fulfill({status:202,json:{code:'queued'}});
+    });
+    await page.click('#pt-law-sync');
+    await page.locator('#pt-law-status').filter({hasText:'GitHub a primit'}).waitFor();
+    assert.equal(dispatches,1);
+    assert.ok(await page.locator('#pt-law-sync').isDisabled());
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'sync overflow');
     await page.evaluate(async()=>{
       window.fixtureRoles={owner:false,roles:['approve'],menus:['leg'],categories:['*'],branches:['*']};
       await OperativeAdmin.refreshStatus(true);
       OperativeModule.setSubtab('admin');
     });
     assert.equal(await page.locator('[data-asub]').count(),1);
+    assert.equal(await page.locator('[data-asub="legislation"],#pt-law-sync').count(),0);
     assert.equal(await page.locator('[data-asub="requests"]').count(),1);
     await page.evaluate(()=>OperativeModule.setSubtab('leg'));
     await page.click('#op-structure');
