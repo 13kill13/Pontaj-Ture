@@ -86,6 +86,10 @@ jobs:
         run: |
           cat rezultat/report.md >> "$GITHUB_STEP_SUMMARY"
           if grep -Fq 'HTTP 520' rezultat/report.md; then echo 'http520=true' >> "$GITHUB_OUTPUT"; fi
+          if grep -Fq 'HTTP 429' rezultat/report.md; then echo 'http429=true' >> "$GITHUB_OUTPUT"; fi
+      - name: Portal Legislativ HTTP 429
+        if: always() && steps.report.outputs.http429 == 'true'
+        run: echo "::warning::Portalul limitează temporar cererile. Consultă raportul înainte de o nouă încercare."
       - name: Portal Legislativ HTTP 520
         if: always() && steps.report.outputs.http520 == 'true'
         run: echo "::warning::Portalul a răspuns HTTP 520. Verifică ultima copie validă și reîncearcă local."

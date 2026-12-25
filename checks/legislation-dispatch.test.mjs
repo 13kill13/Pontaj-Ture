@@ -3,7 +3,7 @@ import { onRequest } from '../functions/api/resync-legislatie.js';
 
 const secret = 'fixture-private';
 const user = 'Bearer fixture.user.session';
-async function attempt({jwt=user, role=true, redirectAt=0, configured=true, status=204, input,
+async function attempt({jwt=user, role=true, marker=520, redirectAt=0, configured=true, status=204, input,
                         origin='https://pontajture.pages.dev', method='POST'}={}) {
   const calls=[];
   const request = new Request('https://pontajture.pages.dev/api/resync-legislatie',{
@@ -18,7 +18,7 @@ async function attempt({jwt=user, role=true, redirectAt=0, configured=true, stat
       if(calls.length===1)return Response.json(role);
       if(input?.action==='status'){
         if(calls.length===2)return Response.json({id:42,status:'completed',path:'.github/workflows/resync-legislatie.yml',head_branch:'main',conclusion:'failure'});
-        return Response.json({jobs:[{steps:[{name:'Portal Legislativ HTTP 520',conclusion:'success'}]}]});
+        return Response.json({jobs:[{steps:[{name:'Portal Legislativ HTTP '+marker,conclusion:'success'}]}]});
       }
       if(status===200)return Response.json({workflow_run_id:42});
       return new Response(null,{status});
@@ -42,7 +42,7 @@ async function attempt({jwt=user, role=true, redirectAt=0, configured=true, stat
       if(input?.action==='status'){
         assert.equal(calls[1].url,base+'/runs/42');
         assert.equal(calls[2].url,base+'/runs/42/jobs');
-        assert.deepEqual(JSON.parse(body),{code:'http520',runId:42});
+        assert.deepEqual(JSON.parse(body),{code:'http'+marker,runId:42});
       }else{
         assert.equal(calls[1].url,base+'/workflows/resync-legislatie.yml/dispatches');
         const expected={ref:'main'};
@@ -68,6 +68,7 @@ assert.deepEqual(await attempt({input:{runner:'cloud'}}),[202,2]);
 assert.deepEqual(await attempt({input:{runner:'invalid'}}),[400,1]);
 assert.deepEqual(await attempt({input:{action:'status',runId:'other'}}),[400,1]);
 assert.deepEqual(await attempt({input:{action:'status',runId:42}}),[200,3]);
+assert.deepEqual(await attempt({marker:429,input:{action:'status',runId:42}}),[200,3]);
 assert.deepEqual(await attempt({redirectAt:1}),[502,1]);
 assert.deepEqual(await attempt({redirectAt:2}),[502,2]);
 for(const redirectAt of [2,3]){

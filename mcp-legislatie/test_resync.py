@@ -13,6 +13,36 @@ class ResyncTest(unittest.TestCase):
     spec = {"id": "oug105", "tip": "OUG", "numar": "105", "an": "2001", "document": "29296"}
     now = datetime(2026, 11, 12, tzinfo=sync.RO)
 
+    @patch("resync.time.monotonic", return_value=1000)
+    @patch("resync.time.sleep")
+    @patch("requests.Session.request")
+    def test_limitare_temporara(self, request, sleep, _clock):
+        request.side_effect = [
+            Mock(status_code=429, headers={}),
+            Mock(status_code=429, headers={"Retry-After":"90"}),
+            Mock(status_code=200), Mock(status_code=200)]
+        with sync.session() as client:
+            retries = client.get_adapter(sync.DOC).max_retries
+            self.assertFalse(retries.is_retry("GET", 429, has_retry_after=True))
+            self.assertTrue(retries.is_retry("GET", 503, has_retry_after=True))
+            self.assertEqual(client.get(sync.DOC+"1").status_code, 200)
+            self.assertEqual(client.get(sync.DOC+"2").status_code, 200)
+        self.assertEqual([x.args[0] for x in sleep.call_args_list], [30, 90, 1.5])
+        self.assertEqual([x.args[1] for x in request.call_args_list], [sync.DOC+"1"]*3+[sync.DOC+"2"])
+
+    @patch("requests.Session.request")
+    def test_limitare_prelungita_pastreaza_copia(self, request):
+        request.return_value = Mock(status_code=429, headers={"Retry-After":"900"})
+        seed = json.loads(gzip.decompress((sync.ROOT / "initial.json.gz").read_bytes()))
+        with sync.session() as client, tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for spec in json.loads((sync.ROOT / "acte.json").read_text())[:2]:
+                row = sync.sync_act(client, spec, folder, folder, self.now, seed)
+                self.assertIn("HTTP 429", row["eroare"])
+                self.assertEqual(row["sha256"], seed[spec["id"]]["sha256"])
+                self.assertEqual(row["verificat"], seed[spec["id"]]["verificat"])
+            self.assertEqual(request.call_count, 1)
+
     def test_referinte_initiale_si_indisponibilitate(self):
         seed = json.loads(gzip.decompress((sync.ROOT / "initial.json.gz").read_bytes()))
         specs = json.loads((sync.ROOT / "acte.json").read_text())

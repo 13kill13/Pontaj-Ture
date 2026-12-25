@@ -186,9 +186,13 @@ server.listen(0,'127.0.0.1',async()=>{
     await page.evaluate(()=>{
       supabaseClient.auth.getSession=async()=>({data:{session:{user:currentUser,access_token:'test-session'}}});
     });
-    let dispatches=0;
+    let dispatches=0, statusReads=0;
     await page.route('**/api/resync-legislatie',async route=>{
       if(route.request().postDataJSON().action==='status'){
+        assert.equal(route.request().postDataJSON().runId,1234);
+        statusReads++;
+        if(statusReads===1)return route.fulfill({status:502,json:{code:'github'}});
+        if(statusReads===2)return route.fulfill({status:200,json:{code:'running',runId:1234}});
         return route.fulfill({status:200,json:{code:'http520',runId:1234}});
       }
       assert.equal(route.request().postDataJSON().runner,'self-hosted');
@@ -196,14 +200,23 @@ server.listen(0,'127.0.0.1',async()=>{
       assert.equal(route.request().method(),'POST');
       assert.equal(route.request().headers().authorization,'Bearer test-session');
       assert.match(route.request().headers().apikey,/^sb_publishable_/);
-      await route.fulfill({status:202,json:{code:'queued'}});
+      await route.fulfill({status:202,json:{code:'queued',runId:1234}});
     });
     await page.click('#pt-law-sync');
     await page.locator('#pt-law-status').filter({hasText:'GitHub a primit'}).waitFor();
     assert.equal(dispatches,1);
     assert.ok(await page.locator('#pt-law-sync').isDisabled());
     await page.click('#sh-check');
-    await page.locator('#pt-law-status').filter({hasText:'HTTP 520'}).waitFor();
+    const tracked=page.locator('#pt-law-status');
+    await tracked.filter({hasText:'Reîncerc automat'}).waitFor();
+    assert.ok(await page.locator('#pt-law-sync').isDisabled());
+    assert.match(await tracked.locator('a').getAttribute('href'),/runs\/1234$/);
+    await tracked.filter({hasText:'Sincronizarea rulează'}).waitFor({timeout:22000});
+    assert.equal(dispatches,1);
+    assert.ok(await page.locator('#pt-law-sync').isDisabled());
+    await page.click('#sh-check');
+    await tracked.filter({hasText:'HTTP 520'}).waitFor();
+    assert.ok(await page.locator('#pt-law-sync').isEnabled());
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'sync overflow');
     await page.evaluate(async()=>{
       window.fixtureRoles={owner:false,roles:['approve'],menus:['leg'],categories:['*'],branches:['*']};

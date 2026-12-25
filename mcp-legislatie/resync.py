@@ -18,6 +18,7 @@ from xml.etree import ElementTree as ET
 from lxml import etree, html
 import requests
 from requests.adapters import HTTPAdapter
+from urllib3.exceptions import InvalidHeader
 from urllib3.util.retry import Retry
 
 ROOT = Path(__file__).resolve().parent
@@ -35,11 +36,49 @@ class Invalid(Exception):
     """Eroare de verificare fără date de autentificare sau corpuri HTTP."""
 
 
+class TransportRetry(Retry):
+    # The session handles 429, even if the server provided Retry-After.
+    RETRY_AFTER_STATUS_CODES = Retry.RETRY_AFTER_STATUS_CODES - {429}
+
+
+class PortalSession(requests.Session):
+    def __init__(self):
+        super().__init__()
+        self.next_request = 0
+        self.cooldown_left = 240
+        self.limited = False
+
+    def request(self, method, url, **kwargs):
+        if self.limited:
+            raise Invalid("Neverificat după limitarea portalului · HTTP 429")
+        for pause in (30, 60, 120, None):
+            delay = self.next_request - time.monotonic()
+            if delay > 0:
+                time.sleep(delay)
+            response = super().request(method, url, **kwargs)
+            self.next_request = time.monotonic() + 1.5
+            if response.status_code != 429:
+                return response
+            try:
+                requested = Retry().get_retry_after(response) or 0
+            except (InvalidHeader, ValueError, OverflowError):
+                requested = 0
+            wait = max(pause or 0, requested)
+            if pause is None or wait > self.cooldown_left:
+                # Do not keep requesting other acts during a long rate limit.
+                self.limited = True
+                return response
+            self.cooldown_left -= wait
+            response.close()
+            print(f"Portal · HTTP 429 · reîncerc aceeași cerere după {wait:.0f} s", flush=True)
+            self.next_request = time.monotonic() + wait
+
+
 def session():
-    s = requests.Session()
+    s = PortalSession()
     s.headers["User-Agent"] = UA
-    s.mount("https://", HTTPAdapter(max_retries=Retry(
-        total=2, backoff_factor=1, status_forcelist=(429, 502, 503, 504),
+    s.mount("https://", HTTPAdapter(max_retries=TransportRetry(
+        total=2, backoff_factor=1, status_forcelist=(502, 503, 504),
         allowed_methods=("GET", "POST"), raise_on_status=False)))
     return s
 
@@ -299,7 +338,6 @@ def main():
             print(row["act"], row["stare"], row.get("eroare", row.get("sha256", "")[:12]), flush=True)
             if failures < 3:
                 failures = failures + 1 if row.get("eroare") == "HTTP 520" else 0
-                time.sleep(0.5)
     log["total"] = dict(Counter(row["stare"] for row in log["acte"]))
     atomic_json(args.out / "report.json", log)
     (args.out / "report.md").write_text(markdown(log), encoding="utf-8")

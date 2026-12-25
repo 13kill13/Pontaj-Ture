@@ -25,9 +25,13 @@ async function runState(headers, runId) {
   if(run.conclusion==='success')return result(200,'success',data);
   if(run.conclusion==='skipped')return result(200,'skipped',data);
   const {jobs}=await load(actions+'/runs/'+run.id+'/jobs');
-  const blocked=jobs.some(job=>job.steps?.some(step=>
-    step.name==='Portal Legislativ HTTP 520'&&step.conclusion==='success'));
-  return result(200,blocked?'http520':'failed',data);
+  for(const code of [429,520]){
+    if(jobs.some(job=>job.steps?.some(step=>
+      step.name==='Portal Legislativ HTTP '+code&&step.conclusion==='success'))){
+      return result(200,'http'+code,data);
+    }
+  }
+  return result(200,'failed',data);
 }
 
 export async function onRequest({request, env}) {

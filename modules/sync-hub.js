@@ -73,9 +73,12 @@
     unconfigured:'Lipsește secretul GitHub din Cloudflare Pages. Configurează-l pe server sau pornește manual din Rulări și rapoarte.',
     credentials:'GitHub a refuzat accesul. Verifică expirarea secretului în Cloudflare și dreptul Actions de citire și scriere pentru Pontaj-Ture. După modificare, republică aplicația.',
     busy:'GitHub a limitat temporar solicitările. Reîncearcă mai târziu.',
+    retry:'Starea nu este disponibilă momentan. Reîncerc automat pentru aceeași rulare.',
+    offline:'Conectează-te la internet pentru a verifica starea.',
     github:'Nu am primit confirmarea. Verifică rulările înainte de a reîncerca.',
+    http429:'HTTP 429 · Portalul limitează temporar cererile. Consultă raportul pentru actele rămase neverificate și reîncearcă mai târziu.',
     http520:'HTTP 520 · Portalul Legislativ nu a răspuns runnerului. Verifică data ultimei copii valide și încearcă o metodă locală.',
-    failed:'Rularea nu s-a încheiat cu succes. Verifică raportul. În cazul HTTP 520, folosește o metodă locală.',
+    failed:'Rularea nu s-a încheiat cu succes. Verifică raportul pentru cauza erorii.',
     skipped:'Rulare omisă. Verifică activarea runnerului self-hosted și ramura main.',
     queued:'GitHub a primit solicitarea. Se așteaptă un runner.',
     running:'Sincronizarea rulează. Starea se actualizează automat.',
@@ -103,29 +106,55 @@
       check.disabled=!web||busy;
       choices.forEach(b=>b.disabled=busy||waiting);
     }
-    async function request(dispatch){
-      if(busy||!web||!status.isConnected)return;
-      if(!navigator.onLine){status.textContent='Conectează-te la internet și reîncearcă.';return;}
+    function show(code){
+      status.textContent=messages[code]||messages.github;
+      status.dataset.state=code;
+      if(runId){
+        const a=document.createElement('a');
+        a.textContent='Vezi rularea ↗';a.href=repository+'/actions/runs/'+runId;
+        a.target='_blank';a.rel='noopener noreferrer';a.className='sh-link';
+        status.append(' ',a);
+      }
+    }
+    function poll(delay){
+      // A retry can only read status, never submit another workflow.
+      timer=setTimeout(()=>request(false,true),delay);
+    }
+    async function request(dispatch,automatic=false){
+      if(busy||!web||!status.isConnected||(dispatch&&waiting))return;
       clearTimeout(timer);
+      if(!navigator.onLine){
+        show('offline');
+        if(waiting)poll(30000);
+        return;
+      }
       busy=true;controls();
-      status.textContent=dispatch?'Verific accesul și trimit solicitarea…':'Verific starea în GitHub…';
+      if(!automatic)status.textContent=dispatch?'Verific accesul și trimit solicitarea…':'Verific starea în GitHub…';
       try{
         const r=await send(dispatch?{action:'dispatch',runner}:{action:'status',runId});
         if(!status.isConnected)return;
-        if(dispatch || !Number.isSafeInteger(r.runId))runId=undefined;
-        if(Number.isSafeInteger(r.runId))runId=r.runId;
-        status.textContent=messages[r.code]||messages.github;
-        status.dataset.state=r.code;
-        if(runId){
-          const a=document.createElement('a');
-          a.textContent='Vezi rularea ↗';a.href=repository+'/actions/runs/'+runId;
-          a.target='_blank';a.rel='noopener noreferrer';a.className='sh-link';
-          status.append(' ',a);
+        const id=Number.isSafeInteger(r.runId)&&r.runId>0?r.runId:undefined;
+        if(!dispatch&&waiting){
+          if(['login','admin','credentials','unconfigured'].includes(r.code)){
+            show(r.code);
+            return;
+          }
+          if(!id||(runId&&id!==runId)||!['queued','running','success','failed','skipped','http429','http520'].includes(r.code)){
+            show(r.code==='busy'?'busy':'retry');
+            poll(r.code==='busy'?60000:15000);
+            return;
+          }
         }
+        runId=id;
         waiting=r.code==='queued'||r.code==='running';
-        if(waiting&&runId)timer=setTimeout(()=>{if(status.isConnected)request(false)},15000);
-      }catch{status.textContent=messages.github;waiting=false;}
-      finally{busy=false;controls();}
+        show(r.code);
+        if(waiting)poll(15000);
+        else runId=undefined;
+      }catch{
+        if(!status.isConnected)return;
+        if(waiting){show('retry');poll(15000);}
+        else show('github');
+      }finally{busy=false;controls();}
     }
     select(runner);controls();
     status.textContent=web?'Verifică ultima rulare sau trimite o solicitare nouă.':'Deschide aplicația online pentru a porni sincronizarea GitHub.';
