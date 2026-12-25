@@ -1,12 +1,12 @@
 /* Baza de calcul pe domenii: chestionar scurt → norma, sporuri, compensări și legislația relevantă.
-   Informativ (actualizat noiembrie 2026). Contractul colectiv, regulamentul intern și ordinele unității pot prevedea mai mult. */
+   Informativ (actualizat decembrie 2026). Contractul colectiv, regulamentul intern și ordinele unității pot prevedea mai mult. */
 (function () {
   'use strict';
   var KEY = 'pontaj-ture-sector-v1';
   var COMMON_FISCAL = 'Codul fiscal: CAS 25%, CASS 10%, impozit 10% pe baza rămasă după contribuții și deducere personală; HG 146/2026: salariul minim brut 4.325 lei (din 1 iulie 2026; 4.050 lei înainte), din care 200 lei netaxabili iulie–decembrie 2026 (OUG 89/2025).';
   var CM = 'Codul Muncii (Legea 53/2003)';
-  var MAI_SUPL = 'Munca suplimentară se dispune în scris de șeful ierarhic, cu plafon anual de 180 de ore (în cazuri deosebite, aprobat, până la 360). Se compensează cu timp liber; ce nu poate fi compensat în 90 de zile se plătește, conform actelor MAI din 2025.';
-  var MAI_SARB = 'Munca în zilele libere și în sărbătorile legale se plătește din nou la nivelul din noiembrie 2024 (OUG aprobată în februarie 2025); prioritar se acordă timp liber corespunzător.';
+  var MAI_SUPL = 'Munca suplimentară se dispune în scris de șeful ierarhic, cu plafon anual de 180 de ore (în cazuri deosebite, aprobat, până la 360 — art. 21 alin. (4) Legea-cadru 153/2017). Prioritar se compensează cu timp liber; în 2026, pentru activități deosebite cu caracter operativ sau neprevăzut, ce nu se poate compensa în 90 de zile se plătește conform Legii nr. 141/2025 (art. XVIII alin. (2)–(7)) și OMAI nr. 23/2026 (care extinde OMAI nr. 125/2025).';
+  var MAI_SARB = 'În 2026, munca în zilele de repaus săptămânal și în sărbătorile legale (SDSL) beneficiază de drepturile în vigoare în decembrie 2025 (Legea nr. 141/2025, art. XVIII alin. (2)), cu plafon de planificare echilibrată de maximum 40% din norma lunară (alin. (6)); prioritar se acordă timp liber corespunzător.';
   var DOMAINS = {
     priv: { label: 'Privat (angajat cu contract de muncă)', stat: 'cim', prog: 'p8',
       norma: '8 ore/zi și 40 ore/săptămână (art. 112). La ture, norma lunii = zile lucrătoare × 8 ore, fără sărbătorile legale (aplicația o calculează singură).',
@@ -20,55 +20,55 @@
       norma: '8 ore/zi și 40 ore/săptămână (funcționari publici: Codul administrativ; personal contractual: Codul Muncii).',
       max: '48 de ore/săptămână inclusiv orele suplimentare (directiva europeană, preluată în legislația muncii).',
       noapte: 'Spor pentru orele lucrate între 22:00 și 06:00, prevăzut de Legea-cadru 153/2017 (25% din salariul de bază – verifică în fluturaș).',
-      supl: 'Se dispun în scris de șeful ierarhic și se compensează cu timp liber în 60 de zile calendaristice; dacă nu e posibil, se plătesc în luna următoare cu sporul din Legea 153/2017 (75%).',
-      sarb: 'Munca în zile de repaus și sărbători legale se compensează cu timp liber; dacă nu se poate, se acordă majorarea prevăzută de Legea 153/2017 (100%).',
+      supl: 'Regula generală (Legea-cadru 153/2017): se dispun în scris de șeful ierarhic și se compensează cu timp liber în 60 de zile (altfel plată 75%). Derogare activă în 2026 (Legea nr. 141/2025, art. XVIII alin. (1)): se compensează numai cu timp liber corespunzător în următoarele 90 de zile.',
+      sarb: 'Regula generală (Legea-cadru 153/2017): timp liber sau majorare (100%). Derogare activă în 2026 (Legea nr. 141/2025, art. XVIII alin. (1)): munca în zilele de repaus și sărbători legale se compensează numai cu timp liber în următoarele 90 de zile.',
       co: 'Personal contractual: minimum 20 de zile lucrătoare (Codul Muncii). Funcționari publici: Codul administrativ și ordinele instituției.',
-      legi: ['Legea-cadru 153/2017 privind salarizarea personalului plătit din fonduri publice', 'OUG 57/2019 – Codul administrativ', CM, 'Se discută o nouă lege a salarizării – verifică versiunea în vigoare.', COMMON_FISCAL] },
+      legi: ['Legea-cadru 153/2017 privind salarizarea personalului plătit din fonduri publice', 'Legea nr. 141/2025 (art. XVIII alin. (1)) – derogarea privind munca suplimentară și SDSL în 2026', 'OUG 57/2019 – Codul administrativ', CM, COMMON_FISCAL] },
     pol: { label: 'MAI – polițist', stat: 'fpss', prog: 'p3',
       norma: 'Program de 8 ore/zi (40/săptămână) — cel mai frecvent în 3 schimburi (06–14 / 14–22 / 22–06) — sau ture operative de 12/24–12/48 ori 24/48, stabilite prin ordin (Legea 360/2002 – Statutul polițistului).',
       max: 'Limitele europene (48 h/săptămână, în medie) cu derogările pentru intervenții operative și situații neprevăzute.',
       noapte: 'Spor pentru orele de noapte conform Legii-cadru 153/2017 (22:00–06:00).',
       supl: MAI_SUPL, sarb: MAI_SARB,
       co: 'Concediu de odihnă și zile libere conform Statutului polițistului și ordinelor MAI.',
-      legi: ['Legea 360/2002 – Statutul polițistului', 'Legea-cadru 153/2017', 'OUG (feb. 2025) privind plata muncii suplimentare a personalului MAI', 'Ordinele MAI de aplicare și regulamentul structurii'] },
+      legi: ['Legea 360/2002 – Statutul polițistului', 'Legea-cadru 153/2017', 'Legea nr. 141/2025 (art. XVIII) – regimul muncii suplimentare și SDSL în 2026', 'OMAI nr. 23/2026 (care extinde OMAI nr. 125/2025) și ordinele unității'] },
     isu: { label: 'MAI – pompier / ISU', stat: 'mil', prog: 'p24',
       norma: 'Program normal de 8 ore/zi sau ture 24/48 (aprox. 91–93 de ture pe an) ori 12/24–12/48. Implicit aplicația folosește 12 h zi / 12 h noapte; dacă inspectoratul tău pontează altfel (ex. 14 h / 13 h sau 24 h), poți edita orele turelor din paletă (✎) sau din Studio.',
       max: 'Limitele europene (48 h/săptămână, în medie), cu derogările pentru situații de urgență.',
       noapte: 'Spor pentru orele de noapte conform Legii-cadru 153/2017 (22:00–06:00).',
       supl: MAI_SUPL, sarb: MAI_SARB,
       co: 'Concediu de odihnă conform statutului cadrelor militare / Codului Muncii, după statutul tău.',
-      legi: ['Legea 80/1995 – Statutul cadrelor militare', 'Legea 307/2006 – apărarea împotriva incendiilor', 'Legea-cadru 153/2017', 'OUG (feb. 2025) privind plata muncii suplimentare a personalului MAI', CM + ' (personal civil)'] },
+      legi: ['Legea 80/1995 – Statutul cadrelor militare', 'Legea 307/2006 – apărarea împotriva incendiilor', 'Legea-cadru 153/2017', 'Legea nr. 141/2025 (art. XVIII) și OMAI nr. 23/2026 (care extinde OMAI nr. 125/2025)', CM + ' (personal civil)'] },
     jand: { label: 'MAI – jandarm / militar', stat: 'mil', prog: 'p12',
       norma: 'Program normal de 8 ore/zi sau ture de 12/24–12/48 / 24/48, după structură și ordinele unității.',
       max: 'Limitele europene (48 h/săptămână, în medie), cu derogările pentru misiuni.',
       noapte: 'Spor pentru orele de noapte conform Legii-cadru 153/2017 (22:00–06:00).',
       supl: MAI_SUPL, sarb: MAI_SARB,
       co: 'Concediu de odihnă conform statutului cadrelor militare.',
-      legi: ['Legea 80/1995 – Statutul cadrelor militare', 'Legea 550/2004 – organizarea Jandarmeriei', 'Legea-cadru 153/2017', 'OUG (feb. 2025) privind plata muncii suplimentare'] },
+      legi: ['Legea 80/1995 – Statutul cadrelor militare', 'Legea 550/2004 – organizarea Jandarmeriei', 'Legea-cadru 153/2017', 'Legea nr. 141/2025 (art. XVIII) și OMAI nr. 23/2026 (care extinde OMAI nr. 125/2025)'] },
     anp: { label: 'ANP – polițist de penitenciare / agent', stat: 'fpss', prog: 'p12',
       norma: 'Program normal de 8 ore/zi sau ture de 12/24–12/48 / 24/48 în penitenciare, stabilite prin ordinele administrației penitenciare.',
       max: 'Limitele europene (48 h/săptămână, în medie), cu derogările specifice serviciului.',
       noapte: 'Spor pentru orele de noapte conform Legii-cadru 153/2017 (22:00–06:00).',
-      supl: 'Polițiștii de penitenciare sunt incluși în reglementările din 2025 privind plata muncii suplimentare: timp liber compensator cu prioritate, iar ce nu se compensează în termen se plătește.',
-      sarb: 'Munca în zilele libere și în sărbători legale: timp liber sau plată, conform actelor din 2025 (nivelul din noiembrie 2024).',
-      co: 'Concediu de odihnă conform Legii 293/2004 și ordinelor ANP.',
-      legi: ['Legea 293/2004 – Statutul funcționarilor publici cu statut special din ANP', 'Legea-cadru 153/2017', 'OUG (feb. 2025) privind plata muncii suplimentare', 'Ordinele ANP și regulamentul unității'] },
+      supl: 'Polițiștii de penitenciare beneficiază în 2026 de excepția prevăzută de Legea nr. 141/2025 (art. XVIII alin. (2)–(7)) și OMJ nr. 778/C/2026: prioritar timp liber compensator, iar orele suplimentare prestate în activități operative/neprevăzute care nu se pot compensa în 90 de zile se plătesc (plafon 180 h/an, respectiv până la 360 h cu aprobare).',
+      sarb: 'În 2026, munca în zilele de repaus săptămânal și în sărbători legale (SDSL) beneficiază de drepturile în vigoare în decembrie 2025 (Legea nr. 141/2025, art. XVIII alin. (2)), cu plafon de planificare echilibrată de maximum 40% din norma lunară (alin. (6)); prioritar se acordă timp liber.',
+      co: 'Concediu de odihnă conform Legii nr. 145/2019, HG nr. 604/2021 și ordinelor ANP.',
+      legi: ['Legea nr. 145/2019 – Statutul polițiștilor de penitenciare', 'HG nr. 604/2021 – concediile polițiștilor de penitenciare', 'Legea-cadru 153/2017', 'Legea nr. 141/2025 (art. XVIII) – regimul muncii suplimentare și SDSL în 2026', 'OMJ nr. 778/C/2026 și ordinele ANP'] },
     med: { label: 'Sănătate – medic', stat: 'cim', prog: 'pg',
-      norma: 'Normă de 7 ore/zi (35 h/săptămână) în medie, în 2 variante (OMS 870/2004 actualizat prin OMS 1.077/2026): 6h activitate curentă + gardă pentru completarea normei, sau 7h/zi.',
+      norma: 'Normă de 7 ore/zi (35 h/săptămână) în medie, în 2 variante (OMS 870/2004 actualizat prin OMS 1.077/2026 și OMS 1.775/2026): 6h activitate curentă + gardă pentru completarea normei, sau 7h/zi.',
       max: 'Gărzile de 24 h sunt reglementate separat; după gardă urmează repausul legal. Spitalele pot organiza gărzi de 12, 18 sau 24 de ore.',
       noapte: 'Gărzile se salarizează cu tarif orar; gărzile peste norma obligatorie se fac cu contract cu timp parțial.',
       supl: 'Orice activitate peste programul normal de 7 ore face parte din norma lunară; depășirea este temporară. Gărzile în afara normei se plătesc separat (Legea 153/2017, anexa II).',
       sarb: 'Garda în sărbători legale începe dimineața și durează 24 de ore; plata după anexa II la Legea 153/2017.',
       co: 'Concediu conform Codului Muncii și contractului; norma de gărzi se programează lunar.',
-      legi: ['Legea 95/2006 – reforma în domeniul sănătății', 'OMS 870/2004 actualizat prin OMS 1.077/2026 – timpul de muncă și gărzile', 'Legea-cadru 153/2017, anexa II (sănătate)', CM] },
+      legi: ['Legea 95/2006 – reforma în domeniul sănătății', 'OMS 870/2004 actualizat prin OMS 1.077/2026 și OMS 1.775/2026 – timpul de muncă și gărzile', 'Legea-cadru 153/2017, anexa II (sănătate)', CM] },
     asis: { label: 'Sănătate – asistent medical / personal în ture', stat: 'cim', prog: 'p12',
       norma: 'Conform OMS 870/2004 (art. 13) și OMS 1.077/2026: 8 ore/zi (3 schimburi 8/16 sau program de zi, cu gărzi/continuitate opționale) ori ture de 12 ore cu 24 libere. Norma este de regulă 8 ore/zi (sau 6–7 h în secții cu condiții speciale).',
       max: 'Limita europeană de 48 h/săptămână, ca medie pe perioada de referință.',
       noapte: 'Spor de noapte de 25%; anexa II la Legea 153/2017 poate prevedea în regimul 12/24 un spor de 15% în locul celui de noapte – verifică în fluturaș ce se aplică la unitatea ta.',
-      supl: 'Compensate cu timp liber în 60 de zile (sectorul public); dacă nu e posibil, plătite cu sporul prevăzut de lege.',
-      sarb: 'Timp liber corespunzător sau majorare conform Legii 153/2017.',
+      supl: 'Regula generală (sectorul public): compensate cu timp liber în 60 de zile (altfel spor legal). Derogare în 2026 (Legea nr. 141/2025, art. XVIII alin. (1)): compensare cu timp liber în 90 de zile, dacă nu există o excepție aplicabilă.',
+      sarb: 'Timp liber corespunzător sau majorare conform Legii 153/2017 (cu verificarea derogărilor aplicabile în 2026).',
       co: 'Concediu conform Codului Muncii și contractului colectiv din sănătate.',
-      legi: ['OMS 870/2004 actualizat prin OMS 1.077/2026', 'Legea-cadru 153/2017, anexa II', CM, 'Contractul colectiv de muncă din unitate'] },
+      legi: ['OMS 870/2004 actualizat prin OMS 1.077/2026 și OMS 1.775/2026', 'Legea-cadru 153/2017, anexa II', 'Legea nr. 141/2025 (art. XVIII alin. (1))', CM, 'Contractul colectiv de muncă din unitate'] },
     alt: { label: 'Alt domeniu în ture (transport, port, industrie, retail)', stat: 'cim', prog: 'p3',
       norma: 'Norma legală de 8 ore/zi și 40 ore/săptămână; programul în ture se stabilește prin contract și regulamentul intern.',
       max: 'Maximum 48 de ore/săptămână, ca medie pe perioada de referință (art. 114).',
@@ -82,7 +82,7 @@
   var STAT_NOTE = {
     cim: 'Ai contract individual de muncă: se aplică Codul Muncii, completat de contractul colectiv și regulamentul intern.',
     fp: 'Ca funcționar public se aplică Codul administrativ și Legea 153/2017; Codul Muncii se aplică doar supletiv.',
-    fpss: 'Ca funcționar public cu statut special contează statutul propriu (Legea 360/2002 / Legea 293/2004) și Legea 153/2017; Codul Muncii se aplică doar acolo unde statutul trimite la el.',
+    fpss: 'Ca funcționar public cu statut special contează statutul propriu (Legea nr. 360/2002 / Legea nr. 145/2019) și Legea-cadru nr. 153/2017; Codul Muncii se aplică doar acolo unde statutul trimite la el.',
     mil: 'Ca cadru militar contează Legea 80/1995 și ordinele unității; pentru salarizare se aplică Legea 153/2017.'
   };
   var PROG = {
