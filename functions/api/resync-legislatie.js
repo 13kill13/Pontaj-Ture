@@ -1,4 +1,6 @@
 // Cloudflare Pages Functions. The client cannot choose a project, workflow or branch.
+// Pages dates before 2026-12-22 reject redirect: 'error' before sending the request.
+// Use manual mode everywhere and fail on 3xx, without forwarding credentials to Location.
 const roleUrl = 'https://hhrrurdxryblpsifksuk.supabase.co/rest/v1/rpc/is_operative_admin';
 const actions = 'https://api.github.com/repos/13kill13/Pontaj-Ture/actions';
 const workflow = actions + '/workflows/resync-legislatie.yml';
@@ -9,7 +11,7 @@ function result(status, code, extra={}) {
 
 async function runState(headers, runId) {
   const load=async path=>{
-    const r=await fetch(path,{headers,redirect:'error',signal:AbortSignal.timeout(8000)});
+    const r=await fetch(path,{headers,redirect:'manual',signal:AbortSignal.timeout(8000)});
     if(!r.ok)throw Object.assign(Error('GitHub'),{status:r.status});
     return r.json();
   };
@@ -43,7 +45,7 @@ export async function onRequest({request, env}) {
   try {
     const role = await fetch(roleUrl, {
       method:'POST', headers: {authorization, apikey, 'Content-Type':'application/json'},
-      body:'{}', redirect:'error', signal:AbortSignal.timeout(8000)
+      body:'{}', redirect:'manual', signal:AbortSignal.timeout(8000)
     });
     if (role.status === 401) return result(401, 'login');
     if (role.status === 403) return result(403, 'admin');
@@ -78,7 +80,7 @@ export async function onRequest({request, env}) {
     const payload={ref:'main'};
     if(input.runner)payload.inputs={runner:input.runner==='cloud'?'ubuntu-latest':'self-hosted'};
     const dispatched = await fetch(workflow+'/dispatches', {
-      method:'POST', redirect:'error', signal:AbortSignal.timeout(12000),
+      method:'POST', redirect:'manual', signal:AbortSignal.timeout(12000),
       headers, body:JSON.stringify(payload)
     });
     if (dispatched.status === 200 || dispatched.status === 204) {

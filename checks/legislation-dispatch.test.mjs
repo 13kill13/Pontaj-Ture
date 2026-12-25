@@ -3,7 +3,7 @@ import { onRequest } from '../functions/api/resync-legislatie.js';
 
 const secret = 'fixture-private';
 const user = 'Bearer fixture.user.session';
-async function attempt({jwt=user, role=true, configured=true, status=204, input,
+async function attempt({jwt=user, role=true, redirectAt=0, configured=true, status=204, input,
                         origin='https://pontajture.pages.dev', method='POST'}={}) {
   const calls=[];
   const request = new Request('https://pontajture.pages.dev/api/resync-legislatie',{
@@ -14,6 +14,7 @@ async function attempt({jwt=user, role=true, configured=true, status=204, input,
   try {
     globalThis.fetch=async (url,options)=>{
       calls.push({url,options});
+      if(calls.length===redirectAt)return Response.redirect('https://unrelated.invalid/',307);
       if(calls.length===1)return Response.json(role);
       if(input?.action==='status'){
         if(calls.length===2)return Response.json({id:42,status:'completed',path:'.github/workflows/resync-legislatie.yml',head_branch:'main',conclusion:'failure'});
@@ -24,7 +25,13 @@ async function attempt({jwt=user, role=true, configured=true, status=204, input,
     };
     const response=await onRequest({request,env:configured?{GITHUB_LEGISLATION_TOKEN:secret}:{}});
     const body=await response.text();
-    assert.ok(!body.includes(secret) && !body.includes(user));
+    assert.ok(!body.includes(secret) && !body.includes(user) && !body.includes('unrelated.invalid'));
+    for(const {options} of calls)assert.equal(options.redirect,'manual','Pages compatibility date 2026-11-21 requires manual redirect handling');
+    if(redirectAt){
+      assert.equal(calls.length,redirectAt);
+      assert.equal(JSON.parse(body).code,redirectAt===1?'roles':'github');
+      return [response.status,calls.length];
+    }
     if(calls.length){
       assert.equal(calls[0].url,'https://hhrrurdxryblpsifksuk.supabase.co/rest/v1/rpc/is_operative_admin');
       assert.equal(calls[0].options.headers.authorization,user);
@@ -61,6 +68,11 @@ assert.deepEqual(await attempt({input:{runner:'cloud'}}),[202,2]);
 assert.deepEqual(await attempt({input:{runner:'invalid'}}),[400,1]);
 assert.deepEqual(await attempt({input:{action:'status',runId:'other'}}),[400,1]);
 assert.deepEqual(await attempt({input:{action:'status',runId:42}}),[200,3]);
+assert.deepEqual(await attempt({redirectAt:1}),[502,1]);
+assert.deepEqual(await attempt({redirectAt:2}),[502,2]);
+for(const redirectAt of [2,3]){
+  assert.deepEqual(await attempt({redirectAt,input:{action:'status',runId:42}}),[502,redirectAt]);
+}
 assert.deepEqual(await attempt({status:403}),[502,2]);
 assert.deepEqual(await attempt({status:200}),[202,2]);
 assert.deepEqual(await attempt(),[202,2]);
