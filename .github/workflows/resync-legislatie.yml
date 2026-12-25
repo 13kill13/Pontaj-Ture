@@ -4,10 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: Imaginea GitHub pentru verificarea conexiunii
+        description: Unde se face sincronizarea
         type: choice
-        default: ubuntu-latest
+        default: automat
         options:
+          - automat
           - ubuntu-24.04-arm
           - ubuntu-latest
           - macos-15
@@ -31,20 +32,27 @@ jobs:
   resync:
     if: github.ref == 'refs/heads/main' && (inputs.runner != 'self-hosted' || vars.PONTAJ_SELF_HOSTED == 'true')
     runs-on: >-
-      ${{ ((inputs.runner == 'self-hosted' || github.event_name == 'schedule') && vars.PONTAJ_SELF_HOSTED == 'true')
-          && fromJSON('["self-hosted","linux","x64","pontaj-legislatie"]')
+      ${{ ((inputs.runner == 'self-hosted' || inputs.runner == 'automat' || github.event_name == 'schedule') && vars.PONTAJ_SELF_HOSTED == 'true')
+          && format('pontaj-legislatie-{0}-{1}', github.run_id, github.run_attempt)
           || inputs.runner == 'macos-15' && 'macos-15'
           || inputs.runner == 'ubuntu-24.04-arm' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
           fetch-depth: 1
           sparse-checkout: mcp-legislatie
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        if: runner.environment != 'self-hosted'
         with:
           python-version: '3.12'
+      - name: Verifică mediul temporar
+        if: runner.environment == 'self-hosted'
+        run: |
+          test "$(id -u)" != 0
+          test ! -e /var/run/docker.sock
+          python -c "import sys; assert sys.version_info >= (3, 12) and sys.prefix != sys.base_prefix"
       - name: Instalează clientul HTTP și parserul
         run: python -m pip install -r mcp-legislatie/requirements-sync.txt
       - name: Teste locale
@@ -83,7 +91,7 @@ jobs:
         run: echo "::warning::Portalul a răspuns HTTP 520. Verifică ultima copie validă și reîncearcă local."
       - name: Arhivează textele și rapoartele JSON și Markdown
         if: always() && hashFiles('rezultat/report.json') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: arhiva-legislatie
           path: rezultat/

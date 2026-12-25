@@ -17,6 +17,9 @@ EXPECTED = {
     "extensie.zip": {"manifest.json", "acte.json", "initial.json.gz", "open.js",
                      "sync.js", "sync.html", "sync.css", "icon-192.png"},
     "github-actions.zip": {".github/workflows/resync-legislatie.yml"} |
+                          {"scripts/runner/" + name for name in (
+            "Dockerfile", ".dockerignore", "worker.py", "start.py", "proxy.py", "install.sh",
+            "pontaj-legislatie.service", "pontaj-legislatie.timer")} |
                           {"mcp-legislatie/" + name for name in (
                               "acte.json", "initial.json.gz", "resync.py", "test_resync.py",
                               "requirements-sync.txt", "README.md")},

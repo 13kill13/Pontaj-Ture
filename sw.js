@@ -2,7 +2,7 @@
    Fișierele statice sunt cache-uite pe URL-ul propriu; actualizarea se face în fundal,
    iar offline se servește copia exactă a paginii sau resursei cerute.
    __BUILD_VERSION__ este înlocuit de build cu un hash nou la fiecare reconstrucție. */
-const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui26-hub';
+const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui27-runner';
 const ASSETS = [
   './modules/sync-hub.js', './sync/extensie.zip', './sync/termux-bootstrap.sh',
   './sync/pontaj-sync-windows.cmd', './sync/pontaj-sync-windows.ps1', './sync/pontaj-sync-linux.sh',

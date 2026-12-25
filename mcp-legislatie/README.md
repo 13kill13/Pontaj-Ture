@@ -33,13 +33,22 @@ La prima pornire confirmă numele dosarului local. Singura setare acceptată în
 
 ## Runner propriu
 
-Folosește un [runner efemer, izolat](https://docs.github.com/en/actions/reference/security/secure-use#hardening-for-self-hosted-runners), fără acces la rețeaua internă sau date private. Repository-ul este public. Nu instala runnerul pe calculatorul personal. Creează în GitHub un runner Linux x64 dedicat, cu eticheta suplimentară `pontaj-legislatie`, Git și GitHub CLI disponibile. Permite instalarea Python 3.12 și accesul HTTPS la portal. Nu introduce coduri de înregistrare în Sync Hub.
+La **Self-hosted**, GitHub pune cererea în așteptare. Pe Linux, un timer al utilizatorului verifică la fiecare minut doar acest workflow pe ramura principală. Acceptă numai programări și comenzi manuale. Un job selectat primește o etichetă unică și un [runner de unică folosință](https://docs.github.com/en/actions/reference/security/secure-use#using-just-in-time-runners). Lista de runneri din GitHub poate fi goală între rulări. Rezultatele se păstrează în artefactul `arhiva-legislatie` al rulării. Reînnoirea fișelor din aplicație necesită o verificare editorială separată.
 
-După testarea conexiunii, activează variabila de repository `PONTAJ_SELF_HOSTED=true`. Aceasta permite opțiunea manuală **Self-hosted** și mută rulările de luni pe runnerul dedicat. Pentru a reveni la cloud șterge variabila. Workflow-ul rulează doar de pe main. Pentru un diagnostic din GitHub folosește opțiunea `probe`.
+**PC-ul trebuie să fie pornit, conectat la internet, cu sesiunea deschisă, Docker pornit și GitHub CLI autentificat.** Dacă o cerere expiră în GitHub înainte de reconectare, pornește din nou sincronizarea din Admin. Nu se înscrie un runner permanent. Într-un proiect public există risc chiar și cu izolare. Este preferabil un sistem dedicat. Nu acorda contului din container acces la fișierele tale sau la socketul Docker.
+
+### Instalare sau actualizare
+
+1. Pe Linux x64 cu systemd pentru utilizator, verifică `docker info` și `gh auth status`. Instalarea presupune Docker cu rețele bridge în mod izolat, Python 3 și GitHub CLI autentificat ca administrator al proiectului. Acest cont rămâne pe gazdă. Nu introduce credențiale în arhivă.
+2. Dintr-o copie verificată a sursei sau din pachetul GitHub extras, rulează `bash scripts/runner/install.sh` fără sudo. Scriptul instalează controlerul în `~/.local/share/pontaj-legislatie-runner`, verifică rețeaua și activează timerul la conectare. Imaginea runnerului este construită din surse oficiale, cu verificarea SHA-256 a arhivei. Jobul rulează fără volume de pe gazdă și scrie într-un spațiu temporar separat. Accesul HTTPS trece printr-un proxy cu lista de destinații din `proxy.py`.
+3. Activează variabila cu `gh variable set PONTAJ_SELF_HOSTED -R 13kill13/Pontaj-Ture --body true`. Opțiunea **automat** și programarea de luni folosesc acum acest PC. Din aplicație alege **Self-hosted**. Pentru proba SOAP din GitHub bifează `probe`.
+4. Verifică `systemctl --user list-timers pontaj-legislatie.timer` și `journalctl --user -u pontaj-legislatie.service -n 25`. Poți cere o verificare imediată cu `systemctl --user start --no-block pontaj-legislatie.service`.
+
+Pentru revenirea la cloud, șterge variabila cu `gh variable delete PONTAJ_SELF_HOSTED -R 13kill13/Pontaj-Ture` și oprește timerul cu `systemctl --user disable --now pontaj-legislatie.timer`. Lasă jobul deja început să se încheie. Selectează **Cloud GitHub** în Admin.
 
 ## Activarea butonului Admin
 
 1. Creează un token GitHub cu acces limitat la repository-ul `13kill13/Pontaj-Ture` și permisiunea **Actions → Read and write**. [Permisiunile GitHub pentru dispatch](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event).
 2. În Cloudflare Pages → pontajture → Settings → Variables and Secrets, alege Production. Adaugă un **Secret** numit `GITHUB_LEGISLATION_TOKEN`. Redeploy după salvare. [Configurarea secretelor Pages](https://developers.cloudflare.com/pages/functions/bindings/#secrets).
-3. În aplicația online, deschide **Operativ → Admin → Legislație → Sync acum**. Sesiunea Supabase este verificată prin funcția `is_operative_admin()`. Doar rezultatul boolean adevărat permite cererea de dispatch. Solicitarea este limitată la fișierul `resync-legislatie.yml` din `main`.
+3. În aplicația online, deschide **Operativ → Admin → Legislație → GitHub Actions → Self-hosted → Sync pe runner propriu**. Sesiunea Supabase este verificată prin funcția `is_operative_admin()`. Doar rezultatul boolean adevărat permite cererea de dispatch. Solicitarea este limitată la fișierul `resync-legislatie.yml` din `main`.
 4. Un răspuns HTTP 202 confirmă primirea solicitării de către GitHub. Vezi rezultatul verificării în **Rulări și rapoarte**. Dacă secretul lipsește, declanșarea din aplicație rămâne indisponibilă, iar rularea programată și cea din GitHub sunt independente.

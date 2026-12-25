@@ -173,9 +173,10 @@ server.listen(0,'127.0.0.1',async()=>{
           await page.locator('[download="sync-pc.zip"]').waitFor();
         }
         if(method==='github'){
-          await page.click('[data-runner="self-hosted"]');
+          assert.equal(await page.locator('[data-runner="self-hosted"]').getAttribute('aria-pressed'),'true');
           await page.locator('#sh-environment').filter({hasText:'PONTAJ_SELF_HOSTED'}).waitFor();
           await page.click('[data-runner="cloud"]');
+          await page.click('[data-runner="self-hosted"]');
         }
         if(process.env.SYNC_SHOTS && width!==320 && ['github','termux','pc'].includes(method)){
           await page.locator('.sync-hub').screenshot({path:path.join(process.env.SYNC_SHOTS,method+'-'+width+'.png')});
@@ -190,6 +191,7 @@ server.listen(0,'127.0.0.1',async()=>{
       if(route.request().postDataJSON().action==='status'){
         return route.fulfill({status:200,json:{code:'http520',runId:1234}});
       }
+      assert.equal(route.request().postDataJSON().runner,'self-hosted');
       dispatches++;
       assert.equal(route.request().method(),'POST');
       assert.equal(route.request().headers().authorization,'Bearer test-session');

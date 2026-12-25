@@ -1,0 +1,11 @@
+[Unit]
+Description=Pontaj Ture — preia cererile GitHub Actions în timpul sesiunii
+
+[Timer]
+OnStartupSec=25s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+Unit=pontaj-legislatie.service
+
+[Install]
+WantedBy=timers.target

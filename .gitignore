@@ -10,3 +10,5 @@ mcp-legislatie/sync/
 mcp-legislatie/__pycache__/
 .dev.vars
 .dev.vars.*
+scripts/runner/.lock
+scripts/runner/__pycache__/

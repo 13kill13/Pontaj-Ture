@@ -71,13 +71,14 @@
     admin:'Doar administratorul principal poate porni sincronizarea.',
     roles:'Rolul nu a putut fi verificat. Reîncearcă.',
     unconfigured:'Lipsește secretul GitHub din Cloudflare Pages. Configurează-l pe server sau pornește manual din Rulări și rapoarte.',
+    credentials:'GitHub a refuzat accesul. Verifică expirarea secretului în Cloudflare și dreptul Actions de citire și scriere pentru Pontaj-Ture. După modificare, republică aplicația.',
     busy:'GitHub a limitat temporar solicitările. Reîncearcă mai târziu.',
     github:'Nu am primit confirmarea. Verifică rulările înainte de a reîncerca.',
     http520:'HTTP 520 · Portalul Legislativ nu a răspuns runnerului. Verifică data ultimei copii valide și încearcă o metodă locală.',
     failed:'Rularea nu s-a încheiat cu succes. Verifică raportul. În cazul HTTP 520, folosește o metodă locală.',
     skipped:'Rulare omisă. Verifică activarea runnerului self-hosted și ramura main.',
-    queued:'GitHub a primit solicitarea. Poți urmări progresul aici.',
-    running:'Rularea așteaptă un runner sau este în curs.',
+    queued:'GitHub a primit solicitarea. Se așteaptă un runner.',
+    running:'Sincronizarea rulează. Starea se actualizează automat.',
     success:'Rularea s-a încheiat cu succes. Consultă rezultatele în GitHub.',
     empty:'Nu există încă o rulare pe ramura principală.'
   };
@@ -86,16 +87,15 @@
     const check=panel.querySelector('#sh-check'), details=panel.querySelector('#sh-environment');
     const choices=[...panel.querySelectorAll('[data-runner]')];
     const web=location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname);
-    let runner='cloud', busy=false, waiting=false, timer, runId;
+    let runner='self-hosted', busy=false, waiting=false, timer, runId;
     function select(value){
       runner=value;
       choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.runner===value)));
       details.innerHTML=value==='cloud'
         ? '<p>În testele anterioare, portalul a răspuns cu HTTP 520 din cloud. Dacă problema persistă, folosește Sync PC sau Termux.</p>'
-        : `<h5>Runner propriu · Linux x64</h5><p>Folosește un mediu izolat, de unică folosință. Evită calculatorul personal pentru un repository public.</p>
-           ${steps([external(repository+'/settings/actions/runners','Configurează runnerul în GitHub')+' cu eticheta <code>pontaj-legislatie</code>. Ai nevoie de Git, GitHub CLI și acces la Python 3.12.',
-            'Verifică accesul la portal cu <code>python mcp-legislatie/resync.py --probe</code> după instalarea dependențelor.',
-            'Setează variabila repository-ului <code>PONTAJ_SELF_HOSTED=true</code> pentru activare. Această opțiune mută și rularea de luni pe runnerul propriu.'])}`;
+        : `<h5>Runner propriu · Linux x64</h5><p>PC-ul configurat trebuie să fie pornit, conectat la internet și cu sesiunea deschisă. Verifică cererile la fiecare minut. Containerul se închide după fiecare rulare.</p>
+           <p>Dacă PC-ul e oprit, cererea așteaptă reconectarea. Verifică starea înainte de a porni o nouă sincronizare.</p>
+           <p>${external(repository+'/blob/main/mcp-legislatie/README.md#runner-propriu','Configurare și diagnostic · PONTAJ_SELF_HOSTED')}</p>`;
       button.innerHTML=icon('sync')+(runner==='cloud'?'Sync acum':'Sync pe runner propriu');
     }
     function controls(){
@@ -112,7 +112,7 @@
       try{
         const r=await send(dispatch?{action:'dispatch',runner}:{action:'status',runId});
         if(!status.isConnected)return;
-        if(dispatch)runId=undefined;
+        if(dispatch || !Number.isSafeInteger(r.runId))runId=undefined;
         if(Number.isSafeInteger(r.runId))runId=r.runId;
         status.textContent=messages[r.code]||messages.github;
         status.dataset.state=r.code;

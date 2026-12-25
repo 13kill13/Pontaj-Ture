@@ -67,7 +67,9 @@ const handlers = ['install-handler.cmd','install-handler.ps1','install-handler.s
 const extensionFiles = ['manifest.json','sync.html','sync.js','open.js','sync.css'];
 const catalogueFiles = ['acte.json','initial.json.gz'];
 const syncSources = [...catalogueFiles,'resync.py','requirements-sync.txt','test_resync.py','README.md']
-  .map(name=>'mcp-legislatie/'+name).concat('.github/workflows/resync-legislatie.yml');
+  .map(name=>'mcp-legislatie/'+name).concat('.github/workflows/resync-legislatie.yml',
+    ['Dockerfile','.dockerignore','worker.py','start.py','proxy.py','install.sh','pontaj-legislatie.service','pontaj-legislatie.timer']
+      .map(name=>'scripts/runner/'+name));
 hashFiles.push('build.js', ...syncSources, ...[...clients,...handlers,'termux-bootstrap.sh','PC.txt']
   .map(name=>'sync-tools/'+name),...extensionFiles.map(name=>'sync-tools/extension/'+name));
 // Browsers block fetch(file://...). Package worker and language as a lazy local script.

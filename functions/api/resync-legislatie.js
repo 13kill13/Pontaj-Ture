@@ -10,7 +10,7 @@ function result(status, code, extra={}) {
 async function runState(headers, runId) {
   const load=async path=>{
     const r=await fetch(path,{headers,redirect:'error',signal:AbortSignal.timeout(8000)});
-    if(!r.ok)throw Error('GitHub');
+    if(!r.ok)throw Object.assign(Error('GitHub'),{status:r.status});
     return r.json();
   };
   const run=runId ? await load(actions+'/runs/'+runId)
@@ -19,7 +19,7 @@ async function runState(headers, runId) {
   if(run.path!=='.github/workflows/resync-legislatie.yml'||run.head_branch!=='main'||
      !Number.isSafeInteger(run.id))return result(400,'invalid');
   const data={runId:run.id};
-  if(run.status!=='completed')return result(200,'running',data);
+  if(run.status!=='completed')return result(200,run.status==='in_progress'?'running':'queued',data);
   if(run.conclusion==='success')return result(200,'success',data);
   if(run.conclusion==='skipped')return result(200,'skipped',data);
   const {jobs}=await load(actions+'/runs/'+run.id+'/jobs');
@@ -76,7 +76,7 @@ export async function onRequest({request, env}) {
     if(input.action && input.action!=='dispatch')return result(400,'invalid');
     if(input.runner && !['cloud','self-hosted'].includes(input.runner))return result(400,'invalid');
     const payload={ref:'main'};
-    if(input.runner==='self-hosted')payload.inputs={runner:'self-hosted'};
+    if(input.runner)payload.inputs={runner:input.runner==='cloud'?'ubuntu-latest':'self-hosted'};
     const dispatched = await fetch(workflow+'/dispatches', {
       method:'POST', redirect:'error', signal:AbortSignal.timeout(12000),
       headers, body:JSON.stringify(payload)
@@ -85,9 +85,11 @@ export async function onRequest({request, env}) {
       const run=dispatched.status===200 ? await dispatched.json().catch(()=>null) : null;
       return result(202,'queued',Number.isSafeInteger(run?.workflow_run_id)?{runId:run.workflow_run_id}:{});
     }
+    if ([401,403,404].includes(dispatched.status))return result(502,'credentials');
     if (dispatched.status === 429) return result(429, 'busy');
     return result(502, 'github');
-  } catch {
+  } catch (error) {
+    if([401,403,404].includes(error.status))return result(502,'credentials');
     return result(502, 'github');
   }
 }

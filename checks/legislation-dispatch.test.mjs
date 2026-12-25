@@ -39,7 +39,8 @@ async function attempt({jwt=user, role=true, configured=true, status=204, input,
       }else{
         assert.equal(calls[1].url,base+'/workflows/resync-legislatie.yml/dispatches');
         const expected={ref:'main'};
-        if(input?.runner==='self-hosted')expected.inputs={runner:'self-hosted'};
+        if(input?.runner)expected.inputs={runner:input.runner==='cloud'?'ubuntu-latest':'self-hosted'};
+        if([401,403,404].includes(status))assert.equal(JSON.parse(body).code,'credentials');
         assert.deepEqual(JSON.parse(calls[1].options.body),expected);
         if(status===200)assert.equal(JSON.parse(body).runId,42);
       }
@@ -56,6 +57,7 @@ assert.deepEqual(await attempt({role:false}),[403,1]);
 assert.deepEqual(await attempt({role:'true'}),[403,1]);
 assert.deepEqual(await attempt({configured:false}),[503,1]);
 assert.deepEqual(await attempt({input:{runner:'self-hosted',ref:'dev'}}),[202,2]);
+assert.deepEqual(await attempt({input:{runner:'cloud'}}),[202,2]);
 assert.deepEqual(await attempt({input:{runner:'invalid'}}),[400,1]);
 assert.deepEqual(await attempt({input:{action:'status',runId:'other'}}),[400,1]);
 assert.deepEqual(await attempt({input:{action:'status',runId:42}}),[200,3]);
