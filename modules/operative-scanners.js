@@ -431,7 +431,7 @@
     ocrWorkerPromise = loadLocalTesseractScript().then(async function (T) {
       var base = new URL('./vendor/ocr/', window.location.href).href;
       var path = base + 'worker.min.js', language = 'ocrb';
-      if (location.protocol === 'file:') {
+      if (location.protocol === 'file:' || document.documentElement.dataset.portable) {
         if (!window.portableOCR) await new Promise(function(resolve,reject){
           var script = document.createElement('script');
           script.onload = resolve;

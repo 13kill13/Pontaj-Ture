@@ -53,6 +53,50 @@ server.listen(0,'127.0.0.1',async()=>{
       return [slice.status,(await slice.arrayBuffer()).byteLength,OperativeLaws.getAllOffenses().length];
     });
     assert.deepEqual(info,[206,32,91]);
+    // Repornire fără internet. Verificăm și articole repetate în anexe.
+    await page.evaluate(()=>goToSection('sec-info',['sectors']));
+    const sector=page.locator('#sector-poll');
+    await sector.waitFor();
+    await page.selectOption('[name=q-y]','2026');
+    for(const width of [1366,320,390]){
+      await page.setViewportSize({width,height:844});
+      await page.selectOption('[name=q-d]','anp');
+      await page.click('[data-topic="1"]');
+      await page.click('[data-sector-ref="omj778:1"]');
+      await page.locator('.reader-body').filter({hasText:'70%'}).waitFor();
+      assert.equal(await page.locator('.reader-tools a').getAttribute('href'),'https://legislatie.just.ro/Public/DetaliiDocument/309552');
+      assert.ok(await page.locator('.sector-reader').evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.scrollHeight<=d.clientHeight+1),'reader overflow '+width);
+      await page.click('.sector-reader [data-done]');
+      assert.ok(await sector.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'sector overflow '+width);
+    }
+    await page.selectOption('[name=q-y]','2027');
+    assert.equal(await page.locator('[data-sector-ref="omj778:1"]').count(),0);
+    await page.locator('#sector-poll [data-sector-ref="oug54:36"]').first().click();
+    await page.locator('.reader-body').filter({hasText:'maximum 40%'}).waitFor();
+    await page.click('.sector-reader [data-done]');
+    await page.selectOption('[name=q-d]','med');
+    await page.click('[data-topic="1"]');
+    await page.locator('[data-sector-ref="l153:2@4"]').first().click();
+    await page.locator('.reader-body').filter({hasText:'continuității activității'}).waitFor();
+    await page.click('.sector-reader [data-back]');
+    await page.locator('.reader-tools input').fill('muncii 53');
+    await page.locator('.reader-pick').first().click();
+    await page.locator('.reader-nav input').fill('122');
+    await page.locator('.reader-body').filter({hasText:'90 de zile'}).waitFor();
+    await page.locator('.reader-nav input').fill('salariatii');
+    await page.locator('.reader-body mark').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('.sector-reader').waitFor({state:'detached'});
+    await page.selectOption('[name=q-d]','trans');
+    assert.match(await sector.textContent(),/maximum 10 ore/i);
+    await page.selectOption('[name=q-s]','logistic');
+    assert.doesNotMatch(await sector.textContent(),/maximum 10 ore/i);
+    await page.selectOption('[name=q-d]','med');
+    await page.click('#sec-apply');
+    assert.equal(await page.locator('#tura-type').inputValue(),'7/5-medic');
+    assert.deepEqual(await page.evaluate(()=>currentSequence(cal())),['M7','M7','M7','M7','M7','L','L']);
+    assert.equal(await page.evaluate(()=>cal().assignments['2026-12-29']?.[0]),'Z');
+
     await page.evaluate(()=>{
       document.querySelector('#nav-operativ').click();
       OperativeModule.findLaw('l176');
@@ -119,7 +163,7 @@ server.listen(0,'127.0.0.1',async()=>{
       return values;
     });
     assert.deepEqual(counts,['%PDF','%PDF']);
-    assert.deepEqual(await page.evaluate(()=>[planningLimit('pol',2026,160,63).remaining,planningLimit('isu',2026,160,65).remaining,planningLimit('anp',2027,160,65)]),[1,-1,null]);
+    assert.deepEqual(await page.evaluate(()=>[planningLimit('pol',2026,160,63).remaining,planningLimit('isu',2026,160,65).remaining,planningLimit('anp',2027,160,65).cap,planningLimit('jand',2027,160,65).remaining,planningLimit('pfr',2026,160,64).remaining,planningLimit('local',2026,160,65),planningLimit('anp',2028,160,65)]),[1,-1,64,-1,0,null,null]);
     await context.setOffline(false);
     const sent=await page.evaluate(async()=>{
       const sent=[];
@@ -229,6 +273,10 @@ server.listen(0,'127.0.0.1',async()=>{
     await page.evaluate(()=>OperativeModule.setSubtab('leg'));
     await page.click('#op-structure');
     await page.locator('.dlg-actions button').filter({hasText:'(IGPF)'}).click();
+    await page.click('[data-law-view="books"]');
+    await page.click('[data-sector-books="igpf"]');
+    await page.locator('.reader-pick').first().waitFor();
+    await page.click('.sector-reader [data-done]');
     await page.click('[data-law-view="border"]');
     await page.selectOption('#scope-peer','igjr');
     await page.selectOption('#scope-act','l176');

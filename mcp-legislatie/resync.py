@@ -29,7 +29,7 @@ UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36")
 RO = ZoneInfo("Europe/Bucharest")
 TYPE = {"L": "LEGEA?", "OG": "ORDONANTA", "OUG": "ORDONANTA DE URGENTA",
-        "HG": "HOTAR[AI]RE"}
+        "HG": "HOTAR[AI]RE", "ORD": "ORDIN"}
 
 
 class Invalid(Exception):
@@ -163,6 +163,11 @@ def identify(tree, spec):
     prefix = spec.get("denumire") or (TYPE[spec["tip"]] + " NR " + spec["numar"])
     if not re.match(r"^" + prefix + r" DIN \d{1,2} [A-Z]+ " + spec["an"] + r"\b", normalized):
         raise Invalid("Tipul, numărul sau data nu coincid cu actul urmărit")
+    # Numărul și anul nu sunt unice între ministere sau regulamente.
+    if spec.get("dataAct") and " DIN " + spec["dataAct"] not in normalized:
+        raise Invalid("Data actului nu corespunde")
+    if spec.get("subiect") and spec["subiect"] not in fold(text_of(body)[:1100]):
+        raise Invalid("Obiectul sau emitentul actului nu corespunde")
     return body, name
 
 
@@ -199,20 +204,28 @@ def snapshot(s, spec, now):
     for node in body.xpath('.//*[@class="TAG_COLLAPSED"] | .//script | .//style'):
         node.drop_tree()
     # Etichetele se pot repeta în anexe. Păstrăm fiecare apariție în ordine.
-    articles = {}
+    text = text_of(body)
+    # Indexăm exact corpul articolului, nu prima mențiune a numărului în text.
+    articles, spans = {}, {}
+    cursor = 0
     counts = Counter()
     for element in body.xpath('.//*[@class="S_ART"]'):
         header = element.find('./span[@class="S_ART_TTL"]')
         label = text_of(header) if header is not None else "Articol fără număr"
         counts[label] += 1
         key = label if counts[label] == 1 else f"{label} ({counts[label]})"
-        articles[key] = sha(text_of(element))
-    text = text_of(body)
+        paragraph = text_of(element)
+        articles[key] = sha(paragraph)
+        start = text.find(paragraph, cursor)
+        if paragraph and start >= 0:
+            spans[key] = [start, start + len(paragraph)]
+            cursor = start + 1  # pot exista și articole imbricate
+
     if not articles or len(text) < 200:
         raise Invalid("Nu s-a identificat un corp legislativ complet")
     return {"id": spec["id"], "titlu": title, "url": DOC + doc,
             "consolidare": date, "verificat": now.isoformat(), "sha256": sha(text),
-            "articole": articles, "text": text}
+            "articole": articles, "intervale": spans, "text": text}
 
 
 def atomic_json(path, data):
@@ -257,7 +270,7 @@ def sync_act(s, spec, previous, output, now, initial=None, blocked=False):
     key = spec["id"]
     label = spec.get("denumire") if key in ("norme1175", "reg1391") else ""
     code = f"{label or ''} {spec['tip']} {spec['numar']}/{spec['an']}".strip()
-    row = {"id": key, "act": code, "stare": "eroare", "url": DOC + spec["document"]}
+    row = {"id": key, "act": spec.get("nume", code), "stare": "eroare", "url": DOC + spec["document"]}
     old = None
     try:
         old = read_previous(previous / f"{key}.json", key, initial)

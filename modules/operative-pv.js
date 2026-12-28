@@ -2223,8 +2223,9 @@
       return cnt?'<option value="'+esc(c.id)+'"'+(opState.catFilter===c.id?' selected':'')+'>'+(c.id==='all'?'Categorie':esc(c.name)+' ('+cnt+')')+'</option>':'';
     }).join('')+'</select>';
 
+    const offlineAct=a=>a.id==='hg1175'?'norme1175':a.id;
     function actDirectory(rows){
-      return rows.map(a=>'<div class="act-line"><button class="mini-btn" data-pick-act="'+esc(a.id)+'">'+esc(a.code)+' · '+esc(a.title)+'</button><a href="'+esc(a.url)+'" target="_blank" rel="noopener">Sursă ↗</a></div>').join('');
+      return rows.map(a=>'<div class="act-line"><button class="mini-btn" data-pick-act="'+esc(a.id)+'">'+esc(a.code)+' · '+esc(a.title)+'</button><button type="button" class="mini-btn" data-sector-ref="'+esc(offlineAct(a))+'">Offline</button><a href="'+esc(a.url)+'" target="_blank" rel="noopener">Sursă ↗</a></div>').join('');
     }
     var actSel = acts.length ? (
       '<select id="op-act-filter" class="op-act-sel" aria-label="Filtrează după act normativ">' +
@@ -2238,7 +2239,7 @@
     var activeActObj = opState.actFilter !== 'all' ? actMap[opState.actFilter] : null;
     var actGuideId = activeActObj && ACT_TO_GUIDE[activeActObj.id];
     var actInfoBanner = activeActObj
-      ? '<div class="op-act-banner"><div><b>' + activeActObj.icon + ' ' + esc(activeActObj.code) + ' — ' + esc(activeActObj.title) + '</b><p>' + esc(activeActObj.summary) + '</p></div><div class="row wrap-row" style="gap:6px">' + (actGuideId ? '<button type="button" class="mini-btn primary" data-open-guide="' + esc(actGuideId) + '">🎓 Vezi Ghidul</button>' : '') + '<a class="mini-btn" href="' + esc(activeActObj.url) + '" target="_blank" rel="noopener" style="text-decoration:none;white-space:nowrap">Text oficial just.ro ↗</a></div></div>'
+      ? '<div class="op-act-banner"><div><b>' + activeActObj.icon + ' ' + esc(activeActObj.code) + ' — ' + esc(activeActObj.title) + '</b><p>' + esc(activeActObj.summary) + '</p></div><div class="row wrap-row" style="gap:6px"><button type="button" class="mini-btn" data-sector-ref="' + esc(offlineAct(activeActObj)) + '">Citește offline</button>' + (actGuideId ? '<button type="button" class="mini-btn primary" data-open-guide="' + esc(actGuideId) + '">🎓 Vezi Ghidul</button>' : '') + '<a class="mini-btn" href="' + esc(activeActObj.url) + '" target="_blank" rel="noopener" style="text-decoration:none;white-space:nowrap">Text oficial just.ro ↗</a></div></div>'
       : '';
 
     var matchedActsHtml = matchedActs.length ? (
@@ -2348,7 +2349,7 @@
     return '<nav class="law-nav" aria-label="Instrumente legislative">'+
       [['cases','Fișe'],['books','Bibliotecă'],...(opState.branch!=='all'?[['border',opState.branch==='igpf'?'Competențe PFR':'Competențe']]:[])].map(([key,title])=>
         '<button type="button" aria-pressed="'+(key==='cases')+'" data-law-view="'+key+'">'+title+'</button>').join('')+'</nav>'+
-    '<div data-law-pane="books" hidden><h3>Acte normative · toate structurile</h3>'+actDirectory(acts)+'</div>'+
+    '<div data-law-pane="books" hidden><button type="button" class="mini-btn primary" data-sector-books="'+esc(opState.branch)+'">Biblioteca offline · caută în acte</button><h3>Acte cu fișe operative</h3>'+actDirectory(acts)+'</div>'+
     (opState.branch!=='all'?directory():'')+
     '<div data-law-pane="cases">'+filters+
     (!hasQuery&&!opState.favOnly&&opState.catFilter==='all'&&opState.actFilter==='all'?'<details class="recent-shelf" hidden><summary>Fișe deschise recent</summary><div id="op-recent"></div></details>':'')+

@@ -346,7 +346,7 @@
       ),
       'bugetar-8h': stdShiftProfile(
         '🏛️ Bugetar – Administrație (8h)',
-        'Program 8h/zi (Legea 153/2017), compensare ore suplimentare în 60 zile și evidență concedii.',
+        'În 2026 și 2027, de regulă timp liber în 90 de zile. Vezi derogările anuale din ghid.',
         8, [], [],
         [
           card('b1', 'Norma lunară', 'Norma', { tier: 'hero' }),

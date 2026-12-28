@@ -253,6 +253,7 @@ const PATTERNS = {
   '12h-2zi-2noapte-4L': { zile:['Z12','Z12','N12','N12','L','L','L','L'] },
   '12/48':              { zile:['Z12','L','L'] },
   // — 8 ore
+  '7/5-medic':          { zile:['M7','M7','M7','M7','M7','L','L'] },
   '8/5-birou':          { zile:['B8','B8','B8','B8','B8','L','L'] },
   '8/3-dimineata':      { zile:['S1','S1','S1','S1','S1','L','L'] },
   '8/3-dupaamiaza':     { zile:['S2','S2','S2','S2','S2','L','L'] },
@@ -441,6 +442,8 @@ function builtinTypes() {
     { id:'Psih', name:'Psihologic',    code:'Psih', hours:8,  group:'shift', role:'work', builtin:true, cls:'psih',   category:TURE_CATEGORY },
     // „Sârbătoare” apare ca paletă în site-ul de referință (categorie separată, 0h).
     // Ture cu orele reale ale programului (8h / 12h), pentru birou, 3 schimburi și ture de 12 ore.
+    { id:'M7', name:'Program 7h', code:'M7', hours:7, group:'shift', role:'work', builtin:true, cls:'zi', category:TURE_CATEGORY,
+      clock:{start:'08:00',end:'15:00',split:false}, breakMin:0, skipNonWorking:true },
     { id:'B8', name:'Birou 8h', code:'B8', hours:8, group:'shift', builtin:true, cls:'zi', category:'Ture de 8 ore',
       clock:{start:'08:00',end:'16:00',split:false}, breakMin:0, skipNonWorking:true },
     { id:'S1', name:'Dimineață 06–14', code:'S1', hours:8, group:'shift', builtin:true, cls:'zi', category:'Ture de 8 ore',
@@ -1721,7 +1724,7 @@ function applySdslFreeCollapse() {
 // Panoul SDSL: arată orele fiecărei ture, cum se împart la miezul nopții și
 // câte ture libere (Z de 14h / N de 13h) ies din orele SDSL.
 function planningLimit(domain,year,norm,hours){
-  if(Number(year)!==2026||!['pol','pol-8h','isu','anp'].includes(domain)||!(norm>0))return null;
+  if(![2026,2027].includes(Number(year))||!['pol','pol-8h','pfr','jand','isu','anp'].includes(domain)||!(norm>0))return null;
   const cap=round2(norm*.4);
   return {cap,remaining:round2(cap-hours),share:round2(100*hours/norm)};
 }
@@ -1748,8 +1751,10 @@ function renderSDSL() {
         '<progress max="'+plan.cap+'" value="'+Math.min(plan.cap,det.total)+'"></progress>'+
         '<b>'+message(det.total)+'</b><p>'+fmtHours(det.total)+' h SDSL din '+fmtHours(norm)+' h normă lunară. Plafon orientativ '+fmtHours(plan.cap)+' h.</p>'+
         '<label>Simulează orele fără să modifici pontajul <input type="range" min="0" max="'+Math.max(norm,det.total)+'" step="0.1" value="'+det.total+'"></label><output></output>'+
-        '<small>Estimare pentru personalul vizat în 2026. Repausul săptămânal, sărbătorile legale și celelalte zile nelucrătoare se verifică în planificarea reală. Calendarul folosește weekendul și sărbătorile marcate. '+
-        '<a href="https://www.senat.ro/legis/PDF/2025/25L200FP.pdf#page=34" target="_blank" rel="noopener">Legea 141/2025 · art. XVIII alin. (6) ↗</a> · <a href="lege-141-2025.pdf#page=34" target="_blank" rel="noopener">PDF offline · forma adoptată</a></small>';
+        '<small>Estimare pentru personalul vizat în '+Number(c.year)+'. Repausul săptămânal, sărbătorile legale și celelalte zile nelucrătoare se verifică în planificarea reală. Calendarul folosește weekendul și sărbătorile marcate. '+
+        (Number(c.year)===2027?
+          '<button class="sector-ref" type="button" data-sector-ref="oug54:36">OUG 54/2026 · art. 36 alin. (6) · offline</button>':
+          '<button class="sector-ref" type="button" data-sector-ref="l141:XVIII">Legea 141/2025 · art. XVIII alin. (6) · offline</button> · <a href="lege-141-2025.pdf#page=34" target="_blank" rel="noopener">PDF · forma adoptată</a>')+'</small>';
       const slider=box.querySelector('input');
       slider.oninput=()=>box.querySelector('output').textContent=fmtHours(+slider.value)+' h · '+message(+slider.value);
       slider.oninput();

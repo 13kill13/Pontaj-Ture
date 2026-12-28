@@ -57,6 +57,41 @@ emitDataScript('mechanics-data.json', 'mechanics-data.js', 'APK_MECHANICS', 'Gen
 emitDataScript('holidays-data.json', 'holidays-data.js', 'HOLIDAYS_DATA', 'Generated from holidays-data.json — public holiday dataset');
 emitDataScript('guides-data.json', 'guides-data.js', 'GUIDES_DATA', 'Generated from guides-data.json — guides and articles');
 
+// O singură sursă verificată pentru Sync, PWA și pachetul file://.
+// Catalogul se încarcă la cerere. Se decomprimă doar documentul citit.
+function buildLibrary() {
+  const read = name => fs.readFileSync(path.join(root, 'mcp-legislatie', name));
+  const specs = JSON.parse(read('acte.json'));
+  const seed = JSON.parse(zlib.gunzipSync(read('initial.json.gz')));
+  const digest = s => crypto.createHash('sha256').update(s).digest('hex');
+  const library = {};
+  for (const spec of specs) {
+    const {id, tip, numar, an} = spec;
+    const doc = seed[id];
+    if (library[id] || doc?.id !== id || doc.url!=='https://legislatie.just.ro/Public/DetaliiDocument/'+spec.document
+        || digest(doc.text) !== doc.sha256 || !Object.keys(doc.articole).length) throw Error('Document invalid ' + id);
+    // Intervalele din Python sunt exprimate în puncte de cod, JS folosește unități UTF-16.
+    let utf16;
+    if (/[\uD800-\uDBFF]/.test(doc.text)) {
+      utf16 = [0];
+      for (const cp of doc.text) utf16.push(utf16[utf16.length-1]+cp.length);
+    }
+    const spans = {};
+    for (const [label, sha] of Object.entries(doc.articole)) {
+      const positions=doc.intervale[label];
+      const [a,b] = utf16 ? positions.map(n=>utf16[n]) : positions;
+      if (digest(doc.text.slice(a,b)) !== sha) throw Error(id + ' · ' + label);
+      spans[label]=[a,b];
+    }
+    const code = (tip === 'L' ? 'Legea' : tip === 'ORD' ? 'Ordin' : tip) + ' ' + numar + '/' + an;
+    const summary = spec.nume || doc.text.slice(doc.titlu.length).split(/EMITENT|Publicat în/i)[0].trim().slice(0,135);
+    library[id] = {code, summary, title:doc.titlu, url:doc.url, edition:doc.consolidare,
+      date:doc.verificat.slice(0,10), gzip:zlib.gzipSync(JSON.stringify([doc.text,spans])).toString('base64')};
+  }
+  fs.writeFileSync(path.join(dist, 'modules/sector-library.js'), 'window.PTSectorLibrary='+JSON.stringify(library)+';');
+}
+buildLibrary();
+
 // ---------- Cache busting: hash peste TOATE resursele aplicației ----------
 const versionHash = crypto.createHash('sha256');
 const ocrFiles = fs.readdirSync(path.join(root,'vendor/ocr')).map(f => 'vendor/ocr/' + f);
@@ -195,20 +230,22 @@ function zipStore(entries, stable=false) {
   entries.forEach(e => {
     const name = Buffer.from(e.name, 'utf8'), data = e.data;
     const crc = crc32(data), tm = stable?0:dosTime(), dt = stable?33:dosDate();
+    const packed = stable ? data : zlib.deflateRawSync(data);
+    const method = stable ? 0 : 8;
     const lh = Buffer.alloc(30);
     lh.writeUInt32LE(0x04034B50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(0, 6);
-    lh.writeUInt16LE(0, 8); lh.writeUInt16LE(tm, 10); lh.writeUInt16LE(dt, 12);
-    lh.writeUInt32LE(crc, 14); lh.writeUInt32LE(data.length, 18); lh.writeUInt32LE(data.length, 22);
+    lh.writeUInt16LE(method, 8); lh.writeUInt16LE(tm, 10); lh.writeUInt16LE(dt, 12);
+    lh.writeUInt32LE(crc, 14); lh.writeUInt32LE(packed.length, 18); lh.writeUInt32LE(data.length, 22);
     lh.writeUInt16LE(name.length, 26); lh.writeUInt16LE(0, 28);
     const ch = Buffer.alloc(46);
     ch.writeUInt32LE(0x02014B50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(20, 6);
-    ch.writeUInt16LE(0, 8); ch.writeUInt16LE(0, 10); ch.writeUInt16LE(tm, 12); ch.writeUInt16LE(dt, 14);
-    ch.writeUInt32LE(crc, 16); ch.writeUInt32LE(data.length, 20); ch.writeUInt32LE(data.length, 24);
+    ch.writeUInt16LE(0, 8); ch.writeUInt16LE(method, 10); ch.writeUInt16LE(tm, 12); ch.writeUInt16LE(dt, 14);
+    ch.writeUInt32LE(crc, 16); ch.writeUInt32LE(packed.length, 20); ch.writeUInt32LE(data.length, 24);
     ch.writeUInt16LE(name.length, 28); ch.writeUInt16LE(0, 30); ch.writeUInt16LE(0, 32);
     ch.writeUInt16LE(0, 34); ch.writeUInt16LE(0, 36); ch.writeUInt32LE(0, 38); ch.writeUInt32LE(offset, 42);
-    locals.push(lh, name, data);
+    locals.push(lh, name, packed);
     central.push(ch, name);
-    offset += lh.length + name.length + data.length;
+    offset += lh.length + name.length + packed.length;
   });
   const centralBuf = Buffer.concat(central);
   const end = Buffer.alloc(22);
@@ -299,7 +336,14 @@ for(const name of fs.readdirSync(hubDir)){
 }
 fs.readdirSync(dist)
   .filter(f => fs.statSync(path.join(dist, f)).isFile() && f !== 'Pontaj Ture.zip')
-  .forEach(f => zipEntries.push({ name: 'app/' + f, data: fs.readFileSync(path.join(dist, f)) }));
+  .forEach(f => {
+    let data=fs.readFileSync(path.join(dist, f));
+    // În arhivă, portable.js conține deja motorul, workerul și datele OCR.
+    if (f==='index.html') data=Buffer.from(data.toString().replace('<html ', '<html data-portable="true" '));
+    if (f==='sw.js') data=Buffer.from(data.toString().replace("'./vendor/ocr/worker.min.js',", "'./vendor/ocr/portable.js',")
+      .replace("'./vendor/ocr/tesseract-core-lstm.wasm.js', './vendor/ocr/ocrb.traineddata.gz',",''));
+    zipEntries.push({name:'app/'+f,data});
+  });
 if (fs.existsSync(path.join(dist, 'modules'))) {
   fs.readdirSync(path.join(dist, 'modules'))
     .filter(f => fs.statSync(path.join(dist, 'modules', f)).isFile())
@@ -314,11 +358,14 @@ const ico = Buffer.concat([hdr, icon192]);
 fs.writeFileSync(path.join(dist, 'icon.ico'), ico);
 for (const dir of ['ocr','qr','manrope']) {
   for (const file of fs.readdirSync(path.join(dist,'vendor',dir))) {
+    if (dir==='ocr' && ['worker.min.js','tesseract-core-lstm.wasm.js','ocrb.traineddata.gz'].includes(file)) continue;
     const rel = 'vendor/' + dir + '/' + file;
     zipEntries.push({name:'app/'+rel,data:fs.readFileSync(path.join(dist,rel))});
   }
 }
 zipEntries.push({ name: 'app/icon.ico', data: ico });
 
-fs.writeFileSync(path.join(dist, 'Pontaj Ture.zip'), zipStore(zipEntries));
+const portableZip=zipStore(zipEntries);
+if (portableZip.length > 25*1024*1024) throw Error('Arhiva PC depășește 25 MiB');
+fs.writeFileSync(path.join(dist, 'Pontaj Ture.zip'), portableZip);
 console.log('Static site built into dist/ (green calendar icons, cache-busted HTML/SW, and Pontaj Ture.zip)');

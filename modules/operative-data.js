@@ -241,7 +241,7 @@
       penalty ? penalty + ' puncte de penalizare.' : 'Verifică separat măsurile tehnico-administrative.';
     return {
       id:'rut-'+id, cat:'rutier', actId:'oug195', branch:['rutiera','op','igpf'], defaultModel:'rutiera',
-      law:'OUG 195/2002', lawUrl:'https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458',
+      law:'OUG 195/2002', lawUrl:'https://legislatie.just.ro/Public/DetaliiDocument/316857',
       prevArt:prev, sancArt:'art. '+sanction, title:title, keywords:title+' rutieră '+details,
       pointsMin:range[0], pointsMax:range[1], penalPoints:penalty, noWarning:!!days,
       suspensionDays:days, withoutDriving:without, person:'pf', halfIn15Days:true,
@@ -365,7 +365,7 @@
       law: "Codul penal",
       keywords: "trecere frauduloasa frontiera infractiune 262 migranti azil igpf",
       title: "ALERTĂ INFRACȚIUNE: Trecerea frauduloasă a frontierei de stat",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/317405",
       prevArt: "art. 262 alin. (1)–(4)",
       sancArt: "Vezi variantele din fișă",
       legalSummary: "Forma de bază prevede 6 luni–3 ani sau amendă. Verifică agravantele alin. (2) lit. a)–b) cu limite de 1–5 ani, tentativa și cauza de nepedepsire de la alin. (4) pentru victima traficului în cazul alin. (1).",

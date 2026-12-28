@@ -64,6 +64,16 @@ class ResyncTest(unittest.TestCase):
               <span>{articles}</span></span><span class="S_ANX">Anexă</span>
             </div>""")
 
+    def test_ordin_cu_acelasi_numar(self):
+        spec = dict(tip="ORD", numar="778/C", an="2026", dataAct="8 APRILIE 2026",
+                    subiect="POLITISTII DE PENITENCIARE")
+        page = self.page("Polițiștii de penitenciare")
+        page.find('.//span[@class="S_DEN"]').text = "ORDIN nr. 778/C din 8 aprilie 2026"
+        sync.identify(page, spec)
+        for override in ({"subiect": "ALT OBIECT"}, {"dataAct": "1 APRILIE 2026"}):
+            with self.assertRaises(sync.Invalid):
+                sync.identify(page, {**spec, **override})
+
     def test_selectie(self):
         history = """
             <a title="Consolidarea din 01.01.2027" href="/Public/DetaliiDocument/3">01.01.2027</a>

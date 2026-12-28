@@ -688,3 +688,51 @@ html[data-connection="offline"] #brand-home::after{content:"";position:absolute;
  .sync-hub .sh-actions .sh-btn{width:100%}
  .sync-hub .sh-panel{padding:13px}
 }
+
+/* Ghidul pe domenii și cititorul local folosesc culoarea meseriei alese. */
+@media screen {
+  #sec-operativ .act-line:has([data-sector-ref]){grid-template-columns:minmax(0,1fr) auto auto}
+  #sector-result .sec-result{animation:none}
+  .sector-nav,.sector-refs,.sector-reader header,.reader-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sector-nav{margin:18px 0 10px;padding-bottom:12px;border-bottom:var(--line)}
+  .sector-nav button,.sector-ref{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
+  .sector-nav button{padding:10px 12px;border-radius:12px;font-size:14px}
+  .sector-nav [aria-pressed=true]{background:var(--wash);box-shadow:inset 0 0 0 1px var(--tint)}
+  .sector-nav [data-sector-books]{margin-left:auto;background:var(--ink);color:var(--paper)}
+  #sector-result .sec-row p{font-size:14px;line-height:1.55;max-width:76ch}
+  .sector-refs{gap:4px 12px;margin-top:6px}
+  .sector-ref{font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:7px 0;text-align:left}
+  .sector-reader{width:min(760px,96vw);max-width:96vw;height:min(860px,92dvh);max-height:95dvh;padding:0;border:var(--line);border-radius:20px;background:var(--paper);color:var(--text-main);overflow:hidden;box-shadow:0 24px 70px #0003;margin:auto}
+  .sector-reader[open]{display:flex;flex-direction:column}
+  .sector-reader::backdrop{background:#10233380}
+  .sector-reader header,.reader-tools{padding:14px clamp(12px,3vw,24px);border-bottom:var(--line)}
+  .sector-reader header{justify-content:space-between}
+  .sector-reader h2{flex:1;min-width:0;margin:0;color:var(--ink);font-size:18px;overflow-wrap:anywhere}
+  .sector-reader [hidden]{display:none}
+  .reader-tools{display:grid;gap:8px;font-size:14px}
+  .reader-tools a{font-weight:650;color:var(--ink);overflow-wrap:anywhere;max-height:12dvh;overflow:auto}
+  .reader-tools small{color:var(--text-muted);font-size:12px}
+  .reader-tools input{flex:1;width:100%;min-width:0;padding:10px 12px;background:var(--bg-input);color:var(--text-main);border:var(--line);border-radius:10px;font:inherit;font-size:16px}
+  .reader-nav .mini-btn{padding:6px;min-width:40px;font-size:19px}
+  .reader-body{position:relative;overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:14px clamp(12px,3vw,24px) 25px;line-height:1.7;font-size:15px;overflow-wrap:anywhere;white-space:pre-line}
+  .reader-body h3{margin:12px 0;color:var(--text-muted);font-size:13px}
+  .reader-body h3:first-child{margin-top:0}
+  .reader-body mark{background:#ffe27d;color:#23210d;border-radius:3px}
+  .reader-pick{background:none;border:none;border-top:var(--line);color:inherit;display:grid;grid-template-columns:145px 1fr;width:100%;gap:8px;font:inherit;font-size:14px;line-height:1.5;padding:13px 4px;cursor:pointer;text-align:left}
+  .reader-pick strong{color:var(--ink)}
+  .reader-pick:hover,.reader-pick:focus-visible,.sector-ref:hover{background:var(--wash)}
+  body:has(.sector-reader[open]){overflow:hidden}
+  @media(max-width:540px){
+    .sector-nav{gap:4px}
+    .sector-nav [data-sector-books]{width:100%}
+    .sector-nav button{font-size:13px;flex:auto;padding-inline:8px}
+    .reader-pick{grid-template-columns:1fr;gap:3px}
+    .sector-reader h2{font-size:15px}
+    .sector-reader header,.reader-tools{padding:10px 12px}
+    #sector-result .sec-actions button{white-space:normal;max-width:100%}
+  }
+  @media(max-height:500px){
+    .sector-reader header,.reader-tools{padding-block:5px}
+    .reader-tools{max-height:38dvh;overflow:auto}
+  }
+}

@@ -1,0 +1,64 @@
+/* Nu necesită rețea sau browser. Verifică fiecare trimitere cu sursa locală. */
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm'),zlib=require('node:zlib'),crypto=require('node:crypto');
+const specs=require('../mcp-legislatie/acte.json');
+const seed=JSON.parse(zlib.gunzipSync(fs.readFileSync('mcp-legislatie/initial.json.gz')));
+const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
+const env={window:{},document:{getElementById(){return null},readyState:'loading',addEventListener(){}},location:{hash:''}};
+for(const name of ['sectors','professions'])vm.runInNewContext(fs.readFileSync('modules/'+name+'.js','utf8'),env);
+const {SectorInfo:guide,Professions:profiles}=env.window;
+const ids=specs.map(s=>s.id);
+assert.deepEqual([...new Set(ids)].sort(),Object.keys(seed).sort());
+assert.equal(ids.length,Object.keys(seed).length);
+let count=0;
+for(const {id,document} of specs){
+  const entry=seed[id];
+  assert.equal(entry.url,'https://legislatie.just.ro/Public/DetaliiDocument/'+document);
+  assert.equal(hash(entry.text),entry.sha256,id);
+  const text=/[\uD800-\uDBFF]/.test(entry.text)?Array.from(entry.text):entry.text;
+  for(const [name,sha] of Object.entries(entry.articole)){
+    const [a,b]=entry.intervale[name];
+    const passage=text.slice(a,b);
+    assert.equal(hash(typeof passage==='string'?passage:passage.join('')),sha,id+' '+name);
+    count++;
+  }
+}
+const html=fs.readFileSync('index.html','utf8');
+for(const prof of profiles.list){
+  assert.equal(profiles.byId(prof.id).id,prof.id);
+  guide.setDomain(prof.sector,prof.pattern);
+  assert.equal(guide.get(),prof.sector);
+  for(const val of [prof.id,prof.pattern])assert.ok(html.includes('value="'+val+'"'),val);
+}
+const seen=new Set(profiles.list.map(p=>p.sector));
+assert.deepEqual([...seen].sort(),Object.keys(guide.domains).sort());
+const refs=new Set();
+for(const [id,d] of Object.entries(guide.domains)){
+  for(const stat of d.status)for(const year of [2026,2027]){
+    const books=guide.sources(id,stat);
+    for(const key of books)assert.ok(seed[key],id+'/'+key);
+    const {rows,main}=guide.rules(id,stat,year);
+    assert.ok(main>0&&main<rows.length);
+    for(const row of rows)for(const ref of row.refs){
+      const [key,target]=ref.split(':');
+      assert.ok(books.includes(key),id+'/'+key);
+      if(year===2027)assert.ok(!['omai23','omai125','omj778','l141','oug89'].includes(key));
+      if(!target)continue;
+      const [n,occ]=target.split('@'),doc=seed[key];
+      const label='Articolul '+n+(occ?' ('+occ+')':'');
+      assert.ok(doc.intervale[label],ref);
+      const [a,b]=doc.intervale[label],text=doc.text.slice(a,b);
+      if(occ)assert.match(text,/continuității|gărzi/);
+      if(ref==='l141:XVIII'||ref==='oug54:36')assert.match(text,/maximum 40%/);
+      if(ref==='cm:122')assert.match(text,/90 de zile/);
+      if(ref==='omj778:1')assert.match(text,/70%/);
+      refs.add(ref);
+    }
+  }
+}
+for(const law of require('../modules/operative-laws.js').ACTS){
+  const key=law.id==='hg1175'?'norme1175':law.id;
+  assert.ok(seed[key],law.id);
+  assert.equal(law.url.split('/').pop(),seed[key].url.split('/').pop(),law.id);
+}
+console.log('Bibliotecă · %d documente, %d articole, %d trimiteri distincte, %d profiluri OK',ids.length,count,refs.size,profiles.list.length);

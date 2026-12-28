@@ -228,7 +228,13 @@
               <button class="menu-head" data-menu-id="tip" data-menu-body="menu-tip-body" aria-expanded="true"><span class="caret">▾</span> Tiparul de lucru</button>
               <div class="menu-body" id="menu-tip-body">
         <select id="tura-type" aria-label="Tipul de tură">
+          <optgroup label="Program de zi">
+            <option value="7/5-medic">Medic · 7 ore, 5 zile din 7</option>
+            <option value="8/5-birou">Birou · 8 ore, 5 zile din 7</option>
+          </optgroup>
           <optgroup label="Ture de 12 ore">
+            <option value="12h-zi-noapte-2L">Zi și noapte de 12 ore, apoi două libere</option>
+            <option value="12h-2zi-2noapte-4L">12 ore · două zile, două nopți, patru libere</option>
             <option value="12/24-12/48">12/24 – 12/48 (zi, noapte, 2 zile libere)</option>
             <option value="12/24">12/24 (alternativ zi/noapte)</option>
             <option value="12/24-24/72">12/24 – 24/72 (zi, noapte, 3 zile libere)</option>
@@ -807,7 +813,7 @@
             <div class="field"><span>Ore / tură noapte</span><input type="number" id="night-hours" class="ore-input" value="12" min="1" max="24" step="0.5" /></div>
           </div>
           <label class="sub-label" style="margin-top:14px">Concedii (zile anuale)</label>
-          <div class="row wrap-row"><div class="field"><span>Domeniul tău</span><select id="set-domain"><option value="">— alege —</option><option value="pol-8h">MAI – Poliție (3 schimburi × 8h)</option><option value="pol">MAI – Poliție / Jandarmerie (12/24–12/48)</option><option value="isu">MAI – Pompieri / ISU</option><option value="jand">MAI – Jandarm / militar</option><option value="anp">ANP – Penitenciare</option><option value="med">Sănătate – Medic</option><option value="asis">Sănătate – Asistent medical (12/24)</option><option value="asis-8h">Sănătate – Asistent medical (8h / gărzi)</option><option value="priv">Privat</option><option value="bug">Bugetar (administrație)</option><option value="alt">Alt domeniu</option></select></div></div>
+          <div class="row wrap-row"><div class="field"><span>Domeniul tău</span><select id="set-domain"><option value="">— alege —</option><option value="pol-8h">MAI – Poliție (3 schimburi × 8h)</option><option value="pol">MAI – Poliție (12/24–12/48)</option><option value="pfr">Poliția de Frontieră</option><option value="local">Poliția Locală</option><option value="isu">MAI – Pompieri / ISU</option><option value="jand">MAI – Jandarm / militar</option><option value="anp">ANP – Penitenciare</option><option value="med">Sănătate – Medic</option><option value="asis">Sănătate – Asistent medical (12/24)</option><option value="asis-8h">Sănătate – Asistent medical (8h / gărzi)</option><option value="priv">Privat</option><option value="bug">Bugetar (administrație)</option><option value="paza">Pază și dispecerat</option><option value="trans">Transport și logistică</option><option value="ind">Industrie în schimburi</option><option value="alt">Alt domeniu</option></select></div></div>
           <div class="row wrap-row">
             <div class="field"><span>Zile CO pe an</span><input type="number" id="set-co-days" class="ore-input" value="21" min="0" max="80" /></div>
             <div class="field"><span>Zile COS pe an</span><input type="number" id="set-cos-days" class="ore-input" value="0" min="0" max="40" /></div>
@@ -1005,6 +1011,7 @@
   <script src="modules/day-details.js"></script>
   <script src="modules/offline.js"></script>
   <script src="app.js"></script>
+  <script src="modules/sector-reader.js"></script>
   <script src="modules/sectors.js"></script>
   <script src="modules/ux.js"></script>
   <script src="modules/ux2.js"></script>

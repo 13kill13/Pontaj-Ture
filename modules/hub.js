@@ -7,6 +7,7 @@
     ['Concediu și recuperare · cereri',()=>CalendarExtras.openRequestsModal()],
     ['Fișă pontaj · PDF și Excel',()=>Professions.openTimesheetPrint()],
     ['Report ore','sec-calc','nextbox'],['Legislație pe domenii','sec-info','sectors'],
+    ['Biblioteca offline · acte normative și articole',()=>$('sector-poll').querySelector('[data-sector-books]').click()],
     ['Ore suplimentare','sec-legi','overtime'],['Articole și ghiduri','sec-articole','articole'],
     ['Instalează aplicația · PC și telefon','sec-install'],['Export și documente','sec-export'],['Compară prin QR',()=>$('btn-compare-io').click()],
     ['Setări și culori',()=>$('settings-btn').click()],['Cont și sincronizare',()=>$('account-btn').click()],

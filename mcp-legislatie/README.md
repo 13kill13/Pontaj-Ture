@@ -13,6 +13,12 @@ mcp-legislatie/.venv/bin/python mcp-legislatie/resync.py
 
 Dacă există deja un mediu virtual, folosește interpretul lui. Fișierele locale sunt în `mcp-legislatie/sync/`. Poți schimba directorul cu `--out` și indica dosarul `acte/` al unei alte rulări cu `--previous`.
 
+## Biblioteca din aplicație
+
+În **Resurse → Legislație**, ghidul trimite la textul aferent anului ales. În **Operativ → Legislație → Bibliotecă** se poate deschide copia locală. [Catalogul documentelor](../docs/legislatie-completa/CATALOG_OFFLINE.md) distinge actele de regulamentele și normele publicate separat.
+
+`intervale` definește limitele fiecărui articol în textul normalizat, în puncte de cod Unicode, cu limita din dreapta exclusă. Articolele repetate în anexe păstrează ordinea din portal. După analiza unei ediții noi, actualizează împreună `document` din catalog și copia aferentă din `initial.json.gz`. Rulează `npm test` și `npm run build` înainte de publicare. Aplicația citește doar ediția inclusă în build. Sincronizarea GitHub nu schimbă automat fișele, formulele sau ediția publicată.
+
 ## Ce se compară
 
 - `GetToken` și `Search` verifică SOAP prin HTTPS cu OUG 105/2001 și termenul „frontiera”. Numărul și anul pot întoarce și alte acte. Pentru sincronizarea efectivă, fiecare document are o referință directă în `acte.json`.

@@ -22,20 +22,20 @@
 
   var PFR = "l126 l8 l349 l295 l248 oug155 oug55 oug194 oug97 oug102 hg1175 hg1061 l61 oug105 l176 l407".split(" ");
   var ACTS = [
-    {"id": "l8", "cat": "altele", "code": "Legea 8/1996", "icon": "📖", "title": "Dreptul de autor și drepturile conexe", "url": "https://legislatie.just.ro/Public/DetaliiDocument/129715", "summary": "Referință din tabelul PFR. Verifică forma aplicabilă la data faptei, limitele de competență și sancțiunea înainte de încadrare."},
+    {"id": "l8", "cat": "altele", "code": "Legea 8/1996", "icon": "📖", "title": "Dreptul de autor și drepturile conexe", "url": "https://legislatie.just.ro/Public/DetaliiDocument/259087", "summary": "Referință din tabelul PFR. Verifică forma aplicabilă la data faptei, limitele de competență și sancțiunea înainte de încadrare."},
     {"id": "oug155", "cat": "altele", "code": "OUG 155/2001", "icon": "📖", "title": "Gestionarea câinilor fără stăpân", "url": "https://legislatie.just.ro/Public/DetaliiDocument/269451", "summary": "Referință din tabelul PFR. Verifică forma aplicabilă la data faptei, limitele de competență și sancțiunea înainte de încadrare."},
     {"id": "oug102", "cat": "frontiera", "code": "OUG 102/2005", "icon": "📖", "title": "Libera circulație a cetățenilor UE și SEE", "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/63411", "summary": "Referință din tabelul PFR. Verifică forma aplicabilă la data faptei, limitele de competență și sancțiunea înainte de încadrare."},
     {"id": "hg1175", "cat": "rutier", "code": "HG 1175/2007", "icon": "📖", "title": "Norme de transport rutier al mărfurilor periculoase", "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/312690", "summary": "Referință din tabelul PFR. Verifică forma aplicabilă la data faptei, limitele de competență și sancțiunea înainte de încadrare."},
     {"id": "hg1061", "cat": "silvic", "code": "HG 1061/2008", "icon": "📖", "title": "Transportul deșeurilor periculoase și nepericuloase", "url": "https://legislatie.just.ro/Public/DetaliiDocument/97706", "summary": "Referință din tabelul PFR. Verifică forma aplicabilă la data faptei, limitele de competență și sancțiunea înainte de încadrare."},
     {"id": "l176", "cat": "silvic", "code": "Legea 176/2024", "icon": "📖", "title": "Pescuitul și protecția resursei acvatice vii", "url": "https://legislatie.just.ro/Public/DetaliiDocumentAfis/283479", "summary": "Art. 51 lit. a)–e) · permis, condiții, refuz, cotă și unelte. Art. 58 stabilește competența, art. 59 regimul bunurilor. Pentru art. 52–57 consultă actul integral."},
-    {"id": "l407", "cat": "silvic", "code": "Legea 407/2006", "icon": "📖", "title": "Vânătoarea și protecția fondului cinegetic", "url": "https://legislatie.just.ro/Public/DetaliiDocument/303208", "summary": "Referință din tabelul PFR. Verifică forma aplicabilă la data faptei, limitele de competență și sancțiunea înainte de încadrare."},
+    {"id": "l407", "cat": "silvic", "code": "Legea 407/2006", "icon": "📖", "title": "Vânătoarea și protecția fondului cinegetic", "url": "https://legislatie.just.ro/Public/DetaliiDocument/317391", "summary": "Referință din tabelul PFR. Verifică forma aplicabilă la data faptei, limitele de competență și sancțiunea înainte de încadrare."},
     { id:'l143', cat:'penal', icon:'⚖️', code:'Legea 143/2000', title:'Trafic și consum ilicit de droguri', url:'https://legislatie.just.ro/Public/DetaliiDocument/295513', summary:'Distinge operațiunea și destinația pentru consum propriu.' },
     { id:'l254', cat:'penal', icon:'⚖️', code:'Legea 254/2013', title:'Executarea pedepselor și măsurilor privative de libertate', url:'https://legislatie.just.ro/Public/DetaliiDocumentAfis/150699', summary:'Verifică forma în vigoare și condițiile speciale.' },
     { id:'aer', cat:'altele', icon:'✈️', code:'Codul aerian (Legea 21/2020)', title:'Aeronave fără pilot', url:'https://legislatie.just.ro/Public/DetaliiDocumentAfis/223897', summary:'Text inițial. Verifică forma consolidată și reglementările europene aplicabile.' },
     {id:'oug34',cat:'op',icon:'☎',code:'OUG 34/2008',title:'Sistemul național unic pentru apeluri de urgență',url:'https://legislatie.just.ro/Public/DetaliiDocument/90817',summary:'Verifică separat apelarea abuzivă și alertarea falsă.'},
     { id: 'og2', cat: 'procedura', icon: '⚖️', code: 'OG 2/2001', title: 'Regimul juridic al contravențiilor', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/307794', summary: 'Actul-cadru pentru întocmirea PV, nulitate absolută (art. 17), martor asistent (art. 19), minori (art. 11), ½ în 15 zile (art. 28) și plângere (art. 31).' },
     { id: 'l61', cat: 'op', icon: '🛡️', code: 'Legea 61/1991 (r)', title: 'Norme de conviețuire socială, ordine și liniște publică', url: 'https://legislatie.just.ro/Public/DetaliiDocument/125693', summary: 'Tulburarea liniștii publice, refuz de legitimare, injurii, consum alcool în spații publice, apelare abuzivă, petreceri zgomotoase.' },
-    { id: 'oug195', cat: 'rutier', icon: '🚗', code: 'OUG 195/2002', title: 'Circulația pe drumurile publice (Codul Rutier)', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458', summary: 'Clasele de sancțiuni I–V, viteză, oprire/staționare, anvelope iarnă, folii, pietoni, puncte penalizare, reținere permis/certificat, alcoolemie contravențională.' },
+    { id: 'oug195', cat: 'rutier', icon: '🚗', code: 'OUG 195/2002', title: 'Circulația pe drumurile publice (Codul Rutier)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/316857', summary: 'Clasele de sancțiuni I–V, viteză, oprire/staționare, anvelope iarnă, folii, pietoni, puncte penalizare, reținere permis/certificat, alcoolemie contravențională.' },
     { id: 'l132', cat: 'rutier', icon: '📄', code: 'Legea 132/2017', title: 'Asigurarea obligatorie RCA', url: 'https://legislatie.just.ro/Public/DetaliiDocument/304493', summary: 'Circulația fără poliță RCA valabilă — amendă fixă + reținere certificat de înmatriculare și plăcuțe.' },
     { id: 'og15', cat: 'rutier', icon: '🛣️', code: 'OG 15/2002', title: 'Tariful de utilizare a rețelei de drumuri (Rovinietă)', url: 'https://legislatie.just.ro/Public/DetaliiDocumentAfis/301686', summary: 'Circulația fără rovinietă / TollRo valabilă pe drumurile naționale și autostrăzi.' },
     { id: 'oug105', cat: 'frontiera', icon: '🛂', code: 'OUG 105/2001', title: 'Frontiera de stat a României', url: 'https://legislatie.just.ro/Public/DetaliiDocument/292545', summary: 'Regimul zonei de frontieră, fâșiei de protecție, PTF, avize de activitate, documente și control la trecerea frontierei.' },
@@ -49,12 +49,12 @@
     { id: 'l4', cat: 'op', icon: '🏟️', code: 'Legea 4/2008', title: 'Prevenirea violenței cu ocazia competițiilor sportive', url: 'https://legislatie.just.ro/Public/DetaliiDocument/311788', summary: 'Interdicții pe stadioane, acces cu pirotehnice/alcool, pătrundere pe suprafața de joc, sancțiune complementară interdicție acces.' },
     {id:'hg537',cat:'isu',icon:'🔥',code:'HG 537/2007',title:'Contravenții la normele de prevenire și stingere a incendiilor',url:'https://legislatie.just.ro/Public/DetaliiDocument/82739',summary:'Verifică încadrarea concretă și limitele prevăzute de hotărâre.'},
     { id: 'l307', cat: 'isu', icon: '🔥', code: 'Legea 307/2006', title: 'Apărarea împotriva incendiilor (PSI / ISU)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/309352', summary: 'Ardere vegetație/miriști, blocare căi de evacuare, lipsă autorizație PSI, fumat în zone cu risc.' },
-    { id: 'oug92', cat: 'silvic', icon: '♻️', code: 'OUG 92/2021', title: 'Regimul deșeurilor (abandonare, incendiere, îngropare)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/297183', summary: 'Abandonarea, aruncarea sau eliminarea deșeurilor în afara spațiilor autorizate, precum și infracțiunea de incendiere/îngropare deșeuri (art. 66).' },
+    { id: 'oug92', cat: 'silvic', icon: '♻️', code: 'OUG 92/2021', title: 'Regimul deșeurilor (abandonare, incendiere, îngropare)', url: 'https://legislatie.just.ro/Public/DetaliiDocument/311747', summary: 'Abandonarea, aruncarea sau eliminarea deșeurilor în afara spațiilor autorizate, precum și infracțiunea de incendiere/îngropare deșeuri (art. 66).' },
     { id: 'l50', cat: 'silvic', icon: '🏗️', code: 'Legea 50/1991', title: 'Autorizarea executării lucrărilor de construcții', url: 'https://legislatie.just.ro/Public/DetaliiDocument/1515', summary: 'Executarea ori desființarea lucrărilor de construcții fără autorizație sau cu nerespectarea acesteia.' },
     { id: 'oug55', cat: 'altele', icon: '🐕', code: 'OUG 55/2002', title: 'Regimul de deținere al câinilor periculoși sau agresivi', url: 'https://legislatie.just.ro/Public/DetaliiDocument/222907', summary: 'Acces fără lesă și botniță în spații publice, lipsă înregistrare la poliție.' },
-    { id: 'l349', cat: 'altele', icon: '🚭', code: 'Legea 349/2002', title: 'Prevenirea efectelor consumului produselor din tutun', url: 'https://legislatie.just.ro/Public/DetaliiDocument/280270', summary: 'Fumatul în spații publice închise, mijloace de transport, locuri de joacă.' },
-    { id: 'oug97', cat: 'altele', icon: '🪪', code: 'OUG 97/2005', title: 'Evidența, domiciliul, reședința și actele de identitate', url: 'https://legislatie.just.ro/Public/DetaliiDocument/295534', summary: 'Solicitarea unui nou act înainte de expirare, nedeclararea schimbării domiciliului/reședinței.' },
-    { id: 'cp', cat: 'penal', icon: '🚨', code: 'Codul Penal (L. 286/2009)', title: 'Alerte frecvente de infracțiuni în teren', url: 'https://legislatie.just.ro/Public/DetaliiDocument/304554', summary: 'Situații în care NU se aplică PV contravențional, ci se întocmește PV de constatare a infracțiunii și se sesizează organele de urmărire penală.' }
+    { id: 'l349', cat: 'altele', icon: '🚭', code: 'Legea 349/2002', title: 'Prevenirea efectelor consumului produselor din tutun', url: 'https://legislatie.just.ro/Public/DetaliiDocument/289674', summary: 'Fumatul în spații publice închise, mijloace de transport, locuri de joacă.' },
+    { id: 'oug97', cat: 'altele', icon: '🪪', code: 'OUG 97/2005', title: 'Evidența, domiciliul, reședința și actele de identitate', url: 'https://legislatie.just.ro/Public/DetaliiDocument/316927', summary: 'Solicitarea unui nou act înainte de expirare, nedeclararea schimbării domiciliului/reședinței.' },
+    { id: 'cp', cat: 'penal', icon: '🚨', code: 'Codul Penal (L. 286/2009)', title: 'Alerte frecvente de infracțiuni în teren', url: 'https://legislatie.just.ro/Public/DetaliiDocument/317405', summary: 'Situații în care NU se aplică PV contravențional, ci se întocmește PV de constatare a infracțiunii și se sesizează organele de urmărire penală.' }
   ];
 
   /* ---------- Fapte suplimentare + Procedură OG 2/2001 + Alerte Penale ---------- */
@@ -206,7 +206,7 @@
       branch: ["rutiera", "op"],
       defaultModel: "rutiera",
       law: "OUG 195/2002",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/316857",
       keywords: "bicicleta trotineta electrica casca trotuar trecere pietoni pasager minor",
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
@@ -302,7 +302,7 @@
       law: "Legea 349/2002",
       keywords: "fumat tigara spatiu inchis local transport loc de joaca 349/2002",
       title: "Fumatul în spații publice închise, locuri de joacă sau mijloace de transport",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/280270",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/289674",
       prevArt: "art. 3 alin. (1)",
       sancArt: "art. 10 lit. a)",
       legalSummary: "Persoană fizică. Identifică spațiul public închis, locul de muncă închis, transportul în comun sau locul de joacă. Verifică excepția pentru spațiile de cazare din detenție și regimul special al unităților de la alin. (1¹).",
@@ -324,7 +324,7 @@
       id: "alt-ci-expirat",
       title:'Act de identitate · nesolicitarea în termen a unui nou act la expirare',
       cat:'altele', actId:'oug97', branch:['op','igpf','rutiera'], defaultModel:'op',person:'pf',
-      law:'OUG 97/2005',source:'OUG 97/2005, republicată',lawUrl:'https://legislatie.just.ro/Public/DetaliiDocument/295534',
+      law:'OUG 97/2005',source:'OUG 97/2005, republicată',lawUrl:'https://legislatie.just.ro/Public/DetaliiDocument/316927',
       evidenceUrl:'https://comunaorlat.ro/wp-content/files/Contraventii-evidenta-persoanelor-actualizat-potrivit-O.U.G.-nr.-97-din-2005-la-05-08-2024.pdf#page=2',
       additionalSources:[['https://www.senat.ro/legis/PDF/2024/24L333FP.pdf?nocache=true#page=32','Senat · art. V pct. 2'],['https://dgepmb.ro/wp-content/uploads/2025/09/OG_nr_97_din_2005_privind_evidenta_domiciliul_resedinta_si_actele_de_identitate_ale_cetatenilor_romani.pdf#page=32','DGEP București · art. 44–45, ediție istorică']],
       keywords:'ci expirat buletin expirat carte identitate preschimbare spclep',
@@ -351,7 +351,7 @@
       law: "Codul penal",
       keywords: "ultraj amenintare lovire politist jandarm bodycam parchet infractiune art 257 cp",
       title: "Ultrajul (amenințare, lovire sau violență asupra unui funcționar / polițist / jandarm în exercițiul funcțiunii)",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/317405",
       prevArt: "art. 257 alin. (1)–(4)",
       sancArt: "Vezi variantele din fișă",
       legalSummary: "Verifică legătura cu atribuțiile și calitatea persoanei. Alin. (1) majorează limitele cu o treime. Pentru polițist, militar sau personal silvic învestit cu autoritate publică, alin. (4) majorează limitele pedepsei privative de libertate cu jumătate.",
@@ -379,7 +379,7 @@
       law: "Codul penal",
       keywords: "cutit briceag pumnal spray lacrimogen box arma alba port obiecte periculoase art 372 cp infractiune",
       title: "Portul sau folosirea fără drept de obiecte periculoase (cuțit, pumnal, spray iritant, box) în locuri publice",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/317405",
       prevArt: "art. 372 alin. (1) lit. a)–c), alin. (2)–(3)",
       sancArt: "Vezi variantele din fișă",
       legalSummary: "Stabilește obiectul, locul și lipsa dreptului. Portul în locurile de la alin. (1) atrage 3 luni–1 an, folosirea conform alin. (2) 6 luni–2 ani, portul în sediile sau spațiile electorale de la alin. (3) 1–3 ani. Fiecare are alternativa amenzii.",
@@ -407,7 +407,7 @@
       law: "Codul penal",
       keywords: "refuz recoltare mostre biologice sange etilotest drugtest alcool droguri 337 cp infractiune",
       title: "Refuzul sau sustragerea de la prelevarea de mostre biologice",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/317405",
       prevArt: "art. 337",
       sancArt: "Vezi variantele din fișă",
       legalSummary: "Refuzul ori sustragerea de la prelevarea mostrelor biologice în condițiile art. 337 se sancționează cu 1–5 ani. Verifică persoana vizată, solicitarea și scopul prelevării. Refuzul etilotestului singur nu stabilește această faptă.",
@@ -887,7 +887,7 @@
       law: "Codul penal",
       keywords: "arma arme munitie pistol pusca glont detinere fara drept 342 cp saesp 295/2004 infractiune",
       title: "Nerespectarea regimului armelor și al munițiilor (deținere/port fără drept, nedepunere după expirare)",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocumentAfis/304554",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/317405",
       prevArt: "art. 342 alin. (1)–(6)",
       sancArt: "Vezi variantele din fișă",
       legalSummary: "Arme letale și operațiuni de la alin. (1) fără drept, 1–5 ani. Pentru deținerea sau portul fără drept de arme neletale supuse autorizării, alin. (2) prevede 3 luni–1 an sau amendă. Art. 342 alin. (6) privește nedepunerea armei și muniției la armurierul autorizat în 10 zile de la expirarea permisului, cu limite de 6 luni–3 ani. Furtul, alin. (3), se pedepsește cu 2–7 ani și interzicerea unor drepturi. Pentru portul din alin. (4), 1–5 ani și interzicerea unor drepturi. Alin. (5) majorează cu o treime limitele de la alin. (1) și (3) pentru arme sau muniții interzise.",
@@ -1017,7 +1017,7 @@
       law: "OUG 92/2021",
       keywords: "deseuri gunoi moloz abandonare aruncare mediu incendiere ardere ingropare confiscare vehicul 92/2021",
       title: "Abandonarea deșeurilor",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/297183",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/311747",
       prevArt: "art. 20 alin. (3)",
       sancArt: "art. 62 alin. (1) lit. b)",
       legalSummary: "Descrie deșeurile, cantitatea, locul, mijloacele și impactul. Dacă volumul ori impactul nu poate fi neglijat verifică art. 66 alin. (1) lit. h) și criteriile următoare înainte de orice PV. PJ 50.000–70.000 lei.",
@@ -1065,7 +1065,7 @@
       branch: ["rutiera", "op"],
       defaultModel: "rutiera",
       law: "OUG 195/2002",
-      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458",
+      lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/316857",
       keywords: "viteza radar depasire limita 10 20 30 km/h clasa I II pistol radar metrologie 195/2002",
       isGuideNote: true,
       reviewNote: "Încadrare de verificat. Fără sancțiune automată.",
@@ -2021,7 +2021,7 @@
       o.complementary='Art. 76 alin. (2) și art. 112 alin. (1) lit. s), alin. (2) și (3) OUG 195/2002 · poliția rutieră reține certificatul, retrage plăcuțele și eliberează dovadă fără drept de circulație.';
       o.retainsDoc='Certificat și plăcuțe.';
       o.reviewFlow+=' '+o.complementary;
-      o.additionalSources.push(['https://legislatie.just.ro/Public/DetaliiDocumentAfis/315458','OUG 195/2002 · art. 76 și 112']);
+      o.additionalSources.push(['https://legislatie.just.ro/Public/DetaliiDocument/316857','OUG 195/2002 · art. 76 și 112']);
     }
     if(o.id==='igpf-trecere-frauduloasa-alert') o.reviewFlow+=' Art. 262 alin. (2) lit. a) privește sustragerea de la răspundere, executarea pedepsei ori a unei măsuri privative de libertate, iar lit. b) privește străinul declarat indezirabil sau cu interdicție de intrare ori ședere. Verifică tentativa la alin. (3) și excepția pentru victimele traficului doar pentru alin. (1).';
     if(o.id==='cp-refuz-recoltare') o.reviewFlow+=' Verifică inclusiv instructorul în timpul instruirii și examinatorul în timpul probei practice.';

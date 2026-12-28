@@ -16,10 +16,28 @@
       desc: 'Cel mai frecvent program la Poliția Română: 3 schimburi × 8h (06–14 / 14–22 / 22–06) · exemplu editabil: 32 zile CO și 5 COS.'
     },
     {
-      id: 'pol', icon: '🛡️', short: 'MAI – Poliție / Jand. (12h)', label: 'MAI – Poliție / Jandarmerie (12/24–12/48)',
+      id: 'pol', icon: '🛡️', short: 'MAI – Poliție (12h)', label: 'MAI – Poliție (12/24–12/48)',
       template: 'mai-24-48', sector: 'pol', pattern: '12/24-12/48', dayH: 12, nightH: 12, syncZN: true, co: 32, cos: 5,
       accent: '#1d5fa7', accentDk: '#15477e',
       desc: 'Ture 12/24–12/48 · implicit 12h zi / 12h noapte (editabile dacă unitatea pontează 14h/13h) · exemplu editabil: 32 CO și 5 COS.'
+    },
+    {
+      id: 'pfr', icon: '🛂', short: 'Poliția de Frontieră', label: 'Poliția de Frontieră (12/24–12/48)',
+      template: 'mai-24-48', sector: 'pfr', pattern: '12/24-12/48', dayH: 12, nightH: 12, syncZN: true, co: 32, cos: 0,
+      accent: '#08756e', accentDk: '#055550',
+      desc: 'Model în ture de 12 ore. Ajustează concediul după vechimea în serviciu și drepturile suplimentare aprobate.'
+    },
+    {
+      id: 'jand', icon: '🛡️', short: 'Jandarmerie', label: 'Jandarmerie (12/24–12/48)',
+      template: 'mai-24-48', sector: 'jand', pattern: '12/24-12/48', dayH: 12, nightH: 12, syncZN: true, co: 32, cos: 0,
+      accent: '#3c5094', accentDk: '#303e74',
+      desc: 'Cadre militare în ture. Verifică orele recunoscute în graficul unității și vechimea în serviciu.'
+    },
+    {
+      id: 'local', icon: '🏙️', short: 'Poliția Locală', label: 'Poliția Locală (8h)',
+      template: 'bugetar-8h', sector: 'local', pattern: '8/5-birou', dayH: 8, nightH: 8, co: 21, cos: 0,
+      accent: '#425f70', accentDk: '#284656',
+      desc: 'Program de 8 ore. Alege statutul de funcționar sau personal contractual în ghidul legislativ.'
     },
     {
       id: 'isu', icon: '🚒', short: 'MAI – Pompieri / ISU', label: 'MAI – Pompieri / ISU (24/48)',
@@ -35,7 +53,7 @@
     },
     {
       id: 'med', icon: '🩺', short: 'Medic (7h + gărzi)', label: 'Sănătate – Medic (7h/zi + gărzi)',
-      template: 'medic-7h', sector: 'med', pattern: '8/5-birou', dayH: 7, nightH: 24, co: 21, cos: 0,
+      template: 'medic-7h', sector: 'med', pattern: '7/5-medic', dayH: 7, nightH: 24, co: 21, cos: 0,
       accent: '#0d8397', accentDk: '#096373',
       desc: 'Normă 7h/zi (OMS 870/2004 & OMS 1.077/2026) + ture Program 7h (M7) și Gardă 24h (G24).',
       extraTypes: [
@@ -67,27 +85,27 @@
     },
     {
       id: 'paza', icon: '🔒', short: 'Pază / Dispecerat (12h)', label: 'Pază / Securitate / Dispecerat (12h)',
-      template: 'paza-12h', sector: 'priv', pattern: '12h-zi-noapte-2L', dayH: 12, nightH: 12, co: 21, cos: 0,
+      template: 'paza-12h', sector: 'paza', pattern: '12h-zi-noapte-2L', dayH: 12, nightH: 12, co: 21, cos: 0,
       accent: '#3d5a99', accentDk: '#2c4273',
-      desc: 'Ture 12/24–12/48 (12h reale) · normă 8h/zi · spor noapte 25% & ore suplimentare.'
+      desc: 'Ture 12/24–12/48 (12h reale) · normă 8h/zi · verifică repausul și condițiile sporului de noapte.'
     },
     {
       id: 'trans', icon: '🚛', short: 'Transport / Logistică', label: 'Transport / Șoferi / Logistică',
-      template: 'transport-ture', sector: 'alt', pattern: '12h-2zi-2noapte-4L', dayH: 12, nightH: 12, co: 21, cos: 0,
+      template: 'transport-ture', sector: 'trans', pattern: '12h-2zi-2noapte-4L', dayH: 12, nightH: 12, co: 21, cos: 0,
       accent: '#1c718c', accentDk: '#14556b',
-      desc: 'Ture 12h / 2-2-4 · normă 8h/zi · evidență ore noapte, weekend și suplimentare.'
+      desc: 'Rotație orientativă 2-2-4. Pentru lucrătorii mobili care lucrează noaptea, verifică limita de 10 ore în 24 de ore înainte de planificare.'
     },
     {
       id: 'priv', icon: '💼', short: 'Privat – Birou (8h)', label: 'Privat – Program normal 8h (L–V)',
       template: 'standard-8h', sector: 'priv', pattern: '8/5-birou', dayH: 8, nightH: 8, co: 21, cos: 0,
       accent: '#1D9E75', accentDk: '#147556',
-      desc: 'Program L–V 8h/zi (Codul Muncii) · 21 zile CO · compensare ore suplimentare în 90 zile.'
+      desc: 'Program L–V 8h/zi (Codul Muncii) · exemplu de 21 zile CO · compensare ore suplimentare în 90 zile.'
     },
     {
       id: 'bug', icon: '🏛️', short: 'Bugetar – Administrație', label: 'Bugetar – Administrație publică (8h)',
       template: 'bugetar-8h', sector: 'bug', pattern: '8/5-birou', dayH: 8, nightH: 8, co: 21, cos: 0,
       accent: '#23787d', accentDk: '#195b5f',
-      desc: 'Program 8h/zi (Legea 153/2017) · compensare ore suplimentare în 60 zile · 21 zile CO.'
+      desc: '8 ore pe zi · în 2026 și 2027, de regulă timp liber în 90 de zile.'
     }
   ];
 
@@ -103,7 +121,6 @@
 
   function byId(id) {
     if (!id) return null;
-    if (id === 'jand') id = 'pol';
     if (id === 'alt') id = 'ind';
     return LIST.find(function (x) { return x.id === id; }) || null;
   }
@@ -137,10 +154,16 @@
   }
 
   /* ---------- Aplicare temă accent + pictogramă meserie ---------- */
+  let lastCalendar, lastYear;
   function applyVisuals(c) {
     c = c || (typeof cal === 'function' ? cal() : null);
     if (!c) return;
     var prof = byId(c.domain);
+    if (lastCalendar!==c && prof && window.SectorInfo && SectorInfo.get()!==prof.sector)
+      SectorInfo.setDomain(prof.sector,prof.pattern);
+    if(lastYear!==c.year)window.SectorInfo?.setYear(c.year);
+    lastCalendar=c;
+    lastYear=c.year;
     var pref = c.accentTheme || 'auto';
     var hex = '#1D9E75', dk = '#147556';
     if (pref === 'auto') {
@@ -190,6 +213,8 @@
     if (!prof || typeof cal !== 'function') return false;
     opts = opts || {};
     var c = cal();
+    const calendarLeave=['pfr','pol','pol-8h','jand','isu','anp'].includes(prof.id);
+    if(c.domain!==prof.id || c.coCountAll==null)c.coCountAll=calendarLeave;
     c.domain = prof.id;
     c.pattern = prof.pattern;
     c.dayHours = prof.dayH;
@@ -239,7 +264,7 @@
     }
     // Sincronizăm secțiunea de legislație pe domenii
     if (window.SectorInfo && typeof SectorInfo.setDomain === 'function' && prof.sector) {
-      SectorInfo.setDomain(prof.sector);
+      SectorInfo.setDomain(prof.sector,prof.pattern);
     }
     if (typeof saveState === 'function') saveState();
     applyVisuals(c);

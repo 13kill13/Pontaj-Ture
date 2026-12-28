@@ -1,9 +1,24 @@
-# Matricea Legislativă Completă — Pontaj Ture (România, 2026)
+# Matrice legislativă de lucru — Pontaj Ture
 
 **Data auditului:** 25 decembrie 2026  
 **Ramură / commit auditat:** `main` @ `b92e86e` (`13kill13/Pontaj-Ture`)  
 **Proiect Supabase auditat:** `Pontaj Ture` (`hhrrurdxryblpsifksuk`, Postgres 17, `eu-west-1`)  
-**Sursă de referință oficială:** Portalul Legislativ al României (`https://legislatie.just.ro`)  
+## Starea bibliotecii la 28 decembrie 2026
+
+**[Catalogul publicat și sursele fiecărui document](CATALOG_OFFLINE.md)** cuprind 114 acte și 10 texte de aplicare publicate separat, în total 124 documente. În aplicație, deschide **Resurse → Legislație → Biblioteca offline** sau **Operativ → Legislație → Bibliotecă**. Cele 12 categorii de mai jos se regăsesc în ghid. Industria în schimburi are o opțiune proprie în cadrul sectorului privat.
+
+**Cum se citește matricea.** Inventarul de mai jos, inclusiv statusurile și tabelul de la final, descrie versiunea istorică `b92e86e`. Pentru disponibilitatea actuală consultă catalogul de mai sus. O dată de consolidare absentă indică lipsa unei date în istoricul portalului. Nu este suficientă pentru a declara actul depășit. Verificarea automată confirmă identitatea documentului și integritatea textelor. Aplicabilitatea fiecărui alineat sau a unei sancțiuni la un caz concret necesită analiză juridică distinctă.
+
+| Temă | Corecție și sursă oficială |
+|---|---|
+| Ore suplimentare, repaus și sărbători | Pentru personalul bugetar, verifică derogările anuale și categoriile exceptate. [Legea 141/2025, art. XVIII](https://legislatie.just.ro/Public/DetaliiDocument/300022) privește 2026. [OUG 54/2026, art. 36](https://legislatie.just.ro/Public/DetaliiDocument/317336) privește 2027. Alin. (6) stabilește un maxim de 40% în planificarea vizată. |
+| Poliția penitenciară | [Legea 145/2019, art. 116](https://legislatie.just.ro/Public/DetaliiDocument/216681) și [Ordinul MJ 778/C/2026, art. 1, 2, 7 și 10](https://legislatie.just.ro/Public/DetaliiDocument/309552). [Ordinul MJ 2.772/C/2017](https://legislatie.just.ro/Public/DetaliiDocument/194114) reglementează cazarea persoanelor private de libertate și a fost exclus din temeiurile de pontaj. |
+| Concedii MAI | [HG 1578/2002, art. 1](https://legislatie.just.ro/Public/DetaliiDocument/41285). [Bibliografia MAI, p. 13](https://hub.mai.gov.ro/recrutare/anunt/descarca-fisier-anunt?id=19488#page=13) menționează OMAI 438/2003. Textul integral nu a fost identificat în sursele publice consultate. Ordinul cu același număr despre frecvențele radio a fost exclus. |
+| Sănătate | [Regulamentul aprobat prin OMS 870/2004](https://legislatie.just.ro/Public/DetaliiDocument/314319), art. 2–4, 9, 10, 13 și 42. Pentru continuitate și gărzi, verifică separat [Legea-cadru 153/2017, anexa II, cap. II, art. 2–3](https://legislatie.just.ro/Public/DetaliiDocument/190446). |
+| Poliție locală | [Legea 155/2010, art. 14](https://legislatie.just.ro/Public/DetaliiDocument/120615) distinge personalul contractual și funcționarii publici. |
+| Transport | [HG 38/2008, art. 2–5 și 7](https://legislatie.just.ro/Public/DetaliiDocument/88957). Domeniul lucrătorilor mobili trebuie verificat separat de programul salariaților din logistică. |
+
+**Rămân de completat** actele naționale din P2 care lipsesc din catalog, regulamentele UE din EUR-Lex, ordinele de aplicare specifice anului 2027 și verificarea juridică individuală a fișelor operative. Nu s-au creat tabele în Supabase. Sincronizarea produce copii de lucru, iar site-ul afișează ediția inclusă în ultima versiune publicată.
 **Stadiu generare:** **COMPLET (Etapa 3/3 — Secțiunea 0 + toate cele 12 categorii de personal/structuri generate integral, fără rezumări, plus tabelul sumar consolidat și catalogul unic deduplicat de sincronizare `mcp-legislatie` / Supabase).**
 
 ---
@@ -11,12 +26,12 @@
 ## Legendă statusuri și reguli de acuratețe
 
 ### Status audit comparativ (`mcp-legislatie` / aplicație / Supabase)
-- **`[INDEXAT]`** — Actul normativ este prezent în `mcp-legislatie/acte.json` și are textul integral consolidat salvat în `mcp-legislatie/initial.json.gz` (cu verificarea articolelor relevante). *Notă transversală: în Supabase nu există încă niciun tabel de legislație; deci toate actele `[INDEXAT]` necesită sincronizare din `mcp-legislatie` în Supabase.*
+- **`[INDEXAT]`** — Text prezent în catalogul inițial. Marcajul nu certifică aplicabilitatea tuturor articolelor.
 - **`[INCOMPLET]`** — Actul există în `mcp-legislatie`, dar are versiune neconsolidată (`consolidare: null`), ediție mai veche sau acoperire parțială în fișele operative (`modules/operative-*.js`), **ori** actul este doar citat sumar în modulele de calcul/ghiduri (`modules/sectors.js`, `modules/operative-*.js`), dar **nu** este indexat în `mcp-legislatie/acte.json`.
 - **`[LIPSĂ]`** — Actul nu este deloc indexat în `mcp-legislatie/acte.json`, nici în `initial.json.gz`, nici în Supabase și lipsește din catalogul de sincronizare.
 
 ### Regulă de integritate juridică
-- Subdiviziunile (`Art.`, `alin.`, `pct.`, `lit.`) extrase direct din textul oficial salvat în `mcp-legislatie/initial.json.gz` sunt confirmate verbatim din arhiva locală.
+- O trimitere confirmată textual atestă existența subdiviziunii în ediția consultată. Verifică și data faptei, actele derogatorii și competența.
 - Orice subdiviziune (alineat, punct, literă sau articol modificat recent) care nu a putut fi verificată direct în textul integral consolidat de pe `legislatie.just.ro` este marcată explicit **`[DE VERIFICAT PE JUST.RO]`**.
 
 ---
@@ -99,7 +114,7 @@ Din cei 38 de piloni indexați în `mcp-legislatie/acte.json`, **37 sunt acte co
 - timp de muncă, ture, repaus, concedii, salarizare, sporuri, SSM și protecția datelor (`Legea 53/2003`, `Legea-cadru 153/2017`, `Legea 227/2015`, `OUG 158/2005`, `Legea 319/2006`, `HG 1425/2006`, `HG 355/2007`, `OUG 99/2000`, `OMAI 577/2008`, `OMAI 4/2015`, `OMAI 125/2025`, `OMAI 23/2026`, `HG 1578/2002`, `OMAI 438/2003`, `HG 442/1992`, `Legea 190/2018`, `Legea 363/2018`, `OMS 870/2004`, `HG 146/2026`, `OUG 89/2025`, `OUG 115/2023`, `OUG 156/2024`, `OUG 4/2025`);
 - legile organice și statutele armelor/profesiilor (`OUG 30/2007`, `OUG 104/2001`, `Legea 218/2002`, `Legea 360/2002`, `Legea 550/2004`, `Legea 80/1995`, `Legea 145/2019`, `OUG 21/2004`, `OUG 1/2014`, `HG 1490/2004`, `HG 1492/2004`, `Legea 481/2004`, `Legea 95/2006`, `OUG 57/2019`, `Legea 333/2003`);
 - acte operative esențiale (`Legea 135/2010 — Codul de procedură penală`, `Legea 60/1991`, `Legea 17/1996`, `Legea 17/1990`, `Legea 191/2003`, `Legea 122/2006`, `HG 445/2002`, `Legea 76/2023`, `OMAI 58/2024`, `OMAI 125/2018`, `OMAI 163/2007`, `HG 571/2016`, `HG 915/2015`, `Legea 205/2004`, `Legea 26/2024`, `HG 301/2012`, `HG 497/2020`, `OMAI 60/2010`).
-- **eroare detectată în `modules/sectors.js` (linia 54–55):** citează `Legea 293/2004` (abrogată în 2019) în locul **Legii nr. 145/2019** privind statutul polițiștilor de penitenciare.
+- **Remediat în PR #7.** Referința ANP folosește Legea 145/2019 în locul Legii 293/2004 abrogate.
 
 ---
 
@@ -191,7 +206,7 @@ Din cei 38 de piloni indexați în `mcp-legislatie/acte.json`, **37 sunt acte co
 #### 2. Legea-cadru nr. 153/2017 privind salarizarea personalului plătit din fonduri publice · Status: `[INCOMPLET]` *(citat în `modules/sectors.js`, `modules/calc-engine.js`; **LIPSĂ** din `mcp-legislatie/acte.json` și Supabase)*
 - **Art. 10** *(alin. (1)–(7))*: structura salariilor de bază și cele 5 gradații de vechime (7,5% / 5% / 5% / 2,5% / 2,5%), cu excepția regulii speciale de la Anexa VI pentru polițiști/militari — *comun cu IGPR, IGJR, IGSU, ANP, Sănătate, Bugetar*.
 - **Art. 20** *(alin. (1))*: sporul de 25% pentru munca prestată în timpul nopții (22:00–06:00) `[DE VERIFICAT PE JUST.RO]` — *comun cu IGPR, IGJR, IGSU, ANP, Sănătate, Bugetar*.
-- **Art. 21** *(alin. (1)–(6))*: munca suplimentară (compensare în 60 de zile calendaristice / plată majorare 75%, plafon 180 ore/an, extins la 360 ore/an în cazuri deosebite) — *derogat temporar în 2026 prin Legea 141/2025 art. XVIII; comun cu IGPR, IGJR, IGSU, ANP, Sănătate, Bugetar*.
+- **Art. 21 alin. (1)–(4)** reglementează compensarea și plata în regimul general. Alin. (4) prevede dispoziția scrisă, limita de 360 ore anual și acordul reprezentanților prevăzuți acolo peste 180 ore. Pentru 2026 și 2027 verifică derogările de la începutul matricei.
 - **Art. 25** *(alin. (1)–(6))*: plafonul de 30% al sporurilor la nivelul ordonatorului de credite `[DE VERIFICAT PE JUST.RO]` — *comun sectorului bugetar*.
 - **Anexa nr. VI** *(Cap. I–II, Art. 1–20 și Secțiunile aferente)*: structura salariului lunar al polițistului (salariu de funcție, salariu de grad profesional, gradații, salariu de comandă, sporuri pentru condiții grele/vătămătoare/periculoase, misiune permanentă, normă de hrană, echipament) `[DE VERIFICAT PE JUST.RO]` — *comun cu IGPR, IGJR, IGSU, ANP*.
 
@@ -233,11 +248,11 @@ Din cei 38 de piloni indexați în `mcp-legislatie/acte.json`, **37 sunt acte co
 
 #### 10. OMAI nr. 577/2008 privind programul de lucru al polițiștilor · Status: `[LIPSĂ]`
 - **Art. 1–3**: definiția timpului de lucru, durata normală de 8 ore/zi / 40 ore/săptămână, program redus în condiții speciale `[DE VERIFICAT PE JUST.RO]` — *comun cu IGPR*.
-- **Art. 4–7**: formele de organizare a programului de lucru (program zilnic, **schimburi/ture 8h, 12/24–12/48, 24/48** în structuri cu flux continuu, repausul săptămânal de 48h, regula de minim 2 zile libere de weekend/lună unde e posibil) `[DE VERIFICAT PE JUST.RO]` — *comun cu IGPR*.
+- **Art. 4–7**. Art. 4 privește situații speciale, iar art. 5 are în vedere și programul redus. Durata unei ture nu se deduce doar din profilul ales în aplicație.
 - **Art. 8–12**: evidența orelor lucrate, dispoziția de prestare a muncii suplimentare, compensarea cu timp liber, intervențiile din timpul liber `[DE VERIFICAT PE JUST.RO]` — *comun cu IGPR*.
 
 #### 11. OMAI nr. 4/2015 privind majorarea SDSL în MAI · Status: `[LIPSĂ]`
-- **Art. 1–7**: condițiile de acordare a majorării salariale de **75%** pentru activitatea desfășurată în zilele de repaus săptămânal, de sărbători legale și în celelalte zile nelucrătoare (SDSL), în cadrul duratei normale a timpului de lucru, și modul de evidențiere pe pontaj `[DE VERIFICAT PE JUST.RO]` — *comun cu IGPR, IGJR, IGSU*.
+- **Art. 1** stabilește perioada de referință din 2015. Pentru drepturile din anii ulteriori este necesar să se verifice lanțul actelor de aplicare.
 
 #### 12. OMAI nr. 125/2025 (prelungit în 2026 prin OMAI nr. 23/2026) · Status: `[LIPSĂ]` *(notă: OMAI 23/2026 apare doar într-o notă din textul `l141`)*
 - **OMAI 125/2025, Art. 1–6** & **OMAI 23/2026, Art. 1**: procedurile specifice de dispoziție scrisă, evidențiere, raport justificativ, aprobare ierarhică și plată a majorării aferente muncii suplimentare necompensate în 90 de zile — *comun cu IGPR, IGJR, IGSU*.
@@ -246,7 +261,7 @@ Din cei 38 de piloni indexați în `mcp-legislatie/acte.json`, **37 sunt acte co
 - **HG 1578/2002, Art. 1–2**: durata concediului de odihnă anual al polițiștilor în funcție de vechimea în serviciu (**32 de zile calendaristice** până la 10 ani vechime; **38 de zile calendaristice** peste 10 ani vechime) `[DE VERIFICAT PE JUST.RO]` — *comun cu IGPR*.
 - **HG 1578/2002, Art. 3–14**: programare, fracționare, rechemare din CO, concediu de odihnă suplimentar (pentru condiții grele/vătămătoare/periculoase), raportare în anul următor `[DE VERIFICAT PE JUST.RO]` — *comun cu IGPR*.
 - **HG 1578/2002, Art. 15–26**: concedii de studii, învoiri plătite (căsătorie, naștere, deces etc.), concedii fără plată, bilete de odihnă/recuperare `[DE VERIFICAT PE JUST.RO]` — *comun cu IGPR*.
-- **OMAI 438/2003**: normele metodologice de calcul și acordare a CO `[DE VERIFICAT PE JUST.RO]` — *comun cu IGPR*.
+- **OMAI 438/2003** este menționat în bibliografia MAI de mai sus. Textul nu a fost inclus în arhivă.
 
 #### 14. OUG nr. 158/2005 privind concediile și indemnizațiile medicale · Status: `[INCOMPLET]` *(citat în `index.html`; **LIPSĂ** din `mcp-legislatie` și Supabase)*
 - **Art. 1–18, Art. 23–31**: tipuri de concedii medicale (boală obișnuită, accident de muncă, maternitate, îngrijire copil bolnav), stagiu de cotizare și procente de indemnizație `[DE VERIFICAT PE JUST.RO]` — *comun tuturor categoriilor (pentru MAI corelat cu normele speciale de salarizare pe durata incapacității temporare)*.
@@ -621,7 +636,7 @@ Toate cele **24 de acte generale/comune** ale personalului de poliție MAI din C
 30. **OMAI nr. 180/2022** pentru aprobarea Normelor metodologice privind avizarea și autorizarea de securitate la incendiu și protecție civilă *(înlocuiește OMAI 129/2016)*
 31. **Legea nr. 481/2004** (republicată) privind protecția civilă *(adăpostire, alarmare, evacuare, contravenții art. 76)*
 32. **HG nr. 557/2016** privind managementul tipurilor de risc
-33. **OUG nr. 88/2001** privind înființarea, organizarea și funcționarea serviciilor publice comunitare pentru situații de urgență
+33. **OG nr. 88/2001** privind înființarea, organizarea și funcționarea serviciilor publice comunitare pentru situații de urgență
 34. **Legea nr. 95/2006** *(Titlul IV — Sistemul național de asistență medicală de urgență și de prim ajutor calificat — SMURD)* + **OMAI/OMS nr. 1.092/1.500/2006** *(competențele echipajelor publice de intervenție SMURD)*
 35. **OMAI nr. 89/2013** *(Regulamentul de planificare, organizare, pregătire și desfășurare a activității de prevenire a situațiilor de urgență)* + **Legea nr. 270/2017** (Legea prevenirii — planul de remediere pentru anumite contravenții)
 36. **Legea nr. 59/2016** privind controlul asupra pericolelor de accident major în care sunt implicate substanțe periculoase *(Directiva SEVESO III)*
@@ -645,10 +660,10 @@ Toate cele **24 de acte generale/comune** ale personalului de poliție MAI din C
 - **OUG 21/2004, Art. 1–10, Art. 20–26**: definirea situațiilor de urgență, comitetele pentru situații de urgență (CNSU/CJSU/CLSU), rolul IGSU/ISU ca structuri operative de coordonare și intervenție `[DE VERIFICAT PE JUST.RO]`.
 - **OUG 1/2014, Art. 1–7**: rolul Departamentului pentru Situații de Urgență (DSU) în coordonarea integrată IGSU–SMURD–UPU–Salvamont `[DE VERIFICAT PE JUST.RO]`.
 
-#### 22. HG nr. 1.490/2004 (ROF IGSU) & HG nr. 1.492/2004 (Serviciile de urgență profesioniste) & OUG nr. 88/2001 · Status: `[LIPSĂ]`
+#### 22. HG nr. 1.490/2004 (ROF IGSU) & HG nr. 1.492/2004 (Serviciile de urgență profesioniste) & OG nr. 88/2001 · Status: `[LIPSĂ]`
 - **HG 1490/2004**: structura organizatorică și atribuțiile IGSU `[DE VERIFICAT PE JUST.RO]`.
 - **HG 1492/2004, Art. 1–18**: organizarea inspectoratelor județene / B-IF, subunitățile de intervenție (detașamente, secții, stații, picheturi), **organizarea serviciului de permanență / ture de intervenție 24/48** și atribuțiile echipajelor `[DE VERIFICAT PE JUST.RO]`.
-- **OUG 88/2001**: înființarea și funcționarea serviciilor publice comunitare pentru situații de urgență `[DE VERIFICAT PE JUST.RO]`.
+- **OG 88/2001**: înființarea și funcționarea serviciilor publice comunitare pentru situații de urgență `[DE VERIFICAT PE JUST.RO]`.
 
 #### 23. Legea nr. 307/2006 (r) privind apărarea împotriva incendiilor · Status: `[INDEXAT]` *(prezentă în `mcp-legislatie/acte.json` id `l307`, 69 art., consolidată 2026-05-08 — include modificările 2026; **LIPSĂ** din Supabase; în `operative-data.js` este acoperită doar 1 fișă din art. 45!)*
 - **Art. 1** *(alin. (1)–(3))*: definirea apărării împotriva incendiilor și obligația generală de prevenire.
@@ -705,12 +720,12 @@ Toate cele **24 de acte generale/comune** ale personalului de poliție MAI din C
 15. **Legea nr. 17/1996** *(Cap. III — Uzul de armă, în completarea normelor speciale ale sistemului penitenciar)*
 
 ### 5.B. Acte specifice Administrației Naționale a Penitenciarelor (ANP)
-16. **Legea nr. 145/2019** privind statutul polițiștilor de penitenciare *(statutul în vigoare — **a abrogat Legea nr. 293/2004**, încă citată eronat în `modules/sectors.js`!)*
+16. **Legea nr. 145/2019** privind statutul polițiștilor de penitenciare, utilizată în ghid din PR #7.
 17. **HG nr. 756/2016** pentru organizarea, funcționarea și atribuțiile Administrației Naționale a Penitenciarelor
 18. **Legea nr. 351/2018** privind finanțarea activității Administrației Naționale a Penitenciarelor
 19. **HG nr. 604/2021** privind condițiile în baza cărora polițiștii de penitenciare beneficiază de concedii de odihnă, concedii de odihnă suplimentare, concedii de studii, învoiri plătite, concedii fără plată și bilete de odihnă
 20. **OMJ nr. 778/C/2026** privind condițiile și procedurile specifice pentru stabilirea și plata majorării pentru munca suplimentară efectuată de polițiștii de penitenciare în anul 2026 *(în aplicarea art. XVIII din Legea nr. 141/2025)*
-21. **OMJ nr. 2.772/C/2017** *(și normele subsecvente emise în temeiul Legii 145/2019)* privind programul de lucru, evidența timpului de muncă și planificarea în ture/schimburi în sistemul administrației penitenciare
+21. **Organizarea programului** potrivit art. 116 din Legea nr. 145/2019 și actelor interne aplicabile unității.
 22. **OMJ nr. 1.551/C/2020** privind metodologia de carieră/mutare/evaluare a polițiștilor de penitenciare
 23. **Legea nr. 254/2013** privind executarea pedepselor și a măsurilor privative de libertate dispuse de organele judiciare în cursul procesului penal
 24. **HG nr. 157/2016** pentru aprobarea Regulamentului de aplicare a Legii nr. 254/2013 *(inclusiv Anexa 1 — bunuri permise/interzise deținuților)*
@@ -735,16 +750,16 @@ Toate cele **24 de acte generale/comune** ale personalului de poliție MAI din C
 
 ### B. Acte specifice ANP
 
-#### 16. Legea nr. 145/2019 privind statutul polițiștilor de penitenciare · Status: `[LIPSĂ]` *(Eroare critică în `modules/sectors.js` L54–55: încă citează `Legea 293/2004`, abrogată de Legea 145/2019!)*
+#### 16. Legea nr. 145/2019 privind statutul polițiștilor de penitenciare · Status istoric `[LIPSĂ]`
 - **Art. 1–6**: statutul de funcționar public cu statut special, înarmat, din cadrul poliției penitenciare `[DE VERIFICAT PE JUST.RO]`.
 - **Art. 100–115** *(Cap. Drepturi și îndatoriri)*: drepturi salariale, normă de hrană, echipament, **concedii de odihnă și concediu suplimentar**, asistență medicală și psihologică, protecție juridică `[DE VERIFICAT PE JUST.RO]`.
-- **Art. 116–121**: durata programului de lucru (8 ore/zi, 40 ore/săptămână; munca în schimburi/ture 12/24–12/48; compensarea/plata orelor suplimentare și a muncii în SDSL) `[DE VERIFICAT PE JUST.RO]`.
+- **Art. 116 alin. (1)–(3)**. Regula este de 8 ore zilnic și 40 de ore săptămânal. Pentru compartimentele care cer prezență mai lungă, directorul stabilește programul cu respectarea timpului legal și a regulilor specifice.
 - **Art. 140–160**: recompense, abateri disciplinare, comisia de disciplină, sancțiuni disciplinare și contestare `[DE VERIFICAT PE JUST.RO]`.
 
-#### 17. HG nr. 604/2021 (Concedii ANP) & OMJ nr. 778/C/2026 (Plată ore suplimentare ANP 2026) & OMJ nr. 2.772/C/2017 · Status: `[LIPSĂ]`
+#### 17. HG nr. 604/2021 (Concedii ANP) & OMJ nr. 778/C/2026 (Plată ore suplimentare ANP 2026) · Status: `[LIPSĂ]`
 - **HG 604/2021** *(Cap. I–VI)*: durata concediului de odihnă al polițiștilor de penitenciare (**32 de zile calendaristice** până la 10 ani vechime; **38 de zile calendaristice** peste 10 ani vechime), concediul de odihnă suplimentar, concedii de studii, învoiri plătite, concedii fără plată, bilete de odihnă `[DE VERIFICAT PE JUST.RO]`.
-- **OMJ nr. 778/C/2026**: condițiile și procedurile specifice de planificare echilibrată, dispoziție scrisă, acord sindical pentru pragul 180–360h, certificare și plată a majorării pentru munca suplimentară necompensată în 90 de zile în anul 2026 `[DE VERIFICAT PE JUST.RO]`.
-- **OMJ nr. 2.772/C/2017** *(și reglementările actualizate privind organizarea programului de lucru)*: reguli de întocmire a graficelor în ture 12/24–12/48, evidența pontajului, schimbul de tură și repausul săptămânal `[DE VERIFICAT PE JUST.RO]`.
+- **OMJ nr. 778/C/2026**, art. 1–2, 7 și 10. Se verifică fondul individual, dispoziția scrisă, aprobarea, intervalul de compensare și condițiile speciale peste pragul de 180 de ore.
+- Pentru condițiile de cazare, vezi separat Ordinul MJ 2.772/C/2017, fără a-l aplica la evidența muncii.
 
 #### 18. HG nr. 756/2016 + Legea nr. 351/2018 + OMJ nr. 1.551/C/2020 + OMJ nr. 2.724/C/2018 + OMJ nr. 4.800/C/2018 · Status: `[LIPSĂ]`
 - **HG 756/2016**: organizarea, funcționarea și atribuțiile ANP `[DE VERIFICAT PE JUST.RO]`.
@@ -1194,7 +1209,7 @@ Toate cele **24 de acte generale/comune** ale personalului de poliție MAI din C
 - **Acte `[LIPSĂ]` comune:** **HG nr. 295/2025**, **Legea nr. 367/2022**, **Legea nr. 81/2018**, **OUG nr. 111/2010**, **OUG nr. 96/2003**, **Legea nr. 210/1999**, **Legea nr. 202/2002**, **HG nr. 970/2023**, **Legea nr. 161/2003**, **Legea nr. 176/2010**, **Legea nr. 319/2006 + HG nr. 1.425/2006 + HG nr. 355/2007**, **GDPR + Legea nr. 190/2018**.
 
 ---
-
+# Tabel istoric pe categorii la `b92e86e`
 # TABEL SUMAR FINAL PE CATEGORII (TOATE CELE 12 CATEGORII)
 
 > **Notă de calcul:** Numărarea este efectuată pe **acte normative distincte** la nivelul fiecărei categorii (un act general precum `Legea 53/2003` sau `Legea 141/2025` apare în totalul fiecărei categorii căreia i se aplică; `HG 1.391/2006 + Regulamentul` și `HG 1.175/2007 + Normele ADR` sunt numărate câte 1 act normativ). În **Supabase** (`hhrrurdxryblpsifksuk`), numărul de acte indexate este în prezent **`0`** pentru toate cele 12 categorii.
@@ -1216,11 +1231,11 @@ Toate cele **24 de acte generale/comune** ale personalului de poliție MAI din C
 
 ---
 
-# CATALOG UNIC DEDUPLICAT DE SINCRONIZARE (`mcp-legislatie/acte.json` & SUPABASE)
+# PLAN INIȚIAL DE SINCRONIZARE (`mcp-legislatie/acte.json` & SUPABASE)
 
 Pentru a aduce **Pontaj Ture** la acoperire legislativă completă și verificabilă pe `legislatie.just.ro`, lista deduplicată de acte de adăugat / reconsolidat este grupată în **4 valuri de prioritate**:
 
-### Valul P0 — Critice pentru calculul pontajului, turelor, normelor, sporurilor și concediilor (25 acte naționale)
+### Valul P0 — Critice pentru calculul pontajului, turelor, normelor, sporurilor și concediilor
 1. `Legea nr. 53/2003` (Codul muncii)
 2. `Legea-cadru nr. 153/2017` (inclusiv Anexele II, VI, VIII)
 3. `Legea nr. 227/2015` (Codul fiscal — Titlul IV, V)
@@ -1235,25 +1250,25 @@ Pentru a aduce **Pontaj Ture** la acoperire legislativă completă și verificab
 12. `OMAI nr. 125/2025` & `OMAI nr. 23/2026` (procedură plată ore suplimentare MAI 2025–2026)
 13. `HG nr. 1.578/2002` & `OMAI nr. 438/2003` (concedii polițiști MAI)
 14. `HG nr. 442/1992` (concedii cadre militare MAI)
-15. `HG nr. 604/2021` (concedii ANP) & `OMJ nr. 778/C/2026` (plată ore suplimentare ANP 2026) & `OMJ nr. 2.772/C/2017`
+15. `HG nr. 604/2021` (concedii ANP) & `OMJ nr. 778/C/2026` (plată ore suplimentare ANP 2026)
 16. `OMS nr. 870/2004` + `OMS nr. 1.077/2026` + `OMS nr. 1.775/2026` (timp de muncă și gărzi Sănătate)
 17. `HG nr. 153/2018` (sporuri Sănătate) & `HG nr. 917/2017` (sporuri Administrație)
 18. `HG nr. 38/2008` (timp de muncă lucrători mobili transport rutier) & `HG nr. 295/2025` (REGES-ONLINE)
 
-### Valul P1 — Legi organice, statute ale profesiilor și procedură (22 acte)
+### Valul P1 — Legi organice, statute ale profesiilor și procedură
 1. `OUG nr. 30/2007` (MAI)
 2. `Legea nr. 360/2002` (Statutul polițistului) & `HG nr. 725/2015` & `OMAI nr. 140/2016`
 3. `Legea nr. 80/1995` (Statutul cadrelor militare) & `Legea nr. 384/2006` (SGP) & `OMAI nr. 177/2016`
 4. `OUG nr. 104/2001` (Poliția de Frontieră) & `HG nr. 445/2002`
 5. `Legea nr. 218/2002` (Poliția Română) & `Legea nr. 364/2004` (Poliția Judiciară) & `OMAI nr. 60/2010`
 6. `Legea nr. 550/2004` (Jandarmeria Română) & `HG nr. 1.486/2005`
-7. `OUG nr. 21/2004` (SNMSU), `OUG nr. 1/2014` (DSU), `HG nr. 1.490/2004` (IGSU), `HG nr. 1.492/2004` (ISU profesioniste), `OUG nr. 88/2001`
-8. `Legea nr. 145/2019` (Statutul polițiștilor de penitenciare — **înlocuiește `Legea 293/2004` abrogată din `modules/sectors.js`!**), `HG nr. 756/2016`, `HG nr. 157/2016`
+7. `OUG nr. 21/2004` (SNMSU), `OUG nr. 1/2014` (DSU), `HG nr. 1.490/2004` (IGSU), `HG nr. 1.492/2004` (ISU profesioniste), `OG nr. 88/2001`
+8. `Legea nr. 145/2019` (Statutul polițiștilor de penitenciare), `HG nr. 756/2016`, `HG nr. 157/2016`
 9. `HG nr. 1.332/2010` (Regulament-cadru Poliția Locală)
 10. `Legea nr. 95/2006` (Reforma în sănătate), `OUG nr. 144/2008` (Asistenți medicali/OAMGMAMR), `OG nr. 18/2009` (Rezidențiat)
 11. `Legea nr. 135/2010` (**Codul de procedură penală**)
 
-### Valul P2 — Legi operative, SSM, protecția datelor și acte speciale lipsă (35+ acte naționale + 4 regulamente UE)
+### Valul P2 — Legi operative, SSM, protecția datelor și acte speciale lipsă
 - **Operative MAI/ANP/Poliție Locală/Pază:** `Legea 60/1991`, `Legea 17/1996`, `Legea 76/2023` + `OMAI 58/2024`, `OMAI 125/2018` (formulare PV rutier Anexa 1–2), `Legea 333/2003` (modif. OUG 7/2026 & OUG 37/2026) + `HG 301/2012`, `Legea 26/2024` (ordin de protecție extins), `Legea 146/2021` (SIME), `Legea 205/2004` (protecția animalelor), `HG 497/2020` (SUMAL 2.0), `HG 11/2018` (arme), `Legea 194/2011` (psihoactive), `Legea 122/2006` (azil), `Legea 17/1990`, `Legea 191/2003`, `Legea 86/2006` (Cod vamal), `Legea 84/1998`, `OMAI 1.124/2015`, `OMAI 163/2007`, `HG 571/2016`, `HG 915/2015`, `OMAI 180/2022`, `OMAI 89/2013`, `Legea 270/2017`, `Legea 481/2004`, `HG 557/2016`, `Legea 59/2016`, `OMJ 4.800/C/2018`, `OMJ 2.724/C/2018`, `OG 99/2000`, `Legea 185/2013`, `Legea 421/2002`, `OUG 195/2005`, `Legea 54/2012`, `Legea 487/2002`.
 - **Transporturi & Sănătate & Muncă:** `OG 37/2007`, `OG 27/2011`, `OMT 980/2011`, `HG 69/2012`, `Legea 38/2003`, `Legea 16/2017`, `Legea 46/2003` + `OMS 1.410/2016`, `OMS 1.224/2010`, `OMAI/OMS 1.092/1.500/2006`, `OMS 1.706/2007`, `Legea 367/2022`, `Legea 81/2018`, `Legea 165/2018`, `OUG 111/2010`, `OUG 96/2003`, `Legea 210/1999`, `Legea 202/2002` + `HG 970/2023`, `Legea 108/1999`, `Legea 161/2003`, `Legea 176/2010`, `Legea 223/2015`.
 - **SSM & Protecția datelor:** `Legea 319/2006`, `HG 1.425/2006`, `HG 355/2007`, `OUG 99/2000`, `HG 1.091/2006`, `HG 1.092/2006`, `OMS 1.101/2016`, `OMS 1.761/2021`, `HG 1.226/2012`, `Legea 111/1996`, `Legea 190/2018`, `Legea 363/2018`.

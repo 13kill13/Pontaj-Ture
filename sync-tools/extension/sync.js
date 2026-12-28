@@ -2,7 +2,7 @@
 const byId=id=>document.getElementById(id);
 const portal='https://legislatie.just.ro/Public/DetaliiDocument/';
 const statusLine=byId('status'), start=byId('run'), save=byId('export'), bar=byId('progress');
-const type={L:'LEGEA?',OUG:'ORDONANTA DE URGENTA',OG:'ORDONANTA',HG:'HOTAR[AI]RE'};
+const type={L:'LEGEA?',OUG:'ORDONANTA DE URGENTA',OG:'ORDONANTA',HG:'HOTAR[AI]RE',ORD:'ORDIN'};
 const entries=new Map();
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Bucharest'}).format(new Date());
 function text(node) {
@@ -27,6 +27,8 @@ async function readPage(spec,number) {
   const expected=spec.denumire||type[spec.tip]+' NR '+spec.numar;
   const name=text(title).toUpperCase().normalize('NFD').replace(/[\p{M}.]/gu,'');
   if(!new RegExp('^'+expected+' DIN \\d{1,2} [A-Z]+ '+spec.an+'\\b').test(name))throw Error('Alt act');
+  if(spec.dataAct&&!name.includes(' DIN '+spec.dataAct))throw Error('Altă dată');
+  if(spec.subiect&&!text(body).slice(0,1100).toUpperCase().normalize('NFD').replace(/\p{M}/gu,'').includes(spec.subiect))throw Error('Alt emitent sau obiect');
   const versions=[...doc.querySelectorAll('#istoric_fa a[title^="Consolidarea din"]')].map(a=>({
     date:text(a).split('.').reverse().join('-'), link:a.getAttribute('href')
   }));
@@ -67,12 +69,29 @@ function draw(row){
   el.toggleAttribute('data-error',!!row.error);
   el.replaceChildren(a,small,state);
 }
+// Conținutul necomprimat depășește cota storage.local.
+async function pack(act){
+  const stream=new Blob([JSON.stringify(act)]).stream().pipeThrough(new CompressionStream('gzip'));
+  const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+  let binary='';
+  for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
+  return {gzip:btoa(binary)};
+}
+async function unpack(data){
+  if(!data?.gzip)return data;
+  try{
+    const bytes=Uint8Array.from(atob(data.gzip),c=>c.charCodeAt(0));
+    return await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  }catch{return null;}
+}
 async function sync(){
   let errors=0, changed=0, blocked=0;
   start.disabled=save.disabled=true;
   bar.value=0;
   try{
+    let limited=false;
     for(const row of entries.values()){
+      if(limited){row.error=true;row.state="HTTP 429 · copie păstrată";errors++;bar.value++;draw(row);continue;}
       row.error=false;
       row.changes=[];
       if(blocked>=3){
@@ -84,22 +103,22 @@ async function sync(){
         if(previous.consolidare && (next.consolidare||'')<previous.consolidare)throw Error('Ediție mai veche');
         const keys=new Set([...Object.keys(next.articole),...Object.keys(previous.articole)]);
         const edits=[...keys].filter(k=>next.articole[k]!==previous.articole[k]);
-        await chrome.storage.local.set({[row.spec.id]:next});
+        await chrome.storage.local.set({[row.spec.id]:await pack(next)});
         row.changes=edits;
         row.act=next;
         row.state=next.sha256===previous.sha256?'HTTP 200 · identic':'HTTP 200 · modificat';
         if(next.sha256!==previous.sha256)changed++;
         blocked=0;
       }catch(e){
-        errors++;row.error=true;
+        errors++;row.error=true;limited=e.message==='HTTP 429';
         blocked=e.message==='HTTP 520'?blocked+1:0;
         row.state=(e.message.startsWith('HTTP ')?e.message:'Verificare eșuată')+' · copie păstrată';
       }
       draw(row);bar.value++;
-      await new Promise(resolve=>setTimeout(resolve,500));
+      await new Promise(resolve=>setTimeout(resolve,1800));
     }
     statusLine.textContent=(entries.size-errors)+' verificate · '+changed+' modificate · '+errors+' neverificate.'+
-      (blocked>=3?' Portalul a răspuns HTTP 520. Reîncearcă mai târziu.':'');
+      (limited?' Portalul limitează cererile (HTTP 429). Reîncearcă mai târziu.':blocked>=3?' Portalul a răspuns HTTP 520. Reîncearcă mai târziu.':'');
   }finally{start.disabled=save.disabled=false;}
 }
 async function init(){
@@ -109,8 +128,8 @@ async function init(){
   const stored=await chrome.storage.local.get(specs.map(s=>s.id));
   bar.max=specs.length;
   for(const spec of specs){
-    const cached=stored[spec.id];
-    const act=cached?.text && cached.sha256===await sha(cached.text)?cached:seed[spec.id];
+    const cached=await unpack(stored[spec.id]);
+    const act=cached?.id===spec.id && cached.text && cached.url?.startsWith(portal) && (cached.consolidare||"")>=(seed[spec.id].consolidare||"") && cached.sha256===await sha(cached.text)?cached:seed[spec.id];
     if(!act || act.sha256!==await sha(act.text) || !act.url.startsWith(portal))throw Error('Arhivă invalidă');
     const row={spec,act,el:document.createElement('article'),state:act===cached?'Copie locală':'Referință inițială',changes:[]};
     entries.set(spec.id,row);byId('list').append(row.el);draw(row);
