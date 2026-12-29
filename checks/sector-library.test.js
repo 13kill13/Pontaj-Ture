@@ -25,15 +25,16 @@ for(const {id,document} of specs){
 }
 const archive='docs/legislatie-completa/editii/';
 const eu=require('../'+archive+'ue.json');
-assert.deepEqual(eu.map(x=>x.id).sort(),['ce561','ue165','ue399','ue679']);
+for(const id of ['ce561','ue165','ue399','ue679','ue1860','ue1861','ue1862','ue201','ue1896','ue2226','ce767','ce810'])assert.ok(eu.some(x=>x.id===id),id);
 for(const {id,articole,sha256,shaPdf} of eu){
   const edition=JSON.parse(zlib.gunzipSync(fs.readFileSync(archive+id+'.json.gz')));
   assert.equal(hash(edition.text),sha256,id);
   assert.equal(hash(fs.readFileSync(archive+id+'.pdf')),shaPdf,id);
   assert.equal(Object.keys(edition.intervale).length,articole);
+  const chars=Array.from(edition.text);
   for(const [label,[a,b]] of Object.entries(edition.intervale)){
-    const article=Array.from(edition.text).slice(a,b).join('');
-    assert.ok(article.startsWith(label),id+' '+label);
+    const article=chars.slice(a,b).join('');
+    assert.ok(article.startsWith(label.replace(/ \(\d+\)$/,'')),id+' '+label);
     assert.equal(hash(article),edition.articole[label]);
   }
   seed[id]=edition;
@@ -50,6 +51,27 @@ for(const [id,meta] of Object.entries(ro)){
   assert.deepEqual(images.map(m=>hash(Buffer.from(m[1],'base64'))),meta.imagini.map(m=>m[1]));
   assert.doesNotMatch(layout.toString(),/<(?:script|iframe|embed|object)\b|\ssrc="(?!data:image\/jpeg;)/i);
 }
+vm.runInNewContext(fs.readFileSync('modules/sis.js','utf8'),env);
+const sis=env.window.PTSis;
+assert.equal(sis.forms.length,20);
+assert.equal(sis.cases.length,12);
+const legalRefs=new Set();
+for(const [title,,laws,options] of sis.cases){
+  for(const [,note,ord,ids] of options){
+    assert.ok(note,title);
+    for(const n of ids.split(',').filter(Boolean))assert.ok(sis.forms[Number(n)-1],title);
+    for(const token of (laws+(ord?' omai58:'+ord:'')).split(' ')){
+      const [id,numbers]=token.split(':');
+      for(const number of numbers.split(',')){
+        assert.ok(seed[id].intervale['Articolul '+number],title+' '+token);
+        legalRefs.add(id+':'+number);
+      }
+    }
+  }
+}
+const annexes=zlib.gunzipSync(fs.readFileSync(archive+'anexe58.html.gz')).toString();
+for(let i=1;i<=20;i++)assert.ok(annexes.includes('id="anexa-'+i+'"> <span class="S_ANX_TTL"> Anexa nr. '+i+'</span>'));
+console.log('SIS · '+legalRefs.size+' trimiteri la articole și 20 de anexe OK');
 const html=fs.readFileSync('index.html','utf8');
 for(const prof of profiles.list){
   assert.equal(profiles.byId(prof.id).id,prof.id);

@@ -189,5 +189,7 @@
   {"id":"oms1226","tip":"ORD","numar":"1226","an":"2012","document":"143905","nume":"MS · Deșeuri rezultate din activități medicale","dataAct":"3 DECEMBRIE 2012"},
   {"id":"norme1226","tip":"ORD","numar":"1226","an":"2012","document":"143906","nume":"Norme tehnice · gestionarea deșeurilor medicale","denumire":"NORME TEHNICE","dataAct":"3 DECEMBRIE 2012"},
   {"id":"met1226","tip":"ORD","numar":"1226","an":"2012","document":"143907","nume":"Metodologie · date privind deșeurile medicale","denumire":"METODOLOGIE","dataAct":"3 DECEMBRIE 2012","anexaMin":22600,"subiect":"DESEURILE REZULTATE"},
-  {"id":"l111","tip":"L","numar":"111","an":"1996","document":"8583","nume":"Desfășurarea în siguranță a activităților nucleare"}
+  {"id":"l111","tip":"L","numar":"111","an":"1996","document":"8583","nume":"Desfășurarea în siguranță a activităților nucleare"},
+  {"id":"l302","tip":"L","numar":"302","an":"2004","document":"214172","nume":"Cooperare judiciară internațională în materie penală · SIS, mandat european de arestare","denumire":"LEGEA NR 302","dataAct":"26 IUNIE 2004"},
+  {"id":"l51","tip":"L","numar":"51","an":"2025","document":"297014","nume":"Cooperare polițienească internațională · CCPI, SIRENE"}
 ]

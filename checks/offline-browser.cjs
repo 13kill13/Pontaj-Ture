@@ -236,11 +236,13 @@ server.listen(0,'127.0.0.1',async()=>{
       if(route.request().postDataJSON().action==='status'){
         assert.equal(route.request().postDataJSON().runId,1234);
         statusReads++;
+        if(dispatches===2)return route.fulfill({status:200,json:{code:'success',eu:'current',euPending:true,runId:1234}});
         if(statusReads===1)return route.fulfill({status:502,json:{code:'github'}});
         if(statusReads===2)return route.fulfill({status:200,json:{code:'running',runId:1234}});
         return route.fulfill({status:200,json:{code:'http520',runId:1234}});
       }
-      assert.equal(route.request().postDataJSON().runner,'self-hosted');
+      assert.equal(route.request().postDataJSON().runner,dispatches?'cloud':'self-hosted');
+      assert.equal(route.request().postDataJSON().scope,dispatches?'eu':'both');
       dispatches++;
       assert.equal(route.request().method(),'POST');
       assert.equal(route.request().headers().authorization,'Bearer test-session');
@@ -262,6 +264,13 @@ server.listen(0,'127.0.0.1',async()=>{
     await page.click('#sh-check');
     await tracked.filter({hasText:'HTTP 520'}).waitFor();
     assert.ok(await page.locator('#pt-law-sync').isEnabled());
+    await page.selectOption('#sh-scope','eu');
+    assert.ok(await page.locator('[data-runner="self-hosted"]').isHidden());
+    await page.click('#pt-law-sync');
+    await tracked.filter({hasText:'GitHub a primit'}).waitFor();
+    await page.click('#sh-check');
+    await tracked.filter({hasText:'EUR-Lex verificat'}).waitFor();
+    assert.equal(dispatches,2);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'sync overflow');
     await page.evaluate(async()=>{
       window.fixtureRoles={owner:false,roles:['approve'],menus:['leg'],categories:['*'],branches:['*']};
@@ -283,6 +292,19 @@ server.listen(0,'127.0.0.1',async()=>{
     await page.selectOption('#scope-act','l176');
     assert.equal(await page.locator('[data-shared]:visible').count(),5);
     await page.click('[data-law-view="cases"]');
+    await page.locator('#op-search').fill('SIS cooperare');
+    await page.click('[data-law-pane="cases"] [data-open-sis]');
+    await page.click('.sis-dialog [data-close]');
+    await page.evaluate(async()=>{
+      window.fixtureRoles.menus=['leg','proc'];
+      await OperativeAdmin.refreshStatus(true);
+      OperativeModule.setSubtab('proc');
+    });
+    await page.click('[data-proc-mode="guides"]');
+    await page.locator('#op-g-search').fill('semnalari');
+    await page.click('.sis-shortcut:visible');
+    await page.click('.sis-dialog [data-close]');
+    await page.evaluate(()=>OperativeModule.setSubtab('leg'));
     await page.locator('#op-search').fill('incendiu');
     await page.waitForTimeout(100);
     assert.match(await page.locator('.other-scope h3').textContent({timeout:2000}),/Alte competențe/);

@@ -54,7 +54,14 @@
       <p>Pornește <code>install-handler.cmd</code> din dosarul extras, alături de <code>pontaj-sync-windows.ps1</code>.</p>
       ${group('Linux',file('install-handler.sh','install-handler.sh'))}
       <p>Rulează <code>bash install-handler.sh</code> lângă <code>pontaj-sync-linux.sh</code>. Ai nevoie și de <code>xdg-utils</code>.</p>`,
-    github:()=>`<p>Automat lunea la 04:00 UTC, adică 06:00 iarna sau 07:00 vara în România. Pentru o verificare imediată alege unde să ruleze.</p>
+    github:()=>`<p>Automat lunea la 04:00 UTC, adică 06:00 iarna sau 07:00 vara în România. EUR-Lex rulează separat în cloud și publică edițiile validate dacă apar schimbări. Portalul Legislativ folosește runnerul ales mai jos.</p>
+      <label>Ce sincronizezi
+        <select id="sh-scope" class="case-laws">
+          <option value="both">România + Uniunea Europeană</option>
+          <option value="eu">Doar EUR-Lex · UE</option>
+          <option value="ro">Doar Portalul Legislativ · România</option>
+        </select>
+      </label>
       <div class="sh-seg" role="group" aria-label="Mediu de rulare">
         <button type="button" data-runner="cloud" aria-pressed="true">Cloud GitHub</button>
         <button type="button" data-runner="self-hosted" aria-pressed="false">Self-hosted</button>
@@ -88,11 +95,19 @@
   function cloud(panel,send){
     const status=panel.querySelector('#pt-law-status'), button=panel.querySelector('#pt-law-sync');
     const check=panel.querySelector('#sh-check'), details=panel.querySelector('#sh-environment');
+    const scope=panel.querySelector('#sh-scope');
     const choices=[...panel.querySelectorAll('[data-runner]')];
     const web=location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname);
     let runner='self-hosted', busy=false, waiting=false, timer, runId;
     function select(value){
       runner=value;
+      const onlyEU=scope.value==='eu';
+      choices[0].parentElement.hidden=onlyEU;
+      if(onlyEU){
+        details.innerHTML='<p>Se verifică textul și PDF-ul în română pentru fiecare act din catalog. Dacă verificarea eșuează, copia publicată rămâne disponibilă. După publicare, redeschide online aplicația sau descarcă noul pachet PC.</p>';
+        button.innerHTML=icon('sync')+'Sync EUR-Lex';
+        return;
+      }
       choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.runner===value)));
       details.innerHTML=value==='cloud'
         ? '<p>În testele anterioare, portalul a răspuns cu HTTP 520 din cloud. Dacă problema persistă, folosește Sync PC sau Termux.</p>'
@@ -104,6 +119,7 @@
     function controls(){
       button.disabled=!web||busy||waiting;
       check.disabled=!web||busy;
+      scope.disabled=busy||waiting;
       choices.forEach(b=>b.disabled=busy||waiting);
     }
     function show(code){
@@ -131,7 +147,7 @@
       busy=true;controls();
       if(!automatic)status.textContent=dispatch?'Verific accesul și trimit solicitarea…':'Verific starea în GitHub…';
       try{
-        const r=await send(dispatch?{action:'dispatch',runner}:{action:'status',runId});
+        const r=await send(dispatch?{action:'dispatch',runner:scope.value==='eu'?'cloud':runner,scope:scope.value}:{action:'status',runId});
         if(!status.isConnected)return;
         const id=Number.isSafeInteger(r.runId)&&r.runId>0?r.runId:undefined;
         if(!dispatch&&waiting){
@@ -148,6 +164,9 @@
         runId=id;
         waiting=r.code==='queued'||r.code==='running';
         show(r.code);
+        const eu={published:'Edițiile UE au ajuns pe GitHub. Urmează publicarea pe site.',current:'EUR-Lex verificat, fără modificări.',failed:'Actualizarea UE a eșuat. Consultă raportul.'};
+        if(Object.hasOwn(eu,r.eu))status.append(' '+eu[r.eu]);
+        if(r.euPending)status.append(' Unele ediții noi nu au ambele fișiere în română. Vezi raportul UE.');
         if(waiting)poll(15000);
         else runId=undefined;
       }catch{
@@ -156,6 +175,7 @@
         else show('github');
       }finally{busy=false;controls();}
     }
+    scope.onchange=()=>select(runner);
     select(runner);controls();
     status.textContent=web?'Verifică ultima rulare sau trimite o solicitare nouă.':'Deschide aplicația online pentru a porni sincronizarea GitHub.';
     choices.forEach(b=>b.onclick=()=>select(b.dataset.runner));

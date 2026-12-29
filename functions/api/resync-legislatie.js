@@ -22,9 +22,16 @@ async function runState(headers, runId) {
      !Number.isSafeInteger(run.id))return result(400,'invalid');
   const data={runId:run.id};
   if(run.status!=='completed')return result(200,run.status==='in_progress'?'running':'queued',data);
-  if(run.conclusion==='success')return result(200,'success',data);
   if(run.conclusion==='skipped')return result(200,'skipped',data);
   const {jobs}=await load(actions+'/runs/'+run.id+'/jobs');
+  const eu=jobs.find(j=>j.name==='europe');
+  if(eu&&eu.conclusion!=='skipped'){
+    data.eu=eu.conclusion==='success'
+      ? (eu.steps?.some(s=>s.name==='Publică edițiile UE'&&s.conclusion==='success')?'published':'current')
+      : 'failed';
+    data.euPending=!!eu.steps?.some(s=>s.name==='Ediții RO indisponibile'&&s.conclusion==='success');
+  }
+  if(run.conclusion==='success')return result(200,'success',data);
   for(const code of [429,520]){
     if(jobs.some(job=>job.steps?.some(step=>
       step.name==='Portal Legislativ HTTP '+code&&step.conclusion==='success'))){
@@ -81,8 +88,10 @@ export async function onRequest({request, env}) {
     }
     if(input.action && input.action!=='dispatch')return result(400,'invalid');
     if(input.runner && !['cloud','self-hosted'].includes(input.runner))return result(400,'invalid');
+    if(input.scope!==undefined&&!['both','ro','eu'].includes(input.scope))return result(400,'invalid');
     const payload={ref:'main'};
     if(input.runner)payload.inputs={runner:input.runner==='cloud'?'ubuntu-latest':'self-hosted'};
+    if(input.scope)payload.inputs={...payload.inputs,scope:input.scope};
     const dispatched = await fetch(workflow+'/dispatches', {
       method:'POST', redirect:'manual', signal:AbortSignal.timeout(12000),
       headers, body:JSON.stringify(payload)

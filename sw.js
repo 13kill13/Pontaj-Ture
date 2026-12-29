@@ -2,7 +2,7 @@
    Fișierele statice sunt cache-uite pe URL-ul propriu; actualizarea se face în fundal,
    iar offline se servește copia exactă a paginii sau resursei cerute.
    __BUILD_VERSION__ este înlocuit de build cu un hash nou la fiecare reconstrucție. */
-const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui29-p2-eu';
+const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui30-sis';
 const ASSETS = [
   /* EDITIONS */
   './modules/sync-hub.js', './sync/extensie.zip', './sync/termux-bootstrap.sh',
@@ -16,7 +16,7 @@ const ASSETS = [
   './guides-data.js', './guides-data.json', './guides.js',
   './modules/day-details.js', './modules/dialogs.js',
   './modules/calc-engine.js', './modules/calc-ui.js',
-  './modules/salary.js', './modules/sectors.js', './modules/sector-reader.js', './modules/sector-library.js', './modules/professions.js',
+  './modules/salary.js', './modules/sectors.js', './modules/sector-reader.js', './modules/sis.js', './modules/sector-library.js', './modules/professions.js',
   './modules/hub.js', './modules/ux.js', './modules/ux2.js',
   './modules/calendar-extras.js', './modules/compare-qr.js',
   './vendor/ocr/tesseract.min.js', './vendor/ocr/worker.min.js',

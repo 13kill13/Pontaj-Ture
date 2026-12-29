@@ -1,6 +1,6 @@
-# Catalog offline · 28 decembrie 2026
+# Catalog offline · 29 decembrie 2026
 
-Biblioteca conține 191 de documente de pe Portalul Legislativ și patru regulamente în română din EUR-Lex. Copiile HTML locale păstrează tabelele și cele 238 de imagini din corpul actelor naționale. Pentru regulamente, textul căutabil este însoțit de PDF-ul Oficiului pentru Publicații al UE. Legăturile externe către instituții necesită internet.
+Biblioteca conține 193 de documente de pe Portalul Legislativ și 29 de acte europene în română din EUR-Lex. Copiile HTML locale păstrează tabelele și cele 238 de imagini din corpul actelor naționale. Pentru regulamente, textul căutabil este însoțit de PDF-ul Oficiului pentru Publicații al UE. Legăturile externe către instituții necesită internet.
 
 Coloana „Articole” include aparițiile distincte din anexe. Cele trei anexe fără articole numerotate sunt indexate ca documente întregi. Semnul „—” indică o dată de consolidare neprecizată în portal. Textul consolidat european are rol documentar. Vezi [registrul UE](editii/ue.json) și [registrul național](editii/ro.json).
 
@@ -199,7 +199,36 @@ Reproducerea verificărilor se face cu `npm test` și `npm run build`. [Lista de
 | [ORD 1226/2012](https://legislatie.just.ro/Public/DetaliiDocument/143906) | Norme tehnice · gestionarea deșeurilor medicale | — | 68 |
 | [ORD 1226/2012](https://legislatie.just.ro/Public/DetaliiDocument/143907) | Metodologie · date privind deșeurile medicale | — | 0 |
 | [L 111/1996](https://legislatie.just.ro/Public/DetaliiDocument/8583) | Desfășurarea în siguranță a activităților nucleare | 2024-06-17 | 63 |
+| [L 302/2004](https://legislatie.just.ro/Public/DetaliiDocument/214172) | Cooperare judiciară internațională în materie penală · SIS, mandat european de arestare | 2025-12-19 | 363 |
+| [L 51/2025](https://legislatie.just.ro/Public/DetaliiDocument/297014) | Cooperare polițienească internațională · CCPI, SIRENE | — | 64 |
 | [Regulamentul (CE) 561/2006](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02006R0561-20241231) | Transport rutier · perioade de conducere, pauze și repaus | 2024-12-31 | 33 |
 | [Regulamentul (UE) 165/2014](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02014R0165-20241231) | Tahografe în transportul rutier | 2024-12-31 | 48 |
 | [Regulamentul (UE) 2016/399](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02016R0399-20251012) | Codul frontierelor Schengen | 2025-10-12 | 58 |
 | [Regulamentul (UE) 2016/679](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02016R0679-20160504) | Protecția datelor personale · RGPD GDPR | 2016-05-04 | 99 |
+| [Regulamentul (UE) 2018/1862](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02018R1862-20220801) | SIS · Cooperare polițienească și judiciară în materie penală · semnalări, SINS, SIRENE | 2022-08-01 | 84 |
+| [Regulamentul (UE) 2018/1861](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02018R1861-20210803) | SIS · Verificări la frontiere, refuzul intrării și al șederii · SINS, SIRENE | 2021-08-03 | 69 |
+| [Regulamentul (UE) 2018/1860](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02018R1860-20210803) | SIS · Returnarea resortisanților țărilor terțe aflați în ședere ilegală · SINS, SIRENE | 2021-08-03 | 20 |
+| [Decizia de punere în aplicare (UE) 2023/201](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023D0201) | SIS · Data punerii în funcțiune a Sistemului de informații Schengen | Text inițial | 2 |
+| [Regulamentul (UE) 2017/2226](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02017R2226-20260612) | EES · Sistemul de intrare/ieșire | 2026-06-12 | 79 |
+| [Regulamentul (UE) 2018/1240](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02018R1240-20260612) | ETIAS · Informații și autorizare privind călătoriile | 2026-06-12 | 100 |
+| [Regulamentul (CE) 767/2008](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02008R0767-20260612) | VIS · Sistemul de informații privind vizele | 2026-06-12 | 68 |
+| [Regulamentul (CE) 810/2009](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02009R0810-20240628) | Codul comunitar de vize · Codul de vize | 2024-06-28 | 64 |
+| [Regulamentul (UE) 2019/816](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02019R0816-20260612) | ECRIS-TCN · Identificarea statelor membre care dețin informații privind condamnările | 2026-06-12 | 47 |
+| [Regulamentul (UE) 2019/817](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02019R0817-20260612) | Interoperabilitatea sistemelor UE · Frontiere și vize | 2026-06-12 | 80 |
+| [Regulamentul (UE) 2019/818](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02019R0818-20260612) | Interoperabilitatea sistemelor UE · Cooperare polițienească și judiciară, azil și migrație | 2026-06-12 | 76 |
+| [Regulamentul (UE) 2018/1726](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02018R1726-20250128) | eu-LISA · Gestionarea operațională a sistemelor informatice la scară largă | 2025-01-28 | 63 |
+| [Regulamentul (UE) 2019/1896](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32019R1896) | Frontex · Poliția de frontieră și garda de coastă la nivel european | Text inițial | 124 |
+| [Regulamentul de punere în aplicare (UE) 2019/947](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02019R0947-20250501) | Drone · Norme și proceduri pentru operarea aeronavelor fără pilot la bord · UAS | 2025-05-01 | 23 |
+| [Regulamentul (UE) 2016/794](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02016R0794-20260111) | Europol · Agenția Uniunii Europene pentru Cooperare în Materie de Aplicare a Legii | 2026-01-11 | 88 |
+| [Regulamentul (UE) 2018/1806](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02018R1806-20251230) | Vize · Lista țărilor terțe supuse obligației de viză sau exceptate | 2025-12-30 | 21 |
+| [Regulamentul (CE) 1931/2006](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02006R1931-20120119) | Micul trafic de frontieră la frontierele terestre externe | 2012-01-19 | 21 |
+| [Regulamentul (UE) 2019/1240](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02019R1240-20190725) | Rețeaua europeană a ofițerilor de legătură în materie de imigrație | 2019-07-25 | 14 |
+| [Regulamentul (UE) 2024/1351](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02024R1351-20240522) | Gestionarea azilului și migrației | 2024-05-22 | 85 |
+| [Regulamentul (UE) 2024/1356](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02024R1356-20240522) | Screeningul resortisanților țărilor terțe la frontierele externe | 2024-05-22 | 25 |
+| [Regulamentul (UE) 2024/1358](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02024R1358-20240522) | Eurodac · Compararea datelor biometrice | 2024-05-22 | 63 |
+| [Directiva 2004/38/CE](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02004L0038-20110616) | Libera circulație și ședere a cetățenilor UE și a familiilor acestora | 2011-06-16 | 42 |
+| [Directiva 2008/115/CE](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02008L0115-20081224) | Standarde și proceduri comune de returnare | 2008-12-24 | 23 |
+| [Directiva (UE) 2016/680](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02016L0680-20160504) | Protecția datelor personale în materie penală | 2016-05-04 | 65 |
+| [Directiva (UE) 2023/977](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:32023L0977) | Schimbul de informații între autoritățile de aplicare a legii | Text inițial | 24 |
+
+Acest tabel descrie ediția de la data indicată. Pentru edițiile noi, verifică registrul UE. În aplicație, **Operativ → Proceduri → SIS / SINS** leagă situațiile de articole, formulare și tabele. Ghidul include numai proceduri publice. Biblioteca nu este un inventar exhaustiv al tuturor normelor aplicabile.

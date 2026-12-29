@@ -22,7 +22,7 @@
   const polBooks=' l360 omai577 hg1578 hg725 omai140 oug30';
   const milBooks=' l80 l384 hg442 omai177 oug30';
   const DOMAINS={
-    pfr:domain('Poliția de Frontieră',['fpss'],'p12','oug104 oug105 hg445 norme445 l248 oug194 l122 l17 l176 ue399 omae1124 l86 l84 l191 l76 omai58 omai125pv'+polBooks),
+    pfr:domain('Poliția de Frontieră',['fpss'],'p12','oug104 oug105 hg445 norme445 l248 oug194 l122 l17 l176 ue399 ue1862 ue1861 ue1860 ue201 ue2226 ue1240 ce767 ce810 ue816 ue817 ue818 ue1726 ue1896 ue947 ue1806 ce1931 ue1240ilo ue1351 ue1356 ue1358 ue38 ue115 omae1124 l86 l84 l191 l76 omai58 omai125pv'+polBooks),
     pol:domain('Poliția Română',['fpss'],'p3','l218 l364 omai60 oug195 hg1391 reg1391 l26 l146 l205 l76 omai58 omai125pv l194 l487 l333 hg301 norme301 hg497 norme497'+polBooks),
     jand:domain('Jandarmeria Română',['mil'],'p12','l550 hg1486 l61 l4 l60 l194 l26'+milBooks),
     isu:domain('Pompieri și ISU',['mil'],'p24','oug21 oug1 hg1490 reg1490 hg1492 og88 l307 hg537 l481 omai163 norme163 hg571 hg915 omai180 norme180 omai89 reg89 hg557 l59 oms1092 oms1706'+milBooks),
@@ -51,7 +51,7 @@
       :['local','bug'].includes(d)?'ca hg250 l153 l141 oug54 cm':'cm l367';
     return [...new Set([...DOMAINS[d].books,
       ...(['pol','pfr','jand','anp'].includes(d)?['l17arme','hg11','norme11','l295','l161','l176ani']:[]),
-      ...(['pol','pfr'].includes(d)?['anexe58','l60','l194','l331','l171','hg497','norme497']:[]),
+      ...(['pol','pfr'].includes(d)?['ue794','ue977','ue680','l51','l302','ue1862','ue1861','ue1860','ue201','l76','omai58','anexe58','l60','l194','l331','l171','hg497','norme497']:[]),
       ...(['med','asis'].includes(d)?['oms1410','norme1410','oms1224','oms1092','oms1706','oms1101','norme1101',
         'oms1761','norme1761','anexa1761','proc1761','met1761','oms1226','norme1226','met1226','l487','l111']:[]),
       ...(['local','bug','isu'].includes(d)?['l161','l176ani']:[]),
@@ -157,6 +157,7 @@
       root.querySelectorAll('[data-topic]').forEach(btn=>btn.setAttribute('aria-pressed',String(Number(btn.dataset.topic)===i)));
       const rows=i?data.rows.slice(data.main):data.rows.slice(0,data.main);
       $('sector-result').innerHTML='<div class="sec-result"><h3>'+esc(def.label)+'</h3><div class="sec-stat">'+esc(STATUT[ans.s])+' · Ghid '+year+'</div>'+
+        (['pfr','pol','jand'].includes(ans.d)?window.PTSis?.shortcut('all','')||'':'')+
         rows.map(item=>'<div class="sec-row"><b>'+esc(item.label)+'</b><p>'+esc(item.text)+'</p><div class="sector-refs">'+item.refs.map(ref).join('')+'</div></div>').join('')+
         '<p class="hint">'+(i?'Confirmă încadrarea, contractul și dispozițiile aplicabile la data muncii.':'Modelul ales este un exemplu de rotație. Verifică orele și repausul înainte de generare. Alegerea din ghid nu schimbă meseria.')+'</p>'+
         '<div class="sec-actions"><button type="button" class="mini-btn primary" id="sec-apply">Folosește programul în Generator</button><button type="button" class="mini-btn" id="sec-salary">Deschide Salariul</button></div></div>';

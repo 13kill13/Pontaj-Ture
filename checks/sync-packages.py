@@ -21,7 +21,7 @@ EXPECTED = {
             "Dockerfile", ".dockerignore", "worker.py", "start.py", "proxy.py", "install.sh",
             "pontaj-legislatie.service", "pontaj-legislatie.timer")} |
                           {"mcp-legislatie/" + name for name in (
-                              "acte.json", "initial.json.gz", "resync.py", "test_resync.py",
+                              "acte.json", "initial.json.gz", "resync.py", "test_resync.py", "resync_eu.py", "test_resync_eu.py",
                               "requirements-sync.txt", "README.md")},
 }
 SECRET = re.compile(rb"gh[pousr]_[A-Za-z0-9_]{24,}|github_pat_[A-Za-z0-9_]{24,}"

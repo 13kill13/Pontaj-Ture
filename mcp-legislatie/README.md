@@ -19,9 +19,17 @@ Dacă există deja un mediu virtual, folosește interpretul lui. Fișierele loca
 
 `intervale` definește limitele fiecărui articol în textul normalizat, în puncte de cod Unicode, cu limita din dreapta exclusă. Articolele repetate în anexe păstrează ordinea din portal. După analiza unei ediții noi, actualizează împreună `document` din catalog și copia aferentă din `initial.json.gz`. Rulează `npm test` și `npm run build` înainte de publicare. Aplicația citește doar ediția inclusă în build. Sincronizarea GitHub nu schimbă automat fișele, formulele sau ediția publicată.
 
-Ediția P2 cuprinde 191 de documente naționale și 4 regulamente europene. Pentru cele trei anexe fără articole, câmpul `anexaMin` stabilește pragul de respingere al unei pagini trunchiate. Anexele sunt urmărite integral, fără a inventa numere de articol.
+Catalogul din 29 decembrie 2026 conține 193 de documente naționale și 29 de acte UE. Pentru cele trei anexe fără articole, câmpul `anexaMin` stabilește pragul de respingere al unei pagini trunchiate. Anexele sunt urmărite integral, fără a inventa numere de articol.
 
-[Registrul edițiilor naționale](../docs/legislatie-completa/editii/ro.json) asociază fiecărui text o copie HTML locală fără scripturi, cu tabele și imagini încorporate. Pentru o consolidare nouă se actualizează și această copie. [Registrul UE](../docs/legislatie-completa/editii/ue.json) păstrează CELEX, adresele CELLAR și amprentele fișierelor românești. Actualizarea acestor ediții se face separat de monitorul național. Textele consolidate UE au rol documentar.
+[Registrul edițiilor naționale](../docs/legislatie-completa/editii/ro.json) asociază fiecărui text o copie HTML locală fără scripturi, cu tabele și imagini încorporate. Pentru o consolidare nouă se actualizează și această copie. [Registrul UE](../docs/legislatie-completa/editii/ue.json) păstrează CELEX, adresele CELLAR și amprentele fișierelor românești. Textele consolidate UE au rol documentar.
+
+### Sincronizare EUR-Lex
+
+În **Operativ → Admin → Legislație → GitHub Actions**, alege ambele surse, doar România sau doar EUR-Lex. Luni la 04:00 UTC rulează ambele surse. Jobul UE folosește un runner GitHub, independent de PC. Pentru un test manual este disponibilă și comanda `gh workflow run resync-legislatie.yml --ref main -f scope=eu`.
+
+Din rădăcina unui checkout complet, cu mediul virtual activ, instalează `requirements-sync.txt` și utilitarul `pdftotext` din Poppler. Rulează `python mcp-legislatie/resync_eu.py` pentru actele din registrul UE. Programul caută consolidările în [CELLAR](https://publications.europa.eu/webapi/rdf/sparql) și verifică fișierele în limba română, identitatea, data și articolele. Dacă lipsește o pereche, păstrează cea mai nouă ediție completă disponibilă fără a reveni la o versiune mai veche. Câmpul `editieIndisponibila` indică o ediție ulterioară din catalogul general, care poate privi alte limbi.
+
+În raportul `raport-eur-lex` din Actions sau în `rezultat-ue/` local apar hashurile și articolele modificate. La eroare de descărcare ori de validare nu se publică lotul. Dacă fișierele s-au schimbat, după teste și build jobul publică pe main numai edițiile UE. Un conflict la push oprește publicarea. După publicarea de către Cloudflare, redeschide online aplicația pentru actualizarea memoriei locale sau descarcă noul ZIP pentru PC. Revizuiește ghidurile când se schimbă normele. Ele nu sunt rescrise automat.
 
 [Registrul Operativ](../docs/legislatie-completa/audit-operativ.json) leagă fișele de articole, limite și fragmentele evidențiate în cititor. Pozițiile fragmentelor sunt relative la începutul articolului, iar limita din dreapta este exclusă. La un text modificat se reiau confruntarea subdiviziunilor, a cuantumurilor și a derogărilor și verificarea fișelor afectate înainte de schimbarea registrului. Testul verifică referințele și diferențele față de această ediție. El nu poate decide încadrarea unei situații reale.
 

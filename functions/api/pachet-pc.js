@@ -6,7 +6,7 @@ export async function onRequest({request,env}) {
   try {
     const {version,sizes}=await (await get('pc.json')).json();
     if(!/^[a-f0-9]{12}$/.test(version)||!Array.isArray(sizes)||!sizes.length||sizes.length>5||
-      sizes.some(n=>!Number.isSafeInteger(n)||n<=0||n>16*1024*1024))return unavailable();
+      sizes.some(n=>!Number.isSafeInteger(n)||n<=0||n>22*1024*1024))return unavailable();
     const headers={'Content-Type':'application/zip','Content-Disposition':'attachment; filename="Pontaj Ture.zip"',
       'X-Content-Type-Options':'nosniff','Cache-Control':'no-store'};
     if(request.method==='HEAD')return new Response(null,{headers});

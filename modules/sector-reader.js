@@ -46,6 +46,8 @@
       const input=search('Caută actul după număr, an sau denumire');
       input.value=query;
       const stats=row('small','');
+      const sis=row('button','SIS / SINS · Ghid și formulare');
+      sis.type='button';sis.className='mini-btn';sis.onclick=()=>window.PTSis.open();
       const keys=Object.keys(catalogue);
       const priority=new Set(preferred);
       const items=keys.map(key=>{
@@ -55,7 +57,8 @@
       function filter(){
         query=input.value;
         const terms=words(query).filter(w=>!['nr','din','de','la'].includes(w));
-        const found=items.filter(item=>terms.every(t=>item.terms.some(w=>/^\d+$/.test(t)?w===t:w.startsWith(t))));
+        sis.hidden=query.trim()?!window.PTSis.matches(query):false;
+        const found=items.filter(item=>terms.every(t=>item.terms.some(w=>/^\d+$/.test(t)||['sis','sins','sirene'].includes(t)?w===t:w.startsWith(t))));
         stats.textContent=found.length+' din '+keys.length+' documente · Portalul Legislativ și EUR-Lex · offline';
         body.replaceChildren();
         let group='';
@@ -67,7 +70,7 @@
           row('strong',act.code,pick);row('span',act.summary||act.title,pick);
           pick.onclick=()=>{lastTop=body.scrollTop;read(key);};
         }
-        if(!found.length)row('p','Niciun document local găsit. Încearcă numărul actului și anul.',body);
+        if(!found.length&&sis.hidden)row('p','Niciun document local găsit. Încearcă numărul actului și anul.',body);
         body.scrollTop=0;
       }
       input.oninput=filter;filter();body.scrollTop=lastTop;input.focus();
@@ -96,13 +99,24 @@
       }
       const link=row('a',(act.summary||act.title)+' ↗');
       link.href=act.url;link.target='_blank';link.rel='noopener noreferrer';
-      row('small','Copie din '+pretty(act.date)+' · '+(act.edition?'consolidare ':'')+pretty(act.edition));
+      row('small','Copie din '+pretty(act.date)+' · '+(act.edition?'consolidare '+pretty(act.edition):act.celex?'Jurnalul Oficial · text inițial':pretty(act.edition)));
+      if(act.pending){
+        const note=row('a','Ediție mai nouă în catalog · '+act.pending+' · fără pereche text/PDF în română ↗');
+        note.href='https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:'+act.pending;
+        note.target='_blank';note.rel='noopener noreferrer';
+      }
       const related=Object.entries(catalogue).filter(([id,s])=>id!==key&&s.code===act.code);
       if(act.offline||related.length){
         const actions=row('div',''); actions.className='edition-actions';
         if(act.offline){
           const copy=row('a',act.celex?'PDF în română · offline':'Cu tabele și anexe · offline',actions);
-          copy.href=act.offline;copy.target='_blank';copy.rel='noopener';
+          const annex=key==='anexe58'&&String(target).match(/^Anexa (\d+)$/);
+          if(annex)copy.textContent='Deschide anexa '+annex[1]+' cu tabele · offline';
+          copy.href=act.offline+(annex?'#anexa-'+annex[1]:'');copy.target='_blank';copy.rel='noopener';
+        }
+        if(key==='l76'){
+          const table=row('a','Tabelul competențelor · offline',actions);
+          table.href=act.offline+'#anexa-1';table.target='_blank';table.rel='noopener';
         }
         if(related.length){
           const select=row('select','',actions);
@@ -138,8 +152,8 @@
           if(!count){status.textContent='Niciun rezultat';row('p','Șterge căutarea pentru a reveni la textul integral.',body);return;}
           const [a,b]=mode?hits[current]:[pages[current],pages[current+1]||text.length];
           anchor=a;
-          const articleMode=mode==='Articol';
-          status.textContent=(articleMode?'Articol · apariția ':mode||'Pagina ') + (current+1)+' din '+count+(mode?' · Șterge căutarea pentru textul integral.':'');
+          const articleMode=mode==='Articol'||mode==='Anexă';
+          status.textContent=(articleMode?mode+' · apariția ':mode||'Pagina ') + (current+1)+' din '+count+(mode?' · Șterge căutarea pentru textul integral.':'');
           function fragment(t){
             return t.replace(/(?<!alin\.|lit\.)\s+(?=Articolul (?:\d+|[IVXLCDM]+|unic)\b|Capitolul [IVXLCDM]+|\(\d+(?:\^\d+)?\) |[a-z]\) )/g,'\n');
           }
@@ -167,6 +181,11 @@
         function find(){
           const term=fold(input.value.trim());
           if(!term){mode='';current=Math.max(0,pages.findLastIndex(p=>p<=anchor));paint();return;}
+          const annex=term.match(/^anexa\s*(?:nr\.?\s*)?(\d+)$/);
+          if(annex){
+            const range=spans['Anexa nr. '+annex[1]];
+            hits=range?[range]:[];current=0;mode='Anexă';paint();return;
+          }
           const number=term.match(/^(?:art(?:icolul)?\.?\s*)?(\d+(?:\^\d+|[a-z])?|[ivxlcdm]+|unic)$/i);
           hits=[];current=0;
           if(number){
@@ -186,7 +205,7 @@
         input.oninput=find;
         input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!next.disabled)next.click();}};
         const [article,occurrence]=String(target||'').split('@');
-        if(article)input.value='Art. '+article;
+        if(article)input.value=/^anexa/i.test(article)?article:'Art. '+article;
         find();
         if(occurrence&&hits[Number(occurrence)-1]){current=Number(occurrence)-1;paint();}
         body.focus({preventScroll:true});

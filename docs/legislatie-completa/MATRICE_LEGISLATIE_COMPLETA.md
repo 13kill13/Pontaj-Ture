@@ -3,9 +3,9 @@
 **Data auditului:** 25 decembrie 2026  
 **Ramură / commit auditat:** `main` @ `b92e86e` (`13kill13/Pontaj-Ture`)  
 **Proiect Supabase auditat:** `Pontaj Ture` (`hhrrurdxryblpsifksuk`, Postgres 17, `eu-west-1`)  
-## Starea bibliotecii la 28 decembrie 2026
+## Starea bibliotecii la 29 decembrie 2026
 
-**[Catalogul publicat și sursele fiecărui document](CATALOG_OFFLINE.md)** cuprind 162 de acte naționale, 29 de documente de aplicare sau anexe separate și 4 regulamente europene, în total 195 de documente. În aplicație, deschide **Resurse → Legislație → Biblioteca offline** sau **Operativ → Legislație → Bibliotecă**. Cele 12 categorii de mai jos se regăsesc în ghid. Industria în schimburi are o opțiune proprie în cadrul sectorului privat.
+**[Catalogul publicat și sursele fiecărui document](CATALOG_OFFLINE.md)** cuprind 164 de acte naționale, 29 de documente de aplicare sau anexe separate și 29 de acte europene, în total 222 documente. În aplicație, deschide **Resurse → Legislație → Biblioteca offline** sau **Operativ → Legislație → Bibliotecă**. Cele 12 categorii de mai jos se regăsesc în ghid. Industria în schimburi are o opțiune proprie în cadrul sectorului privat.
 
 **Cum se citește matricea.** Inventarul de mai jos, inclusiv statusurile și tabelul de la final, descrie versiunea istorică `b92e86e`. Pentru disponibilitatea actuală consultă catalogul de mai sus. O dată de consolidare absentă indică lipsa unei date în istoricul portalului. Nu este suficientă pentru a declara actul depășit. Verificarea automată confirmă identitatea documentului și integritatea textelor. Aplicabilitatea fiecărui alineat sau a unei sancțiuni la un caz concret necesită analiză juridică distinctă.
 

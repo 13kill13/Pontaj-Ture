@@ -2188,6 +2188,7 @@
     var favs = loadFavs();
     var all = allOffenses();
     var qRaw = opState.query.trim();
+    var sis = window.PTSis?.shortcut(opState.branch,qRaw)||'';
     var hasQuery = qRaw.length > 0;
     var acts = (window.OperativeLaws && OperativeLaws.ACTS) ? OperativeLaws.ACTS.filter(a=>allowed('categories',a.cat)&& (allowed('branches','*')||all.some(o=>o.actId===a.id||o.relatedActs?.includes(a.id))||(allowed('branches','igpf')&&OperativeLaws.PFR.includes(a.id)))) : [];
     var actMap = {};
@@ -2350,16 +2351,16 @@
     return '<nav class="law-nav" aria-label="Instrumente legislative">'+
       [['cases','Fișe'],['books','Bibliotecă'],...(opState.branch!=='all'?[['border',opState.branch==='igpf'?'Competențe PFR':'Competențe']]:[])].map(([key,title])=>
         '<button type="button" aria-pressed="'+(key==='cases')+'" data-law-view="'+key+'">'+title+'</button>').join('')+'</nav>'+
-    '<div data-law-pane="books" hidden><button type="button" class="mini-btn primary" data-sector-books="'+esc(opState.branch)+'">Biblioteca offline · caută în acte</button><h3>Acte cu fișe operative</h3>'+actDirectory(acts)+'</div>'+
+    '<div data-law-pane="books" hidden>'+(window.PTSis?.shortcut(opState.branch,'')||'')+'<button type="button" class="mini-btn primary" data-sector-books="'+esc(opState.branch)+'">Biblioteca offline · caută în acte</button><h3>Acte cu fișe operative</h3>'+actDirectory(acts)+'</div>'+
     (opState.branch!=='all'?directory():'')+
-    '<div data-law-pane="cases">'+filters+
+    '<div data-law-pane="cases">'+filters+sis+
     (!hasQuery&&!opState.favOnly&&opState.catFilter==='all'&&opState.actFilter==='all'?'<details class="recent-shelf" hidden><summary>Fișe deschise recent</summary><div id="op-recent"></div></details>':'')+
     actInfoBanner +
     (activeActObj?.id==='l176'?'<a class="mini-btn" href="lege-176-2024.pdf#page=25" target="_blank" rel="noopener">Legea 176/2024 · PDF offline · forma adoptată</a>':'')+
     (!textMatchedAll.length?matchedActsHtml:'') +
     hiddenWarnHtml +
-    (otherScope?'':'<div class="op-leg-count">Afișate <b>' + list.length + '</b> din ' + scoped.length + ' fișe · ' + scopedActs.length + ' acte · Fișe orientative. Verifică încadrarea în actul în vigoare.</div>') +
-    '<div class="op-off-list">' + cards + otherCards+'</div>'+(textMatchedAll.length?matchedActsHtml:'')+'</div>';
+    (otherScope||sis&&hasQuery&&!list.length?'':'<div class="op-leg-count">Afișate <b>' + list.length + '</b> din ' + scoped.length + ' fișe · ' + scopedActs.length + ' acte · Fișe orientative. Verifică încadrarea în actul în vigoare.</div>') +
+    '<div class="op-off-list">' + (sis&&hasQuery&&!list.length?'':cards) + otherCards+'</div>'+(textMatchedAll.length?matchedActsHtml:'')+'</div>';
   }
 
   /* ---------- Sub-fila 2: Completare PV (5 pași + Slider + Scanare CI/MRZ + 3 Exemplare) ---------- */
@@ -2941,6 +2942,7 @@
 
     if (mode === 'guides') {
       var gq = (opState.guideQuery || '').trim();
+      var sisGuide = window.PTSis?.shortcut(opState.branch,gq)||'';
       var filtered = chapters.filter(function (ch) {
         if (opState.guideCat !== 'all' && ch.cat !== opState.guideCat) return false;
         if (opState.branch !== 'all' && ch.branch && ch.branch.indexOf('all') < 0 && ch.branch.indexOf(opState.branch) < 0) return false;
@@ -2987,7 +2989,7 @@
 
       return modeBar +
         '<div class="guide-filter"><input type="search" aria-label="Caută în ghiduri" id="op-g-search" value="'+esc(gq)+'" placeholder="Caută în ghiduri, de exemplu SUMAL…" />'+catBar+'</div>'+
-        '<div class="op-proc-list" style="margin-top:8px">' + cardsHtml + '</div>';
+        sisGuide + '<div class="op-proc-list" style="margin-top:8px">' + (sisGuide&&gq&&!filtered.length?'':cardsHtml) + '</div>';
     }
 
     if (mode === 'quiz') {

@@ -742,3 +742,21 @@ html[data-connection="offline"] #brand-home::after{content:"";position:absolute;
     .reader-tools{max-height:38dvh;overflow:auto}
   }
 }
+
+/* Navigare SIS / SINS */
+.sync-hub .sh-seg[hidden]{display:none}
+.sync-hub #sh-scope{margin-block:6px 12px}
+.sis-shortcut,.sis-grid button{display:flex;align-items:baseline;gap:6px 14px;padding:13px 15px;border:var(--line);border-radius:13px;background:var(--wash);color:var(--ink);font:inherit;text-align:left;cursor:pointer;line-height:1.45;overflow-wrap:anywhere;white-space:normal;min-width:0}
+.sis-shortcut{flex-wrap:wrap;width:100%;margin:10px 0}
+.sis-shortcut span,.sis-grid small{font-size:13px;color:var(--text-muted)}
+.sis-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:10px}
+.sis-grid button{flex-direction:column;font-size:15px}
+.sis-grid button:hover,.sis-shortcut:hover{outline:2px solid currentColor}
+.sis-dialog .reader-body{white-space:normal}
+.sis-dialog .reader-body h3{margin:18px 0 7px;font-size:14px;color:var(--ink)}
+.sis-dialog .reader-body>strong{font-size:18px}
+.sis-links{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
+.sis-links .mini-btn,.sector-reader .reader-tools>.mini-btn{white-space:normal;max-width:100%;height:auto;min-height:40px;padding:8px 11px;text-align:left;overflow-wrap:anywhere}
+.sis-dialog .reader-body p{margin-block:14px;line-height:1.6}
+.sector-reader .reader-tools{max-height:52dvh;overflow:auto;flex-shrink:0}
+@media(max-height:500px){.sector-reader .reader-tools{max-height:38dvh}}

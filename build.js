@@ -81,8 +81,8 @@ function buildLibrary() {
   const library = {};
   for (const spec of europe) {
     const {id,celex,consolidare}=spec;
-    if (seed[id] || !/^0\d{4}R\d{4}-\d{8}$/.test(celex) ||
-        !celex.endsWith(consolidare.replaceAll('-','')) ||
+    if (seed[id] || !/^3\d{4}[RDL]\d{4}$/.test(spec.base) ||
+        celex !== (consolidare?'0'+spec.base.slice(1)+'-'+consolidare.replaceAll('-',''):spec.base) ||
         spec.url!=='https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:'+celex) throw Error('CELEX '+id);
     const raw=JSON.parse(zlib.gunzipSync(local(id+'.json.gz')));
     if(Object.keys(raw.articole).length!==spec.articole)throw Error('Articole '+id);
@@ -106,6 +106,14 @@ function buildLibrary() {
       if (digest(doc.text.slice(a,b)) !== sha) throw Error(id + ' · ' + label);
       spans[label]=[a,b];
     }
+    if(id==='anexe58'){
+      const annexes=[...doc.text.matchAll(/Anexa nr\. (\d+) /g)];
+      if(annexes.length!==20)throw Error('Anexe SIS lipsă');
+      annexes.forEach((match,i)=>{
+        if(Number(match[1])!==i+1)throw Error('Ordinea anexelor SIS');
+        spans['Anexa nr. '+match[1]]=[match.index,annexes[i+1]?.index??doc.text.length];
+      });
+    }
     let offline;
     if (spec.celex) offline=publish(id+'.pdf',local(id+'.pdf'),spec.shaPdf);
     if (formatted[id]) {
@@ -114,7 +122,7 @@ function buildLibrary() {
     }
     const code = spec.code || (tip === 'L' ? 'Legea' : tip === 'ORD' ? 'Ordin' : tip) + ' ' + numar + '/' + an;
     const summary = spec.nume || doc.text.slice(doc.titlu.length).split(/EMITENT|Publicat în/i)[0].trim().slice(0,135);
-    library[id] = {code, summary, offline, celex:spec.celex, title:doc.titlu, url:doc.url, edition:doc.consolidare,
+    library[id] = {code, summary, offline, celex:spec.celex, pending:spec.editieIndisponibila, title:doc.titlu, url:doc.url, edition:doc.consolidare,
       date:doc.verificat.slice(0,10), gzip:zlib.gzipSync(JSON.stringify([doc.text,spans])).toString('base64')};
   }
   const references = require('./checks/operative-references.test')(seed);
@@ -132,7 +140,7 @@ const clients = ['pontaj-sync-windows.cmd','pontaj-sync-windows.ps1','pontaj-syn
 const handlers = ['install-handler.cmd','install-handler.ps1','install-handler.sh'];
 const extensionFiles = ['manifest.json','sync.html','sync.js','open.js','sync.css'];
 const catalogueFiles = ['acte.json','initial.json.gz'];
-const syncSources = [...catalogueFiles,'resync.py','requirements-sync.txt','test_resync.py','README.md']
+const syncSources = [...catalogueFiles,'resync.py','resync_eu.py','test_resync_eu.py','requirements-sync.txt','test_resync.py','README.md']
   .map(name=>'mcp-legislatie/'+name).concat('.github/workflows/resync-legislatie.yml',
     ['Dockerfile','.dockerignore','worker.py','start.py','proxy.py','install.sh','pontaj-legislatie.service','pontaj-legislatie.timer']
       .map(name=>'scripts/runner/'+name));
@@ -403,7 +411,7 @@ const portableZip=zipStore(zipEntries);
 if (process.env.CF_PAGES==='1' || process.env.PT_SPLIT_ZIP==='1') {
   const downloads=path.join(dist,'download');
   fs.mkdirSync(downloads);
-  const sizes=[], chunk=16*1024*1024;
+  const sizes=[], chunk=22*1024*1024;
   for(let offset=0;offset<portableZip.length;offset+=chunk){
     const part=portableZip.subarray(offset,offset+chunk);
     fs.writeFileSync(path.join(downloads,'pc-'+buildVersion+'-'+sizes.length+'.bin'),part);

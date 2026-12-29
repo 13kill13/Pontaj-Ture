@@ -7,6 +7,7 @@ dist/
 mcp-legislatie/.venv/
 mcp-legislatie/cache/
 mcp-legislatie/sync/
+/rezultat-ue/
 mcp-legislatie/__pycache__/
 .dev.vars
 .dev.vars.*

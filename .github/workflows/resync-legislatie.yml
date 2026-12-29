@@ -3,6 +3,11 @@ name: Sincronizare legislație
 on:
   workflow_dispatch:
     inputs:
+      scope:
+        description: Surse (both pentru România și UE, eu pentru EUR-Lex, ro pentru Portalul Legislativ)
+        type: choice
+        default: both
+        options: [both, eu, ro]
       runner:
         description: Unde se face sincronizarea
         type: choice
@@ -30,7 +35,7 @@ concurrency:
 
 jobs:
   resync:
-    if: github.ref == 'refs/heads/main' && (inputs.runner != 'self-hosted' || vars.PONTAJ_SELF_HOSTED == 'true')
+    if: github.ref == 'refs/heads/main' && (inputs.scope != 'eu' || inputs.probe) && (inputs.runner != 'self-hosted' || vars.PONTAJ_SELF_HOSTED == 'true')
     runs-on: >-
       ${{ ((inputs.runner == 'self-hosted' || inputs.runner == 'automat' || github.event_name == 'schedule') && vars.PONTAJ_SELF_HOSTED == 'true')
           && format('pontaj-legislatie-{0}-{1}', github.run_id, github.run_attempt)
@@ -101,3 +106,58 @@ jobs:
           path: rezultat/
           retention-days: 90
           if-no-files-found: error
+
+  europe:
+    if: github.ref == 'refs/heads/main' && !inputs.probe && inputs.scope != 'ro'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Pregătește verificarea EUR-Lex
+        run: |
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python -m pip install -r mcp-legislatie/requirements-sync.txt
+          python -m unittest discover -s mcp-legislatie -p test_resync_eu.py -v
+      - name: Verifică perechile XHTML și PDF în română
+        run: python mcp-legislatie/resync_eu.py
+      - name: Raport UE
+        id: report
+        if: always() && hashFiles('rezultat-ue/report.md') != ''
+        run: |
+          cat rezultat-ue/report.md >> "$GITHUB_STEP_SUMMARY"
+          if grep -Fq 'fără pereche RO' rezultat-ue/report.md; then echo 'pending=true' >> "$GITHUB_OUTPUT"; fi
+      - name: Ediții RO indisponibile
+        if: always() && steps.report.outputs.pending == 'true'
+        run: echo "::warning::Există consolidări fără ambele fișiere în limba română. Vezi CELEX în raport."
+      - name: Păstrează raportul UE
+        if: always() && hashFiles('rezultat-ue/report.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: raport-eur-lex
+          path: rezultat-ue/
+          retention-days: 90
+      - name: Testează edițiile și pachetul offline
+        id: validate
+        run: |
+          npm test
+          PT_SPLIT_ZIP=1 npm run build
+          node checks/pc-download.mjs
+          python checks/sync-packages.py
+          if ! git diff --quiet -- docs/legislatie-completa/editii/ue.json; then echo 'publish=true' >> "$GITHUB_OUTPUT"; fi
+      - name: Publică edițiile UE
+        if: steps.validate.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd docs/legislatie-completa/editii
+          git add -u -- ue.json ue[0-9]*.json.gz ue[0-9]*.pdf ce[0-9]*.json.gz ce[0-9]*.pdf
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Actualizează edițiile românești EUR-Lex verificate'
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
