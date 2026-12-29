@@ -143,19 +143,32 @@
     var halfL = (offense.halfIn15Days && minL > 0) ? (minL / 2) : 0;
 
     var badge = offense.isCrimeAlert
-      ? '<span class="op-art-badge crime">⛔ INFRACȚIUNE · SESIZARE PENALĂ</span>'
+      ? '<span class="op-art-badge crime">INFRACȚIUNE · SESIZARE PENALĂ</span>'
       : (offense.isGuideNote
         ? '<span class="op-art-badge guide">Orientare · fără amendă automată</span>'
-        : '<span class="op-art-badge contra">⚖️ CONTRAVENȚIE</span>');
+        : '<span class="op-art-badge contra">CONTRAVENȚIE</span>');
 
+    var fmtLei = function (n) {
+      if (!isFinite(n)) return '—';
+      return Number(n).toLocaleString('ro-RO', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+    };
     var kpis = '';
     if (!offense.isCrimeAlert && !offense.isGuideNote) {
-      kpis = '<div class="op-art-kpis">' +
-        '<div class="op-akpi"><span>Amendă de bază</span><b>' + esc(offense.pointsMin ? (offense.pointsMin + '–' + offense.pointsMax + ' pct. (' + minL + '–' + maxL + ' lei)') : (minL + '–' + maxL + ' lei')) + '</b></div>' +
-        '<div class="op-akpi ok"><span>Plată redusă în 15 zile</span><b>' + (applied && offense.halfIn15Days ? '½ din suma aplicată' : halfL ? (offense.pjMin ? 'PF '+halfL+' lei · PJ '+offense.pjMin/2+' lei' : halfL + ' lei') : 'Nu se calculează') + '</b></div>' +
-        '<div class="op-akpi warn"><span>Minor 14–18 ani (art. 11)</span><b>' + (minL > 0 ? ((minL / 2) + '–' + (maxL / 2) + ' lei') : 'Vezi regula') + '</b></div>' +
-        (offense.penalPoints ? '<div class="op-akpi"><span>Puncte penalizare</span><b>' + offense.penalPoints + ' pct.</b></div>' : '') +
-      '</div>';
+      kpis =
+        '<div class="op-minor-bar" role="group" aria-label="Vârsta contravenientului (art. 11 OG 2/2001)">' +
+          '<span class="op-minor-lbl">Contravenient</span>' +
+          '<div class="op-minor-seg">' +
+            '<button type="button" class="on" data-age="major">Major 18+</button>' +
+            '<button type="button" data-age="minor14">Minor 14–18</button>' +
+            '<button type="button" data-age="sub14">Sub 14 ani</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="op-art-kpis" id="op-art-kpis">' +
+          '<div class="op-akpi"><span id="op-akpi-base-lbl">Cuantum amendă</span><b id="op-akpi-base-val">' + esc(offense.pointsMin ? (offense.pointsMin + '–' + offense.pointsMax + ' pct. (' + fmtLei(minL) + '–' + fmtLei(maxL) + ' lei)') : (fmtLei(minL) + '–' + fmtLei(maxL) + ' lei')) + '</b></div>' +
+          '<div class="op-akpi ok"><span id="op-akpi-half-lbl">Plată redusă în 15 zile</span><b id="op-akpi-half-val">' + (applied && offense.halfIn15Days ? '½ din suma aplicată' : halfL ? (offense.pjMin ? 'PF '+fmtLei(halfL)+' lei · PJ '+fmtLei(offense.pjMin/2)+' lei' : fmtLei(halfL) + ' lei') : 'Nu se calculează') + '</b></div>' +
+          (offense.penalPoints ? '<div class="op-akpi"><span>Puncte penalizare</span><b>' + offense.penalPoints + ' pct.</b></div>' : '') +
+        '</div>' +
+        '<div id="op-age-note" class="op-age-note" hidden></div>';
     }
 
     modal.innerHTML =
@@ -168,7 +181,7 @@
         (offense.edition ? '<p class="hint">'+esc(offense.edition)+'</p>':'')+
         (offense.reviewNote && offense.reviewNote!==offense.edition ? '<p class="hint">'+esc(offense.reviewNote)+'</p>' : '') +
         kpis +
-        (offense.pjMin ? '<p>Persoană juridică · '+offense.pjMin+'–'+offense.pjMax+' lei</p>' : '') +
+        (offense.pjMin ? '<p class="op-pj-line">Persoană juridică · <b>'+fmtLei(offense.pjMin)+'–'+fmtLei(offense.pjMax)+' lei</b></p>' : '') +
         (offense.isGuideNote || offense.isCrimeAlert ? '<p>'+esc(offense.sancArt||'')+'</p>' : '<p class="article-sanction">Faptă prevăzută de <strong>'+esc(offense.prevArt)+'</strong>'+(/ din Regulamentul/.test(offense.prevArt)?'':' din '+esc(offense.law))+'<br>Sancționată de <strong>' + esc(offense.sancArt) + '</strong> din '+esc(offense.law)+'</p>') +
         '<button type="button" class="mini-btn law-local" data-sector-case="'+esc(offense.id)+'">Citește articolele aplicabile · offline</button>'+
         '<details class="op-options"'+ (offense.isGuideNote || offense.isCrimeAlert ? ' open' : '') + '><summary>Condiții de aplicare</summary>' +
@@ -209,6 +222,34 @@
     card.querySelector('.op-art-title').after(card.lastElementChild);
     const decision=card.querySelector('.article-sanction');
     if(decision)decision.after(card.querySelector('.law-local'),card.querySelector('.op-source-list'));
+    card.querySelectorAll('.op-minor-seg [data-age]').forEach(function (btn) {
+      btn.onclick = function () {
+        var mode = btn.dataset.age;
+        card.querySelectorAll('.op-minor-seg [data-age]').forEach(function (b) { b.classList.toggle('on', b === btn); });
+        var baseLbl = card.querySelector('#op-akpi-base-lbl'), baseVal = card.querySelector('#op-akpi-base-val');
+        var halfVal = card.querySelector('#op-akpi-half-val'), noteEl = card.querySelector('#op-age-note');
+        if (!baseVal || !halfVal || !noteEl) return;
+        if (mode === 'sub14') {
+          baseLbl.textContent = 'Răspundere contravențională';
+          baseVal.textContent = 'Nu răspunde (sub 14 ani)';
+          halfVal.textContent = 'Nu se aplică amendă';
+          noteEl.hidden = false;
+          noteEl.textContent = 'Art. 11 alin. (2) OG nr. 2/2001: minorul sub 14 ani nu răspunde contravențional. Verifică răspunderea părinților / reprezentantului legal în actul special.';
+        } else if (mode === 'minor14') {
+          var mMin = minL / 2, mMax = maxL / 2, mHalf = mMin / 2;
+          baseLbl.textContent = 'Amendă minor 14–18 ani (½)';
+          baseVal.textContent = minL > 0 ? (fmtLei(mMin) + '–' + fmtLei(mMax) + ' lei') : 'Vezi regula specială';
+          halfVal.textContent = applied && offense.halfIn15Days ? '½ din suma aplicată' : (offense.halfIn15Days && mMin > 0 ? (fmtLei(mHalf) + ' lei') : 'Nu se calculează');
+          noteEl.hidden = false;
+          noteEl.textContent = 'Art. 11 alin. (3) OG nr. 2/2001: pentru minorii de 14–18 ani, minimul și maximul amenzii se reduc la jumătate. Sub 16 ani nu se poate aplica sancțiunea muncii în folosul comunității (alin. 4).';
+        } else {
+          baseLbl.textContent = 'Cuantum amendă';
+          baseVal.textContent = offense.pointsMin ? (offense.pointsMin + '–' + offense.pointsMax + ' pct. (' + fmtLei(minL) + '–' + fmtLei(maxL) + ' lei)') : (fmtLei(minL) + '–' + fmtLei(maxL) + ' lei');
+          halfVal.textContent = applied && offense.halfIn15Days ? '½ din suma aplicată' : halfL ? (offense.pjMin ? 'PF ' + fmtLei(halfL) + ' lei · PJ ' + fmtLei(offense.pjMin / 2) + ' lei' : fmtLei(halfL) + ' lei') : 'Nu se calculează';
+          noteEl.hidden = true;
+        }
+      };
+    });
     card.scrollTop = 0;
     $('op-art-close').onclick = function () {
       modal.style.display = 'none';

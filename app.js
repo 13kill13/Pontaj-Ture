@@ -1126,10 +1126,29 @@ function renderCalendar() {
     // Sărbătorile și vacanțele se ATAȘEAZă zilei, ca să se suprapună peste SDSL și
     // peste ture. Zilele libere generate (blank-cell) rămân complet goale — fără X,
     // fără L, fără culoare, fără etichetă de sărbătoare și fără creion de editare.
+    const shortHolName = (name, cat) => {
+      if (cat === 'vacanta') return name;
+      const clean = String(name || '').replace(/\s*\([^)]*\)/g, '').trim();
+      if (/^Ajunul Crăciunului/i.test(clean)) return 'Ajun (punte)';
+      if (/^Ziua Națională/i.test(clean)) return 'Ziua Națională';
+      if (/^Prima zi de Crăciun/i.test(clean) || /^Crăciun/i.test(clean)) return 'Crăciun';
+      if (/^A doua zi de Crăciun/i.test(clean)) return 'Crăciun (zi 2)';
+      if (/^Sfântul Andrei/i.test(clean)) return 'Sf. Andrei';
+      if (/^Sfântul Nicolae/i.test(clean)) return 'Sf. Nicolae';
+      if (/^Sfântul Ioan/i.test(clean)) return 'Sf. Ioan';
+      if (/^Adormirea Maicii/i.test(clean)) return 'Sf. Maria';
+      if (/^Unirea Principatelor/i.test(clean)) return 'Unirea';
+      if (/^Vinerea Mare/i.test(clean)) return 'Vinerea Mare';
+      if (/^Prima zi de Paște/i.test(clean)) return 'Paște';
+      if (/^A doua zi de Paște/i.test(clean)) return 'Paște (zi 2)';
+      if (/^Prima zi de Rusalii/i.test(clean)) return 'Rusalii';
+      if (/^A doua zi de Rusalii/i.test(clean)) return 'Rusalii (zi 2)';
+      return clean.length > 18 ? clean.slice(0, 17).trim() + '…' : clean;
+    };
     const holHtml = (!explicitBlank && hols.length)
       ? `<div class="hols">${hols.map(h =>
-          `<span class="hol-name hol-${h.cat}" title="${escapeHtml(h.name)}">` +
-          `<span class="hol-tag">${holTag(h.cat)}</span><span class="holiday-caption">${escapeHtml(h.name)}</span></span>`
+          `<span class="hol-name hol-${h.cat}" data-cat="${h.cat}" title="${escapeHtml(h.name)}">` +
+          `<span class="hol-tag">${holTag(h.cat)}</span><span class="holiday-caption">${escapeHtml(shortHolName(h.name, h.cat))}</span></span>`
         ).join('')}</div>`
       : '';
 
@@ -2843,7 +2862,7 @@ async function syncHolidaysHybrid(opts) {
     ui.holidaySyncBusy = false;
     return null;
   }
-  setHolidayStatus('↻ Actualizez zilele libere (sărbători + vacanțe)…');
+  if (!options.quiet) setHolidayStatus('↻ Actualizez zilele libere (sărbători + vacanțe)…');
   const year = new Date().getFullYear();
   const nager = await fetchNagerHolidays([year, year + 1]);
   let live = null, via = '';
@@ -2875,6 +2894,7 @@ async function syncHolidaysHybrid(opts) {
     ];
     setHolidayStatus(bits.join(' · ') + ` · ${merged.updated}.`, nager.ok ? 'ok' : null);
   } else {
+    setHolidayStatus(`Zilele legale și vacanțele sunt sincronizate local (${merged.updated || '2026'}).`);
     markSdslSynced();
   }
   ui.holidaySyncBusy = false;

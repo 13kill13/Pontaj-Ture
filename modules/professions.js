@@ -153,6 +153,27 @@
     return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   }
 
+  function relativeLuminance(hex) {
+    var h = String(hex || '').replace('#', '').trim();
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return 0.25;
+    var n = parseInt(h, 16);
+    var ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) {
+      var s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  }
+  function ensureButtonBg(hex, dk, isDark) {
+    // Garantăm contrast WCAG >= 4.5:1 cu text alb (#ffffff -> L = 1.0 => bg L <= 0.183)
+    var base = isDark ? hex : dk;
+    var c = base;
+    for (var step = 0; step < 6 && relativeLuminance(c) > 0.175; step++) {
+      c = darkenHex(c, 0.86);
+    }
+    return c;
+  }
+
   /* ---------- Aplicare temă accent + pictogramă meserie ---------- */
   let lastCalendar, lastYear;
   function applyVisuals(c) {
@@ -176,12 +197,17 @@
     }
     var root = document.documentElement;
     var isDark = root.getAttribute('data-theme') === 'dark';
+    var btnBg = ensureButtonBg(hex, dk, isDark);
+    var btnHover = isDark ? lightenHex(btnBg, 0.08) : darkenHex(btnBg, 0.88);
     root.style.setProperty('--accent', hex);
-    // Pe tema întunecată, --accent-dk trebuie să fie deschis și perfect lizibil pe fundal închis
-    root.style.setProperty('--accent-dk', isDark ? lightenHex(hex, 0.45) : dk);
-    root.style.setProperty('--accent-soft', hexToRgba(hex, isDark ? 0.22 : 0.12));
+    // --accent-dk: text/linkuri/iconițe (deschis pe dark, profund pe light)
+    root.style.setProperty('--accent-dk', isDark ? lightenHex(hex, 0.42) : dk);
+    // --accent-btn: fundal sigur pentru butoane primare și badge Azi cu text #fff
+    root.style.setProperty('--accent-btn', btnBg);
+    root.style.setProperty('--accent-btn-hover', btnHover);
+    root.style.setProperty('--accent-soft', hexToRgba(hex, isDark ? 0.18 : 0.11));
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', hex);
+    if (meta) meta.setAttribute('content', isDark ? '#0b0f17' : hex);
 
     // Pictogramă discretă a meseriei în bara de sus (lângă logo-ul oficial Pontaj Ture)
     var badge = $('prof-badge');

@@ -1,0 +1,1703 @@
+/* ==========================================================================
+   Pontaj Ture — Remodelare Vizuală „Calm Operational Precision” (ramura Maybe)
+   Inspirat de claritatea, ritmul și concentrarea vizuală ale aplicației JAC,
+   păstrând identitatea și superputerile Pontaj Ture.
+   ========================================================================== */
+
+@media screen {
+  /* 1. Paletă de suprafețe & token-uri semantice (Light Editorial & Dark OLED) */
+  :root, [data-theme="light"] {
+    --bg-page: #f4f6f9;
+    --bg-card: #ffffff;
+    --bg-input: #ffffff;
+    --bg-stat: #eef2f6;
+    --bg-info: #f7f9fc;
+    --surface-soft: #f5f8fb;
+    --text-main: #0f172a;
+    --text-muted: #526073;
+    --text-soft: #7c8b9e;
+    --border: #e2e8f0;
+    --accent-btn: #147556;
+    --accent-btn-hover: #0f5f45;
+    --elevation: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.04);
+  }
+
+  [data-theme="dark"] {
+    --bg-page: #0b0f17;
+    --bg-card: #121824;
+    --bg-input: #0e141f;
+    --bg-stat: #192231;
+    --bg-info: #151d2b;
+    --surface-soft: #151e2d;
+    --text-main: #f1f5fb;
+    --text-muted: #8f9fb5;
+    --text-soft: #63738a;
+    --border: rgba(255, 255, 255, 0.08);
+    --accent-btn: #15825f;
+    --accent-btn-hover: #19966e;
+    --elevation: 0 2px 10px rgba(0, 0, 0, 0.32), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  }
+
+  html body {
+    --radius: 18px;
+    --line: 1px solid var(--border);
+    --wash: color-mix(in srgb, var(--accent) 11%, var(--bg-card));
+    --tint: color-mix(in srgb, var(--accent) 16%, var(--bg-card));
+    --ink: var(--accent-dk);
+    background: var(--bg-page);
+    color: var(--text-main);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  [data-theme="dark"] body {
+    --wash: color-mix(in srgb, var(--accent) 14%, var(--bg-card));
+    --tint: color-mix(in srgb, var(--accent) 20%, var(--bg-card));
+    --ink: var(--accent-dk);
+  }
+
+  /* Tabular numbers pentru toate cifrele, orele, datele, sumele */
+  #cal .dnum, .hours-badge, .hour-rows b, .progress-dial strong,
+  .ag-prog-meta, .ag-dd, .sum-metrics b, .db-hrs, .db-summary b,
+  .op-off-fine, .op-akpi b, .op-road-out b, .stat-val, .calc-summary {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 2. Fix critic WCAG: toate CTA-urile primare & badge-urile albe folosesc --accent-btn */
+  body .mini-btn.primary,
+  body #topbar #paint-fab,
+  body #sec-generator #gen-pattern,
+  body #sec-install .pwa-btn,
+  body #sec-calendar .wb-cal :is(#cal, .cmp-slide-grid) .day.today .dnum,
+  body #sec-operativ .op-pill-cnt,
+  body #sec-operativ .pv-index .op-step-btn.on span,
+  body #op-adm-sub [aria-pressed="true"],
+  body .pt-paper-dialog [aria-pressed="true"],
+  body #settings-modal .seg button.on,
+  body #op-tpl-mode button.on,
+  body #sec-operativ .op-pv-card .seg button.on,
+  body .auth-submit {
+    background: var(--accent-btn) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+  }
+
+  body .mini-btn.primary:hover,
+  body #topbar #paint-fab:hover,
+  body #sec-generator #gen-pattern:hover,
+  body #sec-install .pwa-btn:hover {
+    background: var(--accent-btn-hover) !important;
+    filter: none !important;
+  }
+
+  body .mini-btn {
+    border-radius: 10px;
+    border: var(--line);
+    transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+  }
+
+  body .mini-btn:not(.primary):not(.danger):hover {
+    background: var(--bg-stat);
+    border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+  }
+
+  /* 3. Top bar coerent & comutator rapid Temă */
+  #topbar {
+    height: 76px !important;
+    gap: 10px !important;
+  }
+
+  #topbar #quick-theme {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: var(--line);
+    background: var(--paper);
+    color: var(--text-muted);
+    order: 4;
+    flex: none;
+    padding: 0;
+  }
+
+  #topbar #quick-theme:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+    background: var(--wash);
+  }
+
+  #topbar :is(#quick-compare, #top-notify) {
+    width: 40px !important;
+    height: 40px !important;
+    color: var(--text-muted) !important;
+  }
+
+  #topbar #hub-open {
+    height: 40px !important;
+    border-radius: 12px !important;
+    background: var(--paper) !important;
+  }
+
+  #topbar #paint-fab {
+    height: 40px !important;
+    border-radius: 12px !important;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-btn) 28%, transparent) !important;
+  }
+
+  /* Titlul paginii activ consistent pe toate filele non-calendar */
+  body.view-tabs:not([data-active-view="calendar"]) #topbar #manage-cal {
+    display: none !important;
+  }
+  body.view-tabs:not([data-active-view="calendar"]) #workspace-title {
+    display: block !important;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text-main);
+  }
+  body.view-tabs[data-active-view="calendar"] #workspace-title {
+    display: none !important;
+  }
+
+  /* Pe desktop, ascundem h1 redundant și dublarea selectorului de lună în Program/Calcule */
+  @media screen and (min-width: 1000px) {
+    body.view-tabs .wrap > .view-intro h1 {
+      display: none !important;
+    }
+    body.view-tabs.view-with-cal .wrap > .view-intro .period-head {
+      display: none !important;
+    }
+    body.view-tabs.view-with-cal .wrap > .view-intro[data-view="program"] {
+      display: none !important;
+    }
+    body.view-tabs.view-with-cal .wrap > .view-intro[data-view="calcule"] {
+      padding: 10px 14px;
+    }
+    html body {
+      --month-height: clamp(540px, calc(100dvh - 82px - var(--gutter)), 920px);
+    }
+  }
+
+  /* 4. Card Live „Programul tău” (#agenda) — stil JAC Acasă/ÎnGrafic, calm și util */
+  body #sec-calendar .wb-right .agenda {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between;
+    align-items: stretch !important;
+    gap: 12px;
+    padding: 18px !important;
+    background: var(--paper) !important;
+    border: var(--line) !important;
+    border-radius: var(--radius) !important;
+    box-shadow: var(--elevation) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+    flex: 0 0 auto !important;
+    overflow: hidden;
+  }
+
+  [data-theme="dark"] body #sec-calendar .wb-right .agenda {
+    background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 10%, #121824) 0%, #121824 58%) !important;
+  }
+
+  .ag-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  #agenda .agenda-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.01em;
+  }
+
+  .ag-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 750;
+    background: var(--bg-stat);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .ag-badge.live {
+    background: rgba(21, 160, 108, 0.16);
+    color: #16a36e;
+  }
+  [data-theme="dark"] .ag-badge.live {
+    color: #5ee3b0;
+  }
+
+  .ag-badge.soon {
+    background: var(--wash);
+    color: var(--ink);
+  }
+
+  .ag-main {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  #agenda #agenda-status {
+    font-size: clamp(19px, 1.55vw, 23px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: var(--text-main);
+    white-space: normal;
+  }
+
+  #agenda #agenda-status em {
+    font-style: normal;
+    color: var(--ink);
+  }
+
+  #agenda #agenda-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    padding: 2px 0;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--text-muted);
+    background: none;
+    border: 0;
+  }
+
+  #agenda #agenda-link:hover {
+    color: var(--ink);
+  }
+
+  /* Banda săptămânii (7 zile — LUN..DUM) */
+  .ag-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    padding: 8px;
+    border-radius: 13px;
+    background: var(--bg-info);
+    border: var(--line);
+  }
+
+  .ag-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 2px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    min-width: 0;
+    transition: background-color 0.15s, border-color 0.15s, transform 0.12s;
+  }
+
+  .ag-day:hover {
+    background: var(--bg-stat);
+    border-color: var(--border);
+  }
+
+  .ag-day .ag-dn {
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    opacity: 0.85;
+  }
+
+  .ag-day .ag-dc {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--text-main);
+  }
+
+  .ag-day .ag-dd {
+    font-size: 10px;
+    font-weight: 650;
+    opacity: 0.72;
+  }
+
+  .ag-day.tone-day .ag-dc { color: #b4690e; }
+  [data-theme="dark"] .ag-day.tone-day .ag-dc { color: #f6c06d; }
+  .ag-day.tone-night .ag-dc { color: #3b6fc2; }
+  [data-theme="dark"] .ag-day.tone-night .ag-dc { color: #8ab4ff; }
+  .ag-day.tone-leave .ag-dc { color: #14855f; }
+  [data-theme="dark"] .ag-day.tone-leave .ag-dc { color: #6be2b6; }
+  .ag-day.tone-rec .ag-dc { color: #0b74a8; }
+  [data-theme="dark"] .ag-day.tone-rec .ag-dc { color: #7cd4ff; }
+  .ag-day.tone-cm .ag-dc { color: #c93b3b; }
+  [data-theme="dark"] .ag-day.tone-cm .ag-dc { color: #fca5a5; }
+  .ag-day.tone-free .ag-dc { color: var(--text-soft); font-weight: 650; }
+
+  .ag-day.is-today {
+    background: var(--accent-btn) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--accent-btn) 35%, transparent);
+  }
+
+  .ag-day.is-today .ag-dn,
+  .ag-day.is-today .ag-dc,
+  .ag-day.is-today .ag-dd {
+    color: #ffffff !important;
+    opacity: 1;
+  }
+
+  /* Bara segmentată a normei (12 capsule stil JAC) */
+  .ag-prog {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ag-segs {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 4px;
+  }
+
+  .ag-segs i {
+    display: block;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--bg-stat);
+    transition: background-color 0.25s;
+  }
+
+  .ag-segs i.on {
+    background: var(--accent);
+  }
+
+  .ag-segs i.on.over {
+    background: #18a878;
+  }
+
+  .ag-prog-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 650;
+  }
+
+  .ag-prog-meta b {
+    font-weight: 800;
+    font-size: 12px;
+  }
+
+  .ag-prog-meta b.is-pos { color: #16a36e; }
+  [data-theme="dark"] .ag-prog-meta b.is-pos { color: #5ee3b0; }
+  .ag-prog-meta b.is-neg { color: var(--text-muted); }
+  .ag-prog-meta b.is-ok { color: var(--ink); }
+
+  /* Ascundem bara veche next-shift-pill din josul cardului agenda */
+  #agenda #next-shift-pill {
+    display: none !important;
+  }
+
+  /* 5. Card „Luna în cifre” + Extra metrici (Noapte, SDSL, Plafon 40%, Desfășurător, Explicație) */
+  #wb-right .summary-tile {
+    padding: 18px !important;
+  }
+
+  .sum-extras {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sum-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .sum-metrics > div {
+    background: var(--bg-info);
+    border: var(--line);
+    border-radius: 11px;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .sum-metrics span {
+    font-size: 10.5px;
+    font-weight: 650;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sum-metrics b {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .sum-cap {
+    background: var(--bg-info);
+    border: var(--line);
+    border-radius: 11px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .sum-cap-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 650;
+  }
+
+  .sum-cap-top b {
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  .sum-cap.over .sum-cap-top b {
+    color: #e05252;
+  }
+
+  .sum-cap-bar {
+    height: 5px;
+    border-radius: 99px;
+    background: var(--bg-stat);
+    overflow: hidden;
+  }
+
+  .sum-cap-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: var(--accent);
+    transition: width 0.25s;
+  }
+
+  .sum-cap.over .sum-cap-bar i {
+    background: #e05252;
+  }
+
+  .sum-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .sum-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: var(--line);
+    background: var(--bg-info);
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .sum-tool-btn:hover {
+    background: var(--wash);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    color: var(--ink);
+  }
+
+  .sum-tool-btn svg {
+    flex: none;
+    color: var(--ink);
+  }
+
+  /* 6. Calendar: calm, zero poluare de vacanțe, contraste perfecte pe Dark & Light */
+  [data-theme="dark"] #sec-calendar :is(#cal, .cmp-slide-grid) .day.zi {
+    background: #2f2311 !important;
+    color: #ffd38c !important;
+  }
+
+  [data-theme="dark"] #sec-calendar :is(#cal, .cmp-slide-grid) .day.noapte {
+    background: #1b2a44 !important;
+    color: #e6f0ff !important;
+  }
+
+  [data-theme="dark"] #sec-calendar :is(#cal, .cmp-slide-grid) .day.co,
+  [data-theme="dark"] #sec-calendar :is(#cal, .cmp-slide-grid) .day.cos {
+    background: #122e24 !important;
+    color: #82e8c0 !important;
+  }
+
+  [data-theme="dark"] #sec-calendar :is(#cal, .cmp-slide-grid) .day.rec {
+    background: #12283a !important;
+    color: #86d6ff !important;
+  }
+
+  [data-theme="dark"] #sec-calendar :is(#cal, .cmp-slide-grid) .day.cm {
+    background: #351922 !important;
+    color: #fca5a5 !important;
+  }
+
+  /* Vacanțele lungi devin o bară subțire discretă la baza celulei — zero repetare de 9 pill-uri! */
+  #sec-calendar :is(#cal, .cmp-slide-grid) .hol-name[data-cat="vacanta"] {
+    position: absolute !important;
+    left: 6px;
+    right: 6px;
+    bottom: 4px;
+    height: 3px !important;
+    width: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 99px !important;
+    background: color-mix(in srgb, #21968f 62%, transparent) !important;
+    overflow: hidden;
+  }
+
+  #sec-calendar :is(#cal, .cmp-slide-grid) .hol-name[data-cat="vacanta"] .holiday-caption,
+  #sec-calendar :is(#cal, .cmp-slide-grid) .hol-name[data-cat="vacanta"] .hol-tag {
+    display: none !important;
+  }
+
+  #sec-calendar :is(#cal, .cmp-slide-grid) .day:not(.has-shift) .hol-name:not([data-cat="vacanta"]) {
+    font-size: 10px;
+    line-height: 1.3;
+    padding: 2px 5px;
+    border-radius: 5px;
+    border-left-width: 2.5px;
+  }
+
+  #sec-calendar :is(#cal, .cmp-slide-grid) .day.today {
+    box-shadow: inset 0 0 0 2px var(--accent) !important;
+  }
+
+  /* 7. Quick-Paint Dock (stil JAC „Colorează zile”) */
+  .pt-paint-dock {
+    padding: 12px 16px;
+    border-bottom: var(--line);
+    background: var(--wash);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pt-paint-dock[hidden] {
+    display: none !important;
+  }
+
+  .ppd-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ppd-status {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .ppd-status b {
+    color: var(--ink);
+    font-weight: 800;
+  }
+
+  .ppd-btns {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ppd-btns .mini-btn {
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .ppd-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+
+  .ppd-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    flex: none;
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: var(--line);
+    background: var(--paper);
+    color: var(--text-main);
+    font-size: 12.5px;
+    font-weight: 750;
+  }
+
+  .ppd-chip small {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .ppd-chip.on {
+    background: var(--accent-btn);
+    color: #ffffff;
+    border-color: transparent;
+  }
+
+  .ppd-chip.on small {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  /* 8. Modale noi: Desfășurător 00–24 & Explicație sold */
+  .pt-redesign-dlg header > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .pt-redesign-dlg header small {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .db-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px clamp(12px, 3vw, 24px);
+    border-bottom: var(--line);
+    background: var(--bg-info);
+  }
+
+  .db-summary > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--paper);
+    border: var(--line);
+  }
+
+  .db-summary span {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 650;
+  }
+
+  .db-summary b {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .db-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px clamp(12px, 3vw, 24px);
+    border-bottom: var(--line);
+  }
+
+  .db-actions .mini-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    font-size: 13px;
+  }
+
+  .db-list {
+    white-space: normal !important;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 10px !important;
+  }
+
+  .db-row {
+    display: grid;
+    grid-template-columns: 98px minmax(0, 1fr) 86px;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    font-size: 13px;
+  }
+
+  .db-row.has-h {
+    background: var(--bg-info);
+    border-color: var(--border);
+  }
+
+  .db-row.is-sdsl .db-date b {
+    color: var(--ink);
+  }
+
+  .db-date {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .db-date b {
+    font-size: 14px;
+    min-width: 18px;
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .db-date small {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 650;
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .db-tag {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 5px;
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .db-tag.legal { background: rgba(224, 82, 82, 0.16); color: #e05252; }
+  .db-tag.wknd { background: var(--wash); color: var(--ink); }
+
+  .db-desc {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--text-muted);
+  }
+
+  .db-code {
+    display: inline-grid;
+    place-items: center;
+    min-width: 30px;
+    padding: 2px 6px;
+    border-radius: 7px;
+    background: var(--bg-stat);
+    color: var(--text-main);
+    font-weight: 800;
+    font-size: 11.5px;
+    flex: none;
+  }
+
+  .db-hrs {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .db-hrs b {
+    font-size: 14px;
+    color: var(--text-main);
+  }
+
+  .db-hrs small {
+    font-size: 10.5px;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .be-body {
+    white-space: normal !important;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .be-step {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: var(--line);
+    background: var(--bg-info);
+  }
+
+  .be-step.accent {
+    background: var(--wash);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  }
+
+  .be-step > span {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: var(--accent-btn);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .be-step > div > b {
+    display: block;
+    font-size: 14.5px;
+    color: var(--text-main);
+    margin-bottom: 3px;
+  }
+
+  .be-step p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .be-step p b {
+    display: inline;
+    color: var(--text-main);
+    font-weight: 750;
+  }
+
+  .be-refs {
+    padding: 12px 14px;
+    border-radius: 13px;
+    border: var(--line);
+    background: var(--paper);
+  }
+
+  .be-refs small {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 650;
+  }
+
+  /* 9. Setări unificate: bara de instrumente rapide */
+  .set-quick-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: var(--line);
+  }
+
+  .sq-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: var(--line);
+    background: var(--bg-info);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .sq-btn:hover {
+    background: var(--wash);
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .sq-btn svg {
+    color: var(--ink);
+    flex: none;
+  }
+
+  /* 10. Resurse -> Zile libere & Legislație: proporții curate și fix segmented control mobil */
+  #sec-zile .period-head {
+    max-width: 460px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  #sec-zile .period-head select {
+    flex: 1;
+    max-width: 280px;
+    min-height: 42px;
+    border-radius: 11px;
+    border: var(--line);
+    background: var(--bg-info);
+    color: var(--text-main);
+    padding: 0 12px;
+    font-weight: 650;
+  }
+
+  #resource-days .resource-day b {
+    background: var(--wash) !important;
+    color: var(--text-main) !important;
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+    font-weight: 800;
+  }
+
+  #sector-poll .sector-nav {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1.15fr) auto !important;
+    gap: 4px !important;
+    padding: 4px !important;
+    margin: 14px 0 !important;
+    background: var(--bg-stat);
+    border-radius: 13px;
+    border: 0 !important;
+  }
+
+  #sector-poll .sector-nav button {
+    width: auto !important;
+    margin: 0 !important;
+    padding: 9px 10px !important;
+    border-radius: 10px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: var(--text-muted) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #sector-poll .sector-nav button[aria-pressed="true"] {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+  }
+
+  #sector-poll .sector-nav [data-sector-books] {
+    background: var(--wash) !important;
+    color: var(--ink) !important;
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent) !important;
+  }
+
+  #sector-poll .sector-nav [data-sector-books]:hover {
+    background: var(--accent-btn) !important;
+    color: #ffffff !important;
+  }
+
+  /* 11. Documente (Mai mult): grilă 3x2 echilibrată, fără gol de 50% */
+  #sec-export .action-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  #sec-export .action-bar .action-btn {
+    min-height: 112px;
+    border-radius: 15px;
+    transition: transform 0.14s, background-color 0.16s, border-color 0.16s;
+  }
+
+  #sec-export .action-bar .action-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  /* 12. Modul Operativ — Hub 2x2 stil JAC, Carduri fapte scanabile, Calculator Rutier & Pill PV */
+  .op-home-hub {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 14px 0 16px;
+  }
+
+  .op-activity-strip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 13px 15px;
+    border-radius: 15px;
+    border: var(--line);
+    background: var(--bg-info);
+    color: var(--text-main);
+    text-align: left;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  .op-activity-strip:hover {
+    border-color: var(--accent);
+    background: var(--wash);
+  }
+
+  .op-act-ico {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--wash);
+    color: var(--ink);
+    flex: none;
+  }
+
+  .op-act-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .op-act-copy b {
+    font-size: 14.5px;
+    font-weight: 800;
+  }
+
+  .op-act-copy small {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .op-act-count {
+    font-size: 12.5px;
+    font-weight: 750;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .op-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .op-hub-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 16px;
+    border-radius: 15px;
+    border: var(--line);
+    background: var(--bg-info);
+    color: var(--text-main);
+    text-align: left;
+    transition: border-color 0.15s, background-color 0.15s, transform 0.12s;
+  }
+
+  .op-hub-tile:hover {
+    border-color: var(--accent);
+    background: var(--wash);
+    transform: translateY(-1px);
+  }
+
+  .op-hub-tile.accent {
+    background: var(--wash);
+    border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
+  }
+
+  .op-hub-tile b {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .op-hub-tile small {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* Mini-calculator Punct-Amendă (216,25 lei, Clase I-V) */
+  .op-road-calc {
+    margin: 12px 0 14px;
+    padding: 14px 16px;
+    border-radius: 15px;
+    border: var(--line);
+    background: var(--bg-info);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .op-road-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .op-road-head b {
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+
+  .op-road-head small {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .op-road-seg {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border-radius: 11px;
+    background: var(--bg-stat);
+  }
+
+  .op-road-seg button {
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 750;
+    min-height: 34px;
+  }
+
+  .op-road-seg button.on {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .op-road-out {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .op-road-out > div {
+    background: var(--paper);
+    border: var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .op-road-out span {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 650;
+  }
+
+  .op-road-out b {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .op-road-out > div.ok b {
+    color: #16a36e;
+  }
+  [data-theme="dark"] .op-road-out > div.ok b {
+    color: #5ee3b0;
+  }
+
+  /* Cardurile de fapte — scanabile în 1 secundă (stil JAC) */
+  #sec-operativ .op-off-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #sec-operativ .op-off-card {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding: 15px 16px !important;
+    border-radius: 15px !important;
+    border: var(--line) !important;
+    background: var(--bg-info) !important;
+    transition: border-color 0.15s;
+  }
+
+  #sec-operativ .op-off-card:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border)) !important;
+  }
+
+  #sec-operativ .op-off-card.crime {
+    border-left: 3px solid #e05252 !important;
+  }
+
+  #sec-operativ .op-off-card.in-pv {
+    border-left: 3px solid var(--accent) !important;
+  }
+
+  .op-off-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .op-type-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .op-type-pill.contra { background: var(--wash); color: var(--ink); }
+  .op-type-pill.crime { background: rgba(224, 82, 82, 0.15); color: #e05252; }
+  .op-type-pill.guide { background: var(--bg-stat); color: var(--text-muted); }
+
+  #sec-operativ .law-group .op-law-tag {
+    display: inline-flex !important;
+    margin: 0;
+    padding: 2px 8px;
+    font-size: 11px;
+    background: var(--bg-stat);
+    color: var(--text-muted);
+    border-radius: 6px;
+  }
+
+  #sec-operativ .law-pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 12px;
+    margin: 0 0 6px;
+    color: var(--text-muted);
+  }
+
+  #sec-operativ .op-off-top h4 {
+    font-size: 15px !important;
+    line-height: 1.45 !important;
+    margin: 0 0 4px !important;
+    font-weight: 750;
+  }
+
+  .op-sanction-band {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--paper);
+    border: var(--line);
+  }
+
+  .op-sanction-lbl {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--text-soft);
+  }
+
+  #sec-operativ .law-quick .op-off-fine {
+    padding: 0 !important;
+    font-size: 14px !important;
+    font-weight: 800;
+    color: #d9534f !important;
+  }
+
+  [data-theme="dark"] #sec-operativ .law-quick .op-off-fine {
+    color: #f4847a !important;
+  }
+
+  #sec-operativ .op-off-card.guide .op-off-fine {
+    color: var(--text-muted) !important;
+  }
+
+  .op-half-line {
+    font-size: 12px;
+    font-weight: 650;
+    color: #169464;
+    padding: 6px 2px 2px;
+  }
+
+  [data-theme="dark"] .op-half-line {
+    color: #5ee3b0;
+  }
+
+  .op-off-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: var(--line);
+  }
+
+  .op-ext-link {
+    font-size: 12px;
+    color: var(--text-muted) !important;
+    text-decoration: none;
+  }
+
+  .op-ext-link:hover {
+    color: var(--ink) !important;
+    text-decoration: underline;
+  }
+
+  #sec-operativ .op-pv-plus {
+    background: var(--wash) !important;
+    color: var(--ink) !important;
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent) !important;
+    font-weight: 800;
+    padding: 6px 12px !important;
+  }
+
+  #sec-operativ .op-pv-plus:hover {
+    background: var(--accent-btn) !important;
+    color: #ffffff !important;
+  }
+
+  /* Pill flotant PV activ (stil JAC) */
+  .op-pv-float {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 95;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 16px;
+    border-radius: 999px;
+    border: 0;
+    background: var(--accent-btn);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+  }
+
+  .op-pv-float em {
+    font-style: normal;
+    opacity: 0.9;
+    font-weight: 800;
+  }
+
+  .op-pv-float-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #8ff5cc;
+  }
+
+  /* Comutator Minor (art. 11 OG 2/2001) în modalul de articol */
+  .op-minor-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 10px 0 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--bg-info);
+    border: var(--line);
+  }
+
+  .op-minor-lbl {
+    font-size: 12px;
+    font-weight: 750;
+    color: var(--text-muted);
+  }
+
+  .op-minor-seg {
+    display: flex;
+    gap: 4px;
+    background: var(--bg-stat);
+    padding: 3px;
+    border-radius: 9px;
+  }
+
+  .op-minor-seg button {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 7px;
+  }
+
+  .op-minor-seg button.on {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  }
+
+  .op-age-note {
+    font-size: 12.5px;
+    line-height: 1.5;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    margin: 8px 0 4px;
+  }
+
+  .op-age-note[hidden] {
+    display: none !important;
+  }
+
+  /* Showcase Operativ blocat: curat, fără dashed borders, fără emoji-uri */
+  #sec-operativ .op-hero-lock {
+    background: linear-gradient(145deg, var(--wash) 0%, var(--paper) 100%) !important;
+    border: var(--line) !important;
+  }
+
+  .op-hero-kicker {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  #sec-operativ .op-teaser-card {
+    border: var(--line) !important;
+    border-style: solid !important;
+    border-radius: 14px !important;
+    background: var(--bg-info) !important;
+    padding: 14px !important;
+  }
+
+  #sec-operativ .op-teaser-ico {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--wash);
+    color: var(--ink);
+    flex: none;
+  }
+
+  #sec-operativ .op-teaser-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  #sec-operativ .op-teaser-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .op-features-det {
+    background: var(--paper);
+    border: var(--line);
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+
+  .op-features-det > summary {
+    font-size: 14px;
+    font-weight: 750;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .op-features-det .op-teaser-grid {
+    margin-top: 12px;
+  }
+
+  .op-disclaimer {
+    text-align: center;
+    font-size: 12px !important;
+    margin: 4px 0 0;
+  }
+
+  /* 13. Ascunde butonul scroll-top complet din accessibility tree când nu e vizibil */
+  #btn-scroll-top:not(.show) {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* 14. Responsive Mobil (<= 999px) — aerisit, curat, fără aglomerare */
+  @media screen and (max-width: 999px) {
+    html body #topbar {
+      height: 58px !important;
+      padding: 0 10px !important;
+      gap: 4px !important;
+      background: color-mix(in srgb, var(--bg-page) 90%, transparent) !important;
+      backdrop-filter: blur(12px) !important;
+      border-bottom: var(--line) !important;
+    }
+
+    html body #topbar #manage-cal {
+      max-width: none !important;
+      flex: 1 1 auto !important;
+      justify-content: flex-start !important;
+      min-width: 0 !important;
+      gap: 4px !important;
+      padding-left: 2px !important;
+    }
+
+    html body #topbar #manage-cal #current-cal {
+      max-width: none !important;
+      font-size: 14px !important;
+    }
+
+    html body #topbar :is(#hub-open, #preferences-open, #account-btn, #quick-theme) {
+      display: grid !important;
+      place-items: center !important;
+      width: 29px !important;
+      height: 34px !important;
+      flex: 0 0 29px !important;
+      min-width: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 10px !important;
+      background: transparent !important;
+      color: var(--text-main) !important;
+      order: 3;
+      margin-left: 0 !important;
+    }
+
+    html body #topbar #paint-fab {
+      height: 34px !important;
+      min-width: 0 !important;
+      padding: 0 9px !important;
+      font-size: 12px !important;
+      border-radius: 10px !important;
+      margin-left: 2px !important;
+      flex: none !important;
+    }
+
+    /* Pe mobil păstrăm calendarul imediat vizibil și cardul agenda ultra-compact */
+    body #sec-calendar .wb-right .agenda {
+      padding: 14px !important;
+      gap: 9px !important;
+    }
+
+    #agenda #agenda-status {
+      font-size: 18px;
+    }
+
+    .ag-week {
+      padding: 6px;
+      gap: 3px;
+    }
+
+    .ag-day {
+      padding: 5px 1px;
+    }
+
+    .op-pv-float {
+      left: 12px;
+      right: 12px;
+      bottom: calc(70px + env(safe-area-inset-bottom));
+      justify-content: space-between;
+    }
+
+    /* Bottom navigation rafinată */
+    body #section-nav {
+      background: color-mix(in srgb, var(--paper) 94%, transparent) !important;
+      backdrop-filter: blur(14px) !important;
+      padding: 5px 6px calc(6px + env(safe-area-inset-bottom)) !important;
+    }
+
+    #section-nav #nav-track a {
+      border-radius: 12px !important;
+      height: 50px !important;
+      gap: 3px !important;
+      font-weight: 650;
+    }
+
+    #section-nav #nav-track a.active {
+      background: var(--wash) !important;
+      color: var(--ink) !important;
+      font-weight: 800;
+    }
+  }
+
+  @media screen and (max-width: 640px) {
+    .db-summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .db-row {
+      grid-template-columns: 84px minmax(0, 1fr) 74px;
+      gap: 6px;
+      padding: 8px;
+    }
+    .set-quick-strip {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .op-hub-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .op-hub-tile {
+      padding: 13px;
+    }
+    .op-road-out {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    #sec-export .action-bar {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    #sec-export .action-btn:last-child {
+      grid-column: auto !important;
+    }
+    #sector-poll .sector-nav {
+      gap: 3px !important;
+      padding: 3px !important;
+    }
+    #sector-poll .sector-nav button {
+      font-size: 11.5px !important;
+      letter-spacing: -0.01em;
+      padding: 8px 6px !important;
+    }
+  }
+}

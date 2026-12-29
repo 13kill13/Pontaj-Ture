@@ -385,15 +385,24 @@
     var acc = state.myAccess;
     var hasReq = !!(acc && (acc.status === 'pending' || acc.status === 'rejected'));
 
+    var featureIcons = {
+      law: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 8h14M6 8l-2 6h4l-2-6Zm12 0-2 6h4l-2-6ZM8 21h8"/></svg>',
+      pv: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H5V2zm8 0v6h5M9 12h6m-6 4h5"/></svg>',
+      scan: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h4M6 16c1-1.5 5-1.5 6 0"/></svg>',
+      guide: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/><path d="M9 7h6M9 11h6"/></svg>',
+      sis: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2q4 3 9 4v5q0 7-9 11Q3 18 3 11V6q5-1 9-4Z"/><path d="m9 12 2 2 4-4"/></svg>',
+      verify: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8.5 11l1.8 1.8 3.4-3.6"/></svg>'
+    };
     var featureCards = [
-      ['⚖️', 'Legislație & Fapte Contravenționale (Offline)', '30+ articole filtrate pe arme (Poliția de Frontieră, Rutieră, Ordine Publică, Jandarmerie, ISU, OG 2/2001), competențe, regulă minor, cuantum + ½ în 15 zile și link oficial legislatie.just.ro.'],
-      ['📝', 'Wizard Proces-Verbal (5 pași · 3 exemplare A4)', 'Modele completate și albe/necompletate pe arme (inclusiv model IGPF cu Înștiințare de plată + Dovadă), concurs de contravenții, slider amendă și validator anti-nulitate OG 2/2001.'],
-      ['🪪', 'Scanare locală CI / Pașaport (MRZ) & CNP', 'Extrage automat nume, serie/număr, cetățenie și CNP 100% local pe dispozitiv, cu detecție automată contravenient minor. Zero date personale salvate în cloud.'],
-      ['📋', 'Proceduri Operative pe Arme (Offline)', 'Checklist-uri operative de intervenție și control pe teren, disponibile fără conexiune la internet.'],
-      ['🌐', 'Hub Verificări (Offline + Web Verificări)', 'Decodoare offline CNP / VIN / MRZ + acces rapid către RAR ITP, AIDA RCA, TollRo Rovinietă, IGPR Auto Furate, Persoane Urmărite și PRADO UE.']
+      ['law', 'Legislație & 91 fișe operative offline', 'Codul rutier, ordine publică, frontieră, silvic, arme, pirotehnice, ISU și Codul penal — conectate direct la cele 222 de acte oficiale (17.032 articole) offline.'],
+      ['pv', 'Asistent Proces-Verbal (7 modele · 3 exemplare)', 'Modele completate și albe pe arme (Rutier Anexa 1 & 2, IGPF, Silvic cu 3 anexe, Jandarmerie, ISU), concurs de contravenții, slider amendă și control OG 2/2001.'],
+      ['sis', 'Ghid SIS / SINS & 20 anexe SIRENE', '12 categorii de semnalări (returnare, refuz intrare, MEA, dispăruți, control discret, obiecte furate), trimiteri la Regulamentele UE 2018/1860–1862 și OMAI 58/2024.'],
+      ['scan', 'Scanare locală CI / Pașaport (MRZ) & CNP', 'Extrage nume, serie/număr, cetățenie și CNP 100% local pe dispozitiv, cu verificare automată minor. Zero date personale trimise în cloud.'],
+      ['guide', '12 Ghiduri, 12 Checklist-uri & Quiz rapid', 'Pași de intervenție pe teren, liste bifabile de control, măsuri complementare și întrebări de pregătire disponibile și fără semnal.'],
+      ['verify', 'Hub Verificări (Offline + Portaluri oficiale)', 'Decodoare offline CNP / VIN / Radar / MRZ / Punct-amendă (216,25 lei) + legături directe către SUMAL 2.0, RAR ITP, AIDA RCA, TollRo, IGPR și PRADO UE.']
     ].map(function (f) {
       return '<div class="op-teaser-card">' +
-        '<div class="op-teaser-head"><span class="op-teaser-ico">' + f[0] + '</span><b>' + esc(f[1]) + '</b><span class="op-lock-pill">🔒 Verificat</span></div>' +
+        '<div class="op-teaser-head"><span class="op-teaser-ico">' + featureIcons[f[0]] + '</span><b>' + esc(f[1]) + '</b></div>' +
         '<p>' + esc(f[2]) + '</p>' +
       '</div>';
     }).join('');
@@ -401,9 +410,9 @@
     var verifyRightHtml = '';
     if (!u) {
       verifyRightHtml =
-        '<p class="hint" style="margin:0 0 10px">Pentru a solicita verificarea și a discuta în <b>chat privat</b> cu administratorul, conectează-te sau creează un cont gratuit (durează 30 de secunde).</p>' +
+        '<p class="hint" style="margin:0 0 12px">Pentru a solicita verificarea și a discuta în <b>chat privat</b> cu administratorul, conectează-te sau creează un cont gratuit.</p>' +
         '<button type="button" class="mini-btn primary" id="op-lock-login">Conectare sau cont nou</button>' +
-        '<p class="hint" style="margin:10px 0 0;font-size:11.5px">După aprobare, accesul se salvează local pe dispozitiv și funcționează și <b>100% offline</b>.</p>';
+        '<p class="hint" style="margin:10px 0 0;font-size:12px">După aprobare, accesul rămâne salvat pe dispozitiv și funcționează și <b>100% offline</b>.</p>';
     } else if (!hasReq) {
       verifyRightHtml =
         '<p class="hint" style="margin:0 0 8px">Conectat ca <b>' + esc(u.email) + '</b>. Completează cererea de mai jos — administratorul primește notificare imediat și poți continua în chat privat pentru confirmare.</p>' +
@@ -411,7 +420,7 @@
           '<label>Armă / Structură' +
             '<select id="opr-branch">' +
               (D().BRANCHES || []).filter(function (b) { return b.id !== 'all'; }).map(function (b) {
-                return '<option value="' + b.id + '">' + b.icon + ' ' + esc(b.name) + '</option>';
+                return '<option value="' + b.id + '">' + esc(b.name) + '</option>';
               }).join('') +
             '</select>' +
           '</label>' +
@@ -425,14 +434,14 @@
           '</label>' +
         '</div>' +
         '<div class="row wrap-row" style="gap:8px;margin-top:8px">' +
-          '<button type="button" class="mini-btn primary" id="opr-submit">📩 Trimite cererea & Deschide chat privat</button>' +
+          '<button type="button" class="mini-btn primary" id="opr-submit">Trimite cererea și deschide chat privat</button>' +
         '</div>' +
         '<div id="opr-status" class="hint" style="margin:6px 0 0"></div>';
     } else {
       var stCls = acc.status === 'rejected' ? 'err' : 'warn';
       var stTxt = acc.status === 'rejected'
-        ? '❌ Cererea anterioară nu a fost aprobată momentan. Poți răspunde administratorului mai jos pentru clarificări.'
-        : '⏳ Cererea ta de verificare este în așteptare. Administratorul a fost notificat — folosește chatul privat de mai jos pentru detalii de confirmare.';
+        ? 'Cererea anterioară nu a fost aprobată momentan. Poți răspunde administratorului mai jos pentru clarificări.'
+        : 'Cererea ta de verificare este în așteptare. Administratorul a fost notificat — folosește chatul privat de mai jos pentru confirmare.';
       verifyRightHtml =
         '<div class="op-alert ' + stCls + '" style="margin-bottom:8px">' + stTxt +
           (acc.admin_note ? ('<br><b>Notă administrator:</b> ' + esc(acc.admin_note)) : '') +
@@ -450,14 +459,19 @@
 
     host.innerHTML =
       '<div class="op-showcase">' +
-        '<div class="op-hero-lock"><h2>Acces Operativ</h2><p>' + (u ? 'Accesul se activează după aprobarea contului sau validarea unui cod.' : 'Conectează-te pentru a verifica aprobarea contului sau folosește un cod de acces.') + '</p></div>' +
-        '<details><summary>Ce conține modulul</summary><div class="op-teaser-grid">' + featureCards + '</div></details>' +
+        '<div class="op-hero-lock">' +
+          '<div class="op-hero-copy">' +
+            '<span class="op-hero-kicker">Modul dedicat personalului verificat</span>' +
+            '<h2>Acces Operativ</h2>' +
+            '<p>' + (u ? 'Activează modulul cu un cod de acces sau trimite cererea de verificare către administrator.' : 'Legislație offline, asistent PV pe arme, SIS/SINS și verificări rapide. Conectează-te sau folosește un cod de acces.') + '</p>' +
+          '</div>' +
+        '</div>' +
         '<div class="op-unlock-grid">' +
           '<div class="op-wiz-card">' +
             '<h3>Cod de acces</h3>' +
             '<p class="hint" style="margin:0">Folosește codul primit de la administrator. După validare ai acces și offline pe acest dispozitiv.</p>' +
             '<div class="row wrap-row" style="gap:8px">' +
-              '<input type="text" id="op-inline-code" class="grow" placeholder="ex. MAI-XXXX-2026" autocomplete="off" style="min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-main);font-weight:700;text-transform:uppercase" />' +
+              '<input type="text" id="op-inline-code" class="grow" placeholder="ex. MAI-XXXX-2026" autocomplete="off" style="min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);color:var(--text-main);font-weight:700;text-transform:uppercase" />' +
               '<button type="button" class="mini-btn primary" id="op-inline-redeem">Activează</button>' +
             '</div>' +
             '<div id="op-inline-msg" class="hint" style="margin:0"></div>' +
@@ -467,7 +481,8 @@
             verifyRightHtml +
           '</div>' +
         '</div>' +
-        '<p class="hint" style="margin:4px 0 0;font-size:11.5px;text-align:center"><b>Disclaimer:</b> Pontaj Ture este o aplicație independentă și NU reprezintă MAI, Poliția Română, Poliția de Frontieră, Jandarmeria, ISU sau ANP. Nu introduceți date clasificate în formularul de contact.</p>' +
+        '<details class="op-features-det"><summary>Ce conține modulul · 6 instrumente offline</summary><div class="op-teaser-grid">' + featureCards + '</div></details>' +
+        '<p class="hint op-disclaimer"><b>Notă:</b> Pontaj Ture este o aplicație independentă și nu reprezintă MAI, Poliția Română, Poliția de Frontieră, Jandarmeria, ISU sau ANP. Nu introduceți date clasificate.</p>' +
       '</div>';
 
     // Bind Activare cu cod inline
