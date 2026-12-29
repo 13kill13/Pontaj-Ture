@@ -2,29 +2,19 @@
    Fișierele statice sunt cache-uite pe URL-ul propriu; actualizarea se face în fundal,
    iar offline se servește copia exactă a paginii sau resursei cerute.
    __BUILD_VERSION__ este înlocuit de build cu un hash nou la fiecare reconstrucție. */
-const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui30-sis';
+const CACHE = 'pontaj-ture-future-v__BUILD_VERSION__-05';
 const INTEGRITY = /* HASHES */ {};
 const ASSETS = [
+  './future.css', './modules/future-catalog.js', './modules/future-core.js', './modules/future-calendar.js',
+  './modules/future-planner.js', './modules/future-field.js', './modules/future-scene.js',
   /* EDITIONS */
-  './modules/sync-hub.js', './sync/extensie.zip', './sync/termux-bootstrap.sh',
-  './sync/pontaj-sync-windows.cmd', './sync/pontaj-sync-windows.ps1', './sync/pontaj-sync-linux.sh',
-  './sync/install-handler.sh', './sync/install-handler.cmd', './sync/install-handler.ps1',
-  './sync/sync-pc.zip', './sync/sync-handler.zip', './sync/github-actions.zip',
-  './', './index.html', './calculator-salariu.html', './instalare.html', './iphone.html',
-  './styles.css', './workspace.css', './sections.css', './modules/workspace.js', './vendor/manrope/Manrope.ttf', './vendor/manrope/OFL.txt', './theme.js', './app.js', './supabase.js',
-  './holidays-data.js', './holidays-data.json',
-  './mechanics-data.js', './mechanics-data.json',
-  './guides-data.js', './guides-data.json', './guides.js',
-  './modules/day-details.js', './modules/dialogs.js',
-  './modules/calc-engine.js', './modules/calc-ui.js',
-  './modules/salary.js', './modules/sectors.js', './modules/sector-reader.js', './modules/sis.js', './modules/sector-library.js', './modules/professions.js',
-  './modules/hub.js', './modules/ux.js', './modules/ux2.js',
-  './modules/calendar-extras.js', './modules/compare-qr.js',
+  './','./index.html','./instalare.html','./vendor/manrope/Manrope.ttf','./vendor/manrope/OFL.txt',
+  './holidays-data.js','./modules/calc-engine.js',
+  './modules/salary.js','./modules/sectors.js','./modules/sector-reader.js','./modules/sis.js','./modules/sector-library.js',
   './vendor/ocr/tesseract.min.js', './vendor/ocr/worker.min.js',
   './vendor/ocr/tesseract-core-lstm.wasm.js', './vendor/ocr/ocrb.traineddata.gz',
   './vendor/qr/qrcode.js', './vendor/qr/jsQR.js',
-  './modules/operative-scanners.js', './modules/operative-data.js', './modules/operative-laws.js', './modules/operative-guides.js', './modules/operative-activity.js', './modules/operative-pv.js', './modules/operative-admin.js',
-  './modules/offline.js', './modules/auth.js', './modules/i18n.js',
+  './modules/operative-scanners.js', './modules/operative-data.js', './modules/operative-laws.js', './modules/operative-guides.js',
   './PV%20Contraventie.pdf', './lege-141-2025.pdf', './lege-176-2024.pdf', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'
 ];
 const urlOf=file=>new URL(file,self.registration.scope);
@@ -50,7 +40,7 @@ async function installRelease(){
           const res=await fetch(source,{cache:'reload',credentials:'same-origin',integrity});
           if(res.status!==200||new URL(res.url).origin!==url.origin ||
               (!asset.endsWith('.html')&&asset!=='./'&&/text\/html/.test(res.headers.get('Content-Type')||'')))throw Error(asset);
-          if(main&&!(await res.clone().text()).includes('modules/sis.js?v=__BUILD_VERSION__'))throw Error('Versiune HTML diferită');
+          if(main&&!(await res.clone().text()).includes('modules/future-core.js?v=__BUILD_VERSION__'))throw Error('Versiune HTML diferită');
           const plain=res.redirected?new Response(res.body,{status:200,headers:res.headers}):res;
           await cache.put(url,plain);
           break;
@@ -68,7 +58,7 @@ self.addEventListener('install',e=>e.waitUntil(installRelease()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   await self.clients.claim();
   const keys=await caches.keys();
-  await Promise.all(keys.filter(k=>k.startsWith('pontaj-ture-v')&&k!==CACHE).map(k=>caches.delete(k)));
+  await Promise.all(keys.filter(k=>k.startsWith('pontaj-ture-future-v')&&k!==CACHE).map(k=>caches.delete(k)));
 })()));
 async function cachedResponse(req,asset){
   const cache=await caches.open(CACHE);

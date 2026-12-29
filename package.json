@@ -5,6 +5,8 @@
   "description": "Calculator de ore de lucru, ture si concedii",
   "scripts": {
     "build": "node build.js",
+    "preview": "npm run build && python3 -m http.server 4187 --bind 127.0.0.1 --directory dist",
+    "test:future": "node checks/future-browser.cjs",
     "test": "node checks/sector-library.test.js && node checks/operative-references.test.js && node checks/formula-regression.test.js && node checks/operative-regression.test.js && node checks/sync-regression.test.js && node checks/pv-case-regression.test.js && node checks/program-regression.test.js && node checks/legislative-monitor.test.mjs && node checks/legislation-dispatch.test.mjs"
   }
 }

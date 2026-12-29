@@ -77,7 +77,8 @@ for(const prof of profiles.list){
   assert.equal(profiles.byId(prof.id).id,prof.id);
   guide.setDomain(prof.sector,prof.pattern);
   assert.equal(guide.get(),prof.sector);
-  for(const val of [prof.id,prof.pattern])assert.ok(html.includes('value="'+val+'"'),val);
+  assert.ok(html.includes('modules/future-catalog.js'));
+  assert.ok(fs.readFileSync('app.js','utf8').includes("'"+prof.pattern+"'"),prof.pattern);
 }
 const seen=new Set(profiles.list.map(p=>p.sector));
 assert.deepEqual([...seen].sort(),Object.keys(guide.domains).sort());

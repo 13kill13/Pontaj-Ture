@@ -11,25 +11,20 @@ const dist = path.join(root, 'dist');
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
 
-const moduleFiles = fs.readdirSync(path.join(root, 'modules'))
-  .filter(f => f.endsWith('.js'))
-  .sort()
-  .map(f => 'modules/' + f);
-
+// Preview is self-contained. Do not copy the online shell or its account, admin and chat clients.
+const moduleFiles = [...fs.readFileSync(path.join(root,'index.html'),'utf8')
+  .matchAll(/<script src="(modules\/[^"]+\.js)"/g)].map(m=>m[1]).filter(x=>x!=='modules/future-catalog.js');
 const staticFiles = [
-  'index.html', 'calculator-salariu.html', 'instalare.html', 'iphone.html',
-  'styles.css', 'workspace.css', 'sections.css', 'vendor/manrope/Manrope.ttf', 'vendor/manrope/OFL.txt', 'theme.js', 'app.js', 'guides.js',
-  'mechanics-data.json', 'holidays-data.json', 'guides-data.json',
-  'robots.txt', 'sitemap.xml', 'manifest.json', 'icon.svg', 'sw.js', 'PV Contraventie.pdf', 'lege-141-2025.pdf', 'lege-176-2024.pdf'
+  'index.html','instalare.html','future.css','vendor/manrope/Manrope.ttf','vendor/manrope/OFL.txt','holidays-data.json',
+  'manifest.json','icon.svg','sw.js','PV Contraventie.pdf','lege-141-2025.pdf','lege-176-2024.pdf'
 ].concat(moduleFiles);
+fs.writeFileSync(path.join(dist,'robots.txt'),'User-agent: *\nDisallow: /\n');
+fs.writeFileSync(path.join(dist,'_routes.json'),JSON.stringify({version:1,include:['/api/pachet-pc'],exclude:[]}));
 
 for (const file of staticFiles) {
   fs.mkdirSync(path.dirname(path.join(dist, file)), { recursive: true });
   fs.copyFileSync(path.join(root, file), path.join(dist, file));
 }
-
-// Supabase SDK local (fără CDN, funcționează și offline).
-fs.copyFileSync(path.join(root, 'vendor', 'supabase.js'), path.join(dist, 'supabase.js'));
 
 // Motoare locale OCR-B (MRZ) și QR (Compară Calendare) — lazy-loaded la cerere, zero CDN extern.
 for (const sub of ['ocr', 'qr']) {
@@ -53,9 +48,21 @@ function emitDataScript(jsonFile, jsFile, globalName, comment) {
     `/* ${comment} */\nwindow.${globalName} = ${raw.trim()};\n`
   );
 }
-emitDataScript('mechanics-data.json', 'mechanics-data.js', 'APK_MECHANICS', 'Generated from mechanics-data.json');
 emitDataScript('holidays-data.json', 'holidays-data.js', 'HOLIDAYS_DATA', 'Generated from holidays-data.json — public holiday dataset');
-emitDataScript('guides-data.json', 'guides-data.js', 'GUIDES_DATA', 'Generated from guides-data.json — guides and articles');
+
+// Public data only. Reuse the profession, shift and article catalogues without booting the old UI.
+function catalogueSlice(file,from,to){
+  const source=fs.readFileSync(path.join(root,file),'utf8'), start=source.indexOf(from), end=source.indexOf(to,start);
+  if(start<0||end<=start)throw Error('Missing local catalogue in '+file);
+  return source.slice(start,end);
+}
+fs.writeFileSync(path.join(dist,'modules/future-catalog.js'),[
+  '(() => {',
+  catalogueSlice('modules/professions.js','var LIST =','var ACCENT_PRESETS'),
+  catalogueSlice('app.js','const PATTERNS =','function builtinPatterns'),
+  catalogueSlice('guides.js','const GUIDES_CONTENT =','function openGuideModal'),
+  'window.FCatalog={profiles:LIST,patterns:PATTERNS,articles:GUIDES_CONTENT};})();'
+].join('\n'));
 
 // O singură sursă verificată pentru Sync, PWA și pachetul file://.
 // Catalogul se încarcă la cerere. Se decomprimă doar documentul citit.
@@ -134,7 +141,7 @@ buildLibrary();
 // ---------- Cache busting: hash peste TOATE resursele aplicației ----------
 const versionHash = crypto.createHash('sha256');
 const ocrFiles = fs.readdirSync(path.join(root,'vendor/ocr')).map(f => 'vendor/ocr/' + f);
-const hashFiles = staticFiles.concat(['vendor/supabase.js','vendor/qr/qrcode.js','vendor/qr/jsQR.js'],ocrFiles);
+const hashFiles = staticFiles.concat(['modules/professions.js','app.js','guides.js','vendor/qr/qrcode.js','vendor/qr/jsQR.js'],ocrFiles);
 // Explicit inclusion only. Never copy a checkout, local configuration or credentials.
 const clients = ['pontaj-sync-windows.cmd','pontaj-sync-windows.ps1','pontaj-sync-linux.sh'];
 const handlers = ['install-handler.cmd','install-handler.ps1','install-handler.sh'];
@@ -163,14 +170,14 @@ const swPath = path.join(dist, 'sw.js');
 const swSource = fs.readFileSync(swPath, 'utf8');
 if (!swSource.includes('__BUILD_VERSION__')) throw new Error('sw.js is missing the build-version placeholder');
 // The install must use the exact bytes from this build, even during CDN propagation.
-const verifiedAssets = [...editionFiles,'modules/sector-library.js',...moduleFiles,'app.js','sections.css'];
+const verifiedAssets = [...editionFiles,'modules/future-catalog.js','modules/sector-library.js',...moduleFiles,'future.css','holidays-data.js'];
 const integrity = Object.fromEntries(verifiedAssets.map(f=>['./'+f,
   'sha256-'+crypto.createHash('sha256').update(fs.readFileSync(path.join(dist,f))).digest('base64')]));
 fs.writeFileSync(swPath, swSource.replace(/__BUILD_VERSION__/g, buildVersion)
   .replace('/* HASHES */ {}',JSON.stringify(integrity))
   .replace('/* EDITIONS */',editionFiles.map(f=>"'./"+f+"',").join('\n  ')));
 
-for (const htmlFile of ['index.html', 'calculator-salariu.html', 'instalare.html', 'iphone.html']) {
+for (const htmlFile of ['index.html','instalare.html']) {
   const p = path.join(dist, htmlFile);
   let html = fs.readFileSync(p, 'utf8');
   html = html.replace(/(<script[^>]*\ssrc=")([^" ]+\.js)(")/g, (m, a, src, c) =>
@@ -345,12 +352,14 @@ const launcherHtml = `<!DOCTYPE html>
         <li>Meniul ⋮ → <b>Salvează și distribuie → Instalează Pontaj Ture</b>. Apare în lista de aplicații.</li>
         <li>În Firefox: marchează pagina cu ★ sau trage iconița de lângă adresă pe desktop.</li></ol></details>
     </div>
-    <a class="more" href="app/instalare.html">📖 Ghid complet pentru toate dispozitivele →</a>
+    <a class="more" href="app/instalare.html">Ghid de instalare</a>
   </div>
 </body>
 </html>
 `;
 
+// Keep independent admin distribution tests runnable without including sync tools in this preview.
+if (process.env.PT_SPLIT_ZIP==='1' && process.env.CF_PAGES!=='1') {
 const hubDir=path.join(dist,'sync');
 fs.mkdirSync(hubDir,{recursive:true});
 const sourceFile=rel=>fs.readFileSync(path.join(root,rel));
@@ -375,12 +384,11 @@ pack('extensie.zip',[
   {name:'icon-192.png',data:icon192}
 ]);
 pack('github-actions.zip',syncSources.map(name=>({name,data:sourceFile(name)})));
-const zipEntries = [{ name: 'Pontaj Ture.html', data: Buffer.from(launcherHtml, 'utf8') }];
-for(const name of fs.readdirSync(hubDir)){
-  zipEntries.push({name:'app/sync/'+name,data:fs.readFileSync(path.join(hubDir,name))});
+
 }
+const zipEntries = [{ name: 'Pontaj Ture.html', data: Buffer.from(launcherHtml, 'utf8') }];
 fs.readdirSync(dist)
-  .filter(f => fs.statSync(path.join(dist, f)).isFile() && f !== 'Pontaj Ture.zip')
+  .filter(f => fs.statSync(path.join(dist, f)).isFile() && f !== 'Pontaj Ture.zip' && !f.startsWith('_'))
   .forEach(f => {
     let data=fs.readFileSync(path.join(dist, f));
     // În arhivă, portable.js conține deja motorul, workerul și datele OCR.
@@ -425,10 +433,9 @@ if (process.env.CF_PAGES==='1' || process.env.PT_SPLIT_ZIP==='1') {
   if(sizes.length>5)throw Error('Pachetul depășește cele cinci fragmente permise de endpointul PC');
   fs.writeFileSync(path.join(downloads,'pc.json'),JSON.stringify({version:buildVersion,sizes}));
   fs.writeFileSync(path.join(dist,'_redirects'),'/Pontaj%20Ture.zip /api/pachet-pc 302\n');
-  for(const name of ['index.html','instalare.html']){
-    const file=path.join(dist,name);
-    fs.writeFileSync(file,fs.readFileSync(file,'utf8').replaceAll('href="Pontaj Ture.zip" download',
-      'href="api/pachet-pc" download="Pontaj Ture.zip"'));
+  if(process.env.CF_PAGES==='1'){
+    const file=path.join(dist,'index.html');
+    fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('<html lang="ro">','<html lang="ro" data-download="api/pachet-pc">'));
   }
 }
 if(process.env.CF_PAGES!=='1') fs.writeFileSync(path.join(dist, 'Pontaj Ture.zip'), portableZip);

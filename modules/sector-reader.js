@@ -225,5 +225,5 @@
       body.textContent='Biblioteca lipsește din această instalare. Redeschide aplicația online sau descarcă pachetul PC actualizat.';
     });
   }
-  window.SectorReader={open};
+  window.SectorReader={open,load};
 })();

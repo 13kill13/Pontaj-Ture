@@ -1,4 +1,4 @@
-"""Verifică pachetele produse de npm run build, inclusiv conținutul ZIP-urilor imbricate."""
+"""Verifică pachetele produse de PT_SPLIT_ZIP=1 npm run build, inclusiv conținutul ZIP-urilor imbricate."""
 import gzip
 import hashlib
 from io import BytesIO
@@ -54,8 +54,9 @@ with ZipFile(DIST / "Pontaj Ture.zip") as portable:
     assert portable.testzip() is None
     for name in names:
         data = (SYNC / name).read_bytes()
-        assert "'./sync/" + name + "'" in sw
-        assert data == portable.read("app/sync/" + name)
+        # Future-ish is a standalone offline preview. Admin tools are tested separately.
+        assert "'./sync/" + name + "'" not in sw
+        assert "app/sync/" + name not in portable.namelist()
         inspect(name, data)
     assert not any(".env" in p or "functions/api" in p for p in portable.namelist())
 for file in CLIENTS - {"pontaj-sync-windows.cmd"} | {"termux-bootstrap.sh"}:
