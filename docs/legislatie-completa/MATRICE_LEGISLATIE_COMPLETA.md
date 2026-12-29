@@ -5,7 +5,7 @@
 **Proiect Supabase auditat:** `Pontaj Ture` (`hhrrurdxryblpsifksuk`, Postgres 17, `eu-west-1`)  
 ## Starea bibliotecii la 28 decembrie 2026
 
-**[Catalogul publicat și sursele fiecărui document](CATALOG_OFFLINE.md)** cuprind 114 acte și 10 texte de aplicare publicate separat, în total 124 documente. În aplicație, deschide **Resurse → Legislație → Biblioteca offline** sau **Operativ → Legislație → Bibliotecă**. Cele 12 categorii de mai jos se regăsesc în ghid. Industria în schimburi are o opțiune proprie în cadrul sectorului privat.
+**[Catalogul publicat și sursele fiecărui document](CATALOG_OFFLINE.md)** cuprind 162 de acte naționale, 29 de documente de aplicare sau anexe separate și 4 regulamente europene, în total 195 de documente. În aplicație, deschide **Resurse → Legislație → Biblioteca offline** sau **Operativ → Legislație → Bibliotecă**. Cele 12 categorii de mai jos se regăsesc în ghid. Industria în schimburi are o opțiune proprie în cadrul sectorului privat.
 
 **Cum se citește matricea.** Inventarul de mai jos, inclusiv statusurile și tabelul de la final, descrie versiunea istorică `b92e86e`. Pentru disponibilitatea actuală consultă catalogul de mai sus. O dată de consolidare absentă indică lipsa unei date în istoricul portalului. Nu este suficientă pentru a declara actul depășit. Verificarea automată confirmă identitatea documentului și integritatea textelor. Aplicabilitatea fiecărui alineat sau a unei sancțiuni la un caz concret necesită analiză juridică distinctă.
 
@@ -18,7 +18,9 @@
 | Poliție locală | [Legea 155/2010, art. 14](https://legislatie.just.ro/Public/DetaliiDocument/120615) distinge personalul contractual și funcționarii publici. |
 | Transport | [HG 38/2008, art. 2–5 și 7](https://legislatie.just.ro/Public/DetaliiDocument/88957). Domeniul lucrătorilor mobili trebuie verificat separat de programul salariaților din logistică. |
 
-**Rămân de completat** actele naționale din P2 care lipsesc din catalog, regulamentele UE din EUR-Lex, ordinele de aplicare specifice anului 2027 și verificarea juridică individuală a fișelor operative. Nu s-au creat tabele în Supabase. Sincronizarea produce copii de lucru, iar site-ul afișează ediția inclusă în ultima versiune publicată.
+**P2 și Operativ.** [Registrul celor 91 de fișe](../../AUDIT_OPERATIV.md) leagă încadrarea, sancțiunea și verificările pe speță de 137 de articole din 29 de acte. Cele 326 de subdiviziuni selectate se pot citi și offline. [Reverificarea din 29 decembrie](REVERIFICARE_OPERATIV.md) acoperă toate cele 29 de acte. În P2, emitentul ordinului 1.124/2015 este [Ministerul Afacerilor Externe](https://legislatie.just.ro/Public/DetaliiDocument/170152). Pentru deșeuri medicale se aplică [Ordinul MS 1.226/2012](https://legislatie.just.ro/Public/DetaliiDocument/143905). [Ordinul comun MSP 1.092/MAI 1.500 din 2006](https://legislatie.just.ro/Public/DetaliiDocument/77533) este indexat o singură dată. Codul vamal este publicat [separat de pagina legii](https://legislatie.just.ro/Public/DetaliiDocument/304529).
+
+Ordinele de aplicare specifice anului 2027 necesită verificare distinctă. Sincronizarea națională produce copii de lucru. Site-ul afișează ediția inclusă în ultima versiune publicată.
 **Stadiu generare:** **COMPLET (Etapa 3/3 — Secțiunea 0 + toate cele 12 categorii de personal/structuri generate integral, fără rezumări, plus tabelul sumar consolidat și catalogul unic deduplicat de sincronizare `mcp-legislatie` / Supabase).**
 
 ---
@@ -185,7 +187,7 @@ Din cei 38 de piloni indexați în `mcp-legislatie/acte.json`, **37 sunt acte co
 39. **Legea nr. 176/2024** privind pescuitul și protecția resursei acvatice vii *(competență PFR în apele de frontieră / Marea Neagră / Dunăre)*
 40. **Legea nr. 143/2000** (droguri) + **Legea nr. 295/2004** (arme/muniții) + **Legea nr. 126/1995** (materii explozive) *(constatare infracțiuni transfrontaliere)*
 41. **Legea nr. 8/1996** (r) (dreptul de autor) + **Legea nr. 84/1998** (r) (mărci și indicații geografice — bunuri contrafăcute la frontieră)
-42. **OUG nr. 97/2005** (r) *(evidența și actele de identitate)* + **OMAI nr. 1.124/2015** *(lista documentelor de trecere a frontierei acceptate de statul român)*
+42. **OUG nr. 97/2005** (r) *(evidența și actele de identitate)* + **Ordinul MAE nr. 1.124/2015** *(lista documentelor de trecere a frontierei acceptate de statul român)*
 
 ---
 
@@ -376,7 +378,7 @@ Din cei 38 de piloni indexați în `mcp-legislatie/acte.json`, **37 sunt acte co
 - **Legea nr. 295/2004 (r)** (`[INDEXAT]`, `l295`, 141 art., 2026-03-27) & **Legea nr. 126/1995 (r)** (`[INDEXAT]`, `l126`, 45 art., 2026-03-27) — constatare arme/muniții/explozivi la frontieră.
 - **Legea nr. 8/1996 (r)** (`[INCOMPLET]`, `l8`, 242 art., consolidare veche 2022-05-01) & **Legea nr. 84/1998 (r)** (`[LIPSĂ]`) — mărfuri contrafăcute / proprietate intelectuală.
 - **OUG nr. 97/2005 (r)** (`[INDEXAT]`, `oug97`, 63 art., 2026-12-19) — verificarea actelor de identitate.
-- **OMAI nr. 1.124/2015** (`[LIPSĂ]`) — lista documentelor de trecere a frontierei acceptate de statul român `[DE VERIFICAT PE JUST.RO]`.
+- **Ordinul MAE nr. 1.124/2015** (`[LIPSĂ]`) — lista documentelor de trecere a frontierei acceptate de statul român `[DE VERIFICAT PE JUST.RO]`.
 
 ---
 
@@ -637,7 +639,7 @@ Toate cele **24 de acte generale/comune** ale personalului de poliție MAI din C
 31. **Legea nr. 481/2004** (republicată) privind protecția civilă *(adăpostire, alarmare, evacuare, contravenții art. 76)*
 32. **HG nr. 557/2016** privind managementul tipurilor de risc
 33. **OG nr. 88/2001** privind înființarea, organizarea și funcționarea serviciilor publice comunitare pentru situații de urgență
-34. **Legea nr. 95/2006** *(Titlul IV — Sistemul național de asistență medicală de urgență și de prim ajutor calificat — SMURD)* + **OMAI/OMS nr. 1.092/1.500/2006** *(competențele echipajelor publice de intervenție SMURD)*
+34. **Legea nr. 95/2006** *(Titlul IV — Sistemul național de asistență medicală de urgență și de prim ajutor calificat — SMURD)* + **OMS/MAI nr. 1.092/1.500/2006** *(competențele echipajelor publice de intervenție SMURD)*
 35. **OMAI nr. 89/2013** *(Regulamentul de planificare, organizare, pregătire și desfășurare a activității de prevenire a situațiilor de urgență)* + **Legea nr. 270/2017** (Legea prevenirii — planul de remediere pentru anumite contravenții)
 36. **Legea nr. 59/2016** privind controlul asupra pericolelor de accident major în care sunt implicate substanțe periculoase *(Directiva SEVESO III)*
 37. **OUG nr. 34/2008** *(SNUAU 112 — dispecerizare, alertare falsă)* + **Legea nr. 349/2002** *(competență ISU la verificarea interdicției fumatului în spații publice închise)*
@@ -690,7 +692,7 @@ Toate cele **24 de acte generale/comune** ale personalului de poliție MAI din C
 - **Legea nr. 481/2004 (r)** (`[LIPSĂ]`): protecția civilă — adăpostire, înștiințare/alarmare, evacuare, asanare muniții neexplodate (echipaje pirotehnice ISU), contravenții **Art. 76** (100–500 / 500–1.000 / 2.000–5.000 lei) `[DE VERIFICAT PE JUST.RO]`.
 - **HG nr. 557/2016** (`[LIPSĂ]`): managementul tipurilor de risc `[DE VERIFICAT PE JUST.RO]`.
 - **Legea nr. 59/2016** (`[LIPSĂ]`): obiective SEVESO III (pericole de accident major cu substanțe periculoase) `[DE VERIFICAT PE JUST.RO]`.
-- **Legea nr. 95/2006 (Titlul IV)** (`[INCOMPLET]` — citată în `modules/sectors.js`, `[LIPSĂ]` din `mcp-legislatie`) + **OMAI/OMS nr. 1.092/1.500/2006** (`[LIPSĂ]`): competențele echipajelor SMURD (paramedici pompieri / EPA / TIM) `[DE VERIFICAT PE JUST.RO]` — *comun cu Categoriile 7 și 8*.
+- **Legea nr. 95/2006 (Titlul IV)** (`[INCOMPLET]` — citată în `modules/sectors.js`, `[LIPSĂ]` din `mcp-legislatie`) + **OMS/MAI nr. 1.092/1.500/2006** (`[LIPSĂ]`): competențele echipajelor SMURD (paramedici pompieri / EPA / TIM) `[DE VERIFICAT PE JUST.RO]` — *comun cu Categoriile 7 și 8*.
 - **OUG nr. 34/2008** (`[INDEXAT]`, `oug34`, 34 art.): **Art. 3, Art. 32** (dispecerat 112, alertare falsă) — *comun cu IGPR, IGJR*.
 - **Legea nr. 349/2002** (`[INDEXAT]`, `l349`, 25 art.): **Art. 3, Art. 10, Art. 14¹** (verificare fumat de către personalul ISU) — *comun cu IGPR, IGJR, Poliția Locală*.
 
@@ -881,8 +883,8 @@ Toate cele **24 de acte generale/comune** ale personalului de poliție MAI din C
 15. **HG nr. 153/2018** pentru aprobarea Regulamentului-cadru privind stabilirea locurilor de muncă, a categoriilor de personal, a mărimii concrete a sporului pentru condiții de muncă prevăzut în Anexa nr. II la Legea-cadru nr. 153/2017 *(ATI, UPU, psihiatrie, boli infecțioase, anatomie patologică, radiologie etc.)*
 16. **OG nr. 18/2009** privind organizarea și finanțarea rezidențiatului *(programul de lucru și gărzile medicilor rezidenți — gardă obligatorie și gărzi plătite din anul III)*
 17. **Legea nr. 46/2003** privind drepturile pacientului + **OMS nr. 1.410/2016** *(Norme de aplicare)*
-18. **OMAI/OMS nr. 1.092/1.500/2006** *(competențele echipajelor publice de intervenție de urgență / SMURD)* + **OMS nr. 1.706/2007** *(conducerea și organizarea UPU/CPU)*
-19. **SSM specific sanitar:** **HG nr. 1.092/2006** *(protecția lucrătorilor împotriva agenților biologici)* + **OMS nr. 1.101/2016** *(prevenirea IAAM)* + **OMS nr. 1.761/2021** *(curățare, dezinfecție, sterilizare)* + **HG nr. 1.226/2012** *(deșeuri medicale)* + **Legea nr. 111/1996** *(radiații ionizante — radiologie/medicină nucleară, program redus 6h/zi)*
+18. **OMS/MAI nr. 1.092/1.500/2006** *(competențele echipajelor publice de intervenție de urgență / SMURD)* + **OMS nr. 1.706/2007** *(conducerea și organizarea UPU/CPU)*
+19. **SSM specific sanitar:** **HG nr. 1.092/2006** *(protecția lucrătorilor împotriva agenților biologici)* + **OMS nr. 1.101/2016** *(prevenirea IAAM)* + **OMS nr. 1.761/2021** *(curățare, dezinfecție, sterilizare)* + **OMS nr. 1.226/2012** *(deșeuri medicale)* + **Legea nr. 111/1996** *(radiații ionizante — radiologie/medicină nucleară, program redus 6h/zi)*
 
 ---
 
@@ -919,8 +921,8 @@ Toate cele **24 de acte generale/comune** ale personalului de poliție MAI din C
 - **HG nr. 153/2018** *(Anexele 1–10)*: încadrarea concretă pe secții și procente a sporurilor pentru condiții de muncă (ex. 55%–85% ATI/UPU/boli infecțioase/psihiatrie/TBC, 15%–25% secții medicale/chirurgicale etc.) `[DE VERIFICAT PE JUST.RO]` — *comun cu Categoria 8*.
 - **OG nr. 18/2009**: organizarea rezidențiatului, programul de 7h/zi și efectuarea gărzilor (gardă obligatorie inclusă în program și gărzi suplimentare plătite din anul III) `[DE VERIFICAT PE JUST.RO]`.
 - **Legea nr. 46/2003** & **OMS nr. 1.410/2016**: drepturile pacientului, consimțământul informat, confidențialitatea datelor medicale `[DE VERIFICAT PE JUST.RO]` — *comun cu Categoria 8*.
-- **OMAI/OMS nr. 1.092/1.500/2006** & **OMS nr. 1.706/2007**: structura și funcționarea UPU/CPU și a echipajelor de urgență `[DE VERIFICAT PE JUST.RO]` — *comun cu Categoriile 4 și 8*.
-- **HG nr. 1.092/2006** (agenți biologici), **OMS nr. 1.101/2016** (IAAM), **OMS nr. 1.761/2021** (dezinfecție/sterilizare), **HG nr. 1.226/2012** (deșeuri medicale), **Legea nr. 111/1996** (radiații ionizante — program 6h/zi) `[DE VERIFICAT PE JUST.RO]` — *comun cu Categoria 8*.
+- **OMS/MAI nr. 1.092/1.500/2006** & **OMS nr. 1.706/2007**: structura și funcționarea UPU/CPU și a echipajelor de urgență `[DE VERIFICAT PE JUST.RO]` — *comun cu Categoriile 4 și 8*.
+- **HG nr. 1.092/2006** (agenți biologici), **OMS nr. 1.101/2016** (IAAM), **OMS nr. 1.761/2021** (dezinfecție/sterilizare), **OMS nr. 1.226/2012** (deșeuri medicale), **Legea nr. 111/1996** (radiații ionizante — program 6h/zi) `[DE VERIFICAT PE JUST.RO]` — *comun cu Categoria 8*.
 
 ---
 
@@ -950,8 +952,8 @@ Toate cele **24 de acte generale/comune** ale personalului de poliție MAI din C
 15. **HG nr. 153/2018** *(Regulamentul-cadru privind sporurile pentru condiții de muncă — Anexa II Legea 153/2017)*
 16. **OMS nr. 1.224/2010** privind aprobarea normativelor de personal pentru asistența medicală în spitale *(raportul asistenți/infirmieri per paturi pe secții și asigurarea continuității pe ture)*
 17. **Legea nr. 46/2003** (drepturile pacientului) + **OMS nr. 1.410/2016**
-18. **OMAI/OMS nr. 1.092/1.500/2006** *(competențele echipajelor de ambulanță / SMURD)* + **OMS nr. 1.706/2007** *(UPU/CPU)*
-19. **SSM specific sanitar:** **HG nr. 1.092/2006** *(agenți biologici)* + **OMS nr. 1.101/2016** *(IAAM)* + **OMS nr. 1.761/2021** *(dezinfecție/sterilizare)* + **HG nr. 1.226/2012** *(deșeuri medicale)* + **Legea nr. 111/1996** *(radiații ionizante — asistenți radiologie 6h/zi)*
+18. **OMS/MAI nr. 1.092/1.500/2006** *(competențele echipajelor de ambulanță / SMURD)* + **OMS nr. 1.706/2007** *(UPU/CPU)*
+19. **SSM specific sanitar:** **HG nr. 1.092/2006** *(agenți biologici)* + **OMS nr. 1.101/2016** *(IAAM)* + **OMS nr. 1.761/2021** *(dezinfecție/sterilizare)* + **OMS nr. 1.226/2012** *(deșeuri medicale)* + **Legea nr. 111/1996** *(radiații ionizante — asistenți radiologie 6h/zi)*
 
 ---
 
@@ -984,7 +986,7 @@ Toate cele **24 de acte generale/comune** ale personalului de poliție MAI din C
 
 #### 13. OMS nr. 1.224/2010 + Legea nr. 95/2006 + HG nr. 153/2018 + Legea nr. 46/2003 + SSM medical · Status: `Legea 95/2006` `[INCOMPLET]` / restul `[LIPSĂ]`
 - **OMS nr. 1.224/2010**: normativele de personal (numărul minim/maxim de paturi per asistent medical și infirmier pe tură, pe tipuri de secții — ATI, UPU, chirurgie, interne, pediatrie) `[DE VERIFICAT PE JUST.RO]`.
-- **Legea nr. 95/2006 (r)** (`[INCOMPLET]`), **HG nr. 153/2018** (`[LIPSĂ]`), **Legea nr. 46/2003 + OMS nr. 1.410/2016** (`[LIPSĂ]`), **OMAI/OMS nr. 1.092/1.500/2006 + OMS nr. 1.706/2007** (`[LIPSĂ]`), **HG nr. 1.092/2006 + OMS nr. 1.101/2016 + OMS nr. 1.761/2021 + HG nr. 1.226/2012 + Legea nr. 111/1996** (`[LIPSĂ]`) — *prevederi detaliate la Categoria 7, comune cu personalul mediu și auxiliar sanitar*.
+- **Legea nr. 95/2006 (r)** (`[INCOMPLET]`), **HG nr. 153/2018** (`[LIPSĂ]`), **Legea nr. 46/2003 + OMS nr. 1.410/2016** (`[LIPSĂ]`), **OMS/MAI nr. 1.092/1.500/2006 + OMS nr. 1.706/2007** (`[LIPSĂ]`), **HG nr. 1.092/2006 + OMS nr. 1.101/2016 + OMS nr. 1.761/2021 + OMS nr. 1.226/2012 + Legea nr. 111/1996** (`[LIPSĂ]`) — *prevederi detaliate la Categoria 7, comune cu personalul mediu și auxiliar sanitar*.
 
 ---
 
@@ -1269,9 +1271,9 @@ Pentru a aduce **Pontaj Ture** la acoperire legislativă completă și verificab
 11. `Legea nr. 135/2010` (**Codul de procedură penală**)
 
 ### Valul P2 — Legi operative, SSM, protecția datelor și acte speciale lipsă
-- **Operative MAI/ANP/Poliție Locală/Pază:** `Legea 60/1991`, `Legea 17/1996`, `Legea 76/2023` + `OMAI 58/2024`, `OMAI 125/2018` (formulare PV rutier Anexa 1–2), `Legea 333/2003` (modif. OUG 7/2026 & OUG 37/2026) + `HG 301/2012`, `Legea 26/2024` (ordin de protecție extins), `Legea 146/2021` (SIME), `Legea 205/2004` (protecția animalelor), `HG 497/2020` (SUMAL 2.0), `HG 11/2018` (arme), `Legea 194/2011` (psihoactive), `Legea 122/2006` (azil), `Legea 17/1990`, `Legea 191/2003`, `Legea 86/2006` (Cod vamal), `Legea 84/1998`, `OMAI 1.124/2015`, `OMAI 163/2007`, `HG 571/2016`, `HG 915/2015`, `OMAI 180/2022`, `OMAI 89/2013`, `Legea 270/2017`, `Legea 481/2004`, `HG 557/2016`, `Legea 59/2016`, `OMJ 4.800/C/2018`, `OMJ 2.724/C/2018`, `OG 99/2000`, `Legea 185/2013`, `Legea 421/2002`, `OUG 195/2005`, `Legea 54/2012`, `Legea 487/2002`.
-- **Transporturi & Sănătate & Muncă:** `OG 37/2007`, `OG 27/2011`, `OMT 980/2011`, `HG 69/2012`, `Legea 38/2003`, `Legea 16/2017`, `Legea 46/2003` + `OMS 1.410/2016`, `OMS 1.224/2010`, `OMAI/OMS 1.092/1.500/2006`, `OMS 1.706/2007`, `Legea 367/2022`, `Legea 81/2018`, `Legea 165/2018`, `OUG 111/2010`, `OUG 96/2003`, `Legea 210/1999`, `Legea 202/2002` + `HG 970/2023`, `Legea 108/1999`, `Legea 161/2003`, `Legea 176/2010`, `Legea 223/2015`.
-- **SSM & Protecția datelor:** `Legea 319/2006`, `HG 1.425/2006`, `HG 355/2007`, `OUG 99/2000`, `HG 1.091/2006`, `HG 1.092/2006`, `OMS 1.101/2016`, `OMS 1.761/2021`, `HG 1.226/2012`, `Legea 111/1996`, `Legea 190/2018`, `Legea 363/2018`.
+- **Operative MAI/ANP/Poliție Locală/Pază:** `Legea 60/1991`, `Legea 17/1996`, `Legea 76/2023` + `OMAI 58/2024`, `OMAI 125/2018` (formulare PV rutier Anexa 1–2), `Legea 333/2003` (modif. OUG 7/2026 & OUG 37/2026) + `HG 301/2012`, `Legea 26/2024` (ordin de protecție extins), `Legea 146/2021` (SIME), `Legea 205/2004` (protecția animalelor), `HG 497/2020` (SUMAL 2.0), `HG 11/2018` (arme), `Legea 194/2011` (psihoactive), `Legea 122/2006` (azil), `Legea 17/1990`, `Legea 191/2003`, `Legea 86/2006` (Cod vamal), `Legea 84/1998`, `Ordinul MAE 1.124/2015`, `OMAI 163/2007`, `HG 571/2016`, `HG 915/2015`, `OMAI 180/2022`, `OMAI 89/2013`, `Legea 270/2017`, `Legea 481/2004`, `HG 557/2016`, `Legea 59/2016`, `OMJ 4.800/C/2018`, `OMJ 2.724/C/2018`, `OG 99/2000`, `Legea 185/2013`, `Legea 421/2002`, `OUG 195/2005`, `Legea 54/2012`, `Legea 487/2002`.
+- **Transporturi & Sănătate & Muncă:** `OG 37/2007`, `OG 27/2011`, `OMT 980/2011`, `HG 69/2012`, `Legea 38/2003`, `Legea 16/2017`, `Legea 46/2003` + `OMS 1.410/2016`, `OMS 1.224/2010`, `OMS/MAI 1.092/1.500/2006`, `OMS 1.706/2007`, `Legea 367/2022`, `Legea 81/2018`, `Legea 165/2018`, `OUG 111/2010`, `OUG 96/2003`, `Legea 210/1999`, `Legea 202/2002` + `HG 970/2023`, `Legea 108/1999`, `Legea 161/2003`, `Legea 176/2010`, `Legea 223/2015`.
+- **SSM & Protecția datelor:** `Legea 319/2006`, `HG 1.425/2006`, `HG 355/2007`, `OUG 99/2000`, `HG 1.091/2006`, `HG 1.092/2006`, `OMS 1.101/2016`, `OMS 1.761/2021`, `OMS 1.226/2012`, `Legea 111/1996`, `Legea 190/2018`, `Legea 363/2018`.
 - **Regulamente UE direct aplicabile (sursă EUR-Lex):** `Regulamentul (UE) 2016/679 (GDPR)`, `Regulamentul (UE) 2016/399` (Codul Frontierelor Schengen modif. 2024/1717), `Regulamentul (CE) nr. 561/2006` (modif. 2020/1054 & 2024/1258), `Regulamentul (UE) nr. 165/2014` (tahografe).
 
 ### Valul P3 — Acte deja în `mcp-legislatie/acte.json` care necesită reconsolidare / completare fișe

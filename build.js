@@ -59,16 +59,39 @@ emitDataScript('guides-data.json', 'guides-data.js', 'GUIDES_DATA', 'Generated f
 
 // O singură sursă verificată pentru Sync, PWA și pachetul file://.
 // Catalogul se încarcă la cerere. Se decomprimă doar documentul citit.
+const editions = 'docs/legislatie-completa/editii/';
+const editionFiles = [];
 function buildLibrary() {
+  const local = name => fs.readFileSync(path.join(root, editions, name));
+  const formatted = JSON.parse(local('ro.json'));
+  const europe = JSON.parse(local('ue.json'));
+  fs.mkdirSync(path.join(dist, 'legislatie'));
+  function publish(name, bytes, sha) {
+    if (!/^[a-z0-9]+\.(?:pdf|html)$/.test(name) || digest(bytes)!==sha ||
+        bytes.length>25*1024*1024) throw Error('Ediție invalidă '+name);
+    const rel='legislatie/'+name;
+    fs.writeFileSync(path.join(dist,rel),bytes);
+    editionFiles.push(rel);
+    return rel;
+  }
   const read = name => fs.readFileSync(path.join(root, 'mcp-legislatie', name));
   const specs = JSON.parse(read('acte.json'));
   const seed = JSON.parse(zlib.gunzipSync(read('initial.json.gz')));
   const digest = s => crypto.createHash('sha256').update(s).digest('hex');
   const library = {};
-  for (const spec of specs) {
+  for (const spec of europe) {
+    const {id,celex,consolidare}=spec;
+    if (seed[id] || !/^0\d{4}R\d{4}-\d{8}$/.test(celex) ||
+        !celex.endsWith(consolidare.replaceAll('-','')) ||
+        spec.url!=='https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:'+celex) throw Error('CELEX '+id);
+    const raw=JSON.parse(zlib.gunzipSync(local(id+'.json.gz')));
+    if(Object.keys(raw.articole).length!==spec.articole)throw Error('Articole '+id);
+    seed[id]={...spec,...raw,titlu:spec.code};
+  }
+  for (const spec of [...specs,...europe]) {
     const {id, tip, numar, an} = spec;
     const doc = seed[id];
-    if (library[id] || doc?.id !== id || doc.url!=='https://legislatie.just.ro/Public/DetaliiDocument/'+spec.document
+    if (library[id] || doc?.id !== id || !spec.celex && doc.url!=='https://legislatie.just.ro/Public/DetaliiDocument/'+spec.document
         || digest(doc.text) !== doc.sha256 || !Object.keys(doc.articole).length) throw Error('Document invalid ' + id);
     // Intervalele din Python sunt exprimate în puncte de cod, JS folosește unități UTF-16.
     let utf16;
@@ -83,12 +106,20 @@ function buildLibrary() {
       if (digest(doc.text.slice(a,b)) !== sha) throw Error(id + ' · ' + label);
       spans[label]=[a,b];
     }
-    const code = (tip === 'L' ? 'Legea' : tip === 'ORD' ? 'Ordin' : tip) + ' ' + numar + '/' + an;
+    let offline;
+    if (spec.celex) offline=publish(id+'.pdf',local(id+'.pdf'),spec.shaPdf);
+    if (formatted[id]) {
+      if (formatted[id].shaText!==doc.sha256) throw Error('Actualizează anexele '+id);
+      offline=publish(id+'.html',zlib.gunzipSync(local(id+'.html.gz')),formatted[id].shaHtml);
+    }
+    const code = spec.code || (tip === 'L' ? 'Legea' : tip === 'ORD' ? 'Ordin' : tip) + ' ' + numar + '/' + an;
     const summary = spec.nume || doc.text.slice(doc.titlu.length).split(/EMITENT|Publicat în/i)[0].trim().slice(0,135);
-    library[id] = {code, summary, title:doc.titlu, url:doc.url, edition:doc.consolidare,
+    library[id] = {code, summary, offline, celex:spec.celex, title:doc.titlu, url:doc.url, edition:doc.consolidare,
       date:doc.verificat.slice(0,10), gzip:zlib.gzipSync(JSON.stringify([doc.text,spans])).toString('base64')};
   }
-  fs.writeFileSync(path.join(dist, 'modules/sector-library.js'), 'window.PTSectorLibrary='+JSON.stringify(library)+';');
+  const references = require('./checks/operative-references.test')(seed);
+  fs.writeFileSync(path.join(dist, 'modules/sector-library.js'), 'window.PTSectorLibrary='+JSON.stringify(library)+
+    ';window.PTOperativeReferences='+JSON.stringify(references)+';');
 }
 buildLibrary();
 
@@ -105,7 +136,7 @@ const syncSources = [...catalogueFiles,'resync.py','requirements-sync.txt','test
   .map(name=>'mcp-legislatie/'+name).concat('.github/workflows/resync-legislatie.yml',
     ['Dockerfile','.dockerignore','worker.py','start.py','proxy.py','install.sh','pontaj-legislatie.service','pontaj-legislatie.timer']
       .map(name=>'scripts/runner/'+name));
-hashFiles.push('build.js', ...syncSources, ...[...clients,...handlers,'termux-bootstrap.sh','PC.txt']
+hashFiles.push('docs/legislatie-completa/audit-operativ.json','checks/operative-references.test.js',...fs.readdirSync(editions).sort().map(f=>editions+f), 'build.js', ...syncSources, ...[...clients,...handlers,'termux-bootstrap.sh','PC.txt']
   .map(name=>'sync-tools/'+name),...extensionFiles.map(name=>'sync-tools/extension/'+name));
 // Browsers block fetch(file://...). Package worker and language as a lazy local script.
 const ocrDir = path.join(dist,'vendor/ocr');
@@ -123,7 +154,8 @@ const buildVersion = versionHash.digest('hex').slice(0, 12);
 const swPath = path.join(dist, 'sw.js');
 const swSource = fs.readFileSync(swPath, 'utf8');
 if (!swSource.includes('__BUILD_VERSION__')) throw new Error('sw.js is missing the build-version placeholder');
-fs.writeFileSync(swPath, swSource.replace(/__BUILD_VERSION__/g, buildVersion));
+fs.writeFileSync(swPath, swSource.replace(/__BUILD_VERSION__/g, buildVersion)
+  .replace('/* EDITIONS */',editionFiles.map(f=>"'./"+f+"',").join('\n  ')));
 
 for (const htmlFile of ['index.html', 'calculator-salariu.html', 'instalare.html', 'iphone.html']) {
   const p = path.join(dist, htmlFile);
@@ -365,7 +397,25 @@ for (const dir of ['ocr','qr','manrope']) {
 }
 zipEntries.push({ name: 'app/icon.ico', data: ico });
 
+for (const name of editionFiles) zipEntries.push({name:'app/'+name,data:fs.readFileSync(path.join(dist,name))});
 const portableZip=zipStore(zipEntries);
-if (portableZip.length > 25*1024*1024) throw Error('Arhiva PC depășește 25 MiB');
-fs.writeFileSync(path.join(dist, 'Pontaj Ture.zip'), portableZip);
+// În Pages, aceeași arhivă se livrează în flux prin /api/pachet-pc.
+if (process.env.CF_PAGES==='1' || process.env.PT_SPLIT_ZIP==='1') {
+  const downloads=path.join(dist,'download');
+  fs.mkdirSync(downloads);
+  const sizes=[], chunk=16*1024*1024;
+  for(let offset=0;offset<portableZip.length;offset+=chunk){
+    const part=portableZip.subarray(offset,offset+chunk);
+    fs.writeFileSync(path.join(downloads,'pc-'+buildVersion+'-'+sizes.length+'.bin'),part);
+    sizes.push(part.length);
+  }
+  fs.writeFileSync(path.join(downloads,'pc.json'),JSON.stringify({version:buildVersion,sizes}));
+  fs.writeFileSync(path.join(dist,'_redirects'),'/Pontaj%20Ture.zip /api/pachet-pc 302\n');
+  for(const name of ['index.html','instalare.html']){
+    const file=path.join(dist,name);
+    fs.writeFileSync(file,fs.readFileSync(file,'utf8').replaceAll('href="Pontaj Ture.zip" download',
+      'href="api/pachet-pc" download="Pontaj Ture.zip"'));
+  }
+}
+if(process.env.CF_PAGES!=='1') fs.writeFileSync(path.join(dist, 'Pontaj Ture.zip'), portableZip);
 console.log('Static site built into dist/ (green calendar icons, cache-busted HTML/SW, and Pontaj Ture.zip)');

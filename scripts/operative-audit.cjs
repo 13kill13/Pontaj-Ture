@@ -2,6 +2,15 @@ const fs = require('node:fs');
 global.window = {OperativeData:require('../modules/operative-data')};
 const law = require('../modules/operative-laws');
 const list=law.getAllOffenses();
+const audit=require('../docs/legislatie-completa/audit-operativ.json');
+const catalog=new Map(require('../mcp-legislatie/acte.json').map(s=>[s.id,s]));
+function link(reference){
+  const [id,number]=reference.split(':');
+  const spec=catalog.get(id);
+  const code={reg1391:'Regulament HG 1391/2006',cp:'Cod penal',aer:'Cod aerian',l331:'Cod silvic'}[id]||
+    spec.tip+' '+spec.numar+'/'+spec.an;
+  return '['+code+', art. '+number+']('+audit.articles[id+':'+number].url+')';
+}
 const manual=list.filter(o=>!o.isCrimeAlert && !o.isGuideNote && o.reviewNote);
 const rows=[
   '# Operativ · registrul încadrărilor',
@@ -9,6 +18,8 @@ const rows=[
   'Registrul reproduce datele folosite în aplicație. Nu atestă că toate actele sunt consolidate la zi. O trimitere către Portal poate indica o versiune istorică. Pentru utilizarea reală verifică data faptei, norma aplicabilă, competența materială și teritorială, eventualele derogări și formularul unității.',
   '',
   list.length+' fișe în catalog. '+(manual.length?manual.length+' fișe cu calcul au atenționări suplimentare. ':'')+'Rubrica „calcul” indică funcționarea aplicației. Fiecare caz necesită verificare juridică.',
+  '',
+  'Pentru fiecare fișă, lista de mai jos trimite la actele folosite în cititor. [Registrul verificărilor](docs/legislatie-completa/audit-operativ.json) conține trimiterile, limitele și amprentele articolelor. În aplicație, butonul „Citește articolele aplicabile” deschide textul offline și evidențiază subdiviziunile selectate.',
   '',
   '## Temeiuri și sancțiuni',
   '',
@@ -26,6 +37,7 @@ list.forEach((o,i)=>{
   const links=[[o.lawUrl,o.law],[o.evidenceUrl,'Sursă instituțională'],...(o.additionalSources||[])].filter(([url])=>url);
   rows.push('### '+(i+1)+'. '+o.title,'',o.prevArt+' → '+o.sancArt,'',o.reviewFlow,'',
     o.isCrimeAlert?'Alertă penală · verifică procedura penală.':o.isGuideNote?o.legalSummary:[o.competenceConst,o.competenceApply].filter(Boolean).join(' '),'',
+    'Articole în cititor · '+audit.cases[o.id].refs.map(link).join(' · '),'',
     links.map(([url,label])=>'['+label+']('+url+')').join(' · '),'');
 });
 const details=list.filter(o=>o.checked);

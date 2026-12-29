@@ -304,7 +304,7 @@
       title: "Fumatul în spații publice închise, locuri de joacă sau mijloace de transport",
       lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/289674",
       prevArt: "art. 3 alin. (1)",
-      sancArt: "art. 10 lit. a)",
+      sancArt: "art. 10 alin. (1) lit. a)",
       legalSummary: "Persoană fizică. Identifică spațiul public închis, locul de muncă închis, transportul în comun sau locul de joacă. Verifică excepția pentru spațiile de cazare din detenție și regimul special al unităților de la alin. (1¹).",
       fieldGuide: "Persoană fizică. Identifică spațiul public închis, locul de muncă închis, transportul în comun sau locul de joacă. Verifică excepția pentru spațiile de cazare din detenție și regimul special al unităților de la alin. (1¹).",
       classification: "Contravenție",
@@ -353,7 +353,7 @@
       title: "Ultrajul (amenințare, lovire sau violență asupra unui funcționar / polițist / jandarm în exercițiul funcțiunii)",
       lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/317405",
       prevArt: "art. 257 alin. (1)–(4)",
-      sancArt: "Vezi variantele din fișă",
+      sancArt: "Art. 257 alin. (1)–(4) · majorarea limitelor cu o treime sau cu jumătate, după caz",
       legalSummary: "Verifică legătura cu atribuțiile și calitatea persoanei. Alin. (1) majorează limitele cu o treime. Pentru polițist, militar sau personal silvic învestit cu autoritate publică, alin. (4) majorează limitele pedepsei privative de libertate cu jumătate.",
       fieldGuide: "Verifică legătura cu atribuțiile și calitatea persoanei. Alin. (1) majorează limitele cu o treime. Pentru polițist, militar sau personal silvic învestit cu autoritate publică, alin. (4) majorează limitele pedepsei privative de libertate cu jumătate.",
       classification: "Verificare penală",
@@ -368,7 +368,7 @@
       pvDescTemplate: "",
       source: "Codul Penal (L. 286/2009) · art. 257 alin. (1)–(4)",
       isCrimeAlert: true,
-      reviewNote: "Text penal consultat în versiunea din 2025. Reconfirmă forma aplicabilă."
+      reviewNote: "Verifică forma Codului penal de la data faptei."
     },
     {
       id: "cp-port-arma-alba",
@@ -381,7 +381,7 @@
       title: "Portul sau folosirea fără drept de obiecte periculoase (cuțit, pumnal, spray iritant, box) în locuri publice",
       lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/317405",
       prevArt: "art. 372 alin. (1) lit. a)–c), alin. (2)–(3)",
-      sancArt: "Vezi variantele din fișă",
+      sancArt: "Art. 372 alin. (1)–(3) · port, folosire și locuri speciale",
       legalSummary: "Stabilește obiectul, locul și lipsa dreptului. Portul în locurile de la alin. (1) atrage 3 luni–1 an, folosirea conform alin. (2) 6 luni–2 ani, portul în sediile sau spațiile electorale de la alin. (3) 1–3 ani. Fiecare are alternativa amenzii.",
       fieldGuide: "Stabilește obiectul, locul și lipsa dreptului. Portul în locurile de la alin. (1) atrage 3 luni–1 an, folosirea conform alin. (2) 6 luni–2 ani, portul în sediile sau spațiile electorale de la alin. (3) 1–3 ani. Fiecare are alternativa amenzii.",
       classification: "Verificare penală",
@@ -396,7 +396,7 @@
       pvDescTemplate: "",
       source: "Codul Penal (L. 286/2009) · art. 372 alin. (1) lit. a)–c), alin. (2)–(3)",
       isCrimeAlert: true,
-      reviewNote: "Text penal consultat în versiunea din 2025. Reconfirmă forma aplicabilă."
+      reviewNote: "Verifică forma Codului penal de la data faptei."
     },
     {
       id: "cp-refuz-recoltare",
@@ -409,7 +409,7 @@
       title: "Refuzul sau sustragerea de la prelevarea de mostre biologice",
       lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/317405",
       prevArt: "art. 337",
-      sancArt: "Vezi variantele din fișă",
+      sancArt: "Art. 337 · închisoare de la 1 la 5 ani",
       legalSummary: "Refuzul ori sustragerea de la prelevarea mostrelor biologice în condițiile art. 337 se sancționează cu 1–5 ani. Verifică persoana vizată, solicitarea și scopul prelevării. Refuzul etilotestului singur nu stabilește această faptă.",
       fieldGuide: "Refuzul ori sustragerea de la prelevarea mostrelor biologice în condițiile art. 337 se sancționează cu 1–5 ani. Verifică persoana vizată, solicitarea și scopul prelevării. Refuzul etilotestului singur nu stabilește această faptă.",
       classification: "Verificare penală",
@@ -424,7 +424,7 @@
       pvDescTemplate: "",
       source: "Codul Penal (L. 286/2009) · art. 337",
       isCrimeAlert: true,
-      reviewNote: "Text penal consultat în versiunea din 2025. Reconfirmă forma aplicabilă."
+      reviewNote: "Verifică forma Codului penal de la data faptei."
     },
 
     // === LEGEA 126/1995 — MATERII EXPLOZIVE & ARTICOLE PIROTEHNICE ===
@@ -642,7 +642,7 @@
       title: "Articole pirotehnice · indicii penale",
       lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/307799",
       prevArt: "art. 37 alin. (1) lit. a)–d) și alin. (2)",
-      sancArt: "Regim penal diferențiat",
+      sancArt: "Art. 37 alin. (1) lit. a)–d) și alin. (2) · pedepse distincte în funcție de faptă",
       legalSummary: "Alin. (1) privește vânzarea F1 către persoane sub 16 ani, comercializarea neautorizată F1, prepararea ori depozitarea neautorizată F1 și depășirea capacității autorizate cu peste 25%. Pedeapsa este de 3 luni–1 an sau amendă. Alin. (2) privește operațiunile fără drept enumerate pentru F2–F4, T1–T2 și P1–P2, cu pedeapsa de 1–5 ani. Verifică excepțiile legale.",
       fieldGuide: "Alin. (1) privește vânzarea F1 către persoane sub 16 ani, comercializarea neautorizată F1, prepararea ori depozitarea neautorizată F1 și depășirea capacității autorizate cu peste 25%. Pedeapsa este de 3 luni–1 an sau amendă. Alin. (2) privește operațiunile fără drept enumerate pentru F2–F4, T1–T2 și P1–P2, cu pedeapsa de 1–5 ani. Verifică excepțiile legale.",
       classification: "Verificare penală",
@@ -888,10 +888,10 @@
       keywords: "arma arme munitie pistol pusca glont detinere fara drept 342 cp saesp 295/2004 infractiune",
       title: "Nerespectarea regimului armelor și al munițiilor (deținere/port fără drept, nedepunere după expirare)",
       lawUrl: "https://legislatie.just.ro/Public/DetaliiDocument/317405",
-      prevArt: "art. 342 alin. (1)–(6)",
-      sancArt: "Vezi variantele din fișă",
-      legalSummary: "Arme letale și operațiuni de la alin. (1) fără drept, 1–5 ani. Pentru deținerea sau portul fără drept de arme neletale supuse autorizării, alin. (2) prevede 3 luni–1 an sau amendă. Art. 342 alin. (6) privește nedepunerea armei și muniției la armurierul autorizat în 10 zile de la expirarea permisului, cu limite de 6 luni–3 ani. Furtul, alin. (3), se pedepsește cu 2–7 ani și interzicerea unor drepturi. Pentru portul din alin. (4), 1–5 ani și interzicerea unor drepturi. Alin. (5) majorează cu o treime limitele de la alin. (1) și (3) pentru arme sau muniții interzise.",
-      fieldGuide: "Arme letale și operațiuni de la alin. (1) fără drept, 1–5 ani. Pentru deținerea sau portul fără drept de arme neletale supuse autorizării, alin. (2) prevede 3 luni–1 an sau amendă. Art. 342 alin. (6) privește nedepunerea armei și muniției la armurierul autorizat în 10 zile de la expirarea permisului, cu limite de 6 luni–3 ani. Furtul, alin. (3), se pedepsește cu 2–7 ani și interzicerea unor drepturi. Pentru portul din alin. (4), 1–5 ani și interzicerea unor drepturi. Alin. (5) majorează cu o treime limitele de la alin. (1) și (3) pentru arme sau muniții interzise.",
+      prevArt: "art. 342 alin. (1)–(7)",
+      sancArt: "Art. 342 alin. (1)–(7) · verifică operațiunea și categoria armei",
+      legalSummary: "Arme letale și operațiuni de la alin. (1) fără drept, 1–5 ani. Pentru deținerea sau portul fără drept de arme neletale supuse autorizării, alin. (2) prevede 3 luni–1 an sau amendă. Art. 342 alin. (6) privește nedepunerea armei și muniției la armurierul autorizat în 10 zile de la expirarea permisului, cu limite de 6 luni–3 ani. Furtul, alin. (3), se pedepsește cu 2–7 ani și interzicerea unor drepturi. Pentru portul din alin. (4), 1–5 ani și interzicerea unor drepturi. Alin. (5) majorează cu o treime limitele de la alin. (1) și (3) pentru arme interzise ori muniții, mecanisme sau dispozitive ale acestora. Alin. (7) lit. a)–c) prevede 2–7 ani pentru formele de fabricare sau asamblare ilicită prevăzute acolo.",
+      fieldGuide: "Arme letale și operațiuni de la alin. (1) fără drept, 1–5 ani. Pentru deținerea sau portul fără drept de arme neletale supuse autorizării, alin. (2) prevede 3 luni–1 an sau amendă. Art. 342 alin. (6) privește nedepunerea armei și muniției la armurierul autorizat în 10 zile de la expirarea permisului, cu limite de 6 luni–3 ani. Furtul, alin. (3), se pedepsește cu 2–7 ani și interzicerea unor drepturi. Pentru portul din alin. (4), 1–5 ani și interzicerea unor drepturi. Alin. (5) majorează cu o treime limitele de la alin. (1) și (3) pentru arme interzise ori muniții, mecanisme sau dispozitive ale acestora. Alin. (7) lit. a)–c) prevede 2–7 ani pentru formele de fabricare sau asamblare ilicită prevăzute acolo.",
       classification: "Verificare penală",
       competenceConst: "Verifică sesizarea organelor de urmărire penală.",
       competenceApply: "Instanța penală",
@@ -902,9 +902,9 @@
       complementary: "Verifică măsurile speciale.",
       retainsDoc: "Verifică separat.",
       pvDescTemplate: "",
-      source: "Codul Penal & Legea 295/2004 · art. 342 alin. (1)–(6)",
+      source: "Codul Penal & Legea 295/2004 · art. 342 alin. (1)–(7)",
       isCrimeAlert: true,
-      reviewNote: "Text penal consultat în versiunea din 2025. Reconfirmă forma aplicabilă."
+      reviewNote: "Verifică forma Codului penal de la data faptei."
     },
 
     // === LEGEA 217/2003 — VIOLENȚĂ DOMESTICĂ & ORDIN DE PROTECȚIE PROVIZORIU (OPP) ===
@@ -1029,7 +1029,7 @@
       maxLei: 45000,
       halfIn15Days: true,
       minorRule: "Verifică art. 11 OG 2/2001.",
-      complementary: "Art. 63 impune ridicarea, curățarea și eliminarea pe cheltuiala contravenientului. Verifică confiscarea și transportul în custodie potrivit art. 64.",
+      complementary: "Art. 63 impune ridicarea, curățarea și eliminarea pe cheltuiala contravenientului. Pentru situațiile art. 64 alin. (1) se aplică și confiscarea vehiculelor, bunurilor și mijloacelor folosite. Identifică bunul, utilizarea și proprietarul și documentează predarea în custodie.",
       retainsDoc: "Verifică separat.",
       pvDescTemplate: "Abandonarea deșeurilor — ___",
       source: "OUG 92/2021 · art. 20 alin. (3)",
@@ -1043,13 +1043,13 @@
       prevArt: 'art. 26 alin. (1) lit. a)', sancArt: 'art. 26 alin. (2)',
       title: 'Executarea sau desființarea lucrărilor de construcții fără autorizație de construire / desființare',
       classification: 'Contravenție privind disciplina în construcții',
-      legalSummary: 'Verifică art. 26 alin. (1) lit. a) și alin. (6). (În zone protejate / monumente istorice → verifică infracțiunea art. 24!).',
+      legalSummary: 'Identifică investitorul și executantul, lucrările supuse autorizării și excluderile de la art. 26 alin. (1) lit. a). Verifică mai întâi art. 24. Avertismentul este exclus prin art. 26 alin. (6), iar pentru lucrări fără autorizație nu se acordă plata redusă (art. 35 alin. (3) și art. 28 alin. (1¹) OG 2/2001).',
       fieldGuide: 'Consemnează stadiul exact al lucrărilor, dimensiunile estimative, adresa/nr. cadastral și dispune oprirea imediată a lucrărilor neautorizate.',
-      competenceConst: 'Poliția Locală (disciplina în construcții), Inspectoratul de Stat în Construcții (ISC), primar/împuterniciți',
+      competenceConst: 'Art. 27 alin. (3) · compartimentul local de specialitate, în limita competenței de autorizare. Poliția locală constată și înaintează PV potrivit art. 8 lit. e) din Legea 155/2010. Pentru controlul de stat, vezi art. 29 alin. (1).',
       competenceApply: 'Art. 27 alin. (5) · organul de control al administrației locale înaintează PV șefului compartimentului de urbanism, președintelui consiliului județean sau primarului, după caz.',
       minLei: 1000, maxLei: 100000, halfIn15Days: false, noWarning: true,
-      minorRule: 'Aplicabil beneficiarilor / executanților majori și persoanelor juridice.',
-      complementary: 'Oprirea executării lucrărilor și stabilirea termenului de intrare în legalitate sau desființare (art. 28).',
+      minorRule: 'Stabilește cine are calitatea de investitor ori executant. Pentru o persoană fizică minoră verifică art. 11 alin. (2)–(4) OG 2/2001.',
+      complementary: 'Art. 28 alin. (1) · odată cu amenda se dispune oprirea executării lucrărilor și, după caz, încadrarea în autorizație sau desființarea în termenul stabilit în PV.',
       retainsDoc: 'Nu se rețin documente.',
       pvDescTemplate: 'A executat lucrări de construire/extindere constând în ___ la imobilul situat în ___, fără a deține autorizație de construire emisă de autoritatea competentă.',
       source: 'legislatie.just.ro — Legea 50/1991 art. 26',
@@ -1749,7 +1749,7 @@
     o.pvDescTemplate=o.facts.map(key=>key+' — ___').join('. ')+'.';
     o.fieldGuide=o.decision;
     if(o.actId==='oug195'){
-      o.edition='OUG 195/2002 · 06.11.2026. Regulament · ediția Brigăzii Rutiere din 22.08.2024. Verifică forma aplicabilă la data faptei.';
+      o.edition='OUG 195/2002 · 20.12.2026. Regulamentul HG 1391/2006 · 19.07.2024. Verifică forma aplicabilă la data faptei.';
       o.competenceApply=o.competenceConst='Art. 109 alin. (1) din OUG 195/2002. Verifică atribuțiile polițistului rutier, ale polițistului de frontieră în punctul de trecere ori limitele Legii 155/2010 pentru poliția locală.';
       o.additionalSources=[[regulation,'Regulament · art. 180–181'],['https://ms.politiaromana.ro/ro/stiri-si-media/comunicate/de-la-1-iulie-2026-se-modifica-valoarea-punctului-amenda','Punct-amendă · 01.07.2026']];
       if(o.id==='rut-depasire-pagube'){
@@ -1893,7 +1893,7 @@
     "isu-fara-autorizatie": "Stabilește obligația de autorizare, punerea în funcțiune și responsabilul. Verifică art. 47 alin. (6)–(8) înaintea avertismentului. Fără plată redusă.",
     "isu-cai-evacuare": "Fotografiază calea de evacuare, obstacolul și efectul asupra folosirii ei. Identifică responsabilul pentru menținerea liberă.",
     "isu-ardere-miristi": "Documentează cumulativ lipsa permisului de lucru cu foc și lipsa măsurilor de limitare a propagării. Verifică și regimul de mediu.",
-    "spec-drone": "Identifică operatorul, solicitantul competent, zona indicată, posibilitatea conformării și refuzul. Confruntă numerotarea cu ediția aplicabilă.",
+    "spec-drone": "Identifică operatorul, solicitantul competent, zona indicată, posibilitatea conformării și refuzul. Consemnează solicitarea de verificare a documentelor de certificare ale operatorului și aeronavei.",
     "spec-droguri-alert": "Conservă probele și solicită identificarea substanței. Distinge operațiunile din art. 2 de consumul propriu din art. 4.",
     "spec-arme-alert": "Verifică natura obiectului, dreptul de deținere și locul portului înainte de delimitarea art. 342 de art. 372.",
     "anp-obiecte-interzise": "Identifică obiectul, autorul și modalitatea introducerii. Exclude mai întâi art. 185 și verifică cine poate aplica art. 186.",
@@ -1907,7 +1907,7 @@
     "rut-trotineta-bici": "Identifică vehiculul și regula concretă din regulament. Exclude ipotezele speciale ale art. 101 alin. (1) pct. 8.",
     "igpf-minor-iesire": "Verifică vârsta, destinația, însoțitorul și documentele. Controlează separat cazul minorului de cel puțin 16 ani neînsoțit și excepțiile.",
     "alt-caini-botnita": "Consemnează categoria câinelui, locul, persoana care îl conduce și măsurile lipsă potrivit alineatului ales din art. 6.",
-    "alt-fumat-inchis": "Descrie acoperișul și pereții spațiului, accesul public și fumatul observat. Distinge fumătorul de administrator.",
+    "alt-fumat-inchis": "Pentru spațiul public închis, descrie accesul public ori folosirea colectivă, acoperișul, plafonul sau tavanul și cel puțin doi pereți, inclusiv temporari (art. 2 lit. m). Identifică persoana fizică și fumatul observat. Pentru locul de joacă interdicția nu depinde de închidere.",
     "alt-ci-expirat": "Înscrie data expirării, termenul de solicitare și dovada depunerii cererii. Verifică valabilitatea legală la data controlului.",
     "cp-ultraj": "Probează legătura cu atribuțiile de serviciu și calitatea victimei. Pentru polițist local verifică art. 257 alin. (4) și HP 19/2020.",
     "cp-port-arma-alba": "Identifică obiectul, locul enumerat și conduita de port sau folosire. Separă alineatele (1), (2) și (3).",
@@ -1959,7 +1959,7 @@
     'og2-art11-28': [["https://www.senat.ro/legis/PDF/2001/01L289OG.PDF?nocache=true#page=4","Senat · OG 2/2001 inițială, art. 11 · termenul istoric de plată nu se aplică"],["https://www.senat.ro/legis/PDF/2015/15L279FP.PDF?nocache=true#page=10","Senat · Legea 203/2018, art. 20 pct. 10 și art. 25 · plată"]],
     'rut-trotineta-bici': [["https://bpr.politiaromana.ro/files/pages_files/1796201178-68643165bf569124.pdf#page=41","Brigada Rutieră · OUG 195/2002 · art. 100 și 101"]],
     'rut-viteza-10-30': [["https://bpr.politiaromana.ro/files/pages_files/1796201178-68643165bf569124.pdf#page=50","Brigada Rutieră · OUG 195/2002 · art. 99, 100 și 108"],["https://bpr.politiaromana.ro/files/pages_files/REGULAMENTUL_de_aplicare_a_OUG_195.pdf","Brigada Rutieră · regulament, art. 121 alin. (1), ediție istorică"]],
-    'alt-fumat-inchis': [["https://www.primariadeva.ro/fisiere/module_fisiere/141/3.%20Legea%20349%202002.pdf#page=9","Primăria Deva · ediție istorică, art. 3 alin. (1) și art. 10 lit. a)"]],
+    'alt-fumat-inchis': [["https://www.primariadeva.ro/fisiere/module_fisiere/141/3.%20Legea%20349%202002.pdf#page=9","Primăria Deva · ediție istorică, art. 3 alin. (1) și art. 10 alin. (1) lit. a)"]],
     'l126-explozivi-infractiune': [["https://politiaromana.ro/ro/prevenire/sarbatori-in-siguranta/elemente-legislative-privind-regimul-articolelor-pirotehnice","Poliția Română · art. 37 alin. (1)–(2)"]],
     'silv-transport-fara-aviz': [["https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=107","Senat · modificarea art. 19 alin. (2) lit. a) pct. 1–3"],["https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=93","Senat · Codul silvic, art. 151"]],
     'silv-transport-fara-aviz-2': [["https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=107","Senat · modificarea art. 19 alin. (2) lit. a) pct. 1–3"],["https://www.senat.ro/legis/PDF/2024/24L164FP.pdf?nocache=true#page=93","Senat · Codul silvic, art. 151"]],
@@ -1998,7 +1998,7 @@
       o.reviewFlow+=' Verifică separat regimul piscicol al apei și permisul. Art. 59 din Legea 176/2024 nu se aplică automat unei abateri de frontieră.';
     }
     if(o.id==='spec-drone'){
-      o.competenceConst='Ediția AACR · art. 128 alin. (1) lit. e) pentru art. 126 lit. g). Verifică desemnarea AACR sau calitatea de polițist, jandarm, polițist de frontieră în zona specifică ori polițist local.';
+      o.competenceConst='Art. 128 alin. (1) lit. e) pentru art. 126 lit. g). Verifică desemnarea AACR sau calitatea de polițist, jandarm, polițist de frontieră în zona specifică ori polițist local.';
       o.competenceApply='Verifică aceeași competență și aplicarea OG 2/2001 potrivit art. 128 alin. (2).';
       o.additionalSources=[['https://www.mai.gov.ro/wp-content/uploads/2025/11/Ghid-de-utilizare-a-dronelor-inmatriculate-civil.pdf','MAI · utilizarea dronelor, ghid general']];
       o.reviewFlow+=' '+o.competenceConst;
@@ -2009,6 +2009,7 @@
       o.guidance=[['Art. 19 alin. (1) · volum și limite în lei','a) până la 10 m³ inclusiv · 1.000–5.000. b) 10,01–30 m³ · 5.000–10.000. c) 30,01–100 m³ · 10.000–15.000. d) 100,01–500 m³ · 15.000–30.000. e) peste 500 m³ · 30.000–50.000. Verifică și confiscarea materialului lemnos.']];
     }
     if(o.actId==='l171' && !o.isGuideNote){
+      o.reviewFlow+=' În PV indică și contul de venituri al bugetului de stat și codul fiscal al instituției agentului (art. 28 alin. (2)).';
       o.reviewFlow+=' Lipsa avizului și lipsa provenienței legale se verifică separat. Pentru lipsa provenienței, verifică lit. c) și art. 151 alin. (2) și (4) din Codul silvic înainte de a continua.';
       o.fieldGuide+=' Art. 151 alin. (4) privește cel puțin două transporturi fără proveniență legală într-un an, fiecare sub 5,01 m³, cu total peste 5,01 m³. Pentru aviz legal cu diferență de cel puțin 20% și minimum 5,01 m³ verifică alin. (3).';
       o.competenceConst='Art. 24 alin. (1) lit. d), d¹) și e) · pentru art. 19 alin. (2), verifică atribuțiile Poliției Române, PFR și Jandarmeriei. Pentru personalul silvic verifică lit. a)–c).';

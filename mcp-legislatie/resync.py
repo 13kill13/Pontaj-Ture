@@ -221,6 +221,11 @@ def snapshot(s, spec, now):
             spans[key] = [start, start + len(paragraph)]
             cursor = start + 1  # pot exista și articole imbricate
 
+    # Anexe publicate separat, fără articole numerotate. Acceptăm doar
+    # documentele identificate explicit, cu începutul și dimensiunea verificate.
+    if not articles and spec.get("anexaMin") and len(text) >= spec["anexaMin"]:
+        articles["Anexă integrală"] = sha(text)
+        spans["Anexă integrală"] = [0, len(text)]
     if not articles or len(text) < 200:
         raise Invalid("Nu s-a identificat un corp legislativ complet")
     return {"id": spec["id"], "titlu": title, "url": DOC + doc,

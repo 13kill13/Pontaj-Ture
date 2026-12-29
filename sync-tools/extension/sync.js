@@ -46,8 +46,9 @@ async function download(spec) {
   }
   page.body.querySelectorAll('.TAG_COLLAPSED,script,style').forEach(n=>n.remove());
   const full=text(page.body), articles=[...page.body.querySelectorAll('.S_ART')];
-  if(!articles.length||full.length<200)throw Error('Text incomplet');
+  if((!articles.length&&!(spec.anexaMin&&full.length>=spec.anexaMin))||full.length<200)throw Error('Text incomplet');
   const counts=new Map(), hashes={};
+  if(!articles.length)hashes['Anexă integrală']=await sha(full);
   for(const a of articles){
     const node=a.querySelector(':scope > .S_ART_TTL');
     const label=node?text(node):'Articol fără număr';

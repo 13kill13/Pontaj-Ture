@@ -8,6 +8,7 @@ const server=http.createServer((req,res)=>{
   let p=decodeURIComponent(req.url.split('?')[0]);
   if(p.endsWith('.html')){res.writeHead(308,{Location:p==='/index.html'?'/':p.slice(0,-5)});return res.end();}
   if(p==='/')p='/index.html';
+  if(/^\/legislatie\/[a-z0-9]+$/.test(p))p+='.html';
   if(['/instalare','/iphone','/calculator-salariu'].includes(p))p+='.html';
   const file=path.resolve(root,'.'+p);
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);return res.end();}
@@ -64,7 +65,7 @@ server.listen(0,'127.0.0.1',async()=>{
       await page.click('[data-topic="1"]');
       await page.click('[data-sector-ref="omj778:1"]');
       await page.locator('.reader-body').filter({hasText:'70%'}).waitFor();
-      assert.equal(await page.locator('.reader-tools a').getAttribute('href'),'https://legislatie.just.ro/Public/DetaliiDocument/309552');
+      assert.equal(await page.locator('.reader-tools > a').getAttribute('href'),'https://legislatie.just.ro/Public/DetaliiDocument/309552');
       assert.ok(await page.locator('.sector-reader').evaluate(d=>d.scrollWidth<=d.clientWidth+1&&d.scrollHeight<=d.clientHeight+1),'reader overflow '+width);
       await page.click('.sector-reader [data-done]');
       assert.ok(await sector.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'sector overflow '+width);
@@ -286,6 +287,7 @@ server.listen(0,'127.0.0.1',async()=>{
     await page.waitForTimeout(100);
     assert.match(await page.locator('.other-scope h3').textContent({timeout:2000}),/Alte competențe/);
     assert.equal(await page.locator('[data-add-pv]').count(),0);
+    await require('./p2-browser.cjs')(page,{all:true});
     assert.deepEqual(errors,[]);
     console.log('Offline OK · cold start, redirects, PDF, OCR, MRZ, 91 records, profile isolation, wrong password, local reopen, pending sync, guided tour, blank form, inline edit, comparison, role filters and shared powers');
   }catch(e){console.error(e);process.exitCode=1;}

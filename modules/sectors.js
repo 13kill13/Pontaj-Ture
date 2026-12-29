@@ -22,16 +22,16 @@
   const polBooks=' l360 omai577 hg1578 hg725 omai140 oug30';
   const milBooks=' l80 l384 hg442 omai177 oug30';
   const DOMAINS={
-    pfr:domain('Poliția de Frontieră',['fpss'],'p12','oug104 oug105 hg445 norme445 l248 oug194 l122 l17 l176'+polBooks),
-    pol:domain('Poliția Română',['fpss'],'p3','l218 l364 omai60 oug195 hg1391 reg1391 l26 l146 l205'+polBooks),
-    jand:domain('Jandarmeria Română',['mil'],'p12','l550 hg1486 l61 l4'+milBooks),
-    isu:domain('Pompieri și ISU',['mil'],'p24','oug21 oug1 hg1490 reg1490 hg1492 og88 l307 hg537 l481'+milBooks),
-    anp:domain('Poliția penitenciară',['fpss'],'p12','l145 hg604 omj778 hg756 l254 hg157 reg157'),
-    local:domain('Poliția Locală',['fp','cim'],'p8','l155 hg1332 reg1332 l61 l50'),
+    pfr:domain('Poliția de Frontieră',['fpss'],'p12','oug104 oug105 hg445 norme445 l248 oug194 l122 l17 l176 ue399 omae1124 l86 l84 l191 l76 omai58 omai125pv'+polBooks),
+    pol:domain('Poliția Română',['fpss'],'p3','l218 l364 omai60 oug195 hg1391 reg1391 l26 l146 l205 l76 omai58 omai125pv l194 l487 l333 hg301 norme301 hg497 norme497'+polBooks),
+    jand:domain('Jandarmeria Română',['mil'],'p12','l550 hg1486 l61 l4 l60 l194 l26'+milBooks),
+    isu:domain('Pompieri și ISU',['mil'],'p24','oug21 oug1 hg1490 reg1490 hg1492 og88 l307 hg537 l481 omai163 norme163 hg571 hg915 omai180 norme180 omai89 reg89 hg557 l59 oms1092 oms1706'+milBooks),
+    anp:domain('Poliția penitenciară',['fpss'],'p12','l145 hg604 omj778 hg756 l254 hg157 reg157 omj4800 reg4800 omj2724 reg2724'),
+    local:domain('Poliția Locală',['fp','cim'],'p8','l155 hg1332 reg1332 l61 l50 og99 l185 l421 oug195mediu l54 l60 l487'),
     med:domain('Medici',['public','privat'],'pg','l95 l46 og18'),
     asis:domain('Asistenți medicali și personal auxiliar',['public','privat'],'p12real','oug144 l95 l46'),
-    paza:domain('Pază și dispecerat privat',['cim'],'p12real','l333 hg301 norme301'),
-    trans:domain('Transport rutier și logistică',['mobil','logistic'],'p8','hg38 og37 og27 oug195 reg1391'),
+    paza:domain('Pază și dispecerat privat',['cim'],'p12real','l333 hg301 norme301 l17arme hg11 norme11'),
+    trans:domain('Transport rutier și logistică',['mobil','logistic'],'p8','hg38 og37 og27 oug195 reg1391 ce561 ue165 omt980 norme980 hg69 l38 l16'),
     priv:domain('Sector privat',['cim'],'p8','cm hg295 l367 l81 l165'),
     alt:domain('Industrie în schimburi',['cim'],'p3','cm l319 l367 hg295'),
     bug:domain('Administrație publică',['fp','cim'],'p8','ca hg250 hg917 reg917 l153')
@@ -49,9 +49,16 @@
     const extra=uniform?'l153 l141 oug54 oug115 oug156 oug4 l223 '+(d==='anp'?'':'omai23 omai125')
       :s==='public'?'reg870 oms870 oms1077 oms1775 hg153 reg153 l153 l141 oug54 cm'
       :['local','bug'].includes(d)?'ca hg250 l153 l141 oug54 cm':'cm l367';
-    return [...new Set([...DOMAINS[d].books,...extra.trim().split(' '),
+    return [...new Set([...DOMAINS[d].books,
+      ...(['pol','pfr','jand','anp'].includes(d)?['l17arme','hg11','norme11','l295','l161','l176ani']:[]),
+      ...(['pol','pfr'].includes(d)?['anexe58','l60','l194','l331','l171','hg497','norme497']:[]),
+      ...(['med','asis'].includes(d)?['oms1410','norme1410','oms1224','oms1092','oms1706','oms1101','norme1101',
+        'oms1761','norme1761','anexa1761','proc1761','met1761','oms1226','norme1226','met1226','l487','l111']:[]),
+      ...(['local','bug','isu'].includes(d)?['l161','l176ani']:[]),
+      ...(d==='alt'?['l111','l59','oug195mediu']:[]),
+      ...extra.trim().split(' '),
       ...(['pfr','pol','jand','isu','anp','local'].includes(d)?['og2','l203','cp','cpp','l270','l363']:[]),
-      'cf','hg146','oug89','oug158','l319','oug96','oug111','l210','l202','l190'])];
+      'cf','hg146','oug89','oug158','l319','oug96','oug111','l210','l202','l190','ue679','hg970','met970','l108','hg1425','norme1425','hg355','oug99','hg1091','hg1092'])];
   }
   function rules(d,s,year=2026){
     const rows=[];
@@ -177,13 +184,13 @@
   }
   function setYear(y){if([2026,2027].includes(Number(y))&&year!==Number(y)){year=Number(y);render();}}
   document.addEventListener('click',event=>{
-    const button=event.target.closest('[data-sector-ref],[data-sector-books]');
+    const button=event.target.closest('[data-sector-ref],[data-sector-books],[data-sector-case]');
     if(!button)return;
     const branch=button.dataset.sectorBooks;
     const linked={igpf:'pfr',op:'pol',rutiera:'pol',igjr:'jand',igsu:'isu',general:'local',anp:'anp'}[branch];
     const books=linked?sources(linked,DOMAINS[linked].stat):sources(ans.d,ans.s);
     const [id,article]=(button.dataset.sectorRef||'').split(':');
-    window.SectorReader.open(id,article,books);
+    window.SectorReader.open(id,article,books,button.dataset.sectorCase);
   });
   window.SectorInfo={render,domains:DOMAINS,setDomain,setYear,get:()=>ans.d,rules,sources,programs};
   if(document.readyState!=='loading')render();else document.addEventListener('DOMContentLoaded',render);

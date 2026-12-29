@@ -862,6 +862,7 @@
     ];
     return '<details class="op-options copy-help"><summary>Circuit și verificări pe exemplare</summary>' +
       (frontier ? '<p>Scanul IGPF din proiect menționează 48 de ore. Regula generală din art. 28 alin. (1) este de 15 zile. Verifică derogările și versiunea formularului.</p>' : '<p>Pași generali de verificare. Numărul și destinația exemplarelor depind de formularul aprobat.</p>') +
+      (model==='rutiera'?'<p>Ordinul MAI 125/2018, art. 1 · Anexa 1 pentru constatarea directă sau cu ajutorul mijloacelor tehnice prevăzute de ordin. Anexa 2 pentru constatarea exclusiv prin acele mijloace. <a target="_blank" rel="noopener" href="legislatie/omai125pv.html">Vezi ambele formulare offline</a></p>':'')+
       steps.map(function(row,i) {
         return '<details><summary>' + (i+1) + ' · ' + row[0] + '</summary><ol>' + row.slice(1).map(function(t){return '<li>'+t+'</li>';}).join('') + '</ol>' +
           (frontier ? '<a target="_blank" rel="noopener" href="PV%20Contraventie.pdf#page='+(i+1)+'">Scan IGPF · '+['Înștiințare de plată','Dovadă','Exemplar fără talon'][i]+' ↗</a>' : '') + '</details>';
@@ -2429,6 +2430,7 @@
       rule.facts.map((key,n)=>identity && n===1?'':field('fact'+n,key)).join('')+
       '</div><button type="button" class="mini-btn" data-write-facts="'+idx+'">Transferă în descriere</button></details>'+
       '<details class="op-options"><summary>Temei, condiții și surse</summary>'+(showDecision?'':'<p>'+esc(rule.decision)+'</p>')+'<p>Prevăzută de <b>'+esc(selectedArticle(rule,it)||rule.prevArt)+'</b><br>Sancționată de <b>'+esc(it.sancArt||rule.sancArt)+'</b></p><p>'+esc(rule.edition)+'</p>'+
+      '<button type="button" class="mini-btn law-local" data-sector-case="'+esc(rule.id)+'">Citește articolele aplicabile · offline</button>'+
       [[rule.evidenceUrl,'Sursa instituției'],[rule.lawUrl,'Act normativ'],...(rule.additionalSources||[])].filter(x=>x[0]).map(([url,label])=>'<a class="mini-btn" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+' ↗</a>').join(' ')+'</details></aside>';
   }
 

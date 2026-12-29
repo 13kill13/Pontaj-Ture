@@ -711,6 +711,12 @@ html[data-connection="offline"] #brand-home::after{content:"";position:absolute;
   .sector-reader [hidden]{display:none}
   .reader-tools{display:grid;gap:8px;font-size:14px}
   .reader-tools a{font-weight:650;color:var(--ink);overflow-wrap:anywhere;max-height:12dvh;overflow:auto}
+  .case-laws{width:100%;min-width:0;max-width:100%;border:var(--line);border-radius:8px;font-size:14px;padding:8px;background:var(--bg-input);color:var(--ink)}
+  .reader-tools{grid-template-columns:minmax(0,1fr)}
+  .law-local{white-space:normal;margin-block:6px;max-width:100%}
+  .edition-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .edition-actions a,.edition-actions select{color:var(--ink);background:var(--bg-input);border:var(--line);border-radius:8px;max-width:100%;padding:7px 10px;font-size:13px}
+  .edition-actions select{flex:1 1 155px;min-width:0}
   .reader-tools small{color:var(--text-muted);font-size:12px}
   .reader-tools input{flex:1;width:100%;min-width:0;padding:10px 12px;background:var(--bg-input);color:var(--text-main);border:var(--line);border-radius:10px;font:inherit;font-size:16px}
   .reader-nav .mini-btn{padding:6px;min-width:40px;font-size:19px}

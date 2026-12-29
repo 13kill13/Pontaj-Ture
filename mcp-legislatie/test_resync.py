@@ -64,6 +64,20 @@ class ResyncTest(unittest.TestCase):
               <span>{articles}</span></span><span class="S_ANX">Anexă</span>
             </div>""")
 
+    def test_anexa_fara_articole(self):
+        def pagina(*_):
+            page = self.page()
+            page.find('.//span[@class="S_ART"]').set('class', 'S_ANX')
+            return page
+        with patch.object(sync, "fetch", side_effect=pagina):
+            with self.assertRaises(sync.Invalid):
+                sync.snapshot(None, self.spec, self.now)
+            with self.assertRaises(sync.Invalid):
+                sync.snapshot(None, {**self.spec, "anexaMin": 800}, self.now)
+            doc = sync.snapshot(None, {**self.spec, "anexaMin": 300}, self.now)
+            self.assertEqual(doc["articole"], {"Anexă integrală": doc["sha256"]})
+            self.assertEqual(doc["intervale"]["Anexă integrală"], [0, len(doc["text"])])
+
     def test_ordin_cu_acelasi_numar(self):
         spec = dict(tip="ORD", numar="778/C", an="2026", dataAct="8 APRILIE 2026",
                     subiect="POLITISTII DE PENITENCIARE")

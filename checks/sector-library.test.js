@@ -20,8 +20,35 @@ for(const {id,document} of specs){
     const [a,b]=entry.intervale[name];
     const passage=text.slice(a,b);
     assert.equal(hash(typeof passage==='string'?passage:passage.join('')),sha,id+' '+name);
-    count++;
+    if(name!=='Anexă integrală')count++;
   }
+}
+const archive='docs/legislatie-completa/editii/';
+const eu=require('../'+archive+'ue.json');
+assert.deepEqual(eu.map(x=>x.id).sort(),['ce561','ue165','ue399','ue679']);
+for(const {id,articole,sha256,shaPdf} of eu){
+  const edition=JSON.parse(zlib.gunzipSync(fs.readFileSync(archive+id+'.json.gz')));
+  assert.equal(hash(edition.text),sha256,id);
+  assert.equal(hash(fs.readFileSync(archive+id+'.pdf')),shaPdf,id);
+  assert.equal(Object.keys(edition.intervale).length,articole);
+  for(const [label,[a,b]] of Object.entries(edition.intervale)){
+    const article=Array.from(edition.text).slice(a,b).join('');
+    assert.ok(article.startsWith(label),id+' '+label);
+    assert.equal(hash(article),edition.articole[label]);
+  }
+  seed[id]=edition;
+  ids.push(id);
+  count+=articole;
+}
+const ro=require('../'+archive+'ro.json');
+assert.deepEqual(Object.keys(ro).sort(),specs.map(s=>s.id).sort());
+for(const [id,meta] of Object.entries(ro)){
+  const layout=zlib.gunzipSync(fs.readFileSync(archive+id+'.html.gz'));
+  assert.equal(hash(layout),meta.shaHtml,id);
+  assert.equal(seed[id].sha256,meta.shaText,id);
+  const images=[...layout.toString().matchAll(/src="data:image\/jpeg;base64,([^"]+)"/g)];
+  assert.deepEqual(images.map(m=>hash(Buffer.from(m[1],'base64'))),meta.imagini.map(m=>m[1]));
+  assert.doesNotMatch(layout.toString(),/<(?:script|iframe|embed|object)\b|\ssrc="(?!data:image\/jpeg;)/i);
 }
 const html=fs.readFileSync('index.html','utf8');
 for(const prof of profiles.list){

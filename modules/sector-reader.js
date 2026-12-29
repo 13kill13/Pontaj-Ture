@@ -14,9 +14,9 @@
     return pending;
   }
   const fold=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
-  const words=s=>fold(s).split(/[^a-z0-9]+/).filter(Boolean);
+  const words=s=>fold(s).replace(/(\d)\.(?=\d{3}\b)/g,'$1').split(/[^a-z0-9]+/).filter(Boolean);
   const pretty=s=>s?s.split('-').reverse().join('.'):'fără dată de consolidare indicată';
-  function open(id,article,preferred=[]) {
+  function open(id,article,preferred=[],caseId) {
     const dlg=document.createElement('dialog');
     dlg.className='sector-reader';
     dlg.setAttribute('aria-labelledby','reader-title');
@@ -50,13 +50,13 @@
       const priority=new Set(preferred);
       const items=keys.map(key=>{
         const act=catalogue[key];
-        return {key,act,terms:words([act.code,act.title,act.summary,key].join(' '))};
+        return {key,act,terms:words([act.code,act.title,act.summary,act.celex,key].join(' '))};
       }).sort((a,b)=>Number(priority.has(b.key))-Number(priority.has(a.key))||a.act.code.localeCompare(b.act.code,'ro',{numeric:true}));
       function filter(){
         query=input.value;
         const terms=words(query).filter(w=>!['nr','din','de','la'].includes(w));
         const found=items.filter(item=>terms.every(t=>item.terms.some(w=>/^\d+$/.test(t)?w===t:w.startsWith(t))));
-        stats.textContent=found.length+' din '+keys.length+' documente · copii locale din Portalul Legislativ';
+        stats.textContent=found.length+' din '+keys.length+' documente · Portalul Legislativ și EUR-Lex · offline';
         body.replaceChildren();
         let group='';
         for(const {key,act} of found){
@@ -73,15 +73,45 @@
       input.oninput=filter;filter();body.scrollTop=lastTop;input.focus();
     }
     back.onclick=list;
-    async function read(key,target){
+    let references;
+    const label=(key)=>({reg1391:'Regulament HG 1391/2006',cp:'Cod penal',aer:'Cod aerian',l331:'Cod silvic'}[key]||catalogue[key].code);
+    async function read(key,target,source){
       const act=catalogue[key];
       if(!act){list();return;}
       const ticket=++version;
-      title.textContent=act.code;back.hidden=false;
+      title.textContent=label(key);back.hidden=false;
       body.textContent='Se deschide textul…';tools.replaceChildren();
+      if(source){
+        const nav=row('select','');
+        nav.className='case-laws';
+        nav.setAttribute('aria-label','Articole pentru această fișă');
+        for(const [i,ref] of references.entries()){
+          const text=(i+1)+'/'+references.length+' · '+label(ref.law)+' · art. '+ref.number;
+          nav.add(new Option(text,i,false,source===ref));
+        }
+        nav.onchange=()=>{
+          const ref=references[Number(nav.value)];
+          read(ref.law,ref.number,ref);
+        };
+      }
       const link=row('a',(act.summary||act.title)+' ↗');
       link.href=act.url;link.target='_blank';link.rel='noopener noreferrer';
       row('small','Copie din '+pretty(act.date)+' · '+(act.edition?'consolidare ':'')+pretty(act.edition));
+      const related=Object.entries(catalogue).filter(([id,s])=>id!==key&&s.code===act.code);
+      if(act.offline||related.length){
+        const actions=row('div',''); actions.className='edition-actions';
+        if(act.offline){
+          const copy=row('a',act.celex?'PDF în română · offline':'Cu tabele și anexe · offline',actions);
+          copy.href=act.offline;copy.target='_blank';copy.rel='noopener';
+        }
+        if(related.length){
+          const select=row('select','',actions);
+          select.setAttribute('aria-label','Documente asociate');
+          select.add(new Option('Documente asociate ('+related.length+')',''));
+          for(const [id,s] of related)select.add(new Option(s.summary,id));
+          select.onchange=()=>{if(select.value)read(select.value);};
+        }
+      }
       try {
         const bytes=Uint8Array.from(atob(act.gzip),c=>c.charCodeAt(0));
         const [text,spans]=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
@@ -118,6 +148,18 @@
             const mark=row('mark',text.slice(a,b),body);
             row('span',fragment(text.slice(b,b+2500)),body);
             body.scrollTop=Math.max(0,mark.offsetTop-70);
+          }else if(articleMode&&source?.spans.length&&spans['Articolul '+source.number]?.[0]===a){
+            let start=a;
+            for(const [left,right] of [...source.spans].sort((x,y)=>x[0]-y[0])){
+              if(start>a+left)continue;
+              row('span',fragment(text.slice(start,a+left)),body);
+              row('mark',fragment(text.slice(a+left,a+right)),body);
+              start=a+right;
+            }
+            row('span',fragment(text.slice(start,b)),body);
+            const first=body.querySelector('mark');
+            body.scrollTop=Math.max(0,first.offsetTop-65);
+            status.textContent='Pasaje evidențiate în articol · '+source.spans.length;
           }else{
             row('span',fragment(text.slice(a,b)),body);body.scrollTop=0;
           }
@@ -125,7 +167,7 @@
         function find(){
           const term=fold(input.value.trim());
           if(!term){mode='';current=Math.max(0,pages.findLastIndex(p=>p<=anchor));paint();return;}
-          const number=term.match(/^(?:art(?:icolul)?\.?\s*)?(\d+(?:\^\d+)?|[ivxlcdm]+|unic)$/i);
+          const number=term.match(/^(?:art(?:icolul)?\.?\s*)?(\d+(?:\^\d+|[a-z])?|[ivxlcdm]+|unic)$/i);
           hits=[];current=0;
           if(number){
             const name='articolul '+number[1];
@@ -152,7 +194,15 @@
         if(ticket===version)body.textContent='Textul nu poate fi deschis în acest browser. Folosește legătura oficială de mai sus sau actualizează browserul.';
       }
     }
-    load().then(data=>{catalogue=data;if(dlg.open)id?read(id,article):list();}).catch(()=>{
+    load().then(data=>{
+      if(!dlg.open)return;
+      catalogue=data;
+      references=window.PTOperativeReferences?.[caseId];
+      const first=references?.[0];
+      if(first)read(first.law,first.number,first);
+      else if(id)read(id,article);
+      else list();
+    }).catch(()=>{
       body.textContent='Biblioteca lipsește din această instalare. Redeschide aplicația online sau descarcă pachetul PC actualizat.';
     });
   }

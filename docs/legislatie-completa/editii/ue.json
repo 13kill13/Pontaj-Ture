@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ce561",
+    "code": "Regulamentul (CE) 561/2006",
+    "nume": "Transport rutier · perioade de conducere, pauze și repaus",
+    "celex": "02006R0561-20241231",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02006R0561-20241231",
+    "consolidare": "2024-12-31",
+    "verificat": "2026-12-28",
+    "xhtml": "https://publications.europa.eu/resource/cellar/8c19a9e9-bcb1-11ef-91ed-01aa75ed71a1.0021.02/DOC_1",
+    "pdf": "https://publications.europa.eu/resource/cellar/8c19a9e9-bcb1-11ef-91ed-01aa75ed71a1.0021.03/DOC_1",
+    "sha256": "797f6d3dd070d5ff40ff66ed7a2c016ec7107c333c1f52abb60a692521c08fdf",
+    "shaXhtml": "ba7d795a538067f5697a5ac053e7b97a5180a233c8545ab0a4fd0b5c4f46fb29",
+    "shaPdf": "14c9b2e6bf4efb42059f68f4e844d33827acfa9485d7aebde0b750a271c9e736",
+    "articole": 33
+  },
+  {
+    "id": "ue165",
+    "code": "Regulamentul (UE) 165/2014",
+    "nume": "Tahografe în transportul rutier",
+    "celex": "02014R0165-20241231",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02014R0165-20241231",
+    "consolidare": "2024-12-31",
+    "verificat": "2026-12-28",
+    "xhtml": "https://publications.europa.eu/resource/cellar/c6a8bd2b-c1f5-11ef-91ed-01aa75ed71a1.0021.02/DOC_2",
+    "pdf": "https://publications.europa.eu/resource/cellar/c6a8bd2b-c1f5-11ef-91ed-01aa75ed71a1.0021.03/DOC_2",
+    "sha256": "6d05ccd50d2d9e64f065290f3549c2e71bfb6d17da315cad1c03fb23f36411b8",
+    "shaXhtml": "d5fe63df1fc3d710f2752fd3bfb5193f99038f60acb2da2d8f8da21d507a743e",
+    "shaPdf": "e9b21558ef8b56ad5fd0f9b9b484afd2961f5556792bb742b2af20d10c095e74",
+    "articole": 48
+  },
+  {
+    "id": "ue399",
+    "code": "Regulamentul (UE) 2016/399",
+    "nume": "Codul frontierelor Schengen",
+    "celex": "02016R0399-20251012",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02016R0399-20251012",
+    "consolidare": "2025-10-12",
+    "verificat": "2026-12-28",
+    "xhtml": "https://publications.europa.eu/resource/cellar/ccb228a7-aa87-11f0-89c6-01aa75ed71a1.0021.03/DOC_1",
+    "pdf": "https://publications.europa.eu/resource/cellar/ccb228a7-aa87-11f0-89c6-01aa75ed71a1.0021.02/DOC_1",
+    "sha256": "22b3fbe97049a453b6025e1ed308ad5f98ba69a05ac6bcee14169cd19c99940e",
+    "shaXhtml": "65a053c07037988f3197578326da9d091cf980e23b396df0c9feef2329c444ff",
+    "shaPdf": "028ee9d4b9e082fc0bbccd81561c4050bf9e41bd4e3432de183ff668dcee07b2",
+    "articole": 58
+  },
+  {
+    "id": "ue679",
+    "code": "Regulamentul (UE) 2016/679",
+    "nume": "Protecția datelor personale · RGPD GDPR",
+    "celex": "02016R0679-20160504",
+    "url": "https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02016R0679-20160504",
+    "consolidare": "2016-05-04",
+    "verificat": "2026-12-28",
+    "xhtml": "https://publications.europa.eu/resource/cellar/5f2552c2-cc45-11e6-ad7c-01aa75ed71a1.0008.03/DOC_1",
+    "pdf": "https://publications.europa.eu/resource/cellar/5f2552c2-cc45-11e6-ad7c-01aa75ed71a1.0008.02/DOC_1",
+    "sha256": "d7a36ea9d16a6024b3a2ea65c85338335534755f228c2385dc263fabfb713729",
+    "shaXhtml": "23bce96438df1e40f6fc7f8bbecbbed124b89b7926cf16bf633198f9742c4eb9",
+    "shaPdf": "0ef61059f371dad4995307bd4c0e24dd9ad1507313e754bb6b7f7967ed89c033",
+    "articole": 99
+  }
+]

@@ -37,6 +37,7 @@ const assert=require('node:assert/strict');
   await page.fill('.reader-nav input','78');
   await page.locator('.reader-body').filter({hasText:'Articolul 78'}).waitFor();
   await page.click('[data-done]');
+  await require('./p2-browser.cjs')(page);
   const ocr=await page.evaluate(async()=>{const worker=await OperativeScanners.getOcrWorker();return !!worker?.recognize;});
   assert.equal(ocr,true);
   assert.deepEqual(errors,[]);

@@ -169,7 +169,8 @@
         (offense.reviewNote && offense.reviewNote!==offense.edition ? '<p class="hint">'+esc(offense.reviewNote)+'</p>' : '') +
         kpis +
         (offense.pjMin ? '<p>Persoană juridică · '+offense.pjMin+'–'+offense.pjMax+' lei</p>' : '') +
-        (offense.isGuideNote || offense.isCrimeAlert ? '<p>'+esc(offense.sancArt||'')+'</p>' : '<p class="article-sanction">Faptă prevăzută de <strong>'+esc(offense.prevArt)+'</strong> din '+esc(offense.law)+'<br>Sancționată de <strong>' + esc(offense.sancArt) + '</strong> din '+esc(offense.law)+'</p>') +
+        (offense.isGuideNote || offense.isCrimeAlert ? '<p>'+esc(offense.sancArt||'')+'</p>' : '<p class="article-sanction">Faptă prevăzută de <strong>'+esc(offense.prevArt)+'</strong>'+(/ din Regulamentul/.test(offense.prevArt)?'':' din '+esc(offense.law))+'<br>Sancționată de <strong>' + esc(offense.sancArt) + '</strong> din '+esc(offense.law)+'</p>') +
+        '<button type="button" class="mini-btn law-local" data-sector-case="'+esc(offense.id)+'">Citește articolele aplicabile · offline</button>'+
         '<details class="op-options"'+ (offense.isGuideNote || offense.isCrimeAlert ? ' open' : '') + '><summary>Condiții de aplicare</summary>' +
           '<p>' + esc(offense.legalSummary || offense.classification) + '</p>' +
           '<p>' + esc(offense.reviewFlow || '') + '</p>' +
@@ -195,6 +196,7 @@
           '</div>' +
           '<details class="op-options op-source-list"><summary>Surse oficiale</summary>'+
             '<a href="'+esc(offense.lawUrl)+'" target="_blank" rel="noopener">'+esc(offense.law)+' · Portalul Legislativ ↗</a>'+
+            (offense.defaultModel==='rutiera'?'<a href="legislatie/omai125pv.html" target="_blank" rel="noopener">Ordin MAI 125/2018 · formulare PV offline</a>':'')+
             (offense.evidenceUrl ? '<a href="'+esc(offense.evidenceUrl)+'" target="_blank" rel="noopener">'+esc(new URL(offense.evidenceUrl).hostname)+' · document suplimentar ↗</a>' : '')+
             (offense.additionalSources||[]).map(([url,title])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(title)+' ↗</a>').join('')+
             '<p class="hint">Verifică forma în vigoare la data faptei. Documentele suplimentare pot acoperi doar o parte din act.</p>'+
@@ -206,7 +208,7 @@
     var card = modal.querySelector('.op-art-card');
     card.querySelector('.op-art-title').after(card.lastElementChild);
     const decision=card.querySelector('.article-sanction');
-    if(decision)decision.after(card.querySelector('.op-source-list'));
+    if(decision)decision.after(card.querySelector('.law-local'),card.querySelector('.op-source-list'));
     card.scrollTop = 0;
     $('op-art-close').onclick = function () {
       modal.style.display = 'none';

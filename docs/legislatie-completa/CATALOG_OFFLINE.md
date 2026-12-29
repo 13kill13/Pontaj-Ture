@@ -1,6 +1,8 @@
 # Catalog offline · 28 decembrie 2026
 
-Fiecare rând deschide ediția de pe Portalul Legislativ. Textul local include conținutul textual al paginii. Formatarea tabelelor, imaginile și fișierele externe pot lipsi. Numărătoarea articolelor include aparițiile distincte din anexe. Semnul „—” indică o dată de consolidare neprecizată în portal.
+Biblioteca conține 191 de documente de pe Portalul Legislativ și patru regulamente în română din EUR-Lex. Copiile HTML locale păstrează tabelele și cele 238 de imagini din corpul actelor naționale. Pentru regulamente, textul căutabil este însoțit de PDF-ul Oficiului pentru Publicații al UE. Legăturile externe către instituții necesită internet.
+
+Coloana „Articole” include aparițiile distincte din anexe. Cele trei anexe fără articole numerotate sunt indexate ca documente întregi. Semnul „—” indică o dată de consolidare neprecizată în portal. Textul consolidat european are rol documentar. Vezi [registrul UE](editii/ue.json) și [registrul național](editii/ro.json).
 
 Reproducerea verificărilor se face cu `npm test` și `npm run build`. [Lista de sincronizare](../../mcp-legislatie/acte.json) și [arhiva](../../mcp-legislatie/initial.json.gz) sunt sursele aplicației.
 
@@ -130,3 +132,74 @@ Reproducerea verificărilor se face cu `npm test` și `npm run build`. [Lista de
 | [L 190/2018](https://legislatie.just.ro/Public/DetaliiDocument/203151) | Aplicarea GDPR | 2019-12-01 | 17 |
 | [L 363/2018](https://legislatie.just.ro/Public/DetaliiDocument/209627) | Date personale în materie penală | — | 65 |
 | [L 203/2018](https://legislatie.just.ro/Public/DetaliiDocument/203115) | Plata amenzilor contravenționale | 2021-12-05 | 32 |
+| [L 60/1991](https://legislatie.just.ro/Public/DetaliiDocument/1532) | Adunări publice | 2026-07-23 | 31 |
+| [L 17/1996](https://legislatie.just.ro/Public/DetaliiDocument/7950) | Uzul de armă · capitolul III · restul capitolelor abrogate | 2016-10-17 | 89 |
+| [L 76/2023](https://legislatie.just.ro/Public/DetaliiDocument/266574) | Sistemul informatic național de semnalări și SIS | — | 75 |
+| [ORD 58/2024](https://legislatie.just.ro/Public/DetaliiDocument/280596) | MAI · Proceduri SINS și SIS | — | 98 |
+| [ORD 58/2024](https://legislatie.just.ro/Public/DetaliiDocument/280621) | MAI · Anexe la procedurile SINS și SIS | — | 2 |
+| [ORD 125/2018](https://legislatie.just.ro/Public/DetaliiDocument/208016) | MAI · Modelele PV rutier · anexele 1 și 2 | — | 4 |
+| [HG 497/2020](https://legislatie.just.ro/Public/DetaliiDocument/227471) | Proveniența și circulația materialelor lemnoase · SUMAL | 2022-04-20 | 6 |
+| [HG 497/2020](https://legislatie.just.ro/Public/DetaliiDocument/254001) | Norme · materiale lemnoase și SUMAL 2.0 | 2022-04-20 | 27 |
+| [HG 11/2018](https://legislatie.just.ro/Public/DetaliiDocument/197186) | Regimul armelor și munițiilor | — | 9 |
+| [HG 11/2018](https://legislatie.just.ro/Public/DetaliiDocument/197268) | Norme și modele · arme și muniții | — | 185 |
+| [L 194/2011](https://legislatie.just.ro/Public/DetaliiDocument/132824) | Produse susceptibile de a avea efecte psihoactive | 2024-06-03 | 26 |
+| [L 191/2003](https://legislatie.just.ro/Public/DetaliiDocument/43735) | Infracțiuni la regimul transportului naval | 2014-02-01 | 39 |
+| [L 86/2006](https://legislatie.just.ro/Public/DetaliiDocument/304529) | Codul vamal al României | 2025-12-18 | 300 |
+| [L 84/1998](https://legislatie.just.ro/Public/DetaliiDocument/279213) | Mărci și indicații geografice | 2024-03-07 | 123 |
+| [ORD 1124/2015](https://legislatie.just.ro/Public/DetaliiDocument/170152) | MAE · Documente de trecere a frontierei acceptate de România | 2025-12-30 | 2 |
+| [ORD 163/2007](https://legislatie.just.ro/Public/DetaliiDocument/80730) | MAI · Apărarea împotriva incendiilor | — | 3 |
+| [ORD 163/2007](https://legislatie.just.ro/Public/DetaliiDocument/80731) | Norme generale · apărarea împotriva incendiilor | — | 157 |
+| [HG 571/2016](https://legislatie.just.ro/Public/DetaliiDocument/180921) | Construcții și amenajări supuse avizării sau autorizării la incendiu | 2022-09-30 | 7 |
+| [HG 915/2015](https://legislatie.just.ro/Public/DetaliiDocument/172642) | Oprirea funcționării sau utilizării construcțiilor și amenajărilor | — | 5 |
+| [ORD 180/2022](https://legislatie.just.ro/Public/DetaliiDocument/263120) | MAI · Avizare și autorizare la incendiu și protecție civilă | 2023-01-06 | 4 |
+| [ORD 180/2022](https://legislatie.just.ro/Public/DetaliiDocument/263452) | Norme de avizare și autorizare la incendiu și protecție civilă | 2023-01-06 | 36 |
+| [ORD 89/2013](https://legislatie.just.ro/Public/DetaliiDocument/149603) | MAI · Activitatea de prevenire a situațiilor de urgență | 2018-01-16 | 4 |
+| [ORD 89/2013](https://legislatie.just.ro/Public/DetaliiDocument/206585) | Regulament · planificarea și desfășurarea activității de prevenire | 2018-01-16 | 78 |
+| [HG 557/2016](https://legislatie.just.ro/Public/DetaliiDocument/180860) | Managementul tipurilor de risc | 2023-02-24 | 25 |
+| [L 59/2016](https://legislatie.just.ro/Public/DetaliiDocument/177654) | Accidente majore în care sunt implicate substanțe periculoase | 2018-12-01 | 26 |
+| [ORD 4800/C/2018](https://legislatie.just.ro/Public/DetaliiDocument/208946) | MJ · Siguranța locurilor de deținere | 2022-09-20 | 4 |
+| [ORD 4800/C/2018](https://legislatie.just.ro/Public/DetaliiDocument/258974) | Regulament · siguranța locurilor de deținere | 2022-09-20 | 361 |
+| [ORD 2724/C/2018](https://legislatie.just.ro/Public/DetaliiDocument/203963) | MJ · Organizarea și funcționarea penitenciarelor | — | 5 |
+| [ORD 2724/C/2018](https://legislatie.just.ro/Public/DetaliiDocument/203964) | Regulament · organizarea și funcționarea penitenciarelor | — | 102 |
+| [OG 99/2000](https://legislatie.just.ro/Public/DetaliiDocument/24110) | Comercializarea produselor și serviciilor de piață | 2024-12-12 | 88 |
+| [L 185/2013](https://legislatie.just.ro/Public/DetaliiDocument/149533) | Amplasarea și autorizarea mijloacelor de publicitate | 2026-07-24 | 57 |
+| [L 421/2002](https://legislatie.just.ro/Public/DetaliiDocument/37086) | Vehicule fără stăpân sau abandonate | 2020-06-29 | 15 |
+| [OUG 195/2005](https://legislatie.just.ro/Public/DetaliiDocument/67634) | Protecția mediului | 2022-04-07 | 111 |
+| [L 54/2012](https://legislatie.just.ro/Public/DetaliiDocument/136580) | Activități de picnic | — | 10 |
+| [L 487/2002](https://legislatie.just.ro/Public/DetaliiDocument/37898) | Sănătate mintală și protecția persoanelor cu tulburări psihice | 2024-12-13 | 75 |
+| [ORD 980/2011](https://legislatie.just.ro/Public/DetaliiDocument/133375) | Transporturi rutiere și activități conexe | 2026-10-06 | 4 |
+| [ORD 980/2011](https://legislatie.just.ro/Public/DetaliiDocument/314254) | Norme · organizarea și efectuarea transporturilor rutiere | 2026-10-06 | 180 |
+| [HG 69/2012](https://legislatie.just.ro/Public/DetaliiDocument/135419) | Încălcări și sancțiuni în transportul rutier | 2020-04-04 | 65 |
+| [L 38/2003](https://legislatie.just.ro/Public/DetaliiDocument/41461) | Transport în regim de taxi și de închiriere | 2022-03-27 | 81 |
+| [L 16/2017](https://legislatie.just.ro/Public/DetaliiDocument/187621) | Detașarea salariaților în cadrul prestării de servicii transnaționale | 2022-05-12 | 74 |
+| [ORD 1410/2016](https://legislatie.just.ro/Public/DetaliiDocument/184664) | MS · Drepturile pacientului | 2026-04-08 | 5 |
+| [ORD 1410/2016](https://legislatie.just.ro/Public/DetaliiDocument/309132) | Norme · drepturile pacientului | 2026-04-08 | 16 |
+| [ORD 1224/2010](https://legislatie.just.ro/Public/DetaliiDocument/122369) | MS · Normative de personal pentru asistența medicală spitalicească | 2019-06-07 | 14 |
+| [ORD 1092/2006](https://legislatie.just.ro/Public/DetaliiDocument/77533) | Ordin comun MSP 1092/2006 și MAI 1500/2006 · echipajele de intervenție prespitalicească | — | 35 |
+| [ORD 1706/2007](https://legislatie.just.ro/Public/DetaliiDocument/86455) | MS · Unități și compartimente de primire a urgențelor UPU CPU | 2011-02-17 | 115 |
+| [HG 970/2023](https://legislatie.just.ro/Public/DetaliiDocument/275395) | Prevenirea și combaterea hărțuirii | 2025-02-03 | 1 |
+| [HG 970/2023](https://legislatie.just.ro/Public/DetaliiDocument/293405) | Metodologie · prevenirea și combaterea hărțuirii | 2025-02-03 | 10 |
+| [L 108/1999](https://legislatie.just.ro/Public/DetaliiDocument/18463) | Inspecția Muncii | 2026-12-26 | 32 |
+| [L 161/2003](https://legislatie.just.ro/Public/DetaliiDocument/43323) | Transparența în exercitarea funcțiilor publice și prevenirea corupției | 2026-12-14 | 435 |
+| [L 176/2010](https://legislatie.just.ro/Public/DetaliiDocument/121924) | Integritate în exercitarea funcțiilor și demnităților publice | 2026-08-31 | 61 |
+| [HG 1425/2006](https://legislatie.just.ro/Public/DetaliiDocument/76337) | Aplicarea Legii securității și sănătății în muncă | 2022-03-07 | 1 |
+| [HG 1425/2006](https://legislatie.just.ro/Public/DetaliiDocument/252029) | Norme metodologice · securitate și sănătate în muncă SSM | 2022-03-07 | 210 |
+| [HG 355/2007](https://legislatie.just.ro/Public/DetaliiDocument/82130) | Supravegherea sănătății lucrătorilor | 2012-01-19 | 49 |
+| [OUG 99/2000](https://legislatie.just.ro/Public/DetaliiDocument/23101) | Protecția lucrătorilor în perioadele cu temperaturi extreme | — | 11 |
+| [HG 1091/2006](https://legislatie.just.ro/Public/DetaliiDocument/74708) | Securitate și sănătate pentru locul de muncă | — | 16 |
+| [HG 1092/2006](https://legislatie.just.ro/Public/DetaliiDocument/74917) | Protecția lucrătorilor expuși la agenți biologici | 2020-12-28 | 37 |
+| [ORD 1101/2016](https://legislatie.just.ro/Public/DetaliiDocument/182388) | MS · Infecții asociate asistenței medicale IAAM | — | 11 |
+| [ORD 1101/2016](https://legislatie.just.ro/Public/DetaliiDocument/182387) | Norme · infecții asociate asistenței medicale IAAM | — | 0 |
+| [ORD 1761/2021](https://legislatie.just.ro/Public/DetaliiDocument/246338) | MS · Curățare, dezinfecție și sterilizare | 2022-06-02 | 10 |
+| [ORD 1761/2021](https://legislatie.just.ro/Public/DetaliiDocument/255301) | Anexa 1 · norme tehnice în unitățile sanitare | 2022-06-02 | 69 |
+| [ORD 1761/2021](https://legislatie.just.ro/Public/DetaliiDocument/255302) | Anexa 2 · evaluarea eficacității procedurilor | 2022-06-02 | 9 |
+| [ORD 1761/2021](https://legislatie.just.ro/Public/DetaliiDocument/255303) | Anexa 3 · proceduri privind dezinfecția mâinilor | 2022-06-02 | 5 |
+| [ORD 1761/2021](https://legislatie.just.ro/Public/DetaliiDocument/255304) | Anexa 4 · metode de evaluare a sterilizării | 2022-06-02 | 0 |
+| [ORD 1226/2012](https://legislatie.just.ro/Public/DetaliiDocument/143905) | MS · Deșeuri rezultate din activități medicale | — | 14 |
+| [ORD 1226/2012](https://legislatie.just.ro/Public/DetaliiDocument/143906) | Norme tehnice · gestionarea deșeurilor medicale | — | 68 |
+| [ORD 1226/2012](https://legislatie.just.ro/Public/DetaliiDocument/143907) | Metodologie · date privind deșeurile medicale | — | 0 |
+| [L 111/1996](https://legislatie.just.ro/Public/DetaliiDocument/8583) | Desfășurarea în siguranță a activităților nucleare | 2024-06-17 | 63 |
+| [Regulamentul (CE) 561/2006](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02006R0561-20241231) | Transport rutier · perioade de conducere, pauze și repaus | 2024-12-31 | 33 |
+| [Regulamentul (UE) 165/2014](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02014R0165-20241231) | Tahografe în transportul rutier | 2024-12-31 | 48 |
+| [Regulamentul (UE) 2016/399](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02016R0399-20251012) | Codul frontierelor Schengen | 2025-10-12 | 58 |
+| [Regulamentul (UE) 2016/679](https://eur-lex.europa.eu/legal-content/RO/TXT/?uri=CELEX:02016R0679-20160504) | Protecția datelor personale · RGPD GDPR | 2016-05-04 | 99 |
