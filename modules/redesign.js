@@ -90,7 +90,10 @@
       cta.onclick = null;
     } else if (view === 'program') {
       cta.hidden = false;
-      if (topic === 'sec-catalog') {
+      if (topic === 'sec-concedii') {
+        cta.innerHTML = '📄 <span>Cerere CO</span>';
+        cta.onclick = () => window.CalendarExtras?.openRequestsModal?.();
+      } else if (topic === 'sec-catalog') {
         cta.innerHTML = '＋ Tură nouă';
         cta.onclick = () => $('btn-new-shift')?.click();
       } else if (topic === 'sec-export') {
@@ -102,8 +105,13 @@
       }
     } else if (view === 'calcule') {
       cta.hidden = false;
-      cta.innerHTML = SVG.calc + '<span>Studio de calcul</span>';
-      cta.onclick = () => window.CalcUI?.toggle?.();
+      if (topic === 'sec-anual') {
+        cta.innerHTML = SVG.download + '<span>Export anual</span>';
+        cta.onclick = () => $('an-export-csv')?.click();
+      } else {
+        cta.innerHTML = SVG.calc + '<span>Studio de calcul</span>';
+        cta.onclick = () => window.CalcUI?.toggle?.();
+      }
     } else if (view === 'resurse') {
       cta.hidden = false;
       cta.innerHTML = SVG.book + '<span>Biblioteca (222)</span>';
@@ -1155,6 +1163,7 @@
     openDailyBreakdownModal,
     openBalanceExplainModal,
     openAppCenter,
+    updateBilantKpis,
     refresh() {
       syncTopbarContext();
       syncSidebarContext();
@@ -1164,6 +1173,7 @@
       if (window.CalendarExtras?.renderNextShift) CalendarExtras.renderNextShift();
       if (typeof renderConfiguredLedger === 'function') renderConfiguredLedger();
       syncPaintDock();
+      window.PontajChronos?.refresh?.();
     }
   };
   window.PontajRedesign.refresh();

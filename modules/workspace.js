@@ -50,8 +50,8 @@
   });
   // Un singur set de repere pentru nivelul doi de navigare.
   const topics={
-    'sec-generator':'program','sec-catalog':'key','sec-export':'file',
-    'calc-section':'leave','sec-calc':'program','sdsl-section':'calendar','sec-salariu':'calcule',
+    'sec-generator':'program','sec-concedii':'leave','sec-catalog':'key','sec-export':'file',
+    'calc-section':'leave','sec-calc':'program','sdsl-section':'calendar','sec-salariu':'calcule','sec-anual':'calendar',
     'sec-zile':'calendar','sec-info':'operativ','sec-legi':'resurse','sec-articole':'resurse'
   };
   document.querySelectorAll('.view-intro [data-jump]').forEach(a=>{

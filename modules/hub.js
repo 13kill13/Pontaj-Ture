@@ -91,14 +91,15 @@
         ['Fișă de pontaj',()=>Professions.openTimesheetPrint()]];
       case 'program':return [
         section('Generator de program','sec-generator',['gen','tip','per']),
+        section('Concedii și punți 2026/2027','sec-concedii',[]),
         section('Catalog de ture și concedii','sec-catalog',['cat']),
         section('Documente și exporturi (PDF, PNG, CSV, .ics)','sec-export',['ics']),
-        ['Fișă de pontaj (PDF)',()=>Professions.openTimesheetPrint()],
-        ['Cerere concediu / recuperare',()=>CalendarExtras.openRequestsModal()]];
+        ['Configurare rapidă profil (10 sec.)',()=>window.PontajChronos?.openQuickSetup?.()]];
       case 'calcule':return [
-        section('Sold, ture libere și report','calc-section',['calc','nextbox']),
+        section('Sold, ture libere, report și odihnă','calc-section',['calc','nextbox']),
         section('Weekend și sărbători (SDSL)','sdsl-section',['sdsl']),
-        section('Salariu și sporuri','sec-salariu',['salariu']),
+        section('Finanțe și salariu net','sec-salariu',['salariu']),
+        section('Tablou anual (12 luni)','sec-anual',[]),
         ['Studio de calcul',()=>$('calc-studio-btn').click()]];
       case 'resurse':return [
         ['Biblioteca offline · 222 acte',()=>window.SectorReader?.open?.()],

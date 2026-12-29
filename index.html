@@ -223,12 +223,16 @@
     <div class="view-intro" data-view="program">
       <div class="vi-top">
         <div class="period-head"><h1>Planificare</h1><div class="period-step"><button type="button" aria-label="Luna anterioară" data-step-month="-1">‹</button><span data-month-caption aria-live="polite"></span><button type="button" aria-label="Luna următoare" data-step-month="1">›</button></div></div>
-        <button type="button" class="mini-btn" data-go-calendar="1">Vezi calendarul →</button>
+        <div class="row wrap-row" style="gap:8px">
+          <button type="button" class="mini-btn" id="btn-open-quick-setup">Configurare rapidă</button>
+          <button type="button" class="mini-btn" data-go-calendar="1">Vezi calendarul →</button>
+        </div>
       </div>
-      <nav class="quick-links" aria-label="Planificare">
-        <a href="#sec-generator" data-jump="sec-generator" data-open="gen,tip,per">Generator program</a>
+      <nav class="quick-links ql-4" aria-label="Planificare">
+        <a href="#sec-generator" data-jump="sec-generator" data-open="gen,tip,per">Generator</a>
+        <a href="#sec-concedii" data-jump="sec-concedii">Concedii &amp; Punți</a>
         <a href="#sec-catalog" data-jump="sec-catalog" data-open="cat">Catalog ture</a>
-        <a href="#sec-export" data-jump="sec-export" data-also="sec-ics" data-open="ics">Documente &amp; Export</a>
+        <a href="#sec-export" data-jump="sec-export" data-also="sec-ics" data-open="ics">Documente</a>
       </nav>
     </div>
 
@@ -243,32 +247,36 @@
                   <button class="menu-head" data-menu-id="tip" data-menu-body="menu-tip-body" aria-expanded="true"><span class="caret">▾</span> Tiparul de lucru</button>
                   <div class="menu-body" id="menu-tip-body">
                     <div class="step-label"><span>1</span><b>Alege tiparul de lucru</b></div>
-                    <select id="tura-type" aria-label="Tipul de tură">
-                      <optgroup label="Program de zi">
-                        <option value="7/5-medic">Medic · 7 ore, 5 zile din 7</option>
-                        <option value="8/5-birou">Birou · 8 ore, 5 zile din 7</option>
-                      </optgroup>
-                      <optgroup label="Ture de 12 ore">
-                        <option value="12h-zi-noapte-2L">Zi și noapte de 12 ore, apoi două libere</option>
-                        <option value="12h-2zi-2noapte-4L">12 ore · două zile, două nopți, patru libere</option>
-                        <option value="12/24-12/48">12/24 – 12/48 (zi, noapte, 2 zile libere)</option>
-                        <option value="12/24">12/24 (alternativ zi/noapte)</option>
-                        <option value="12/24-24/72">12/24 – 24/72 (zi, noapte, 3 zile libere)</option>
-                      </optgroup>
-                      <optgroup label="Ture de 8 ore">
-                        <option value="8/3-dimineata">Schimb fix dimineață (06:00–14:00)</option>
-                        <option value="8/3-dupaamiaza">Schimb fix după-amiază (14:00–22:00)</option>
-                        <option value="8/3-noapte">Schimb fix noapte (22:00–06:00)</option>
-                        <option value="8/3-rotativ">Rotativ 3 schimburi</option>
-                      </optgroup>
-                      <optgroup label="Ture de 24 ore">
-                        <option value="24/48">24/48 (o zi lucrezi, două libere)</option>
-                        <option value="24/72">24/72 (o zi lucrezi, trei libere)</option>
-                      </optgroup>
-                      <optgroup label="Personalizat">
-                        <option value="custom">Tură personalizată (construiești modelul tău)</option>
-                      </optgroup>
-                    </select>
+                    <div id="pattern-cards-host" class="pattern-cards-grid" aria-label="Tipare frecvente"></div>
+                    <div class="pat-all-row">
+                      <label for="tura-type" class="pat-all-lbl">Toate tiparele disponibile</label>
+                      <select id="tura-type" aria-label="Tipul de tură">
+                        <optgroup label="Program de zi">
+                          <option value="7/5-medic">Medic · 7 ore, 5 zile din 7</option>
+                          <option value="8/5-birou">Birou · 8 ore, 5 zile din 7</option>
+                        </optgroup>
+                        <optgroup label="Ture de 12 ore">
+                          <option value="12h-zi-noapte-2L">Zi și noapte de 12 ore, apoi două libere</option>
+                          <option value="12h-2zi-2noapte-4L">12 ore · două zile, două nopți, patru libere</option>
+                          <option value="12/24-12/48">12/24 – 12/48 (zi, noapte, 2 zile libere)</option>
+                          <option value="12/24">12/24 (alternativ zi/noapte)</option>
+                          <option value="12/24-24/72">12/24 – 24/72 (zi, noapte, 3 zile libere)</option>
+                        </optgroup>
+                        <optgroup label="Ture de 8 ore">
+                          <option value="8/3-dimineata">Schimb fix dimineață (06:00–14:00)</option>
+                          <option value="8/3-dupaamiaza">Schimb fix după-amiază (14:00–22:00)</option>
+                          <option value="8/3-noapte">Schimb fix noapte (22:00–06:00)</option>
+                          <option value="8/3-rotativ">Rotativ 3 schimburi</option>
+                        </optgroup>
+                        <optgroup label="Ture de 24 ore">
+                          <option value="24/48">24/48 (o zi lucrezi, două libere)</option>
+                          <option value="24/72">24/72 (o zi lucrezi, trei libere)</option>
+                        </optgroup>
+                        <optgroup label="Personalizat">
+                          <option value="custom">Tură personalizată (construiești modelul tău)</option>
+                        </optgroup>
+                      </select>
+                    </div>
                     <div id="custom-panel" class="custom-panel" style="display:none">
                       <p class="hint"><b>Tură personalizată</b> = propriul tău model ciclic (ex. 2 zile, 2 nopți, 4 libere). După salvare apare în lista de tipare și îl poți aplica imediat.</p>
                       <label class="sub-label">1 · Numele modelului</label>
@@ -317,8 +325,9 @@
                         <label>anul <input type="number" id="gen-to-y" class="year-input" value="2026" min="2000" max="2100" /></label>
                       </div>
                     </div>
-                    <div id="gen-start-row" class="row wrap-row" style="margin-top:10px">
+                    <div id="gen-start-row" class="row wrap-row" style="margin-top:10px;align-items:center">
                       <label>Prima zi a ciclului <input type="number" id="gen-start" class="ore-input small" value="1" min="1" max="31" /></label>
+                      <label class="chk" style="margin:0"><input type="checkbox" id="gen-keep-mirror" checked /> Păstrează turele deja marcate</label>
                     </div>
                   </div>
                 </div>
@@ -330,6 +339,7 @@
                 <div class="plan-head"><span>Previzualizare ciclu</span><span id="plan-limit"></span></div>
                 <div id="plan-strip"></div>
                 <p class="period-note" id="gen-preview" aria-live="polite"></p>
+                <div id="plan-impact-box" class="plan-impact-box"></div>
                 <div class="plan-cta-box">
                   <button class="mini-btn gen-btn" id="gen-pattern">Generează programul</button>
                   <p class="hint" style="margin:6px 0 0">Zilele de repaus din tipar nu modifică pontajul. Concediile (CO/CM/COS) se păstrează automat.</p>
@@ -339,6 +349,10 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <div class="section concedii-section" id="sec-concedii" data-view="program">
+      <div id="concedii-planner-root"></div>
     </div>
 
     <div class="section catalog-section" id="sec-catalog" data-view="program">
@@ -429,10 +443,12 @@
         <div class="bk-card"><span>Ore SDSL</span><b id="bk-sdsl">—</b><small id="bk-sdsl-sub">weekend + ZL</small></div>
         <div class="bk-card"><span>Salariu estimat</span><b id="bk-sal">—</b><small id="bk-sal-sub">luna afișată</small></div>
       </div>
-      <nav class="quick-links" aria-label="Bilanț">
-        <a href="#calc-section" data-jump="calc-section" data-also="sec-calc" data-open="calc,nextbox">Sold &amp; Ture libere</a>
+      <div id="bilant-comp-bar" class="comp-bar-card" aria-label="Structura orelor lunii"></div>
+      <nav class="quick-links ql-4" aria-label="Bilanț">
+        <a href="#calc-section" data-jump="calc-section" data-also="sec-calc" data-open="calc,nextbox">Sold &amp; Odihnă</a>
         <a href="#sdsl-section" data-jump="sdsl-section" data-open="sdsl">SDSL &amp; Plafon</a>
-        <a href="#sec-salariu" data-jump="sec-salariu" data-open="salariu">Salariu &amp; Sporuri</a>
+        <a href="#sec-salariu" data-jump="sec-salariu" data-open="salariu">Finanțe &amp; Salariu</a>
+        <a href="#sec-anual" data-jump="sec-anual">Anual (12 luni)</a>
       </nav>
     </div>
     <!-- Calcul ture libere -->
@@ -469,6 +485,7 @@
         <button class="mini-btn ghost" id="carry-reset" title="Revine la calculul automat">↻ Auto</button>
       </div>
       <p class="hint">Se completează automat cu orele care rămân după alegerea turelor libere. Poți modifica valoarea liber (+ sau −): luna următoare va porni chiar de aici. Butonul „↻ Auto” șterge editarea și revine la calculul automat. Orele rămase din luna anterioară apar în socoteala de mai jos.</p>
+      <div id="bilant-guard" class="bilant-guard"></div>
       </div>
     </div>
     </div>
@@ -532,6 +549,7 @@
             </div>
             <label class="chk"><input type="checkbox" id="est-paid" /> Orele suplimentare se plătesc (nu se compensează cu timp liber)</label>
             <label class="chk"><input type="checkbox" id="est-u26" /> Am sub 26 de ani (deducere suplimentară)</label>
+            <div id="sal-waterfall" class="sal-waterfall"></div>
             <div class="est-out" id="est-out"></div>
           </div>
 
@@ -578,6 +596,11 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Tablou anual (12 luni) -->
+    <div class="section anual-section" id="sec-anual" data-view="calcule">
+      <div id="anual-dashboard-root"></div>
     </div>
 
     <!-- Documente & Export (parte din Planificare) -->
@@ -651,14 +674,31 @@
         <button class="menu-head" data-menu-id="sectors" data-menu-body="menu-sectors-body" aria-expanded="true"><span class="caret">▾</span> Baza de calcul pe domenii (legislație)</button>
         <div class="menu-body" id="menu-sectors-body">
           <div class="lib-hero" id="lib-hero">
-            <div class="lib-hero-copy">
-              <span class="lib-kicker">100% OFFLINE · TEXT INTEGRAL OFICIAL</span>
-              <h2>Biblioteca legislativă · 222 acte · 17.032 articole</h2>
-              <p>Caută instant în Codul muncii, Legea 153/2017, Legea 141/2025, Codul rutier, Codul penal, OMAI, legile MAI/ANP/Sănătate și Regulamentele UE SIS/SINS — fără conexiune la internet.</p>
+            <div class="lib-hero-top">
+              <div class="lib-hero-copy">
+                <span class="lib-kicker">100% OFFLINE · TEXT INTEGRAL OFICIAL</span>
+                <h2>Biblioteca legislativă · 222 acte · 17.032 articole</h2>
+                <p>Caută instant în Codul muncii, Legea 153/2017, Legea 141/2025, Codul rutier, Codul penal, OMAI, legile MAI/ANP/Sănătate și Regulamentele UE SIS/SINS — fără internet.</p>
+              </div>
+              <div class="lib-hero-actions">
+                <button type="button" class="mini-btn primary" id="hero-open-library">Deschide Biblioteca →</button>
+                <button type="button" class="mini-btn" id="hero-open-sis">Ghid SIS / SINS &amp; 20 anexe</button>
+              </div>
             </div>
-            <div class="lib-hero-actions">
-              <button type="button" class="mini-btn primary" id="hero-open-library">Deschide Biblioteca →</button>
-              <button type="button" class="mini-btn" id="hero-open-sis">Ghid SIS / SINS &amp; 20 anexe</button>
+            <div class="lib-inline-search-wrap">
+              <div class="lib-search-bar">
+                <input type="search" id="lib-inline-search" placeholder="Caută rapid un act sau termen (ex: Codul muncii, 153/2017, 141/2025, OUG 195, concediu, SIS)…" autocomplete="off" />
+                <button type="button" class="mini-btn ghost" id="lib-inline-clear" hidden>✕</button>
+              </div>
+              <div class="lib-quick-chips" id="lib-quick-chips">
+                <button type="button" data-lq="Codul muncii">Codul muncii</button>
+                <button type="button" data-lq="153/2017">Legea 153/2017</button>
+                <button type="button" data-lq="141/2025">Legea 141/2025</button>
+                <button type="button" data-lq="OUG 195">OUG 195/2002</button>
+                <button type="button" data-lq="870/2004">OMS 870/2004</button>
+                <button type="button" data-lq="SIS">SIS / SINS</button>
+              </div>
+              <div id="lib-inline-results" class="lib-inline-results" hidden aria-live="polite"></div>
             </div>
           </div>
           <div id="sector-poll"></div>
@@ -677,9 +717,14 @@
               <button type="button" data-dcat="religios" role="tab" aria-selected="false">Sărbători religioase</button>
               <button type="button" data-dcat="punte" role="tab" aria-selected="false">Punți</button>
             </div>
+            <div class="days-scope-seg" id="days-scope-seg" role="tablist" aria-label="Interval zile libere">
+              <button type="button" class="on" data-dscope="month" role="tab" aria-selected="true">Luna curentă</button>
+              <button type="button" data-dscope="year" role="tab" aria-selected="false">Tot anul</button>
+            </div>
             <div class="period-head sr-select-wrap"><label for="days-category">Arată</label><select id="days-category"><option value="legal">Zile legale</option><option value="vacanta">Vacanțe</option><option value="religios">Sărbători religioase</option><option value="punte">Punți</option></select></div>
           </div>
           <div id="resource-days" aria-live="polite"></div>
+          <div id="resource-days-year" class="days-year-view" hidden aria-live="polite"></div>
           <div class="row" style="justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap">
             <p class="hint" id="holiday-status-main" style="margin:0">Zilele legale sunt calculate din regulile locale ale Codului muncii. Sursele auxiliare se pot actualiza online.</p>
             <button class="mini-btn primary" id="btn-update-holidays-main">↻ Actualizează acum</button>
@@ -1136,6 +1181,7 @@
   <script src="modules/hub.js"></script>
   <script src="modules/workspace.js"></script>
   <script src="modules/redesign.js"></script>
+  <script src="modules/chronos-features.js"></script>
   <script src="modules/i18n.js"></script>
 <script>
   // Plasă de siguranță: dacă aplicația nu pornește (ex. date salvate incompatibile), oferă salvarea datelor și resetarea.
