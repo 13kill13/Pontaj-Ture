@@ -3,6 +3,7 @@
    iar offline se servește copia exactă a paginii sau resursei cerute.
    __BUILD_VERSION__ este înlocuit de build cu un hash nou la fiecare reconstrucție. */
 const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui30-sis';
+const INTEGRITY = /* HASHES */ {};
 const ASSETS = [
   /* EDITIONS */
   './modules/sync-hub.js', './sync/extensie.zip', './sync/termux-bootstrap.sh',
@@ -41,9 +42,15 @@ async function installRelease(){
       const asset=queue.shift(),url=urlOf(asset);
       for(let attempt=0;;attempt++){
         try{
-          const res=await fetch(url,{cache:'reload',credentials:'same-origin'});
+          // Cheia din cache rămâne canonică, inclusiv după redirecturile Pages.
+          const source=new URL(url);
+          const integrity=INTEGRITY[asset]||'';
+          const main=asset==='./'||asset==='./index.html';
+          if(integrity||main)source.searchParams.set('v','__BUILD_VERSION__');
+          const res=await fetch(source,{cache:'reload',credentials:'same-origin',integrity});
           if(res.status!==200||new URL(res.url).origin!==url.origin ||
               (!asset.endsWith('.html')&&asset!=='./'&&/text\/html/.test(res.headers.get('Content-Type')||'')))throw Error(asset);
+          if(main&&!(await res.clone().text()).includes('modules/sis.js?v=__BUILD_VERSION__'))throw Error('Versiune HTML diferită');
           const plain=res.redirected?new Response(res.body,{status:200,headers:res.headers}):res;
           await cache.put(url,plain);
           break;

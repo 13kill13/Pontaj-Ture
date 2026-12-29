@@ -162,7 +162,12 @@ const buildVersion = versionHash.digest('hex').slice(0, 12);
 const swPath = path.join(dist, 'sw.js');
 const swSource = fs.readFileSync(swPath, 'utf8');
 if (!swSource.includes('__BUILD_VERSION__')) throw new Error('sw.js is missing the build-version placeholder');
+// The install must use the exact bytes from this build, even during CDN propagation.
+const verifiedAssets = [...editionFiles,'modules/sector-library.js',...moduleFiles,'app.js','sections.css'];
+const integrity = Object.fromEntries(verifiedAssets.map(f=>['./'+f,
+  'sha256-'+crypto.createHash('sha256').update(fs.readFileSync(path.join(dist,f))).digest('base64')]));
 fs.writeFileSync(swPath, swSource.replace(/__BUILD_VERSION__/g, buildVersion)
+  .replace('/* HASHES */ {}',JSON.stringify(integrity))
   .replace('/* EDITIONS */',editionFiles.map(f=>"'./"+f+"',").join('\n  ')));
 
 for (const htmlFile of ['index.html', 'calculator-salariu.html', 'instalare.html', 'iphone.html']) {
@@ -417,6 +422,7 @@ if (process.env.CF_PAGES==='1' || process.env.PT_SPLIT_ZIP==='1') {
     fs.writeFileSync(path.join(downloads,'pc-'+buildVersion+'-'+sizes.length+'.bin'),part);
     sizes.push(part.length);
   }
+  if(sizes.length>5)throw Error('Pachetul depășește cele cinci fragmente permise de endpointul PC');
   fs.writeFileSync(path.join(downloads,'pc.json'),JSON.stringify({version:buildVersion,sizes}));
   fs.writeFileSync(path.join(dist,'_redirects'),'/Pontaj%20Ture.zip /api/pachet-pc 302\n');
   for(const name of ['index.html','instalare.html']){

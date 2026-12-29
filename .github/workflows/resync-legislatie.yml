@@ -29,12 +29,11 @@ permissions:
   contents: read
   actions: read
 
-concurrency:
-  group: resync-legislatie-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   resync:
+    concurrency:
+      group: resync-legislatie-ro-${{ github.ref }}
+      cancel-in-progress: false
     if: github.ref == 'refs/heads/main' && (inputs.scope != 'eu' || inputs.probe) && (inputs.runner != 'self-hosted' || vars.PONTAJ_SELF_HOSTED == 'true')
     runs-on: >-
       ${{ ((inputs.runner == 'self-hosted' || inputs.runner == 'automat' || github.event_name == 'schedule') && vars.PONTAJ_SELF_HOSTED == 'true')
@@ -108,6 +107,9 @@ jobs:
           if-no-files-found: error
 
   europe:
+    concurrency:
+      group: resync-legislatie-eu-${{ github.ref }}
+      cancel-in-progress: false
     if: github.ref == 'refs/heads/main' && !inputs.probe && inputs.scope != 'ro'
     runs-on: ubuntu-latest
     timeout-minutes: 20

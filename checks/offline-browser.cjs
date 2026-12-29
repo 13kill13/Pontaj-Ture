@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),http=require('node:http'),path=require('node:path');
 const root=path.resolve(__dirname,'../dist');
 const types={svg:'image/svg+xml',png:'image/png',ttf:'font/ttf',js:'text/javascript',html:'text/html',css:'text/css',json:'application/json',pdf:'application/pdf'};
+let sisRequests=0,stalePage=false;
 const server=http.createServer((req,res)=>{
   let p=decodeURIComponent(req.url.split('?')[0]);
   if(p.endsWith('.html')){res.writeHead(308,{Location:p==='/index.html'?'/':p.slice(0,-5)});return res.end();}
@@ -13,6 +14,12 @@ const server=http.createServer((req,res)=>{
   const file=path.resolve(root,'.'+p);
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){res.writeHead(404);return res.end();}
   res.setHeader('content-type',types[p.split('.').at(-1)]||'application/octet-stream');
+  // Simulate a stale CDN response during rollout. Installation must retry.
+  if(p==='/index.html'&&req.url.startsWith('/?v=')&&!stalePage){
+    stalePage=true;
+    return res.end('<html>previous edition</html>');
+  }
+  if(p==='/legislatie/ue1862.pdf'&&++sisRequests===1)return res.end('%PDF-1.6 obsolete');
   fs.createReadStream(file).pipe(res);
 });
 server.listen(0,'127.0.0.1',async()=>{
@@ -27,6 +34,8 @@ server.listen(0,'127.0.0.1',async()=>{
     page.setDefaultTimeout(7500);
     await page.goto(base);
     await page.waitForFunction(()=>navigator.serviceWorker.controller&&document.querySelector('[data-offline-status]').textContent.includes('Disponibil'));
+    assert.ok(stalePage,'testul trebuie să simuleze o versiune veche a paginii');
+    assert.ok(sisRequests>=2,'un PDF vechi nu poate intra în copia offline');
     await page.evaluate(async()=>{
       useLocalAccount({id:'one',email:'one@example.invalid'});
       PontajOffline.remember(currentUser);
