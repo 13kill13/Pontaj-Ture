@@ -28,7 +28,7 @@
   $('manage-cal').insertAdjacentHTML('beforebegin','<strong id="workspace-title"></strong>');
   function updateTitle(){
     const view=document.body.dataset.activeView;
-    $('workspace-title').textContent=({operativ:'Operativ',resurse:'Resurse', 'mai-mult':'Documente și aplicație'})[view]||'';
+    $('workspace-title').textContent=({program:'Planificare',calcule:'Bilanț și Salariu',resurse:'Legislație și Zile libere',operativ:'Operativ'})[view]||'';
   }
   new MutationObserver(updateTitle).observe(document.body,{attributes:true,attributeFilter:['data-active-view']});
   updateTitle();
@@ -50,9 +50,9 @@
   });
   // Un singur set de repere pentru nivelul doi de navigare.
   const topics={
+    'sec-generator':'program','sec-catalog':'key','sec-export':'file',
     'calc-section':'leave','sec-calc':'program','sdsl-section':'calendar','sec-salariu':'calcule',
-    'sec-zile':'calendar','sec-info':'operativ','sec-legi':'program','sec-articole':'resurse',
-    'sec-export':'file','sec-ics':'calendar','sec-install':'arrow','sec-despre':'community'
+    'sec-zile':'calendar','sec-info':'operativ','sec-legi':'resurse','sec-articole':'resurse'
   };
   document.querySelectorAll('.view-intro [data-jump]').forEach(a=>{
     const symbol=topics[a.dataset.jump];
@@ -62,27 +62,6 @@
   document.querySelectorAll('#settings-modal .set-tab').forEach((el,i)=>{
     if(settings[i])el.insertAdjacentHTML('afterbegin',icon(settings[i]));
   });
-  // Desene vectoriale originale, adaptate culorii profesiei.
-  function illustration(name){
-    const paths={
-      folders:'M8 32V16Q8 10 14 10H39L49 20H90Q95 20 95 27V64H12ZM28 48V9H66L79 22V48M65 10V24H78M39 32H65M39 39H59M5 45Q4 40 11 40H96L87 69H14Z',
-      book:'M53 22Q29 7 11 14V58Q32 52 53 67Q74 52 95 58V14Q74 7 53 22V66M21 27Q33 25 43 31M21 36Q33 34 43 40M21 45Q33 43 43 49M65 32L72 39L85 24M5 23V65Q26 61 46 71M101 23V65Q80 61 60 71',
-      secure:'M53 6Q69 17 86 18V35Q85 57 53 71Q21 57 20 35V18Q37 17 53 6ZM39 36L49 46L68 26',
-      tools:'M12 19H95M12 39H95M12 59H95M32 10V28M70 30V48M45 50V68'
-    };
-    return '<svg class="topic-art" viewBox="0 0 108 78" aria-hidden="true"><circle cx="53" cy="39" r="37" fill="var(--tint)"/><circle cx="94" cy="13" r="5" fill="#efb74b"/><path d="'+paths[name]+'" stroke="currentColor" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  }
-  for(const [target,key] of [['sec-export','folders'],['sec-install','tools'],['sec-articole','book']]){
-    const heading=$(target).querySelector('.topic-title,.menu-head');
-    heading?.insertAdjacentHTML('beforeend',illustration(key));
-  }
-  const access=$('operativ-root');
-  const paintAccess=()=>{
-    const banner=access.querySelector('.op-hero-lock');
-    if(banner&&!banner.querySelector('svg'))banner.insertAdjacentHTML('afterbegin',illustration('secure'));
-  };
-  new MutationObserver(paintAccess).observe(access,{childList:true});
-  paintAccess();
   function layout(){
     if(desktop.matches){
       $('section-nav').prepend($('brand-home'));

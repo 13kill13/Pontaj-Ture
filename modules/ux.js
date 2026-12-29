@@ -109,42 +109,53 @@
   var track = $('nav-track'), nav = $('section-nav'), topbar = $('topbar');
   function stickyH() { return (topbar ? topbar.offsetHeight : 0); }
 
-  var CAL_VIEWS = { program: 1, calcule: 1 };
+  var CAL_VIEWS = {};
 
-  // Un singur subiect vizibil în navigarea pe file. Modul continuu păstrează toate secțiunile.
+  // Un subiect activ (sau pereche logică via data-also) vizibil în navigarea pe file. Modul continuu păstrează toate secțiunile.
   const selectedTopic = {};
+  function topicIds(a) {
+    return [a.dataset.jump].concat((a.dataset.also || '').split(',').filter(Boolean));
+  }
   function focusTopic(view, requested, tabs) {
-    const intro=document.querySelector('.wrap > .view-intro[data-view="'+view+'"]');
-    const choices=Array.from(intro?.querySelectorAll('[data-jump]')||[]);
-    if(!choices.length)return null;
-    const pick=choices.find(a=>a.dataset.jump===requested) ||
-      choices.find(a=>a.dataset.jump===selectedTopic[view]) || choices[0];
-    const id=pick.dataset.jump;
-    selectedTopic[view]=id;
-    for(const a of choices){
-      const on=a===pick;
-      $(a.dataset.jump)?.classList.toggle('topic-away',!on);
-      if(on && tabs)a.setAttribute('aria-current','location');
+    const intro = document.querySelector('.wrap > .view-intro[data-view="' + view + '"]');
+    const choices = Array.from(intro?.querySelectorAll('[data-jump]') || []);
+    if (!choices.length) { delete document.body.dataset.activeTopic; return null; }
+    const pick = choices.find(a => topicIds(a).includes(requested)) ||
+      choices.find(a => topicIds(a).includes(selectedTopic[view])) || choices[0];
+    const id = pick.dataset.jump;
+    const shown = new Set(topicIds(pick));
+    selectedTopic[view] = id;
+    document.body.dataset.activeTopic = id;
+    for (const a of choices) {
+      const on = a === pick;
+      for (const tid of topicIds(a)) {
+        const sec = $(tid);
+        if (sec) sec.classList.toggle('topic-away', !shown.has(tid));
+      }
+      if (on && tabs) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
     }
-    if(tabs && pick.dataset.open)applyMenuOpen(pick.dataset.open,true);
+    if (tabs && pick.dataset.open) {
+      pick.dataset.open.split(',').filter(Boolean).forEach(m => applyMenuOpen(m, true));
+    }
     return id;
   }
   function setView(viewId, opts) {
     opts = opts || {};
+    if (viewId === 'mai-mult') { viewId = 'program'; opts = Object.assign({ topic: 'sec-export' }, opts); }
     var panels = document.querySelectorAll('.wrap > [data-view]');
     if (!panels.length) return;
     var found = false;
     panels.forEach(function (el) { if (el.dataset.view === viewId) found = true; });
     if (!found) viewId = 'calendar';
     var prevView = activeView;
-    var oldTopic=selectedTopic[viewId];
+    var oldTopic = selectedTopic[viewId];
     activeView = viewId;
     document.body.dataset.activeView = viewId;
     if (viewId === 'operativ' && window.OperativeAdmin) OperativeAdmin.refreshStatus(true);
     try { sessionStorage.setItem('pt-active-view', viewId); } catch (e) {}
     var isTabs = document.body.classList.contains('view-tabs');
-    const topic=focusTopic(viewId,opts.topic,isTabs);
+    const topic = focusTopic(viewId, opts.topic, isTabs);
     document.body.classList.toggle('view-with-cal', isTabs && !!CAL_VIEWS[viewId]);
     panels.forEach(function (el) {
       el.classList.toggle('view-active', el.dataset.view === viewId);
@@ -162,9 +173,9 @@
           try {
             var nextHash = viewId === 'calendar' ? '' : ('#' + (topic || activeLink.dataset.target));
             var nextUrl = location.pathname + location.search + nextHash;
-            var hState = { ptView: viewId, topic:topic, opSubtab: opts.opSubtab || (viewId === 'operativ' && window.OperativeModule && OperativeModule.getSubtab ? OperativeModule.getSubtab() : null) };
+            var hState = { ptView: viewId, topic: topic, opSubtab: opts.opSubtab || (viewId === 'operativ' && window.OperativeModule && OperativeModule.getSubtab ? OperativeModule.getSubtab() : null) };
             if (viewId === 'operativ' && window.OperativeModule?.route) hState.opRoute = OperativeModule.route();
-            if (!opts.fromPop && !opts.init && (prevView !== viewId || (topic && topic!==oldTopic))) {
+            if (!opts.fromPop && !opts.init && (prevView !== viewId || (topic && topic !== oldTopic))) {
               history.pushState(hState, '', nextUrl);
             } else {
               history.replaceState(hState, '', nextUrl);
@@ -206,23 +217,29 @@
       if (hv && hv.dataset.view) targetView = hv.dataset.view;
     }
     if (!targetView) targetView = 'calendar';
-    setView(targetView, { fromPop: true, skipHash: true, topic:st?.topic || location.hash.slice(1) });
+    setView(targetView, { fromPop: true, skipHash: true, topic: st?.topic || location.hash.slice(1) });
     if (targetView === 'operativ' && st && st.opSubtab && window.OperativeModule && OperativeModule.setSubtab) {
       OperativeModule.restoreRoute(st);
     }
   });
 
   function goTo(id, openIds) {
+    if (id === 'sec-install' || id === 'sec-despre') {
+      if (window.PontajAppCenter?.open) {
+        window.PontajAppCenter.open(id === 'sec-despre' ? 'despre' : 'install');
+        return;
+      }
+    }
     var el = $(id); if (!el) return;
     (openIds || []).forEach(function (m) { if (typeof menuOpen === 'function' && menuOpen(m) === false) applyMenuOpen(m, true); });
     if (document.body.classList.contains('view-tabs')) {
       var hostView = el.closest('[data-view]');
-      if (hostView) setView(hostView.dataset.view, { skipScroll: true, openIds: openIds, topic:hostView.id });
-      if(hostView && selectedTopic[hostView.dataset.view]===hostView.id){
-        window.scrollTo({top:0,behavior:'instant'});
+      if (hostView) setView(hostView.dataset.view, { skipScroll: true, openIds: openIds, topic: hostView.id });
+      if (hostView && selectedTopic[hostView.dataset.view] === hostView.id) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
         return;
       }
-      if (!hostView || (el === hostView && !['calcule','resurse','mai-mult'].includes(hostView.dataset.view))) {
+      if (!hostView || (el === hostView && !['program', 'calcule', 'resurse'].includes(hostView.dataset.view))) {
         window.scrollTo({ top: 0, behavior: 'auto' });
       } else {
         var ySub = el.getBoundingClientRect().top + window.pageYOffset - stickyH() - 10;
@@ -320,9 +337,13 @@
   var brand = $('brand-home');
   if (brand) brand.onclick = function () {
     document.querySelectorAll('.modal-overlay').forEach(function (m) { m.style.display = 'none'; });
+    document.querySelectorAll('dialog[open]').forEach(function (d) { try { d.close(); } catch (e) {} });
     var ap = $('auth-page'); if (ap) ap.classList.remove('open');
-    document.querySelectorAll('[data-menu-id]').forEach(function (h) { applyMenuOpen(h.dataset.menuId, false); });
-    if (document.body.classList.contains('view-tabs')) setView('calendar', { skipScroll: true });
+    if (!document.body.classList.contains('view-tabs')) {
+      document.querySelectorAll('[data-menu-id]').forEach(function (h) { applyMenuOpen(h.dataset.menuId, false); });
+    } else {
+      setView('calendar', { skipScroll: true });
+    }
     var c = cal(), n = new Date();
     c.view = 'month'; c.year = n.getFullYear(); c.month = n.getMonth();
     if (typeof saveStateLocalOnly === 'function') saveStateLocalOnly();
@@ -383,11 +404,12 @@
 
   var nb = $('wb-new-shift');
   if (nb) nb.onclick = function () {
-    ['gen', 'cat'].forEach(function (m) { if (menuOpen(m) === false) applyMenuOpen(m, true); });
+    $('wb-tools')?.classList.remove('editing');
+    applyMenuOpen('cat', true);
     var f = $('shift-form'), t = $('btn-new-shift');
     if (f && f.style.display === 'none' && t) t.click();
-    goTo('shift-form');
-    setTimeout(function () { var n = $('f-name'); if (n) n.focus({ preventScroll: true }); }, 400);
+    goTo('sec-catalog', ['cat']);
+    setTimeout(function () { var n = $('f-name'); if (n) n.focus({ preventScroll: true }); }, 300);
   };
 
   /* ---------- Tură personalizată: construiește secvența din butoane ---------- */

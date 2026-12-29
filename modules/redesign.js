@@ -1,10 +1,9 @@
-/* Pontaj Ture — Remodelare UI/UX (inspirație calm operațional & claritate JAC):
-   1) Card Live „Programul tău” cu banda săptămânii (7 zile) și bară segmentată normă
-   2) Card „Luna în cifre” îmbogățit (Noapte, SDSL, plafon 40%, Desfășurător 00–24, Cum se calculează soldul)
-   3) Desfășurător zilnic 00:00–24:00 (cu split exact la miezul nopții)
-   4) Export „Luna ca imagine (PNG)” 100% offline pe Canvas HiDPI
-   5) Bară rapidă „Colorează zile” (Quick-Paint Dock) ne-obstructivă
-   6) Top bar & Setări unificate (comutator rapid Temă SVG, fără modal intermediar duplicat) */
+/* Pontaj Ture 2.0 — Reinterpretare Arhitecturală & UI/UX
+   Organigramă pe 5 piloni (Calendar · Planificare · Bilanț · Legislație · Operativ),
+   Sidebar Context Card, Topbar Contextual CTA, Quick-Paint Dock 2.0 (cu CO/CM/R la 1 tap),
+   Catalog vizual de ture, Bilanț KPI Strip + Comutator mod Salariu,
+   Legislație cu Biblioteca offline 222 acte & Pastile Zile libere,
+   Centru Aplicație (Instalare & Ajutor), Desfășurător 00–24, Explicație sold & Export PNG offline. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -20,32 +19,24 @@
     calc: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h4"/></svg>',
     bell: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0q0 4 2 7H3q2-3 2-7m5 10q2 2 4 0"/></svg>',
     chat: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a9 8 0 0 1-9 8 10 10 0 0 1-4-1l-5 2 1.4-5A9 8 0 1 1 21 11Z"/></svg>',
-    undo: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>'
+    undo: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>',
+    book: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/></svg>',
+    download: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/></svg>'
   };
 
-  /* ---------- 1. Curățare elemente decorative + Top bar coerent + Temă 1-click ---------- */
+  /* ---------- 1. Titluri, Topbar Contextual CTA & Temă 1-click ---------- */
   document.querySelectorAll('.topic-art').forEach(el => el.remove());
 
-  // Titlu clar pe toate paginile non-calendar (inclusiv Program și Calcule)
   const TITLE_MAP = {
-    program: 'Program',
-    calcule: 'Calcule',
-    resurse: 'Resurse',
-    operativ: 'Operativ',
-    'mai-mult': 'Documente'
+    program: 'Planificare',
+    calcule: 'Bilanț',
+    resurse: 'Legislație',
+    operativ: 'Operativ'
   };
-  function syncWorkspaceTitle() {
-    const view = document.body.dataset.activeView || 'calendar';
-    const wt = $('workspace-title');
-    if (wt) wt.textContent = TITLE_MAP[view] || '';
-    // Eticheta butonului de jos „Mai mult” rămâne scurtă, dar coerentă
-    const mm = document.querySelector('#nav-track a[data-view="mai-mult"] span:last-child');
-    if (mm && mm.textContent.trim() === 'Mai mult') mm.textContent = 'Documente';
-  }
-  new MutationObserver(syncWorkspaceTitle).observe(document.body, { attributes: true, attributeFilter: ['data-active-view'] });
-  syncWorkspaceTitle();
 
-  // Comutator rapid de Temă (SVG) direct în Top Bar
   function buildQuickThemeBtn() {
     const topbar = $('topbar');
     if (!topbar || $('quick-theme')) return;
@@ -71,7 +62,143 @@
   }
   buildQuickThemeBtn();
 
-  // Unificare Setări: clic pe Setări deschide direct #settings-modal (fără intermediarul redundant „Preferințe → Setări”)
+  // CTA Contextual în Topbar (se adaptează la pagina activă pe Desktop)
+  function ensureContextualCta() {
+    const topbar = $('topbar');
+    if (!topbar) return null;
+    const existing = $('top-ctx-cta');
+    if (existing) return existing;
+    const btn = document.createElement('button');
+    btn.id = 'top-ctx-cta';
+    btn.type = 'button';
+    btn.className = 'mini-btn primary top-ctx-cta';
+    btn.hidden = true;
+    topbar.appendChild(btn);
+    return btn;
+  }
+
+  function syncTopbarContext() {
+    const view = document.body.dataset.activeView || 'calendar';
+    const topic = document.body.dataset.activeTopic || '';
+    const wt = $('workspace-title');
+    if (wt) wt.textContent = TITLE_MAP[view] || '';
+
+    const cta = ensureContextualCta();
+    if (!cta) return;
+    if (view === 'calendar') {
+      cta.hidden = true;
+      cta.onclick = null;
+    } else if (view === 'program') {
+      cta.hidden = false;
+      if (topic === 'sec-catalog') {
+        cta.innerHTML = '＋ Tură nouă';
+        cta.onclick = () => $('btn-new-shift')?.click();
+      } else if (topic === 'sec-export') {
+        cta.innerHTML = SVG.image + '<span>Imagine PNG</span>';
+        cta.onclick = () => exportMonthPng();
+      } else {
+        cta.innerHTML = SVG.spark + '<span>Generează</span>';
+        cta.onclick = () => $('gen-pattern')?.click();
+      }
+    } else if (view === 'calcule') {
+      cta.hidden = false;
+      cta.innerHTML = SVG.calc + '<span>Studio de calcul</span>';
+      cta.onclick = () => window.CalcUI?.toggle?.();
+    } else if (view === 'resurse') {
+      cta.hidden = false;
+      cta.innerHTML = SVG.book + '<span>Biblioteca (222)</span>';
+      cta.onclick = () => window.SectorReader?.open?.();
+    } else if (view === 'operativ') {
+      const ok = !!(window.OperativeModule?.isVerified?.() && window.OperativeModule?.allowed?.('menus', 'pv'));
+      cta.hidden = !ok;
+      if (ok) {
+        cta.innerHTML = '＋ PV nou';
+        cta.onclick = () => window.OperativeModule?.chooseDocument?.();
+      }
+    } else {
+      cta.hidden = true;
+    }
+  }
+  new MutationObserver(syncTopbarContext).observe(document.body, {
+    attributes: true,
+    attributeFilter: ['data-active-view', 'data-active-topic']
+  });
+  syncTopbarContext();
+
+  /* ---------- 2. Sidebar Desktop Context Card (Calendar activ + Profil/Meserie) ---------- */
+  function buildSidebarContext() {
+    const nav = $('section-nav');
+    const track = $('nav-track');
+    if (!nav || !track || $('sb-context')) return;
+    const card = document.createElement('button');
+    card.id = 'sb-context';
+    card.type = 'button';
+    card.className = 'sb-context';
+    card.title = 'Schimbă calendarul, profilul profesional sau compară cu un coleg';
+    card.innerHTML =
+      '<span class="sbc-dot" aria-hidden="true"></span>' +
+      '<span class="sbc-text"><b id="sbc-cal">Calendarul meu</b><small id="sbc-prof">Profil standard</small></span>' +
+      '<span class="sbc-chev">' + SVG.chev + '</span>';
+    card.onclick = () => $('manage-cal')?.click();
+    track.before(card);
+
+    // Separatoare semantice discrete în sidebar-ul desktop (fără să afecteze mobilul!)
+    const navLinks = track.querySelectorAll('a[data-view]');
+    navLinks.forEach(a => {
+      if (a.dataset.view === 'resurse' && !track.querySelector('.nav-group-sep')) {
+        const sep = document.createElement('div');
+        sep.className = 'nav-group-sep';
+        sep.setAttribute('aria-hidden', 'true');
+        sep.textContent = 'REFERINȚĂ & TEREN';
+        a.before(sep);
+      }
+    });
+  }
+  buildSidebarContext();
+
+  function syncSidebarContext() {
+    const calEl = $('sbc-cal'), profEl = $('sbc-prof');
+    if (!calEl || !profEl || typeof cal !== 'function') return;
+    const c = cal();
+    calEl.textContent = c.name || 'Calendarul meu';
+    const sel = $('prof-select');
+    const badge = $('prof-badge');
+    let profTxt = '';
+    if (badge && badge.textContent.trim()) profTxt = badge.textContent.trim();
+    else if (sel && sel.selectedOptions?.[0]) profTxt = sel.selectedOptions[0].textContent.trim();
+    profEl.textContent = profTxt || 'Profil standard';
+  }
+  if ($('calendar-select')) new MutationObserver(syncSidebarContext).observe($('calendar-select'), { childList: true, subtree: true });
+  if ($('prof-badge')) new MutationObserver(syncSidebarContext).observe($('prof-badge'), { childList: true, characterData: true, subtree: true });
+
+  /* ---------- 3. Centru Aplicație (Instalare & Ajutor) + Setări grupate ---------- */
+  const appDlg = $('app-center-dialog');
+  function openAppCenter(tab) {
+    if (!appDlg) return;
+    const target = tab === 'despre' ? 'despre' : 'install';
+    appDlg.querySelectorAll('[data-ac-tab]').forEach(b => {
+      const on = b.dataset.acTab === target;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    appDlg.querySelectorAll('[data-ac-pane]').forEach(p => {
+      p.hidden = p.dataset.acPane !== target;
+    });
+    if (!appDlg.open) appDlg.showModal();
+  }
+  if (appDlg) {
+    $('app-center-close')?.addEventListener('click', () => appDlg.close());
+    appDlg.addEventListener('click', e => { if (e.target === appDlg) appDlg.close(); });
+    appDlg.querySelectorAll('[data-ac-tab]').forEach(b => {
+      b.onclick = () => openAppCenter(b.dataset.acTab);
+    });
+  }
+  document.querySelectorAll('[data-app-center]').forEach(b => {
+    b.onclick = () => openAppCenter(b.dataset.appCenter);
+  });
+  window.PontajAppCenter = { open: openAppCenter };
+
+  // Unificare Setări: clic pe Setări deschide direct #settings-modal
   const prefOpen = $('preferences-open');
   if (prefOpen) {
     prefOpen.onclick = () => {
@@ -79,29 +206,60 @@
       else $('settings-btn')?.click();
     };
   }
-  // Adăugăm un strip curat de instrumente rapide în partea de sus a Setări -> Aspect (Studio, Notificări, Comunitate, Temă)
-  (function injectSettingsQuickTools() {
+  // Strip de instrumente rapide în Setări -> Aspect + Instalare/Ajutor în Date și backup + Grupuri vizuale în sidebar Setări
+  (function enhanceSettingsModal() {
     const pane = document.querySelector('#settings-modal .set-pane[data-pane="aspect"]');
-    if (!pane || $('set-quick-strip')) return;
-    const bar = document.createElement('div');
-    bar.id = 'set-quick-strip';
-    bar.className = 'set-quick-strip';
-    bar.innerHTML =
-      '<button type="button" class="sq-btn" data-sq="studio">' + SVG.calc + '<span>Studio de calcul</span></button>' +
-      '<button type="button" class="sq-btn" data-sq="notify">' + SVG.bell + '<span>Notificări</span></button>' +
-      '<button type="button" class="sq-btn" data-sq="community">' + SVG.chat + '<span>Comunitate</span></button>';
-    pane.prepend(bar);
-    bar.onclick = e => {
-      const b = e.target.closest('[data-sq]');
-      if (!b) return;
-      if (typeof window.closeSettings === 'function') window.closeSettings();
-      if (b.dataset.sq === 'studio') window.CalcUI?.toggle?.();
-      else if (b.dataset.sq === 'notify') window.openNotifyModal?.();
-      else if (b.dataset.sq === 'community') $('community-open')?.click();
-    };
+    if (pane && !$('set-quick-strip')) {
+      const bar = document.createElement('div');
+      bar.id = 'set-quick-strip';
+      bar.className = 'set-quick-strip';
+      bar.innerHTML =
+        '<button type="button" class="sq-btn" data-sq="studio">' + SVG.calc + '<span>Studio de calcul</span></button>' +
+        '<button type="button" class="sq-btn" data-sq="notify">' + SVG.bell + '<span>Notificări</span></button>' +
+        '<button type="button" class="sq-btn" data-sq="community">' + SVG.chat + '<span>Comunitate</span></button>' +
+        '<button type="button" class="sq-btn" data-sq="install">' + SVG.download + '<span>Instalare &amp; Ajutor</span></button>';
+      pane.prepend(bar);
+      bar.onclick = e => {
+        const b = e.target.closest('[data-sq]');
+        if (!b) return;
+        if (typeof window.closeSettings === 'function') window.closeSettings();
+        if (b.dataset.sq === 'studio') window.CalcUI?.toggle?.();
+        else if (b.dataset.sq === 'notify') window.openNotifyModal?.();
+        else if (b.dataset.sq === 'community') $('community-open')?.click();
+        else if (b.dataset.sq === 'install') openAppCenter('install');
+      };
+    }
+
+    const datePane = document.querySelector('#settings-modal .set-pane[data-pane="date"]');
+    if (datePane && !$('set-open-appcenter')) {
+      const box = document.createElement('div');
+      box.className = 'row wrap-row';
+      box.style.marginTop = '10px';
+      box.innerHTML =
+        '<button type="button" class="mini-btn" id="set-open-appcenter">' + SVG.download + ' Instalare pe telefon / PC (.zip)</button>' +
+        '<button type="button" class="mini-btn" id="set-open-help">' + SVG.help + ' Despre &amp; Întrebări frecvente</button>';
+      datePane.insertBefore(box, datePane.querySelector('#set-version'));
+      $('set-open-appcenter').onclick = () => { window.closeSettings?.(); openAppCenter('install'); };
+      $('set-open-help').onclick = () => { window.closeSettings?.(); openAppCenter('despre'); };
+    }
+
+    // Etichete discrete de grupare în bara de tab-uri din Setări (desktop)
+    const tabsWrap = document.querySelector('#settings-modal .settings-tabs');
+    if (tabsWrap && !tabsWrap.querySelector('.set-grp-lbl')) {
+      const groups = { aspect: 'INTERFAȚĂ', general: 'PROGRAM & CALCULE', original: 'SISTEM & DATE' };
+      Object.entries(groups).forEach(([tabKey, label]) => {
+        const target = tabsWrap.querySelector('.set-tab[data-tab="' + tabKey + '"]');
+        if (target) {
+          const g = document.createElement('div');
+          g.className = 'set-grp-lbl';
+          g.textContent = label;
+          target.before(g);
+        }
+      });
+    }
   })();
 
-  // Etichete SVG curate și în butonul „Biblioteca offline” / „Documente”
+  /* ---------- 4. Documente & Export (PNG în #sec-export și în #calendar-actions) ---------- */
   const exportBar = document.querySelector('#sec-export .action-bar');
   if (exportBar && !exportBar.querySelector('#btn-export-png')) {
     const pngBtn = document.createElement('button');
@@ -114,7 +272,6 @@
     exportBar.insertBefore(pngBtn, exportBar.lastElementChild);
   }
 
-  // Adăugăm butonul rapid „Imagine” și în bara de sub calendar (#calendar-actions)
   const calActions = $('calendar-actions');
   if (calActions && !$('cal-act-png')) {
     const b = document.createElement('button');
@@ -126,7 +283,199 @@
     calActions.insertBefore(b, calActions.lastElementChild);
   }
 
-  /* ---------- 2. Card Live „Programul tău” (Banda săptămânii 7 zile + Bară segmentată) ---------- */
+  // Buton discret „Planifică” direct în antetul calendarului (1 click la Generator)
+  const calHead = document.querySelector('#sec-calendar .cal-header');
+  if (calHead && !$('cal-quick-plan')) {
+    const qp = document.createElement('button');
+    qp.id = 'cal-quick-plan';
+    qp.type = 'button';
+    qp.className = 'cal-quick-plan';
+    qp.title = 'Deschide Planificatorul de program (tipare 12/24, 24/48, 3 schimburi)';
+    qp.innerHTML = SVG.spark + '<span>Planifică</span>';
+    qp.onclick = () => window.goToSection?.('sec-generator', ['gen', 'tip', 'per']);
+    const vt = calHead.querySelector('.view-toggle');
+    if (vt) vt.before(qp);
+    else calHead.appendChild(qp);
+  }
+
+  /* ---------- 5. Acțiuni Planificare, Bilanț & Legislație ---------- */
+  document.querySelectorAll('[data-go-calendar]').forEach(b => {
+    b.onclick = () => window.setAppView?.('calendar');
+  });
+  $('cat-open-colors')?.addEventListener('click', () => {
+    window.openSettings?.();
+    document.querySelector('#settings-modal .set-tab[data-tab="categorii"]')?.click();
+  });
+  $('bilant-studio-btn')?.addEventListener('click', () => window.CalcUI?.toggle?.());
+  $('hero-open-library')?.addEventListener('click', () => window.SectorReader?.open?.());
+  $('hero-open-sis')?.addEventListener('click', () => window.PTSis?.open?.());
+
+  // Pastile interactive pentru Zile libere (sincronizate bidirecțional cu #days-category)
+  const daysSelect = $('days-category');
+  const daysPills = $('days-cat-pills');
+  function syncDaysPills() {
+    if (!daysSelect || !daysPills) return;
+    const v = daysSelect.value;
+    daysPills.querySelectorAll('[data-dcat]').forEach(b => {
+      const on = b.dataset.dcat === v;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+  }
+  if (daysPills && daysSelect) {
+    daysPills.onclick = e => {
+      const b = e.target.closest('[data-dcat]');
+      if (!b) return;
+      daysSelect.value = b.dataset.dcat;
+      daysSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      syncDaysPills();
+    };
+    daysSelect.addEventListener('change', syncDaysPills);
+    syncDaysPills();
+  }
+
+  // Comutator de mod în Salariu (Estimare Brut -> Net vs Plată fixă pe tură)
+  const salSec = $('sec-salariu');
+  const salSwitch = $('sal-mode-switch');
+  function setSalaryMode(mode) {
+    if (!salSec || !salSwitch) return;
+    const m = mode === 'shift' ? 'shift' : 'brut';
+    salSec.dataset.salMode = m;
+    salSwitch.querySelectorAll('[data-sal-mode]').forEach(b => {
+      const on = b.dataset.salMode === m;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    salSec.querySelectorAll('[data-sal-pane]').forEach(p => {
+      p.hidden = p.dataset.salPane !== m;
+    });
+    if (m === 'shift') {
+      const st = $('sal-panel-setari');
+      const pay = Number($('pay-per-shift')?.value || 0);
+      if (st && !pay) st.style.display = 'block';
+    }
+  }
+  if (salSwitch) {
+    salSwitch.onclick = e => {
+      const b = e.target.closest('[data-sal-mode]');
+      if (b) setSalaryMode(b.dataset.salMode);
+    };
+    // Dacă utilizatorul are deja plată pe tură fără brut setat, pornim pe modul tură
+    const initShift = typeof cal === 'function' && Number(cal().payPerShift) > 0 && !Number(cal().estBrut);
+    setSalaryMode(initShift ? 'shift' : 'brut');
+  }
+
+  /* ---------- 6. Catalog Vizual de Ture & Concedii (#catalog-cards în Planificare) ---------- */
+  const ROLE_LABELS = {
+    work: 'Tură lucrată',
+    free: 'Zi liberă',
+    recup: 'Recuperare',
+    co: 'Concediu odihnă',
+    cos: 'COS',
+    cm: 'Concediu medical',
+    leave: 'Alt concediu'
+  };
+
+  function renderVisualCatalog() {
+    const host = $('catalog-cards');
+    if (!host || typeof cal !== 'function') return;
+    const c = cal();
+    const raw = (typeof allTypesOf === 'function' ? allTypesOf(c) : (c.types || [])).filter(t => !t.blank);
+    const seen = new Set();
+    const all = raw.filter(t => {
+      const sig = String(t.id) + '|' + String(t.code) + '|' + String(t.name);
+      if (seen.has(t.id) || seen.has(sig)) return false;
+      seen.add(t.id); seen.add(sig);
+      return true;
+    });
+    const apkRow = $('f-apk-row'), apkSel = $('apk-shift-select');
+    if (apkRow && apkSel) apkRow.style.display = apkSel.options.length ? '' : 'none';
+    const groups = [
+      { id: 'work', title: 'Ture de lucru', items: [] },
+      { id: 'leave', title: 'Concedii și recuperări', items: [] },
+      { id: 'other', title: 'Alte tipuri', items: [] }
+    ];
+    all.forEach(t => {
+      const r = typeof shiftRole === 'function' ? shiftRole(t) : (t.role || 'work');
+      if (t.group === 'leave' || ['co', 'cos', 'cm', 'leave', 'recup'].includes(r)) groups[1].items.push(t);
+      else if (r === 'work' || r === 'free') groups[0].items.push(t);
+      else groups[2].items.push(t);
+    });
+
+    host.innerHTML = groups.filter(g => g.items.length).map(g =>
+      '<div class="cat-group">' +
+        '<div class="cat-group-head"><span>' + esc(g.title) + '</span><b>' + g.items.length + '</b></div>' +
+        '<div class="cat-grid">' +
+          g.items.map(t => {
+            const hrs = MECHANICS.shiftHours(t);
+            const sched = MECHANICS.scheduleText(t.clock);
+            const r = typeof shiftRole === 'function' ? shiftRole(t) : (t.role || 'work');
+            const tone = shiftShortTone(t);
+            const swatch = t.bg ? (' style="background:' + esc(t.bg) + ';color:' + esc(t.fg || '#0f172a') + '"') : '';
+            return '<button type="button" class="cat-card tone-' + tone.cls + '" data-cat-edit="' + esc(t.id) + '">' +
+              '<span class="cat-code"' + swatch + '>' + esc(t.code) + '</span>' +
+              '<span class="cat-meta">' +
+                '<b>' + esc(t.name) + '</b>' +
+                '<small>' + (hrs > 0 ? fmtHours(hrs) + ' h' : '0 h') + (sched ? (' · ' + esc(sched)) : '') + ' · ' + esc(ROLE_LABELS[r] || t.category || 'Tură') + '</small>' +
+              '</span>' +
+              '<span class="cat-edit-ico" aria-hidden="true">' + SVG.edit + '</span>' +
+            '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>'
+    ).join('');
+
+    host.onclick = e => {
+      const card = e.target.closest('[data-cat-edit]');
+      if (card && typeof openEditor === 'function') openEditor(card.dataset.catEdit);
+    };
+  }
+
+  /* ---------- 7. Bilanț KPI Strip Live (#bilant-kpis) ---------- */
+  function updateBilantKpis() {
+    if (typeof cal !== 'function' || !$('bilant-kpis')) return;
+    const c = cal(), y = c.year, m = c.month;
+    const res = runEngine(c, y, m);
+    const req = Number(res.bind.required != null ? res.bind.required : res.vars.Norma) || 0;
+    const done = Number(res.bind.planned != null ? res.bind.planned : res.vars.ORE_PONTATE) || 0;
+    const prev = Number(res.vars.RP) || 0;
+    const sold = round2(done - req + prev);
+    const sdsl = typeof computeSDSLDetails === 'function' ? computeSDSLDetails(c, y, m) : { total: 0 };
+
+    const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+    const soldEl = $('bk-sold');
+    if (soldEl) {
+      soldEl.textContent = (sold > 0 ? '+' : sold < 0 ? '−' : '') + fmtHours(Math.abs(sold)) + ' h';
+      soldEl.className = sold > 0 ? 'is-pos' : (sold < 0 ? 'is-neg' : '');
+    }
+    set('bk-norma', fmtHours(done) + 'h / ' + fmtHours(req) + 'h normă' + (prev ? (' · report ' + (prev > 0 ? '+' : '') + fmtHours(prev) + 'h') : ''));
+
+    // Ture libere estimate din sold
+    const dayH = Number(c.dayHours) || 12;
+    const freeCount = sold >= dayH ? Math.floor(sold / dayH) : 0;
+    set('bk-free', freeCount > 0 ? (freeCount + (freeCount === 1 ? ' tură' : ' ture')) : '0 ture');
+    set('bk-free-sub', sold > 0 ? ('din +' + fmtHours(sold) + ' h disponibile') : 'fără ore disponibile');
+
+    set('bk-sdsl', fmtHours(sdsl.total) + ' h');
+    const plan = typeof planningLimit === 'function' ? planningLimit(c.domain, y, req, sdsl.total) : null;
+    set('bk-sdsl-sub', plan ? ('plafon ' + fmtHours(plan.cap) + ' h (40%)') : 'weekend + zile legale');
+
+    // Salariu estimat (Net dacă e completat Brut, altfel plată pe tură)
+    const netText = $('est-out')?.querySelector('.est-net b, strong')?.textContent?.trim();
+    const shiftTotal = $('sal-total')?.textContent?.trim();
+    if (Number($('est-brut')?.value) > 0 && netText) {
+      set('bk-sal', netText);
+      set('bk-sal-sub', 'estimare netă cu sporuri');
+    } else if (shiftTotal && shiftTotal !== '—' && Number(c.payPerShift) > 0) {
+      set('bk-sal', shiftTotal + ' lei');
+      set('bk-sal-sub', 'plată pe tură');
+    } else {
+      set('bk-sal', 'Neconfigurat');
+      set('bk-sal-sub', 'apasă Salariu & Sporuri');
+    }
+  }
+
+  /* ---------- 8. Card Live „Programul tău” (Banda 7 zile + Bară segmentată) ---------- */
   let lastNextShift = null;
   let lastTotals = { req: 0, done: 0, pct: 0 };
 
@@ -178,10 +527,9 @@
     const c = cal();
     const now = new Date();
     const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    // Dacă suntem pe luna curentă afișăm săptămâna lui Azi; altfel prima săptămână cu zile din luna afișată
     const inCurrentMonth = (c.year === today0.getFullYear() && c.month === today0.getMonth());
     const anchor = inCurrentMonth ? today0 : new Date(c.year, c.month, 1);
-    const dow = (anchor.getDay() + 6) % 7; // 0 = Luni
+    const dow = (anchor.getDay() + 6) % 7;
     const monday = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() - dow);
     const dayNames = ['LUN', 'MAR', 'MIE', 'JOI', 'VIN', 'SÂM', 'DUM'];
     let html = '';
@@ -218,7 +566,7 @@
     });
   }
 
-  function renderSegmentedBar(req, done, pct) {
+  function renderSegmentedBar(req, done) {
     const segHost = $('ag-segs'), hrsEl = $('ag-prog-hrs'), deltaEl = $('ag-prog-delta');
     if (!segHost || !hrsEl || !deltaEl) return;
     const totalSegs = 12;
@@ -295,10 +643,10 @@
       openDayEditor(next.date.getDate());
     };
     renderWeekStrip();
-    renderSegmentedBar(lastTotals.req, lastTotals.done, lastTotals.pct);
+    renderSegmentedBar(lastTotals.req, lastTotals.done);
   }
 
-  /* ---------- 3. Îmbogățire „Luna în cifre” (Noapte, SDSL, Plafon 40%, Desfășurător, Explicație sold) ---------- */
+  /* ---------- 9. Îmbogățire „Luna în cifre” ---------- */
   function ensureSummaryExtras() {
     const tile = document.querySelector('#wb-right .summary-tile');
     if (!tile || $('sum-extras')) return;
@@ -325,8 +673,10 @@
   function updateSummaryExtras(req, done, pct) {
     lastTotals = { req, done, pct };
     ensureSummaryExtras();
-    renderSegmentedBar(req, done, pct);
+    renderSegmentedBar(req, done);
     renderWeekStrip();
+    syncSidebarContext();
+    updateBilantKpis();
     if (typeof cal !== 'function') return;
     const c = cal();
     const sdsl = typeof computeSDSLDetails === 'function' ? computeSDSLDetails(c, c.year, c.month) : { total: 0 };
@@ -356,7 +706,6 @@
     }
   }
 
-  // Conectăm hook-urile în PontajWorkspace fără a rupe apelurile existente
   if (window.PontajWorkspace) {
     const origTotals = window.PontajWorkspace.totals;
     window.PontajWorkspace.totals = (req, done, pct) => {
@@ -368,7 +717,7 @@
     };
   }
 
-  /* ---------- 4. Modal „Desfășurător zilnic (00:00 – 24:00)” ---------- */
+  /* ---------- 10. Modal „Desfășurător zilnic (00:00 – 24:00)” ---------- */
   function openDailyBreakdownModal() {
     if (typeof cal !== 'function') return;
     const c = cal(), y = c.year, m = c.month, dim = daysInMonth(y, m);
@@ -439,7 +788,7 @@
     dlg.showModal();
   }
 
-  /* ---------- 5. Modal „Cum se calculează soldul” (4 pași clari + Biblioteca offline) ---------- */
+  /* ---------- 11. Modal „Cum se calculează soldul” ---------- */
   function openBalanceExplainModal() {
     if (typeof cal !== 'function') return;
     const c = cal(), y = c.year, m = c.month;
@@ -479,12 +828,12 @@
       '<div class="reader-body be-body" tabindex="0">' +
         '<div class="be-step"><span>1</span><div><b>Norma lunii · ' + fmtHours(req) + ' h</b><p>' + st.workN + ' zile lucrătoare (luni–vineri) fără ' + st.legalN + ' ' + (st.legalN === 1 ? 'sărbătoare legală' : 'sărbători legale') + ' care pică în timpul săptămânii.</p></div></div>' +
         '<div class="be-step"><span>2</span><div><b>Ore pontate în lună · ' + fmtHours(done) + ' h</b><p>Diferență față de normă: <b>' + (delta > 0 ? '+' : '') + fmtHours(delta) + ' h</b>. Turele de noapte sunt împărțite automat la 00:00 pe zile calendaristice.</p></div></div>' +
-        '<div class="be-step"><span>3</span><div><b>Report din luna trecută & recuperări</b><p>Report adus: <b>' + (prev > 0 ? '+' : '') + fmtHours(prev) + ' h</b> · Recuperări marcate (R): <b>' + recCount + '</b>. Recuperările consumă din soldul acumulat.</p></div></div>' +
+        '<div class="be-step"><span>3</span><div><b>Report din luna trecută &amp; recuperări</b><p>Report adus: <b>' + (prev > 0 ? '+' : '') + fmtHours(prev) + ' h</b> · Recuperări marcate (R): <b>' + recCount + '</b>. Recuperările consumă din soldul acumulat.</p></div></div>' +
         '<div class="be-step accent"><span>4</span><div><b>Sold rezultat · ' + (carry > 0 ? '+' : '') + fmtHours(carry) + ' h</b><p>' + esc(ruleText) + '</p></div></div>' +
         '<div class="be-refs"><small>Verifică articolul oficial din Biblioteca offline (222 acte):</small><div class="row wrap-row" style="gap:8px;margin-top:8px">' + legalBtns + '</div></div>' +
         '<div class="row wrap-row" style="gap:8px;margin-top:14px">' +
           '<button type="button" class="mini-btn primary" data-go-studio>Personalizează formulele în Studio</button>' +
-          '<button type="button" class="mini-btn" data-go-calcule>Deschide Calcule & Report</button>' +
+          '<button type="button" class="mini-btn" data-go-calcule>Deschide Bilanț &amp; Report</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(dlg);
@@ -497,12 +846,12 @@
       };
     });
     dlg.querySelector('[data-go-studio]').onclick = () => { dlg.close(); window.CalcUI?.open?.('profil'); };
-    dlg.querySelector('[data-go-calcule]').onclick = () => { dlg.close(); goToSection('sec-calc', ['nextbox']); };
+    dlg.querySelector('[data-go-calcule]').onclick = () => { dlg.close(); goToSection('calc-section', ['calc', 'nextbox']); };
     dlg.onclose = () => dlg.remove();
     dlg.showModal();
   }
 
-  /* ---------- 6. Export „Luna ca imagine (PNG)” — 100% offline pe Canvas HiDPI ---------- */
+  /* ---------- 12. Export „Luna ca imagine (PNG)” — 100% offline HiDPI Canvas ---------- */
   function exportMonthPng() {
     if (typeof cal !== 'function') return;
     const c = cal(), y = c.year, m = c.month;
@@ -527,9 +876,9 @@
     const ctx = canvas.getContext('2d');
     ctx.scale(2, 2);
 
-    const bg = dark ? '#0b0f17' : '#f4f6f9';
-    const card = dark ? '#121824' : '#ffffff';
-    const subtle = dark ? '#192231' : '#f1f5f9';
+    const bg = dark ? '#090d14' : '#f3f5f8';
+    const card = dark ? '#111722' : '#ffffff';
+    const subtle = dark ? '#161f2e' : '#f1f5f9';
     const border = dark ? 'rgba(255,255,255,0.09)' : '#e2e8f0';
     const fg = dark ? '#f1f5fb' : '#0f172a';
     const muted = dark ? '#8f9fb5' : '#526073';
@@ -547,7 +896,6 @@
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Header
     ctx.fillStyle = accent;
     roundRect(pad, 36, 46, 46, 12);
     ctx.fill();
@@ -562,7 +910,6 @@
     ctx.font = '600 17px Manrope, system-ui, sans-serif';
     ctx.fillText(c.name + ' · Pontaj Ture', pad + 62, 88);
 
-    // 4 KPI pills
     const kpis = [
       ['NORMĂ LUNĂ', fmtHours(req) + ' h', fg],
       ['ORE LUCRATE', fmtHours(done) + ' h', fg],
@@ -586,7 +933,6 @@
       ctx.fillText(k[1], kx + 16, ky + 57);
     });
 
-    // Grid container
     const gx = pad, gy = headerH + statsH - 28;
     const gh = colHeadH + weeks * cellH;
     ctx.fillStyle = card;
@@ -595,7 +941,6 @@
     ctx.strokeStyle = border;
     ctx.stroke();
 
-    // Weekday headers
     const wdays = ['LUNI', 'MARȚI', 'MIERCURI', 'JOI', 'VINERI', 'SÂMBĂTĂ', 'DUMINICĂ'];
     wdays.forEach((wd, i) => {
       const cx = gx + i * cellW;
@@ -604,7 +949,6 @@
       ctx.fillText(wd, cx + 14, gy + 28);
     });
 
-    // Cells
     for (let cell = 0; cell < weeks * 7; cell++) {
       const r = Math.floor(cell / 7), col = cell % 7;
       const d = cell - first + 1;
@@ -633,12 +977,10 @@
       ctx.fillStyle = cellBg;
       ctx.fillRect(cx + 1, cy + 1, cellW - 2, cellH - 2);
 
-      // Day number
       ctx.fillStyle = cellFg;
       ctx.font = '800 18px Manrope, system-ui, sans-serif';
       ctx.fillText(String(d), cx + 12, cy + 28);
 
-      // Hours top-right
       if (effH > 0) {
         ctx.fillStyle = tone.cls === 'night' ? 'rgba(255,255,255,0.82)' : muted;
         ctx.font = '700 13px Manrope, system-ui, sans-serif';
@@ -646,7 +988,6 @@
         ctx.fillText(ht, cx + cellW - ctx.measureText(ht).width - 12, cy + 26);
       }
 
-      // Shift code center
       if (primary) {
         const label = types.map(t => t.code).join('+');
         ctx.fillStyle = cellFg;
@@ -663,7 +1004,6 @@
       }
     }
 
-    // Footer
     ctx.fillStyle = muted;
     ctx.font = '600 14px Manrope, system-ui, sans-serif';
     ctx.fillText('Generat cu Pontaj Ture · 100% offline · ' + new Date().toLocaleDateString('ro-RO'), pad, H - 24);
@@ -681,7 +1021,22 @@
     }, 'image/png');
   }
 
-  /* ---------- 7. Quick-Paint Dock (stil JAC „Colorează zile” — nu acoperă calendarul!) ---------- */
+  /* ---------- 13. Quick-Paint Dock 2.0 (Z/N/R/CO/CM/COS la 1 tap + Interval + Anulează) ---------- */
+  function prioritizeQuickShifts(all) {
+    const clean = all.filter(t => !t.blank);
+    const priority = ['Z', 'N', 'R', 'CO', 'CM', 'COS', 'X'];
+    const picked = [];
+    const seen = new Set();
+    priority.forEach(code => {
+      const hit = clean.find(t => String(t.code).toUpperCase() === code && !seen.has(t.id));
+      if (hit) { picked.push(hit); seen.add(hit.id); }
+    });
+    clean.forEach(t => {
+      if (!seen.has(t.id) && picked.length < 14) { picked.push(t); seen.add(t.id); }
+    });
+    return picked;
+  }
+
   function ensurePaintDock() {
     const calWrap = document.querySelector('#sec-calendar .wb-cal');
     if (!calWrap || $('pt-paint-dock')) return;
@@ -694,7 +1049,7 @@
         '<span class="ppd-status">Atinge zilele pe calendar · <b id="ppd-active">—</b></span>' +
         '<div class="ppd-btns">' +
           '<button type="button" class="mini-btn" id="ppd-undo" title="Anulează ultima modificare">' + SVG.undo + ' Anulează</button>' +
-          '<button type="button" class="mini-btn" id="ppd-more">Toate / Interval</button>' +
+          '<button type="button" class="mini-btn" id="ppd-more">Interval / Toate</button>' +
           '<button type="button" class="mini-btn primary" id="ppd-done">✓ Gata</button>' +
         '</div>' +
       '</div>' +
@@ -748,18 +1103,19 @@
     const chips = $('ppd-chips');
     if (chips) {
       const all = typeof allTypesOf === 'function' ? allTypesOf(c) : (c.types || []);
-      const list = all.filter(t => !t.blank).slice(0, 14);
+      const list = prioritizeQuickShifts(all);
       chips.innerHTML = list.map(t => {
         const on = t.id === ui.selected;
         const hrs = MECHANICS.shiftHours(t);
-        return '<button type="button" class="ppd-chip' + (on ? ' on' : '') + '" data-tid="' + esc(t.id) + '">' +
+        const tone = shiftShortTone(t);
+        return '<button type="button" class="ppd-chip tone-' + tone.cls + (on ? ' on' : '') + '" data-tid="' + esc(t.id) + '">' +
           '<b>' + esc(t.code) + '</b>' + (hrs > 0 ? '<small>' + fmtHours(hrs) + 'h</small>' : '') +
         '</button>';
       }).join('');
     }
   }
 
-  // Conectăm actualizarea dock-ului la renderPaintState și renderCalendar
+  // Conectăm actualizările live la funcțiile globale din app.js
   if (typeof window.renderPaintState === 'function') {
     const _rp = window.renderPaintState;
     window.renderPaintState = function () {
@@ -773,16 +1129,38 @@
       _rc.apply(this, arguments);
       renderWeekStrip();
       syncPaintDock();
+      syncSidebarContext();
     };
   }
+  if (typeof window.renderPalettes === 'function') {
+    const _rpal = window.renderPalettes;
+    window.renderPalettes = function () {
+      _rpal.apply(this, arguments);
+      renderVisualCatalog();
+    };
+  }
+  ['renderCalc', 'renderSDSL', 'renderSalary'].forEach(fnName => {
+    if (typeof window[fnName] === 'function') {
+      const orig = window[fnName];
+      window[fnName] = function () {
+        const out = orig.apply(this, arguments);
+        updateBilantKpis();
+        return out;
+      };
+    }
+  });
 
-  // Rulăm inițializarea imediată cu starea curentă
   window.PontajRedesign = {
     exportMonthPng,
     openDailyBreakdownModal,
     openBalanceExplainModal,
+    openAppCenter,
     refresh() {
+      syncTopbarContext();
+      syncSidebarContext();
       renderWeekStrip();
+      renderVisualCatalog();
+      updateBilantKpis();
       if (window.CalendarExtras?.renderNextShift) CalendarExtras.renderNextShift();
       if (typeof renderConfiguredLedger === 'function') renderConfiguredLedger();
       syncPaintDock();

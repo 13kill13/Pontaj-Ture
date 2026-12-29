@@ -90,25 +90,26 @@
         ['Cerere de concediu sau recuperare',()=>CalendarExtras.openRequestsModal()],
         ['Fișă de pontaj',()=>Professions.openTimesheetPrint()]];
       case 'program':return [
-        section('Tipul programului','menu-tip-body',['gen','tip']),
-        section('Perioada','menu-per-body',['gen','per']),
-        section('Catalog de ture','menu-cat-body',['gen','cat'])];
+        section('Generator de program','sec-generator',['gen','tip','per']),
+        section('Catalog de ture și concedii','sec-catalog',['cat']),
+        section('Documente și exporturi (PDF, PNG, CSV, .ics)','sec-export',['ics']),
+        ['Fișă de pontaj (PDF)',()=>Professions.openTimesheetPrint()],
+        ['Cerere concediu / recuperare',()=>CalendarExtras.openRequestsModal()]];
       case 'calcule':return [
-        section('Report ore','sec-calc',['nextbox']),section('Ture libere','calc-section',['calc']),
-        section('Weekend și sărbători','sdsl-section',['sdsl']),section('Salariu','sec-salariu',['salariu']),
+        section('Sold, ture libere și report','calc-section',['calc','nextbox']),
+        section('Weekend și sărbători (SDSL)','sdsl-section',['sdsl']),
+        section('Salariu și sporuri','sec-salariu',['salariu']),
         ['Studio de calcul',()=>$('calc-studio-btn').click()]];
       case 'resurse':return [
-        section('Zile libere','sec-zile',['holidays']),section('Legislație pe domenii','sec-info',['sectors']),
-        section('Ore suplimentare','sec-legi',['overtime']),section('Articole și ghiduri','sec-articole',['articole'])];
+        ['Biblioteca offline · 222 acte',()=>window.SectorReader?.open?.()],
+        section('Drepturi și sporuri pe domenii','sec-info',['sectors']),
+        section('Zile libere și vacanțe','sec-zile',['holidays']),
+        section('Ghiduri și ore suplimentare','sec-legi',['overtime','articole'])];
       case 'operativ':
         if(!window.OperativeModule?.isVerified())return [['Acces Operativ',()=>OperativeModule.openAccessModal()]];
         return [...(OperativeModule.allowed('menus','pv')?[['PV nou sau continuă',()=>OperativeModule.chooseDocument()]]:[]),
           ['Structură',()=>$('op-structure')?.click()],
           ...[['pv','Asistent PV'],['leg','Legislație'],['proc','Proceduri'],['verify','Verificări'],['tipizate','Modele PV']].filter(([tab])=>OperativeModule.allowed('menus',tab==='tipizate'?'pv':tab)).map(([tab,name])=>[name,()=>OperativeModule.setSubtab(tab)])];
-      case 'mai-mult':return [
-        ['Fișă de pontaj',()=>Professions.openTimesheetPrint()],['Export tabel lunar',()=>Professions.exportCsv()],
-        section('Export calendar','menu-ics-body',['ics']),['Trimite unui coleg',()=>openShareModal()],
-        section('Instalează aplicația','sec-install',[])];
       default:return [];
     }
   }
