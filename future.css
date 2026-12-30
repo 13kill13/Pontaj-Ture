@@ -394,10 +394,10 @@ progress{width:100%}
  .paper{padding:14px}
  .sheet-art{padding:22px 15px}
  .practice .seg button{padding-inline:6px}
- .desk>.stack>.panel:first-child:has([data-do="op:pv"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0;background:none;border:none}
- .desk .panel:has([data-do="op:pv"]) .between,.desk .panel:has([data-do="op:pv"]) small,.desk .panel:has([data-do="op:pv"]) .entry>svg{display:none}
- .desk .stack .panel:has([data-do="op:pv"]) :is(.entry,.portal){font-size:12px;border:var(--line);margin:0;padding:7px;gap:6px;background:var(--paper)}
- .desk .panel:has([data-do="op:pv"]) i{background:none;width:24px;height:26px}
+ .desk>.stack>.panel:first-child:has([data-do="newFile"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0;background:none;border:none}
+ .desk .panel:has([data-do="newFile"]) .between,.desk .panel:has([data-do="newFile"]) small,.desk .panel:has([data-do="newFile"]) .entry>svg{display:none}
+ .desk .stack .panel:has([data-do="newFile"]) :is(.entry,.portal){font-size:12px;border:var(--line);margin:0;padding:7px;gap:6px;background:var(--paper)}
+ .desk .panel:has([data-do="newFile"]) i{background:none;width:24px;height:26px}
  .desk .panel:has([name=sector]) p,.desk .panel:has([name=sector]) .between,.desk .panel:has([name=sector]) .input span{display:none}
  .desk .panel:has([name=sector]){background:none;border:none;padding:0}
  .desk .panel:has([name=sector]) .input{margin:0}

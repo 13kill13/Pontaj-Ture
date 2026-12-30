@@ -2,9 +2,10 @@
    Fișierele statice sunt cache-uite pe URL-ul propriu; actualizarea se face în fundal,
    iar offline se servește copia exactă a paginii sau resursei cerute.
    __BUILD_VERSION__ este înlocuit de build cu un hash nou la fiecare reconstrucție. */
-const CACHE = 'pontaj-ture-future-v__BUILD_VERSION__-05';
+const CACHE = 'pontaj-ture-future-v__BUILD_VERSION__-07';
 const INTEGRITY = /* HASHES */ {};
 const ASSETS = [
+  './orbit.css','./modules/future-ledger.js','./modules/future-pv.js','./modules/future-orbit.js','./modules/future-tools.js',
   './future.css', './modules/future-catalog.js', './modules/future-core.js', './modules/future-calendar.js',
   './modules/future-planner.js', './modules/future-field.js', './modules/future-scene.js',
   /* EDITIONS */

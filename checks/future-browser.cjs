@@ -42,7 +42,8 @@ async function check(){
     await $('dialog[open] [name=profile]').selectOption({index:2});
     await $('dialog[open] footer .primary').click();
     assert.equal(await p.evaluate(()=>Future.profile().sector),'pfr');
-    await doIt('menu');await doIt('settings');await doIt('theme');await close();
+    await doIt('menu');await doIt('settings');await doIt('appearance');
+    await $('dialog[open] [name=theme]').selectOption('light');await $('dialog[open] footer .primary').click();
     await go('field');await doIt('op:pv');await fit('phone PV');await doIt('newFile');await close();
     await doIt('op:guides');await fit('phone guides');await doIt('op:scan');await fit('phone scan');await doIt('op:cases');
     await p.setViewportSize({width:1366,height:768});
@@ -105,9 +106,11 @@ async function check(){
       for(const o of all){Future.actions.case(o.id);Future.close();}
       return ['op','rutiera','op'].map((m,i)=>all.filter(o=>o.defaultModel===m&&o.classification.startsWith('Contravenție'))[i===2?1:0].id);
     });
-    await jump('file',info[0]);await doIt('step:0:1');await $('.practice[open] form textarea').fill('Exercițiu local fictiv');
-    await doIt('step:0:2');await $('[name=presence]').selectOption('absent');assert(!await $('#present').isVisible());
-    await doIt('step:0:3');assert.match(await $('.practice[open] article').innerText(),/Exercițiu local fictiv/);
+    await jump('file',info[0]);await doIt('step:0:1');await $('[name=fullName]').fill('Persoană fictivă');
+    await doIt('step:0:2');await $('.practice[open] form textarea').fill('Exercițiu local fictiv');
+    await doIt('step:0:3');await $('[name=presence]').selectOption('absent');assert(!await $('[name=receiptMode]').isVisible());
+    await doIt('step:0:4');await doIt('sheetPv');assert.match(await $('.pv-page').innerText(),/Exercițiu local fictiv/);
+    await doIt('copy:2');await doIt('over');assert.equal(await p.locator('.pv-page').count(),2);await doIt('over');await doIt('copy:3');
     await close();await jump('file',info[1]);await $('.practice[open]').waitFor();await close();
     await jump('file',info[2]);await doIt('attach:'+info[2]+':0');await $('.practice[open]').waitFor();
     assert.equal(await p.locator('dialog[open] textarea').count(),2);await close();
@@ -138,6 +141,25 @@ async function check(){
     await $('#lawHits .entry').click();await p.waitForFunction(()=>document.querySelector('.reader-body')?.textContent.length>200);
     assert.deepEqual(errors,[]);
     console.log('Offline reload and reader OK');
+    const mobile=await browser.newContext({offline:true,isMobile:true,hasTouch:true,viewport:{width:375,height:812},deviceScaleFactor:2,locale:'ro-RO'});
+    const phone=await mobile.newPage();phone.setDefaultTimeout(4500);
+    phone.on('pageerror',err=>errors.push(err.message));
+    await phone.goto(app);
+    const tap=k=>phone.locator('[data-do="'+k+'"]:visible').last().tap();
+    await tap('view:orbit');
+    const at=await phone.locator('.dial').boundingBox();
+    await phone.touchscreen.tap(at.x+at.width*.9,at.y+at.height*.5);
+    const value=Number(await phone.locator('.dial').getAttribute('aria-valuenow'));
+    assert(value>=7&&value<=10);
+    await phone.locator('.world').tap();
+    await phone.locator('dialog[open] [name=note]').fill('Telefon');
+    await phone.locator('dialog[open] footer .primary').tap();
+    assert.equal(await phone.evaluate(()=>Future.cal().days[Future.ui.selected].note),'Telefon');
+    await phone.locator('#phone [href="#field"]').tap();await tap('op:pv');await tap('genericBlank');
+    await tap('copy:2');await tap('zoom');await tap('zoom');await tap('copy:3');
+    assert(await phone.locator('dialog[open] .pv-page').count());
+    assert.deepEqual(errors,[]);
+    console.log('Touch emulation · Orbit, day edit, PV zoom and copy navigation OK');
   }finally{await browser.close();server.close();}
 }
 check().catch(e=>{console.error(e);process.exitCode=1;});

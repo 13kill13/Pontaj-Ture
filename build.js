@@ -15,7 +15,7 @@ fs.mkdirSync(dist, { recursive: true });
 const moduleFiles = [...fs.readFileSync(path.join(root,'index.html'),'utf8')
   .matchAll(/<script src="(modules\/[^"]+\.js)"/g)].map(m=>m[1]).filter(x=>x!=='modules/future-catalog.js');
 const staticFiles = [
-  'index.html','instalare.html','future.css','vendor/manrope/Manrope.ttf','vendor/manrope/OFL.txt','holidays-data.json',
+  'index.html','instalare.html','future.css','orbit.css','vendor/manrope/Manrope.ttf','vendor/manrope/OFL.txt','holidays-data.json',
   'manifest.json','icon.svg','sw.js','PV Contraventie.pdf','lege-141-2025.pdf','lege-176-2024.pdf'
 ].concat(moduleFiles);
 fs.writeFileSync(path.join(dist,'robots.txt'),'User-agent: *\nDisallow: /\n');
@@ -63,6 +63,38 @@ fs.writeFileSync(path.join(dist,'modules/future-catalog.js'),[
   catalogueSlice('guides.js','const GUIDES_CONTENT =','function openGuideModal'),
   'window.FCatalog={profiles:LIST,patterns:PATTERNS,articles:GUIDES_CONTENT};})();'
 ].join('\n'));
+
+// Compile only the original document, classification and formula functions.
+// No account, storage, navigation, or network code from the previous shell.
+const pvSlice=(a,b)=>catalogueSlice('modules/operative-pv.js','  function '+a+'(',b.startsWith('  ')?b:'  function '+b+'(');
+const legacyRules=[
+  'window.PTForms=function({esc,allOffenses,uiToast}){',
+  'const D=()=>window.OperativeData,S=()=>window.OperativeScanners,allowsModel=k=>!!D().PV_MODELS[k];',
+  'const loadAccess=()=>null,loadAgent=()=>({}),_u0=null,renderOperative=()=>{};',
+  'const opState={branch:"all",pointValue:D().POINT_VALUE_DEFAULT};',
+  pvSlice('todayRo','hasPvWorkInProgress'),
+  pvSlice('offensePlan','  var choosingOffense='),
+  pvSlice('offenseBounds','removeOffenseFromPv'),
+  pvSlice('addOffenseToPv','addCustomOffenseToPv'),
+  pvSlice('halfApplied','getSupabase'),
+  pvSlice('cnpBoxesHtml','inspectForm'),
+  pvSlice('composeFacts','  /* ---------- Camera MRZ live'),
+  pvSlice('identityConflict','  var ACT_TO_GUIDE'),
+  pvSlice('caseInputs','renderPvTab'),
+  'function use(p,branch){opState.pv=p;opState.branch=branch;ageAtOffense(p);}',
+  'function fresh(model){opState.branch=model;const p=makeFreshPv();p.rememberAgent=false;p.pointValue=opState.pointValue;return p;}',
+  'return {use,fresh,offensePlan,offenseBounds,add:id=>addOffenseToPv(id,true,opState.pv.model),computePvTotals,caseState,caseAdvice,caseMeasures,caseInputs,reviewPv,renderSheet,copyGuide,composeFacts,selectedArticle,speedCheck,parsePvDate,ageAtOffense,applyMrzToPv,applyCnpToPv,reducedAmount};};',
+  'window.PTVariants=(()=>{const round2=n=>Math.round(n*100)/100;',
+  catalogueSlice('app.js','function enumerateVariants(','// ---------- Motor de calcul configurabil'),
+  'return {enumerateVariants,splitVariant};})();',
+  'window.PTTransfer=(()=>{const cal=()=>({year:new Date().getFullYear(),month:new Date().getMonth()});',
+  catalogueSlice('modules/compare-qr.js','  function b64UrlEncode(', '  function buildCompactQrPayload('),
+  catalogueSlice('modules/compare-qr.js','  function expandCompactQrPayload(', '  function applyScannedCalendar('),
+  'return {b64UrlEncode,b64UrlDecode,decodeQrRawText};})();'
+].join('\n');
+new (require('node:vm').Script)(legacyRules); // Fail early if the source moved or an extraction is incomplete.
+fs.appendFileSync(path.join(dist,'modules/future-catalog.js'),'\n'+legacyRules);
+
 
 // O singură sursă verificată pentru Sync, PWA și pachetul file://.
 // Catalogul se încarcă la cerere. Se decomprimă doar documentul citit.
@@ -141,7 +173,7 @@ buildLibrary();
 // ---------- Cache busting: hash peste TOATE resursele aplicației ----------
 const versionHash = crypto.createHash('sha256');
 const ocrFiles = fs.readdirSync(path.join(root,'vendor/ocr')).map(f => 'vendor/ocr/' + f);
-const hashFiles = staticFiles.concat(['modules/professions.js','app.js','guides.js','vendor/qr/qrcode.js','vendor/qr/jsQR.js'],ocrFiles);
+const hashFiles = staticFiles.concat(['modules/professions.js','app.js','guides.js','modules/operative-pv.js','modules/compare-qr.js','vendor/qr/qrcode.js','vendor/qr/jsQR.js'],ocrFiles);
 // Explicit inclusion only. Never copy a checkout, local configuration or credentials.
 const clients = ['pontaj-sync-windows.cmd','pontaj-sync-windows.ps1','pontaj-sync-linux.sh'];
 const handlers = ['install-handler.cmd','install-handler.ps1','install-handler.sh'];
@@ -170,7 +202,7 @@ const swPath = path.join(dist, 'sw.js');
 const swSource = fs.readFileSync(swPath, 'utf8');
 if (!swSource.includes('__BUILD_VERSION__')) throw new Error('sw.js is missing the build-version placeholder');
 // The install must use the exact bytes from this build, even during CDN propagation.
-const verifiedAssets = [...editionFiles,'modules/future-catalog.js','modules/sector-library.js',...moduleFiles,'future.css','holidays-data.js'];
+const verifiedAssets = [...editionFiles,'modules/future-catalog.js','modules/sector-library.js',...moduleFiles,'future.css','orbit.css','holidays-data.js'];
 const integrity = Object.fromEntries(verifiedAssets.map(f=>['./'+f,
   'sha256-'+crypto.createHash('sha256').update(fs.readFileSync(path.join(dist,f))).digest('base64')]));
 fs.writeFileSync(swPath, swSource.replace(/__BUILD_VERSION__/g, buildVersion)

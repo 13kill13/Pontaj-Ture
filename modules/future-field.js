@@ -44,7 +44,7 @@
   }
   const linesArt=terrain();
   function portal(){
-    return '<button class="portal" data-do="op:pv">'+linesArt+'<span>'+icon('doc',20)+'Procese-verbale</span><small>'+(memory.pvs.length?memory.pvs.length+' în lucru':'Începe cu o faptă')+' '+icon('arrow',15)+'</small></button>';
+    return '<button class="portal" data-do="newFile">'+linesArt+'<span>'+icon('plus',20)+'PV nou</span><small>Alege prima faptă '+icon('arrow',15)+'</small></button>';
   }
 
   function desk(){
@@ -76,8 +76,8 @@
       (db.branch==='igpf'?passage('Acte din tabelul PFR',L.PFR.map(id=>L.ACTS.find(a=>a.id===id)).filter(Boolean).map(a=>a.code+' · '+a.title)):'')+
       filtered.map(o=>row('case:'+o.id,o.title,D.BRANCHES.filter(b=>o.branch.includes(b.id)).map(b=>b.name).join(' · '),'field')).join(''));
   }
-  views.field=()=>page('Operativ','Spațiu de studiu · folosește date fictive.',select('branch','Structură',D.BRANCHES.map(b=>[b.id,b.name]),db.branch))+
-    segment([['op:cases','Fișe'],['op:pv','Procese-verbale'],['op:guides','Proceduri'],['op:scan','Verificări']],memory.tab)+
+  views.field=()=>page('Operativ','Exerciții locale cu date fictive',select('branch','Structură',D.BRANCHES.map(b=>[b.id,b.name]),db.branch))+
+    segment([['op:cases','Fișe'],['op:pv','PV'+(memory.pvs.length?' · '+memory.pvs.length:' și modele')],['op:guides','Proceduri'],['op:scan','Verificări']],memory.tab)+
     ({cases:desk,pv:files,guides:guides,scan:scanner}[memory.tab]());
   Object.assign(actions,{
     op:t=>{memory.tab=t;go('field');},case:id=>details(byId(id)),competence,
@@ -85,115 +85,8 @@
     read:id=>SectorReader.open(null,null,[],id),sector:()=>SectorReader.open(),sis:()=>PTSis.open()
   });
 
-  // One model per draft. A choice is offered only for compatible drafts.
-  const model=p=>D.PV_MODELS[p.kind];
-  const mark=p=>'PV '+p.seq+' · '+model(p).name;
-  let serial=0;
-  function files(){
-    return halves(wrap(bar('În lucru',btn('newFile','PV nou','plus','btn primary'))+
-      (memory.pvs.length?memory.pvs.map((p,i)=>row('draft:'+i,mark(p),p.items.map(x=>byId(x.id).title).join(' · '),'doc')).join(''):
-      '<div class="empty-art">'+icon('doc',42)+'<h3>Alege prima faptă</h3><p>Formularul se alege după fișă. Faptele care cer alt model deschid automat un PV separat.</p>'+btn('newFile','Alege o faptă','arrow')+'</div>')+
-      '<p>Exercițiile sunt temporare. Reîncărcarea paginii le șterge.</p>')+
-      wrap(bar('Modele și tipizate')+'<a class="btn" href="PV%20Contraventie.pdf" target="_blank" rel="noopener">Formular PFR original · PDF '+icon('open',16)+'</a>'+
-      L.TIPIZATE.map((t,i)=>row('blank:'+i,t.title,t.subtitle,'doc')).join('')));
-  }
-  function pick(forceNew=false){
-    const d=modal('Alege fapta',search('picker','','Caută în fișe')+'<div id="choices"></div>');
-    const q=$('input',d);
-    (q.oninput=()=>{
-      $('#choices',d).innerHTML=cases.filter(o=>eligible(o)&&(!q.value||L.offenseScore(o,q.value)>0)).sort(rank)
-        .map(o=>row(forceNew?'attach:'+o.id+':new':'file:'+o.id,o.title,D.PV_MODELS[o.defaultModel].name,'plus')).join('')||'<p>Nicio contravenție potrivită.</p>';
-    })();q.focus();
-  }
-  function choose(id){
-    const o=byId(id);if(!eligible(o))return;
-    const matches=memory.pvs.map((p,i)=>p.kind===o.defaultModel?row('attach:'+id+':'+i,mark(p),p.items.length+' în lucru','doc'):'').join('');
-    if(!matches)return attach(id,'new');
-    modal('Unde adaugi fapta?',lines(o.title)+matches+row('attach:'+id+':new','Începe alt PV',D.PV_MODELS[o.defaultModel].name,'plus'),'center');
-  }
-  function attach(id,i){
-    const o=byId(id);
-    const firstStep=i==='new'?0:1;
-    if(i==='new'){
-      i=memory.pvs.length;
-      memory.pvs.push({seq:++serial,kind:o.defaultModel,items:[],when:today(),presence:'yes'});
-    }
-    const p=memory.pvs[i];if(p.kind!==o.defaultModel)return;
-    p.items.push({id,facts:[],sanction:'',amount:''});
-    dismiss();memory.tab='pv';if(ui.route!=='field'){
-      addEventListener('hashchange',()=>draft(i,firstStep),{once:true});go('field');
-    }else{render();draft(i,firstStep);}
-  }
-  const extra={rutiera:['Vehicul și număr','Mijloc tehnic și probă'],igpf:['Sector / punct de trecere','Document de călătorie'],silvic:['Proprietar material lemnos','Specie, volum și proveniență'],op:['Loc public și martori'],igsu:['Obiectiv verificat'],igjr:['Eveniment și perimetru']};
-  function itemFields(x,k){
-    const o=byId(x.id);
-    return '<section class="passage">'+bar((k+1)+'. '+o.title,ib('read:'+o.id,'books','Citește temeiul'))+
-      lines(o.reviewFlow||o.fieldGuide)+
-      (o.facts||[]).map((s,j)=>input('f'+k+'_'+j,s,x.facts[j])).join('')+
-      '<label class="input"><span>Descriere suplimentară</span><textarea rows="3" name="description'+k+'">'+esc(x.description)+'</textarea></label>'+
-      passage('Sancțiune din fișă',[o.law+' · '+o.sancArt,penalty(o),o.complementary,o.retainsDoc])+
-      select('s'+k,'Opțiune de lucru',[['','De stabilit'],['fine','Amendă'],...(o.noWarning?[]:[['warn','Avertisment']])],x.sanction)+
-      '<div id="fine'+k+'" '+(x.sanction==='fine'?'':'hidden')+'>'+input('a'+k,'Cuantum propus (lei)',x.amount,'number','min="0" step="0.01"')+'</div></section>';
-  }
-  const word={yes:'Semnează',no:'Refuză să semneze',unable:'Nu poate semna',absent:'Nu este de față',fine:'Amendă',warn:'Avertisment'};
-  function preview(p){
-    const line=(k,v)=>'<p><b>'+esc(k)+'</b> '+esc(v||'________________')+'</p>';
-    return '<h3>Exercițiu · fără valoare oficială</h3><h2>'+esc(mark(p))+'</h2>'+
-      line('Data',p.when)+line('Locul',p.where)+line('Agent',p.agent)+line('Persoană',p.person)+
-      (extra[p.kind]||[]).map((s,j)=>line(s,p['x'+j])).join('')+
-      p.items.map((x,k)=>{
-        const o=byId(x.id);return '<h3>'+(k+1)+'. '+esc(o.title)+'</h3>'+line(o.law,o.prevArt)+
-        (o.facts||[]).map((s,j)=>line(s,x.facts[j])).join('')+line('Descriere',x.description)+line('Sancțiune · '+o.sancArt,(word[x.sanction]||'De stabilit')+(x.sanction==='fine'?' · '+(x.amount||'____')+' lei':''));
-      }).join('')+line('Prezență',word[p.presence])+(p.presence==='absent'?'':line('Obiecții',p.objections))+(p.presence==='yes'?'':line('Împrejurări și probe',p.reason));
-  }
-  function review(i,p){
-    const missing=['when','where','person','agent'].filter(k=>!p[k]?.trim()).length;
-    const clues=p.items.reduce((total,x)=>total+(byId(x.id).facts||[]).filter((_,j)=>!x.facts[j]?.trim()).length+Number(!x.sanction||x.sanction==='fine'&&!x.amount),0);
-    return (missing?row('step:'+i+':0','Date generale',missing+' rubrici necompletate','edit'):'')+
-      (clues?row('step:'+i+':1','Detalii și sancțiuni',clues+' rubrici de revăzut','edit'):'')+
-      (p.presence!=='yes'&&!p.reason?.trim()?row('step:'+i+':2','Semnare','Lipsesc împrejurările','edit'):'');
-  }
-  function draft(i,step=0){
-    const p=memory.pvs[i],m=model(p),tabs=['Date','Fapte','Semnare','Rezumat'];
-    const fields=[
-      lines(m.distinctNote)+input('when','Data',p.when,'date')+input('where','Locul',p.where)+input('agent','Agent constatator',p.agent)+input('person','Persoană',p.person)+(extra[p.kind]||[]).map((s,j)=>input('x'+j,s,p['x'+j])).join(''),
-      p.items.map(itemFields).join('')+btn('another','Altă faptă','plus'),
-      select('presence','Situația persoanei',Object.keys(word).slice(0,4).map(k=>[k,word[k]]),p.presence)+
-        '<section id="present">'+input('objections','Obiecții',p.objections)+'</section><section id="noSign">'+lines('Notează împrejurările și verifică cerințele privind martorul sau înregistrarea.')+input('reason','Împrejurări și probe',p.reason)+'</section>'+
-        passage('La agent',m.handoverAgent)+passage('Pentru persoană',m.handoverOffender),
-      review(i,p)+'<article class="paper">'+preview(p)+'</article>'+btn('printPv:'+i,'Tipărește exercițiul','print')+btn('removePv:'+i,'Elimină exercițiul','','plain danger')
-    ];
-    const d=modal(mark(p),segment(tabs.map((t,j)=>['step:'+i+':'+j,t]),String(step))+'<form class="fields">'+fields[step]+'</form>'+
-      cluster(step?btn('step:'+i+':'+(step-1),'Înapoi','back'):'',step===3?btn('close','Închide','check','btn primary'):btn('step:'+i+':'+(step+1),'Continuă','next','btn primary')),'drawer practice');
-    const f=$('form',d);f.onsubmit=e=>e.preventDefault();
-    (f.oninput=()=>{
-      for(const [key,val] of new FormData(f)){
-        const keyInfo=key.match(/^(description|f|s|a)(\d+)(?:_(\d+))?$/);
-        if(!keyInfo)p[key]=val;
-        else{
-          const [,kind,k,j]=keyInfo,x=p.items[k];
-          if(kind==='f')x.facts[j]=val;
-          else x[{s:'sanction',a:'amount',description:'description'}[kind]]=val;
-        }
-      }
-      if(step===1)p.items.forEach((x,k)=>$('#fine'+k,d).hidden=x.sanction!=='fine');
-      if(step===2){$('#present',d).hidden=p.presence==='absent';$('#noSign',d).hidden=p.presence==='yes';}
-    })();
-  }
-  function blank(i){
-    const t=L.TIPIZATE[i],m=D.PV_MODELS[t.pvModel];
-    if(m){
-      const p={kind:t.pvModel,seq:'___',items:[],presence:''};
-      modal(t.title,lines(m.distinctNote)+(t.pvModel==='igpf'?'<a class="btn" href="PV%20Contraventie.pdf" target="_blank">Formular PFR · PDF</a>':'')+
-        '<article class="paper">'+preview(p)+'<p>Fapta _____________________</p><p>Temei ____________________</p></article>'+btn('newFile','Alege o faptă','plus'));
-    }else printView(t.title,'<pre>'+esc(t.blankText)+'</pre>'+(t.filledText?'<details><summary>Exemplu completat</summary><pre>'+esc(t.filledText)+'</pre></details>':''));
-  }
-  Object.assign(actions,{newFile:()=>pick(true),another:()=>pick(false),file:choose,attach,blank,draft:i=>draft(i),step:(i,j)=>{close();draft(i,+j);},
-    printPv:i=>printView('Exercițiu',preview(memory.pvs[i])),
-    removePv:i=>modal('Elimini exercițiul?',lines(mark(memory.pvs[i]))+btn('erasePv:'+i,'Elimină','close','btn primary'),'center'),
-    erasePv:i=>{memory.pvs.splice(+i,1);dismiss();render();}
-  });
-
+  F.field={D,L,G,S,cases,byId,home,rank,eligible,memory,cluster,lines,passage,halves,stack,search,penalty,values};
+  const files=()=>F.pv.files();
   function guides(){
     const checks=memory.guide==='checks';
     return '<div class="desk">'+wrap(segment([['guide:lessons','Capitole'],['guide:checks','Liste de control']],memory.guide)+

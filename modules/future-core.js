@@ -52,6 +52,7 @@
   const create=(name,demo=false)=>({id:uid(),name,demo,days:{},hours:8,profile:'pol',norms:{},types:[],patterns:[],salary:{},quota:21});
   const initial=()=>{
     const c=create('Ture 12/24 • 12/48',true),mine=create('Calendarul meu');
+    c.opening={[today().slice(0,7)]:0};
     for(let i=-100;i<=157;i++){
       const s=add(today(),i);
       c.days[s]={t:['Z','N','L','L'][(i+400)%4]};
@@ -116,7 +117,7 @@
   }
   function render(){
     const c=cal(),p=profile();
-    document.documentElement.dataset.theme=db.theme;
+    F.applyLook?.(c);
     document.documentElement.style.setProperty('--tone',c.accent|| (p.id==='pol'?'#9c8bff':p.accent));
     const active=nav.find(x=>x[0]===ui.route)||nav[0];
     document.body.dataset.view=active[0];
@@ -131,7 +132,7 @@
       ib('alerts','bell','Agenda și alertele mele')+btn('add','Adaugă','plus','btn primary add')+'</div>';
     $('#phone').innerHTML=[nav[0],nav[1],nav[2],nav[5]].map(navLink).join('')+btn('menu','Meniu','grid','mobileMenu');
     const v=views[ui.route]||views.calendar;
-    $('#canvas').innerHTML=v();F.enhance?.();
+    $('#canvas').innerHTML=v();F.enhance?.();F.decorate?.();
     const scene=$('[data-scene]');if(scene)drawHorizon(scene,scene.dataset.scene==='night');
   }
   function go(route){
@@ -157,7 +158,7 @@
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!$('dialog[open]'))actions.find();}
     if(e.defaultPrevented||$('dialog[open]')||e.target.matches('input,select,textarea,[contenteditable]'))return;
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();actions.undo();}
-    if(ui.route==='calendar'&&!e.altKey){
+    if(ui.route==='calendar'&&!e.altKey&&!e.target.closest('.dial')){
       if(['ArrowLeft','ArrowRight'].includes(e.key))actions.shift(e.key==='ArrowRight'?'1':'-1');
       if(e.key.toLowerCase()==='a')actions.today();
     }
@@ -172,20 +173,28 @@
     profile:()=>{
       const dlg=form('Profil și meserie',input('user','Nume afișat',db.user,'text','maxlength="42"')+
         select('profile','Meserie',FCatalog.profiles.map(p=>[p.id,p.label]),profile().id)+
-        '<p id="proInfo"></p><div class="tones">'+['','#9784ff','#57ccb1','#ffaf79','#5aafff','#ed81ae'].map((v,i)=>'<label style="--pick:'+(v||profile().accent)+'"><input type="radio" name="color" value="'+v+'" '+((cal().accent||'')===v?'checked':'')+'><i></i>'+(i?'':'Auto')+'</label>').join('')+'</div><p>Auto folosește culoarea meseriei. Schimbarea profilului nu modifică turele existente.</p>',
-        'Aplică profilul',f=>commit(()=>{db.user=f.user.trim();cal().profile=f.profile;cal().accent=f.color||'';F.resetDomain?.();}));
+        '<p id="proInfo"></p><div class="tones">'+['','#9784ff','#57ccb1','#ffaf79','#5aafff','#ed81ae'].map((v,i)=>'<label style="--pick:'+(v||profile().accent)+'"><input type="radio" name="color" value="'+v+'" '+((cal().accent||'')===v?'checked':'')+'><i></i>'+(i?'':'Auto')+'</label>').join('')+'</div><p>Auto folosește culoarea meseriei. Profilul selectează metoda de calcul și rotația implicită. Turele existente se păstrează.</p>',
+        'Aplică profilul',f=>commit(()=>{db.user=f.user.trim();if(cal().profile!==f.profile){
+          const pro=FCatalog.profiles.find(p=>p.id===f.profile);
+          const fresh=CalcEngine.newProfile(pro.template,uid());
+          if(cal().calc){cal().calc.profiles.push(fresh);cal().calc.activeId=fresh.id;}
+          cal().hours=fresh.constants.find(x=>x.id==='ORE_ZI_NORMA')?.value||8;
+          cal().dayH=pro.dayH;cal().nightH=pro.nightH;
+          cal().pattern=pro.pattern;
+        }
+        cal().profile=f.profile;cal().accent=f.color||'';F.resetDomain?.();}));
       const pick=$('select',dlg);(pick.onchange=()=>{const p=FCatalog.profiles.find(p=>p.id===pick.value);
         $('#proInfo',dlg).textContent=p.desc;$('.tones label',dlg).style.setProperty('--pick',p.id==='pol'?'#9c8bff':p.accent);})();
     },
     settings:()=>modal('Setări',row('profile','Profil și culoare',profile().short,'user')+row('calendars','Calendarele mele',cal().name,'layers')+
-      row('options','Normă și concediu',cal().hours+' h / zi','plan')+row('types','Tipuri de tură','Ore, durate și etichete','clock')+
-      row('theme',db.theme==='night'?'Activează tema deschisă':'Activează tema întunecată','','sun')+
+      row('studio','Studio de calcul','Metode și indicatori','stats')+row('reminders','Mementouri','Alerte locale','bell')+row('options','Normă și concediu',cal().hours+' h / zi','plan')+row('types','Tipuri de tură','Ore, durate și etichete','clock')+
+      row('appearance','Aspectul calendarului','Temă, grupe de culori și panouri','sun')+
       row('backup','Descarcă o copie','Toate calendarele · JSON','download')+row('import','Importă un calendar','Dintr-o copie Pontaj Ture','open')+
       row('undo','Anulează ultima modificare','','undo')+'<p>Future-ish · previzualizare locală. Contul online, sincronizarea, conversațiile și administrarea de pe server sunt deconectate.</p>'),
-    theme:()=>{db.theme=db.theme==='night'?'light':'night';save();close();render();},
-    help:()=>{const d=modal('Ajutor','<h3>Începe cu o zi</h3><p>Apasă o zi pentru a-i schimba tura. Pe calculator trage între două date, sau folosește Shift + clic pentru a extinde selecția. Pe telefon alege „Până la”. Săgețile schimbă luna, A revine la azi, iar Ctrl + Z anulează o modificare.</p>'+
+
+    help:()=>{const d=modal('Ajutor',row('tour','Arată-mi cum funcționează',nav.find(x=>x[0]===ui.route)?.[1]||'Calendar','next')+'<h3>Începe cu o zi</h3><p>Apasă o zi pentru a-i schimba tura. Pe calculator trage între două date, sau folosește Shift + clic pentru a extinde selecția. Pe telefon alege „Până la”. Săgețile schimbă luna, A revine la azi, iar Ctrl + Z anulează o modificare.</p>'+
       '<h3>Lucrezi pe dispozitivul tău</h3><p>Calendarul Exemplu se poate modifica. Alege Calendarul meu pentru a începe de la zero. Copiile JSON se importă separat. Poți continua offline după prima încărcare completă.</p><p id="offlineInfo"></p>'+
-      row('go:books','Ghiduri și legislație','Caută după subiect sau articol','books')+
+      row('practice','Cât de bine îți știi programul?','Test scurt cu turele tale','pulse')+row('go:books','Ghiduri și legislație','Caută după subiect sau articol','books')+
       '<div class="actions"><a class="btn" href="instalare.html" target="_blank">Ghid de instalare</a>'+
       (location.protocol==='file:'?'':'<a class="btn" href="'+(document.documentElement.dataset.download||'Pontaj Ture.zip')+'" download="Pontaj Ture.zip">Descarcă pentru PC</a>')+'</div>');
       const info=$('#offlineInfo',d);
@@ -202,7 +211,7 @@
     find:()=>{
       const dlg=modal('Căutare','<input autofocus type="search" placeholder="O funcție, o dată, un act, o faptă…" aria-label="Caută"><div id="results"></div>','center finder');
       const q=$('input',dlg);
-      const opts=[...nav.map(([r,l,i])=>['go:'+r,l,i,'']),['calendars','Schimbă calendarul','layers','adaugă nume'],['leave','Adaugă concediu','leave','liber recuperare'],['request','Cerere de concediu','doc','tipar'],['settings','Setări','settings',''],['profile','Profil și meserie','user','culoare'],['types','Tipuri de tură','clock','ore tură nouă'],['go:plan','Generator de ture','plan','program rotatie'],['compare','Compară calendare','compare','QR coleg'],['go:stats','Studio de calcul','stats','normă ore weekend noapte SDSL'],['go:salary','Calculator de salariu net','wallet','sporuri bani'],['sis','SIS / SINS','field','semnalări SIRENE proceduri Schengen 1862'],['op:pv','Proces-verbal','doc','pv wizard ghid amenzi'],['op:scan','Verificări','scan','mrz cnp vin'],['backup','Copie de siguranță','download','export json']];
+      const opts=[...nav.map(([r,l,i])=>['go:'+r,l,i,'']),['calendars','Schimbă calendarul','layers','adaugă nume'],['leave','Adaugă concediu','leave','liber recuperare'],['request','Cerere de concediu','doc','tipar'],['settings','Setări','settings',''],['appearance','Aspectul calendarului','sun','culori grupă fundal temă noapte luminoasă panouri'],['profile','Profil și meserie','user','culoare'],['types','Tipuri de tură','clock','ore tură nouă'],['go:plan','Generator de ture','plan','program rotatie'],['compare','Compară calendare','compare','QR coleg'],['studio','Studio de calcul','stats','formule reguli metode variabile sold'],['report:sdsl','Ore SDSL','clock','weekend sărbători 40%'],['report:ledger','Sold și report','stats','pontaj ore normă lună'],['variants','Libere și recuperări','compare','ture variante'],['orbit','Orbită','moon','calendar circular luna'],['formula','Calcul rapid','pulse','formulă'],['report:year','Analiză anuală','calendar','total an'],['reminders','Mementouri','bell','alarme notificări'],['logbook','Agenda mea','edit','notițe jurnal'],['go:salary','Calculator de salariu net','wallet','sporuri bani'],['sis','SIS / SINS','field','semnalări SIRENE proceduri Schengen 1862'],['op:pv','Proces-verbal','doc','pv wizard ghid amenzi'],['op:scan','Verificări','scan','mrz cnp vin'],['holidays','Zile speciale','calendar','vacanțe sărbători punți zile libere'],['rates','Plată pe tură','wallet','salariu tarif multiplicator'],['calendarPrint','Calendar de perete','print','PDF grilă tipărește'],['import','Importă o copie','open','qr cod coleg json'],['activity','Activitate PV','stats','jurnal operativ raport'],['tour','Tur ghidat','help','ajutor arată cum funcționează'],['practice','Test de calendar','pulse','joc ghicește tura'],['backup','Copie de siguranță','download','export json']];
       function find(){
         const term=fold(q.value.trim());
         let res=opts.filter(([,l,,k])=>term.split(/\s+/).every(w=>fold(l+' '+k).includes(w))).slice(0,8).map(([a,l,i])=>row('jump:'+a,l,'',i)).join('');
@@ -211,6 +220,7 @@
           const d=(match[3]||ui.month.slice(0,4))+'-'+pad(match[2]||ui.month.slice(5))+'-'+pad(match[1]);
           if(!isNaN(date(d))&&d===iso(date(d)))res=row('jump:day:'+d,title(fmt(d)),'Editează tura','calendar')+res;
         }
+        if(term.length>1)res+=F.searchExtras?.(term)||'';
         if(term.length>1)res+=F.searchField(term);
         $('#results',dlg).innerHTML=res||'<p>Niciun rezultat. Încearcă alt termen.</p>';
       }

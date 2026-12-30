@@ -16,20 +16,23 @@
       select('offset','Pornește ciclul cu',[],0)+
       select('overwrite','Pentru zilele completate',[['keep','Păstrează ce am deja'],['replace','Înlocuiește doar turele, păstrează absențele'],['all','Înlocuiește întreaga perioadă']],cal().demo?'replace':'keep');
     return page('Planificare','Simulează o rotație înainte să o aplici.',btn('compare','Compară','compare'))+
-      '<div class="duo">'+wrap('<form id="cycle" class="fields">'+bar('Generator',ib('pattern','plus','Ciclu personalizat'))+setup+
+      '<div class="duo">'+wrap('<form id="cycle" class="fields">'+bar('Generator')+setup+
       '<div class="actions"><button class="btn primary">Aplică programul</button>'+btn('pattern','Ciclu nou','plus','plain')+'</div></form>')+
       '<div class="stack">'+wrap(bar('Previzualizare')+'<div id="preview"></div>','forecast')+
-      wrap(row('types','Tipuri de tură','Definește propriile intervale','clock')+row('leave','Concediu și recuperare','Marchează o absență','leave')+row('options','Normă și buget de zile','Stabilește valorile de referință','plan'))+'</div></div>';
+      wrap(row('types','Tipuri de tură','Definește propriile intervale','clock')+row('leave','Concediu și recuperare','Marchează o absență','leave')+row('holidays','Zile speciale','Sărbători, vacanțe și punți','calendar')+row('options','Normă și buget de zile','Stabilește valorile de referință','plan'))+'</div></div>';
   }
   function cycle(form){
     const f=form.elements;
     function plan(){
       const k=f.pattern.value,seq=items().find(([id])=>id===k)[1].map(t=>seqCode(t,k));
-      if(k!==form.dataset.pattern){
+      const weekly=Object.hasOwn(FCatalog.patterns,k)&&(seq.length===7||seq.length===21);
+      const changed=k!==form.dataset.pattern;
+      if(changed){
         form.dataset.pattern=k;
         f.offset.innerHTML=seq.map((id,i)=>'<option value="'+i+'">'+(i+1)+' · '+esc(type(cal(),id).label)+'</option>').join('');
-        if(seq.length===7||seq.length===21)f.offset.value=String((date(f.start.value).getDay()+6)%7);
       }
+      if(weekly&&f.start.value&&(changed||form.dataset.start!==f.start.value))f.offset.value=String((date(f.start.value).getDay()+6)%7);
+      form.dataset.start=f.start.value;
       const start=f.start.value,end=f.end.value;
       if(!start||!end||start>end||add(start,365)<end){$('#preview').innerHTML='<p>Alege cel mult 366 de zile consecutive.</p>';return;}
       const c=cal(),out={},days=range(start,end),offset=+f.offset.value;
@@ -37,13 +40,15 @@
       const cells=days.map((d,i)=>{
         const old=entry(c,d),found=!!c.days[d];
         const keep=found&&(f.overwrite.value==='keep'||(f.overwrite.value==='replace'&&['leave','rec'].includes(old.kind)));
-        const t=keep?old:type(c,seq[(i+offset)%seq.length]);
-        if(!keep)out[d]={t:t.id,note:old.note||''};
-        hours+=t.hours;t.hours?work++:rest++;
+        const code=seq[(i+offset)%seq.length];
+        const workdayOnly=['M7','B8'].includes(code);
+        const t=keep?old:type(c,workdayOnly&&(holiday(d)||weekend(d))?'L':code);
+        if(!keep)out[d]=F.ledger.mark(c,c.days[d],{t:t.id,note:old.note||''});
+        hours+=F.ledger.shiftDuration(t);t.hours?work++:rest++;
         return '<span class="'+t.kind+(keep?' kept':'')+'" title="'+esc(fmt(d)+' · '+t.label+(keep?' · Păstrat':''))+'">'+Number(d.slice(8))+'<b>'+esc(t.label)+'</b></span>';
       });
       const test={...c,days:{...c.days,...out}};
-      const collision=[...days,add(end,1)].find(d=>{const pair=intervals(test,d);return pair.length===2&&pair[0][1]>pair[1][0];});
+      const collision=[...days,add(end,1)].find(d=>{const pair=intervals(test,d);return pair.some(([x],i)=>i&&pair[i-1][1]>x);});
       $('#preview').innerHTML='<div class="totals"><div><strong>'+num(hours)+'</strong>ore din ture</div><div><strong>'+work+'</strong>ture</div><div><strong>'+rest+'</strong>zile fără tură</div></div>'+
         '<div class="sequence">'+cells.join('')+'</div><p>'+(collision?'Suprapunere în '+fmt(collision)+'. Schimbă prima tură sau perioada.':Object.keys(out).length+' zile de actualizat · '+(days.length-Object.keys(out).length)+' păstrate')+'</p>';
       $('button.primary',form).disabled=!!collision||!Object.keys(out).length;
@@ -112,19 +117,19 @@
     const used=Object.entries(cal().days).filter(([d,t])=>d.startsWith(ui.month.slice(0,4))&&t.t==='CO'&&(cal().allLeave||!weekend(d)&&!holiday(d))).length;
     const max=Math.max(8,...s.points.map(p=>p.h));
     return page('Analiză','Orele care trec de miezul nopții sunt împărțite între zile.',period())+
-      wrap(bar('Ritmul lunii',btn('options','Ajustează norma','plan','btn tiny'))+
+      F.ledger.nav()+wrap(bar('Ritmul lunii',btn('options','Ajustează norma','plan','btn tiny'))+
       '<div class="totals"><div><strong>'+num(s.hours)+' h</strong>Planificate</div><div><strong>'+num(s.norm)+' h</strong>Normă</div><div><strong>'+(balance>0?'+':'')+num(balance)+' h</strong>Diferență</div></div>'+
       '<output id="chartHover" aria-live="polite">Alege o zi pentru a-i vedea intervalul.</output><div class="columns">'+s.points.map(({h,d,kind})=>'<button data-do="day:'+d+'" class="'+kind+'" title="'+esc(fmt(d)+' · '+num(h)+' h')+'"><i style="height:'+Math.max(1,h/max*100)+'%"></i><small>'+Number(d.slice(8))+'</small></button>').join('')+'</div>'+
-      '<p>Deschide orice zi din grafic pentru a o corecta. Diferența față de normă nu stabilește automat orele de plătit.</p>','chartpanel')+
+      '<p>Deschide o zi pentru a o modifica. Soldul ține cont și de marcajele de pontaj.</p>','chartpanel')+
       '<div class="duo">'+wrap(bar('Distribuția orelor')+
         [['Noapte · 22–06',s.night,'night'],['Weekend',s.weekend,'day'],['Sărbători legale',s.legal,'leave'],['Sâmbete, duminici și sărbători',s.sdsl,'rec']].map(([l,v,k])=>'<div class="breakdown '+k+'"><div class="between"><span>'+l+'</span><b>'+num(v)+' h</b></div><div><i style="width:'+100*v/Math.max(1,s.hours)+'%"></i></div></div>').join('')+'<p>Intervalele se pot suprapune. În SDSL fiecare oră intră o singură dată.</p>')+
       wrap(bar('Concediu de odihnă')+'<div class="number">'+(quota-used)+'<span> din '+quota+' zile rămase</span></div><p>'+used+' zile marcate CO în '+ui.month.slice(0,4)+' · '+(cal().allLeave?'calendaristice':'lucrătoare')+'</p>'+
-      row('request','Creează cerere','','doc')+row('formula','Studio de calcul','Testează o formulă cu datele lunii','stats')+row('go:salary','Estimează salariul','','wallet'))+'</div>';
+      row('request','Creează cerere','','doc')+row('studio','Studio de calcul','Metode, formule și indicatori','stats')+row('formula','Calcul rapid','Testează o expresie','pulse')+row('go:salary','Estimează salariul','','wallet'))+'</div>';
   }
   function formula(){
-    const s=stats(),v={Ore:s.hours,Norma:s.norm,Noapte:s.night,SDSL:s.sdsl,Ture:s.days,Weekend:s.weekend};
-    const d=form('Studio de calcul',input('expr','Formulă',cal().formula||'Ore - Norma','text','required maxlength="240"')+
-      '<div class="actions">'+Object.keys(v).map(k=>btn('insert:'+k,k,'','btn tiny')).join('')+'</div><p>Folosește +, −, *, / și paranteze. Variabilele se actualizează după calendar.</p><output class="number"></output>','Salvează formula',f=>{if(evaluate())commit(()=>cal().formula=f.expr);});
+    const s=stats(),v={...s.ledger.vars,Ore:s.hours,Norma:s.norm,Noapte:s.night,SDSL:s.sdsl,Ture:s.days,Weekend:s.weekend};
+    const d=form('Calcul rapid',input('expr','Formulă',cal().formula||'Ore - Norma','text','required maxlength="240"')+
+      '<div class="actions">'+['Ore','Norma','Noapte','SDSL','Ture','Weekend','RP'].map(k=>btn('insert:'+k,k,'','btn tiny')).join('')+'</div><p>Folosește +, −, *, / și paranteze. Variabilele se actualizează după calendar.</p><output class="number"></output>','Salvează formula',f=>{if(evaluate())commit(()=>cal().formula=f.expr);});
     const field=$('input',d);
     function evaluate(){
       try{
@@ -146,7 +151,7 @@
       supplement.map(([id,label,pct,h])=>group(input('ore'+(id==='Legal'?'Legale':id),'Ore '+label,Math.round(h*100)/100,'number','min="0" max="744" step=".01" required'),n('p'+id,'Spor %',pct))).join('')+
       group(n('altele','Alte sporuri · lei',0),input('dep','Persoane în întreținere',v.dep??0,'number','min="0" max="100" step="1" required'))+
       '<label class="inline"><input name="sub26" type="checkbox" '+(v.sub26?'checked':'')+'> Sub 26 de ani</label><button class="btn primary">Salvează parametrii de bază</button></form>'+
-      '<div class="stack">'+wrap('<div id="net"></div>','pay')+wrap('<h3>Ce intră în calcul</h3><p>Orele pornesc din calendar. Ajustează manual orele eligibile și procentele aplicabile. Nu include de două ori aceeași oră de weekend și sărbătoare. Se păstrează doar baza, procentele și deducerile.</p>'+row('go:stats','Vezi distribuția orelor','','stats')+row('shelf:work','Ghidul meseriei',profile().short,'books'))+'</div></div>';
+      '<div class="stack">'+wrap('<div id="net"></div>','pay')+wrap('<h3>Ce intră în calcul</h3><p>Orele pornesc din calendar. Ajustează manual orele eligibile și procentele aplicabile. Nu include de două ori aceeași oră de weekend și sărbătoare. Se păstrează doar baza, procentele și deducerile.</p>'+row('rates','Plată pe tură','Tarif și multiplicator','wallet')+row('go:stats','Vezi distribuția orelor','','stats')+row('shelf:work','Ghidul meseriei',profile().short,'books'))+'</div></div>';
   }
   function wireSalary(el){
     const data=()=>({...Object.fromEntries(Array.from(new FormData(el),([k,v])=>[k,Number(v)])),sub26:el.elements.sub26.checked});
@@ -164,9 +169,9 @@
   }
   const csvSafe=s=>'"'+String(s).replace(/^[\t\r\n =+@-]/,"'$&").replaceAll('"','""')+'"';
   const table=()=>range(first(),last()).map(d=>{
-    const t=entry(cal(),d);return [d,t.label,t.start,t.hours?end(t):'',num(intervals(cal(),d).reduce((a,[x,y])=>a+(y-x)/60,0)),t.note||''];
+    const t=entry(cal(),d);return [d,t.label,t.start,t.hours?time(clock(t.start)+t.hours*60):'',t.moreStart||'',t.moreHours?end(t):'',num(intervals(cal(),d).reduce((a,[x,y])=>a+(y-x)/60,0)),t.note||''];
   });
-  const labels=['Data','Tură','Start','Final','Ore în zi','Observații'];
+  const labels=['Data','Tură','Start','Final','Start 2','Final 2','Ore în zi','Observații'];
   function printView(title,content){
     modal(title,'<article class="paper">'+content+'</article>'+btn('print','Tipărește / PDF','print','btn primary'),'wide printable');
   }
@@ -175,40 +180,84 @@
       '<div class="duo">'+wrap('<div class="sheet-art">'+icon('doc',46)+'<div><h2>Foaie de pontaj</h2><p>'+name()+' · '+num(stats().hours)+' ore</p></div></div>'+
       '<div class="actions">'+btn('sheet','Deschide pontajul','doc','btn primary')+btn('csv','CSV','download')+'</div>'+
       row('shelf:work','Ce legi se aplică orelor suplimentare?',profile().short,'books')+row('request','Cerere de concediu sau recuperare','Completează și tipărește','leave')+
-      row('ics','Calendar pentru telefon','ICS cu sau fără memento','bell')+
+      row('calendarPrint','Calendar de perete','Grilă lunară · PDF','print')+row('ics','Calendar pentru telefon','ICS cu sau fără memento','bell')+
       row('op:pv','Procese-verbale','Spațiu de exercițiu în Operativ','field'))+
-      wrap(bar('Transfer local')+row('showQR','Trimite luna prin QR','Doar programul, fără notițe','grid')+row('compare','Compară cu un coleg','Suprapune calendarele','compare')+row('backup','Descarcă o copie','Toate calendarele, inclusiv notele · JSON','download')+row('import','Importă o copie','JSON sau imagine QR','open')+row('help','Instalare și pachet PC','','help'))+'</div>';
+      wrap(bar('Transfer local')+row('showQR','Trimite luna prin QR','Doar programul, fără notițe','grid')+row('compare','Compară cu un coleg','Suprapune calendarele','compare')+row('backup','Descarcă o copie','Toate calendarele, inclusiv notele · JSON','download')+row('import','Importă o copie','JSON, cod text sau imagine QR','open')+row('help','Instalare și pachet PC','','help'))+'</div>';
   }
   function request(){
-    const d=form('Cerere',input('user','Nume și prenume',db.user,'text','required')+input('to','Către','','text','required')+
-      select('kind','Solicitare',[['CO','Concediu de odihnă'],['R','Recuperare'],['CFP','Concediu fără plată']],'CO')+
-      group(input('from','Început',focusDay(),'date','required'),input('until','Sfârșit',focusDay(),'date','required'))+
-      '<label class="inline"><input type="checkbox" name="apply"> Marchează și în calendar. Înlocuiește zilele din interval.</label>','Pregătește cererea',v=>{
-        if(v.from>v.until||add(v.from,365)<v.until)return toast('Verifică perioada.');
-        const label=$('select',d).selectedOptions[0].textContent;
-        dismiss();
-        if(v.apply)commit(()=>range(v.from,v.until).forEach(s=>cal().days[s]={t:v.kind,note:cal().days[s]?.note||''}),'Cerere adăugată în calendar.');
-        printView('Cerere','<h2>Către '+esc(v.to)+'</h2><h1>Cerere</h1><p>Subsemnatul/a '+esc(v.user)+', vă rog să îmi aprobați solicitarea de '+esc(label.toLowerCase())+' pentru perioada '+fmt(v.from,{dateStyle:'long'})+' – '+fmt(v.until,{dateStyle:'long'})+'.</p><p>Data '+fmt(today(),{dateStyle:'long'})+'</p><p>Semnătura __________________</p>');
+    const c=cal();
+    const menu=[['CO','Concediu de odihnă'],['COS','Concediu suplimentar'],['R','Recuperare'],['CFP','Concediu fără plată']];
+    const d=form('Cerere · '+name(),input('user','Nume și prenume',db.user,'text','required')+input('to','Către','','text','required')+input('unit','Unitatea')+
+      select('kind','Solicitare',menu,'CO')+
+      '<label class="inline"><input name="useDays" type="checkbox"> Folosește zilele marcate în calendar</label>'+
+      '<div class="markedDays"></div><div class="fields dates">'+group(input('from','Început',focusDay(),'date','required'),input('until','Sfârșit',focusDay(),'date','required'))+
+      '<label class="inline"><input type="checkbox" name="apply"> Marchează și în calendar. Turele de bază rămân în plan.</label></div>','Pregătește cererea',v=>{
+        if(!v.useDays&&(v.from>v.until||add(v.from,365)<v.until))return toast('Verifică perioada.');
+        const days=v.useDays?marked():range(v.from,v.until);
+        if(!days.length)return toast('Nu sunt zile marcate pentru această solicitare.');
+        const label=menu.find(x=>x[0]===v.kind)[1];
+        const description='Subsemnatul(a) '+v.user+(v.unit?', din cadrul '+v.unit:'')+', vă rog să îmi aprobați solicitarea de '+label.toLowerCase()+' pentru '+periods(days)+'.';
+        const text='Către '+v.to+'\n\nCERERE\n\n'+description+'\n\nData '+fmt(today(),{dateStyle:'long'})+'\n\nSemnătura __________________';
+        const apply=v.apply&&!v.useDays;
+        form('Revizuiește cererea','<label class="input">Text editabil<textarea rows="14" name="text" required>'+esc(text)+'</textarea></label>',
+          apply?'Marchează și deschide documentul':'Deschide documentul',result=>{
+            dismiss();
+            if(apply)commit(()=>days.forEach(s=>c.days[s]=F.ledger.mark(c,c.days[s],{t:v.kind,note:c.days[s]?.note||''})),'Cerere adăugată în calendar.');
+            printView('Cerere','<p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(result.text)+'</p>');
+          });
       });
+    const f=$('form',d).elements;
+    const marked=()=>range(first(),last()).filter(k=>{
+      const t=entry(c,k);
+      return t.id===f.kind.value||F.ledger.role(t)===({CO:'co',COS:'cos',R:'recup'})[f.kind.value];
+    });
+    function periods(days){
+      const spans=[];
+      for(const day of days){
+        const prev=spans.at(-1);
+        if(prev&&add(prev[1],1)===day)prev[1]=day;else spans.push([day,day]);
+      }
+      const show=d=>fmt(d,{dateStyle:'long'});
+      return spans.map(([a,b])=>show(a)+(a===b?'':' – '+show(b))).join(', ');
+    }
+    function sync(pick){
+      const list=marked();
+      if(pick)f.useDays.checked=!!list.length;
+      f.useDays.closest('label').hidden=!list.length;
+      const used=f.useDays.checked;
+      $('.dates',d).hidden=f.from.disabled=f.until.disabled=f.apply.disabled=used;
+      $('.markedDays',d).hidden=!used;
+      $('.markedDays',d).textContent=used?list.length+' zile · '+periods(list):'';
+    }
+    f.useDays.onchange=()=>sync(false);f.kind.onchange=()=>sync(true);sync(true);
   }
   function ics(){
     form('Export calendar',select('alarm','Memento înainte de tură',[[0,'Fără memento'],[15,'15 minute'],[60,'O oră'],[120,'Două ore']],60),'Descarcă ICS',v=>{
       const list=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pontaj Ture//RO'];
       const dt=(s,h)=>s.replaceAll('-','')+'T'+h.replace(':','')+'00';
       for(const d of range(first(),last())){
-        const t=entry(cal(),d);if(!t.hours)continue;
-        list.push('BEGIN:VEVENT','UID:'+cal().id+'-'+d+'@pontaj-ture','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+dt(d,t.start),'DTEND:'+dt(add(d,Math.floor((clock(t.start)+Math.round(t.hours*60))/1440)),end(t)),'SUMMARY:'+t.label.replace(/[\\,;]/g,'\\$&').replace(/[\r\n]/g,' '));
+        const main=entry(cal(),d);if(!main.hours)continue;
+        for(const [a,b] of F.ledger.segments(main)){
+        const t={...main,start:time(a),hours:(b-a)/60,moreHours:0};
+        list.push('BEGIN:VEVENT','UID:'+cal().id+'-'+d+'-'+a+'@pontaj-ture','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+dt(add(d,Math.floor(a/1440)),t.start),'DTEND:'+dt(add(d,Math.floor(b/1440)),end(t)),'SUMMARY:'+t.label.replace(/[\\,;]/g,'\\$&').replace(/[\r\n]/g,' '));
         if(+v.alarm)list.push('BEGIN:VALARM','TRIGGER:-PT'+v.alarm+'M','ACTION:DISPLAY','DESCRIPTION:Începe tura','END:VALARM');
         list.push('END:VEVENT');
+        }
       }
       if(list.length===3)return toast('Nu există ture în luna selectată.');
       download('Ture-'+ui.month+'.ics',[...list,'END:VCALENDAR',''].join('\r\n'),'text/calendar');close();
     },'center');
   }
   function qr(){
-    const c=cal(),data=range(first(),last()).map(d=>{const t=entry(c,d);return t.t?[t.kind,t.start,t.hours]:null;});
-    const code=qrcode(0,'M');code.addData(JSON.stringify({ptFuture:1,month:ui.month,days:data}));code.make();
-    const d=modal('Distribuie programul','<p>'+name()+' · fără nume, note sau date operative.</p><div class="qr">'+code.createImgTag(5,20)+'</div><a class="btn" download="program.png">Salvează imaginea QR</a>','center');
+    const c=cal(),data=range(first(),last()).map(d=>{const t=entry(c,d);return t.t?[t.kind,t.start,t.hours,t.moreStart,t.moreHours]:null;});
+    const payload=JSON.stringify({ptFuture:1,month:ui.month,days:data});
+    const code=qrcode(0,'M');code.addData(payload);code.make();
+    const d=modal('Distribuie programul','<p>'+name()+' · fără nume, note sau date operative.</p><div class="qr">'+code.createImgTag(5,20)+'</div><a class="btn" download="program.png">Salvează imaginea QR</a><p>Sau trimite codul ca text.</p><textarea aria-label="Cod de transfer" readonly rows="2"></textarea><button type="button" class="btn plain">Copiază codul</button>','center');
+    const text=$('textarea',d);text.value='PTF1:'+PTTransfer.b64UrlEncode(payload);
+    $('button.plain',d).onclick=async()=>{
+      try{await navigator.clipboard.writeText(text.value);toast('Cod copiat');}
+      catch{text.focus();text.select();toast('Copiază textul selectat.');}
+    };
     $('a',d).href=$('img',d).src;$('a',d).download='program-'+ui.month+'.gif';
   }
   function parseImport(data){
@@ -219,27 +268,27 @@
       const c=create(String(old.name||'Import').slice(0,45));
       if(isQR){
         if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(data.month)||!Array.isArray(data.days)||data.days.length>31)throw Error();
-        data.days.forEach((v,i)=>{if(v)c.days[data.month+'-'+pad(i+1)]={t:({day:'Z',night:'N',leave:'CO',rec:'R',off:'L'})[v[0]],start:v[1],hours:v[2]};});
+        data.days.forEach((v,i)=>{if(v)c.days[data.month+'-'+pad(i+1)]={t:({day:'Z',night:'N',leave:'CO',rec:'R',off:'L'})[v[0]],start:v[1],hours:v[2],moreStart:v[3],moreHours:v[4]};});
       }else if(old.assignments){
-        for(const [key,val] of Object.entries(old.assignments)){
-          const [y,m,d]=key.split('-').map(Number),id=Array.isArray(val)?val.at(-1):val;
-          if(!id)continue;
-          let t=seqCode(id,'');
-          const src=old.types?.find(x=>x.id===id);
-          const origin=type(c,t);
-          if(!origin.id){
-            if(!src||!/^[a-zA-Z0-9_-]+$/.test(t))throw Error();
-            const kind=src.group==='leave'?'leave':src.role==='recup'?'rec':src.hours?(src.cls==='noapte'?'night':'day'):'off';
-            c.types.push({id:t,label:String(src.name||src.code||id).slice(0,18),kind,hours:['day','night'].includes(kind)?Number(src.hours):0,start:src.clock?.start||src.start||'07:00'});
-          }
-          const timing=origin.hours&&src?{hours:Number(src.hours??origin.hours),start:src.clock?.start||origin.start}:{};
-          c.days[y+'-'+pad(m)+'-'+pad(d)]={t,...timing,note:String(old.dayDetails?.[key]?.note||'')};
+        const keys=new Set([...Object.keys(old.assignments),...Object.keys(old.dayDetails||{}),...Object.keys(old.blankDays||{})]);
+        for(const key of keys)F.ledger.legacyDay(c,old,key,old.assignments[key],seqCode);
+        const prof=old.calc?.profiles?.find(t=>t.id===old.calc.activeId);
+        if(FCatalog.profiles.some(x=>x.id===prof?.professionId))c.profile=prof.professionId;
+        const hours=prof?.constants?.find(x=>x.id==='ORE_ZI_NORMA')?.value;
+        if(+hours>0&&+hours<=24)c.hours=+hours;
+        if(Object.hasOwn(FCatalog.patterns,old.pattern))c.pattern=old.pattern;
+        for(const v of old.patternTypes||[]){
+          if(!Array.isArray(v.zile)||!v.zile.length||v.zile.length>100)continue;
+          const seq=v.zile.map(id=>seqCode(id,''));
+          if(!seq.every(t=>type(c,t).id))continue;
+          const label=String(v.name||v.id).slice(0,28);
+          c.patterns.push({label,seq});if(v.id===old.pattern)c.pattern=label;
         }
       }else if(old.days){
         c.days=old.days;
         for(const t of old.types||[]){
-          if(!/^[a-zA-Z0-9_-]+$/.test(t.id)||!Object.hasOwn(glyph,t.kind)||typeof t.label!=='string')throw Error();
-          c.types.push({id:t.id,label:t.label.slice(0,18),start:t.start,hours:t.hours,kind:t.kind});
+          if(!/^[a-zA-Z0-9_-]+$/.test(t.id)||type(c,t.id).id||t.kind==='blank'||!Object.hasOwn(glyph,t.kind)||typeof t.label!=='string')throw Error();
+          c.types.push({id:t.id,label:t.label.slice(0,18),start:t.start,hours:t.hours,kind:t.kind,role:t.role,code:t.code,calc:t.calc,balanceBucket:t.balanceBucket,allowance:t.allowance});
         }
         if(FCatalog.profiles.some(x=>x.id===old.profile))c.profile=old.profile;
         if(Number.isFinite(old.hours)&&old.hours>0&&old.hours<=24)c.hours=old.hours;
@@ -258,31 +307,56 @@
         }
         if(typeof old.pattern==='string')c.pattern=old.pattern.slice(0,28);
       }else throw Error();
+      F.ledger.importConfig(c,old);
+      if(old._tempQr&&!Object.keys(c.days).length)throw Error();
       const valid=t=>Number.isFinite(t.hours)&&t.hours>=0&&t.hours<=24&&(!t.hours||/^([01]\d|2[0-3]):[0-5]\d$/.test(t.start));
       if(!c.types.every(valid))throw Error();
       for(const [d,t] of Object.entries(c.days)){
         if(!/^\d{4}-\d\d-\d\d$/.test(d)||iso(date(d))!==d||!type(c,t.t).id||!valid(entry(c,d)))throw Error();
-        c.days[d]={t:t.t,note:String(t.note||'').slice(0,400),...(t.hours!=null?{hours:t.hours,start:t.start}:{})};
+        c.days[d]=F.ledger.cleanDay(c,t);
       }
       return c;
     });
   }
+  function decodeTransfer(raw){
+    const text=raw.trim();
+    if(!text||text.length>15000000)throw Error();
+    if(text.startsWith('PTF1:'))return JSON.parse(PTTransfer.b64UrlDecode(text.slice(5).replace(/\s+/g,'')));
+    if(text.startsWith('{')){
+      const data=JSON.parse(text);
+      if(!data.ptQr&&!data.ptShareCalendar)return data;
+    }
+    return PTTransfer.decodeQrRawText(text);
+  }
   function importFile(){
-    const dlg=modal('Import local','<p>Adaugă calendare noi fără să le suprascrii pe cele existente. Pentru formatul anterior se preia ultima tură din fiecare zi. Verifică separat orele personalizate.</p><input type="file" accept=".json,image/*"><p role="status"></p>','center');
+    const dlg=modal('Import local','<p>Fiecare import creează un calendar separat. Pentru o copie completă folosește un fișier JSON.</p><div class="fields">'+
+      '<label class="input">Fișier JSON sau imagine QR<input type="file" accept=".json,image/*"></label>'+
+      '<label class="input">Cod de la un coleg<textarea rows="3" placeholder="PTF1, PTQ1 sau link cu #coleg="></textarea></label>'+
+      '<button class="btn primary" type="button">Importă codul</button><p role="status"></p></div>','center');
+    const fail=()=>{$('[role=status]',dlg).textContent='Format nerecunoscut sau tură incompatibilă. Nu s-au importat date.';};
+    function apply(raw){
+      if(!dlg.open)return;
+      const data=decodeTransfer(raw),list=parseImport(data);
+      const month=data.ptFuture?data.month:data._tempQr&&Number.isInteger(data.year)&&Number.isInteger(data.month)?data.year+'-'+pad(data.month+1):'';
+      const first=Object.keys(list[0].days).sort()[0]?.slice(0,7);
+      dismiss();commit(()=>{
+        db.calendars.push(...list);db.active=list[0].id;ui.compare='';ui.filter='';ui.view='month';
+        if(/^\d{4}-(0[1-9]|1[0-2])$/.test(month))ui.month=month;
+        else if(first&&!Object.keys(list[0].days).some(d=>d.startsWith(ui.month)))ui.month=first;
+      },list.length===1?'Calendar importat.':'Am adăugat '+list.length+' calendare.');go('calendar');
+    }
+    $('button.primary',dlg).onclick=()=>{try{apply($('textarea',dlg).value);}catch{fail();}};
     $('input',dlg).onchange=async e=>{
       const file=e.target.files[0];if(!file)return;
       try{
         if(file.size>15000000)throw Error();
-        let data;
-        if(file.type.startsWith('image/')){
-          const image=await createImageBitmap(file),can=document.createElement('canvas');
-          can.width=image.width;can.height=image.height;
-          const ctx=can.getContext('2d');ctx.drawImage(image,0,0);
-          data=JSON.parse(jsQR(ctx.getImageData(0,0,can.width,can.height).data,can.width,can.height).data);
-        }else data=JSON.parse(await file.text());
-        const list=parseImport(data);
-        dismiss();commit(()=>{db.calendars.push(...list);db.active=list[0].id;ui.compare='';if(data.ptFuture)ui.month=data.month;},'Am adăugat '+list.length+' calendare.');go('calendar');
-      }catch{$('[role=status]',dlg).textContent='Format nerecunoscut sau tip de tură incompatibil. Nu s-au importat date.';}
+        if(!file.type.startsWith('image/'))return apply(await file.text());
+        const image=await createImageBitmap(file),can=document.createElement('canvas');
+        const ratio=Math.min(1,2400/Math.max(image.width,image.height));
+        can.width=image.width*ratio;can.height=image.height*ratio;
+        const ctx=can.getContext('2d');ctx.drawImage(image,0,0,can.width,can.height);image.close();
+        apply(jsQR(ctx.getImageData(0,0,can.width,can.height).data,can.width,can.height).data);
+      }catch{fail();}finally{e.target.value='';}
     };
   }
   Object.assign(actions,{
@@ -299,5 +373,5 @@
       b.onpointerenter=b.onfocus=()=>{const t=entry(cal(),b.dataset.do.slice(4));$('#chartHover').textContent=title(b.title)+(t.label?' · '+t.label:'')+(t.hours?' · '+span(t):'');};
     }
     if($('#cycle'))cycle($('#cycle'));if($('#salary'))wireSalary($('#salary'));F.enhanceField?.();};
-  Object.assign(F,{wrap,group,bar,printView,parseImport});
+  Object.assign(F,{wrap,group,bar,printView,parseImport,decodeTransfer});
 })();
