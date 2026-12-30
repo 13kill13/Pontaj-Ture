@@ -1,0 +1,8 @@
+# Project-scoped Codex settings. Loaded only after this repository is trusted.
+[agents]
+enabled = true
+max_concurrent_threads = 4
+
+[skills]
+include_instructions = true
+max_context_tokens = 6000
