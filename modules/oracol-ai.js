@@ -1,138 +1,173 @@
-/* Oracol AI — free-form assistant. Groq key stays server-side; this UI never receives it. */
+/* Oracol AI: local browser inference, with no account or API key. */
 (() => {
   'use strict';
   const $=id=>document.getElementById(id);
+  const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="4.3" ry="8.5"/><path d="M3.8 8.5h16.4M3.8 15.5h16.4"/><circle cx="17.4" cy="6.4" r="1.3" fill="currentColor"/></svg>';
   const history=[];
-  let busy=false;
-  const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 14.5 9.5 21.2 12l-6.7 2.5L12 21.2l-2.5-6.7L2.8 12l6.7-2.5L12 2.8Z"/><path d="m19 2 .7 2.3L22 5l-2.3.7L19 8l-.7-2.3L16 5l2.3-.7L19 2Z"/></svg>';
-  function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  function buildContext(){
-    try{
-      if(typeof cal!=='function')return null;
-      const c=cal();if(!c)return null;
-      const y=Number(c.year),m=Number(c.month),days=new Date(y,m+1,0).getDate();
-      const prefix=y+'-'+String(m+1).padStart(2,'0')+'-';
-      const shifts=[];
-      for(let d=1;d<=days;d++){
-        const dayKey=typeof key==='function'?key(y,m,d):(prefix+d);
-        const raw=(c.assignments||{})[dayKey];
-        const list=Array.isArray(raw)?raw:(raw==null?[]:[raw]);
-        if(!list.length)continue;
-        const codes=list.map(item=>{
-          const id=typeof item==='string'?item:(item?.typeId||item?.type||item?.id||'');
-          const t=typeof typeById==='function'?typeById(c,id):null;
-          return t?.code||t?.name||String(id||'Tură');
-        }).filter(Boolean);
-        if(codes.length)shifts.push({day:d,codes});
-      }
-      let totals=null;
-      if(typeof computeMonth==='function'){
-        const v=computeMonth();totals={hoursWorked:Number(v.worked||v.total||0),extraHours:Number(v.dayExtra||0)};
-      }
-      return {
-        period:new Intl.DateTimeFormat('ro-RO',{month:'long',year:'numeric'}).format(new Date(y,m,1)),
-        profile:String(c.profession||c.domain||'nespecificat').slice(0,80),
-        totals,shifts
-      };
-    }catch(e){return null;}
+  let worker=null,ready=false,busy=false,activeMessage=null,requestId=0;
+  let readyResolve=null,readyReject=null,replyResolve=null,replyReject=null;
+
+  function escapeHtml(text){return String(text??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
+  function setStatus(text,mode=''){
+    const status=$('oc-ai-status');if(!status)return;
+    status.textContent=text;status.dataset.state=mode;
   }
-  function appendMessage(role,text){
-    const stream=$('oracol-chat-stream');
-    const node=document.createElement('article');
-    node.className='oracol-message '+(role==='assistant'?'assistant':'user');
-    const label=document.createElement('div');label.className='oracol-message-label';label.textContent=role==='assistant'?'ORACOL':'TU';
-    const body=document.createElement('div');body.className='oracol-message-body';body.textContent=text;
-    node.append(label,body);stream.appendChild(node);stream.scrollTop=stream.scrollHeight;
-    return node;
+  function progress(value,text){
+    const shell=$('oc-ai-progress-wrap'),bar=$('oc-ai-progress'),label=$('oc-ai-progress-label');
+    if(shell)shell.hidden=false;
+    if(bar)bar.value=Math.max(0,Math.min(1,Number(value)||0));
+    if(label)label.textContent=text||'Descarc modelul local…';
   }
-  function setStatus(s){const el=$('oracol-ai-status');if(el)el.textContent=s;}
-  function mount(){
-    if($('oracol-ai-dialog'))return;
-    const launcher=document.createElement('button');
-    launcher.type='button';launcher.id='oracol-ai-launcher';launcher.innerHTML=icon+'<span>Întreabă Oracol</span>';
-    launcher.setAttribute('aria-label','Întreabă Oracol AI');
-    launcher.setAttribute('aria-haspopup','dialog');launcher.setAttribute('aria-controls','oracol-ai-dialog');
-    const top=$('topbar');if(top)top.appendChild(launcher);
-    const dialog=document.createElement('dialog');dialog.id='oracol-ai-dialog';dialog.className='oracol-ai-dialog';
-    dialog.innerHTML=
-      '<section class="oracol-ai-shell">'+
-        '<header class="oracol-ai-head"><div class="oracol-ai-brand"><div class="oracol-ai-symbol">'+icon+'</div><div><div class="oracol-ai-kicker">ASISTENT PERSONAL</div><h2>Oracol AI</h2><p>Întreabă orice. Leagă răspunsurile de timpul tău.</p></div></div><button type="button" class="oracol-ai-close" aria-label="Închide">×</button></header>'+
-        '<div class="oracol-ai-status" id="oracol-ai-status">Asistent general · contextul calendarului este opțional</div>'+
-        '<div class="oracol-ai-stream" id="oracol-chat-stream" aria-live="polite"><article class="oracol-message assistant"><div class="oracol-message-label">ORACOL</div><div class="oracol-message-body">Sunt aici pentru întrebări generale, explicații, calcule și planificare. Pot folosi și rezumatul calendarului activ, fără notițele tale personale.</div></article></div>'+
-        '<form class="oracol-ai-compose" id="oracol-ai-form"><div class="oracol-ai-options"><label class="oracol-ai-context"><input type="checkbox" id="oracol-ai-context" checked><span>Include rezumatul lunii active (fără notițe)</span></label><label class="oracol-ai-context"><input type="checkbox" id="oracol-ai-web" checked><span>Permite căutare pe internet pentru informații actuale</span></label></div><div class="oracol-ai-entry"><textarea id="oracol-ai-input" rows="2" maxlength="4000" placeholder="Scrie liber ce ai nevoie..." aria-label="Mesaj pentru Oracol AI"></textarea><button type="submit" id="oracol-ai-send" aria-label="Trimite mesaj">'+
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></div><div class="oracol-ai-foot"><span>Planul gratuit are limite de utilizare. Cheia rămâne pe server, iar răspunsurile pot conține erori.</span><button type="button" id="oracol-ai-clear">Conversație nouă</button></div></form>'+
-      '</section>';
-    document.body.appendChild(dialog);
-    launcher.onclick=open;
-    dialog.querySelector('.oracol-ai-close').onclick=()=>dialog.close();
-    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
-    $('oracol-ai-form').addEventListener('submit',send);
-    $('oracol-ai-clear').onclick=()=>{
-      history.length=0;$('oracol-chat-stream').replaceChildren();
-      appendMessage('assistant','Conversație nouă. Cu ce începem?');
+  function addMessage(role,text,pending=false){
+    const stream=$('oc-ai-stream');
+    const article=document.createElement('article');article.className='oc-ai-message '+role;
+    const who=document.createElement('span');who.className='oc-ai-who';who.textContent=role==='assistant'?'ORACOL':'TU';
+    const body=document.createElement('div');body.className='oc-ai-body';body.textContent=text;
+    if(pending)article.classList.add('is-pending');article.append(who,body);stream.appendChild(article);stream.scrollTop=stream.scrollHeight;
+    return {article,body};
+  }
+  function ensureWorker(){
+    if(worker)return worker;
+    worker=new Worker('./modules/oracol-local-worker.js',{type:'module',name:'oracol-local-model'});
+    worker.onmessage=event=>{
+      const data=event.data||{};
+      if(data.type==='progress'){
+        progress(data.progress,data.text);
+        setStatus(data.progress>=1?'Aproape gata — pregătesc modelul local…':'Prima pornire · descarc modelul pe acest dispozitiv…','loading');
+      }else if(data.type==='ready'){
+        ready=true;$('oc-ai-progress-wrap').hidden=true;
+        setStatus('Model pregătit pe dispozitiv · fără cheie API','ready');
+        $('oc-ai-prepare').textContent='Model pregătit';$('oc-ai-prepare').disabled=true;
+        readyResolve?.();readyResolve=null;readyReject=null;
+      }else if(data.type==='unsupported'){
+        const error=new Error(data.message||'Browserul nu poate rula AI local.');
+        setStatus('AI local indisponibil în acest browser','error');
+        $('oc-ai-capability').textContent=error.message+' Încearcă un browser actual cu WebGPU activat.';
+        $('oc-ai-prepare').disabled=false;$('oc-ai-prepare').textContent='Încearcă din nou';
+        readyReject?.(error);readyResolve=null;readyReject=null;
+      }else if(data.type==='token'&&activeMessage&&data.requestId===requestId){
+        activeMessage.body.textContent+=data.token;
+        $('oc-ai-stream').scrollTop=$('oc-ai-stream').scrollHeight;
+      }else if(data.type==='done'&&data.requestId===requestId){
+        activeMessage?.article.classList.remove('is-pending');activeMessage=null;
+        replyResolve?.();replyResolve=null;replyReject=null;
+        setStatus('Răspuns generat pe acest dispozitiv','ready');
+      }else if(data.type==='error'){
+        const error=new Error(data.message||'AI-ul local nu a putut răspunde.');
+        if(data.requestId===requestId){
+          activeMessage?.article.remove();activeMessage=null;
+          replyReject?.(error);replyResolve=null;replyReject=null;
+        }else{
+          setStatus('Modelul nu a putut fi pregătit','error');
+          $('oc-ai-capability').textContent=error.message;
+          $('oc-ai-prepare').disabled=false;$('oc-ai-prepare').textContent='Încearcă din nou';
+          readyReject?.(error);readyResolve=null;readyReject=null;
+        }
+      }
     };
-    $('oracol-ai-input').addEventListener('keydown',e=>{
-      if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('oracol-ai-form').requestSubmit();}
+    worker.onerror=event=>{
+      const error=new Error(event.message||'Nu am putut porni motorul local de AI.');
+      setStatus('Motorul AI nu a pornit','error');$('oc-ai-capability').textContent=error.message;
+      $('oc-ai-prepare').disabled=false;$('oc-ai-prepare').textContent='Încearcă din nou';
+      readyReject?.(error);replyReject?.(error);readyResolve=null;readyReject=null;replyResolve=null;replyReject=null;
+    };
+    return worker;
+  }
+  function prepare(){
+    if(ready)return Promise.resolve();
+    if(readyResolve)return new Promise((resolve,reject)=>{
+      const previousResolve=readyResolve,previousReject=readyReject;
+      readyResolve=()=>{previousResolve?.();resolve();};
+      readyReject=error=>{previousReject?.(error);reject(error);};
     });
-    dialog.addEventListener('close',()=>setStatus('Asistent general · contextul calendarului este opțional'));
+    return new Promise((resolve,reject)=>{
+      readyResolve=resolve;readyReject=reject;
+      setStatus('Verific compatibilitatea cu dispozitivul…','loading');
+      $('oc-ai-prepare').disabled=true;$('oc-ai-prepare').textContent='Pregătesc…';
+      ensureWorker().postMessage({type:'prepare'});
+    });
   }
-  async function getAccessToken(){
+  function monthContext(){
     try{
-      if(typeof supabaseClient==='undefined'||!supabaseClient?.auth?.getSession)return null;
-      const {data,error}=await supabaseClient.auth.getSession();
-      if(error)return null;
-      return data?.session?.access_token||null;
-    }catch(e){return null;}
+      const c=window.cal?.();if(!c)return '';
+      const dim=typeof window.daysInMonth==='function'?window.daysInMonth(c.year,c.month):new Date(c.year,c.month+1,0).getDate();
+      const assignments=[];
+      for(let d=1;d<=dim;d++){
+        const k=typeof window.key==='function'?window.key(c.year,c.month,d):`${c.year}-${String(c.month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const raw=c.assignments?.[k],items=Array.isArray(raw)?raw:(raw==null?[]:[raw]);
+        if(!items.length)continue;
+        const labels=items.map(item=>{
+          const id=typeof item==='string'?item:(item?.typeId||item?.type||item?.id);
+          const t=id&&window.typeById?.(c,id);return t?.code||t?.name||'tură';
+        });
+        assignments.push(`${d}: ${labels.join(', ')}`);
+      }
+      let total='';try{const summary=window.computeMonth?.();if(summary)total=`Ore calculate: ${Number(summary.worked??summary.total??0)||0}.`;}catch(e){}
+      return `Calendarul activ: ${c.name||'Calendarul meu'}. Profil: ${c.profession||c.domain||'nespecificat'}. Perioada: ${new Intl.DateTimeFormat('ro-RO',{month:'long',year:'numeric'}).format(new Date(c.year,c.month,1))}. ${total} Ture: ${assignments.join('; ')||'nicio tură marcată'}.`;
+    }catch(error){return '';}
   }
-  async function open(){
-    const d=$('oracol-ai-dialog');if(!d)return;
-    d.showModal();
-    $('oracol-ai-input').focus();
-    const token=await getAccessToken();
-    if(!token){setStatus('Conectează-te la cont pentru a activa asistentul AI.');return;}
-    try{
-      const response=await fetch(new URL('api/oracol',document.baseURI).toString());
-      const config=await response.json().catch(()=>({}));
-      setStatus(config.configured?'Conectat · Groq Free, cu căutare web și calcule':'Adaugă secretul GROQ_API_KEY în Cloudflare Preview pentru a porni AI-ul.');
-    }catch(error){setStatus('Conectat · verificarea serviciului AI nu este disponibilă acum.');}
+  function systemMessage(){
+    const context=$('oc-ai-context')?.checked?monthContext():'';
+    return [
+      'Ești Oracol, un asistent general de limbă română. Răspunde liber la întrebări, ajută la scriere, idei, explicare și planificare. Fii clar și direct.',
+      'Modelul rulează local pe dispozitiv și nu poate căuta live pe internet. Dacă întrebarea cere date actuale, spune că nu le poți verifica în această sesiune.',
+      'Nu inventa rezultate de pontaj, surse legale sau date lipsă. Rezumatul calendarului este doar context. Nu pretinde că poți schimba aplicația sau calendarul.',
+      context?'Rezumatul lunii active: '+context:''
+    ].filter(Boolean).join('\n');
   }
-  async function send(e){
-    e.preventDefault();if(busy)return;
-    const input=$('oracol-ai-input'),text=input.value.trim();if(!text)return;
-    const token=await getAccessToken();
-    if(!token){
-      appendMessage('assistant','Pentru protejarea accesului și a cotei gratuite, conectează-te mai întâi la cont. Deschide Cont din bara de sus și revino aici.');
-      setStatus('Autentificare necesară');
-      return;
-    }
-    history.push({role:'user',content:text});
-    appendMessage('user',text);input.value='';
-    busy=true;$('oracol-ai-send').disabled=true;setStatus('Oracol analizează întrebarea…');
-    const pending=appendMessage('assistant','Pregătesc răspunsul…');pending.classList.add('pending');
+  async function send(event){
+    event?.preventDefault();if(busy)return;
+    const input=$('oc-ai-input'),text=input.value.trim();if(!text)return;
+    busy=true;$('oc-ai-send').disabled=true;
+    addMessage('user',text);history.push({role:'user',content:text});input.value='';
+    activeMessage=addMessage('assistant','Pregătesc modelul local…',true);
     try{
-      const payload={messages:history.slice(-12),context:$('oracol-ai-context').checked?buildContext():null,webSearch:$('oracol-ai-web').checked};
-      const response=await fetch(new URL('api/oracol',document.baseURI).toString(),{
-        method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
-        body:JSON.stringify(payload)
+      await prepare();
+      const responseMessage=activeMessage;responseMessage.body.textContent='';
+      const messages=[{role:'system',content:systemMessage()},...history.slice(-12)];
+      requestId++;
+      await new Promise((resolve,reject)=>{
+        replyResolve=resolve;replyReject=reject;
+        ensureWorker().postMessage({type:'chat',requestId,messages});
       });
-      const result=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(result.error||('Serviciul AI a răspuns cu '+response.status+'.'));
-      const answer=String(result.answer||'').trim();
-      if(!answer)throw new Error('Nu am primit un răspuns text. Încearcă din nou.');
-      pending.querySelector('.oracol-message-body').textContent=answer;
-      pending.classList.remove('pending');
-      history.push({role:'assistant',content:answer});
-      setStatus('Răspuns gata · poți continua conversația');
-    }catch(err){
-      pending.remove();
-      const message=String(err?.message||err);
-      appendMessage('assistant',message);
-      setStatus('Nu am putut obține răspunsul');
+      history.push({role:'assistant',content:responseMessage.body.textContent});
+    }catch(error){
+      activeMessage?.article.remove();activeMessage=null;
+      addMessage('assistant',error.message||'AI-ul local nu a putut răspunde.');
+      setStatus('Încearcă din nou după ce verifici browserul sau memoria liberă.','error');
     }finally{
-      busy=false;$('oracol-ai-send').disabled=false;input.focus();
+      busy=false;$('oc-ai-send').disabled=false;input.focus();
     }
+  }
+  function clear(){history.length=0;$('oc-ai-stream').replaceChildren();addMessage('assistant','Sunt aici. Poți întreba orice, sau îmi poți da contextul lunii active.');}
+  function mount(){
+    if($('oc-ai-dialog'))return;
+    const launcher=document.createElement('button');launcher.type='button';launcher.id='oracol-ai-launcher';launcher.className='oc-ai-launcher';launcher.innerHTML=icon+'<span>AI local</span>';launcher.setAttribute('aria-label','Deschide asistentul Oracol, care rulează local');launcher.setAttribute('aria-haspopup','dialog');
+    $('topbar')?.appendChild(launcher);
+    const dialog=document.createElement('dialog');dialog.id='oc-ai-dialog';dialog.className='oc-ai-dialog';
+    dialog.innerHTML=`
+      <section class="oc-ai-window">
+        <header class="oc-ai-header"><div class="oc-ai-brandmark">${icon}</div><div class="oc-ai-heading"><span>ASISTENT PE DISPOZITIV</span><h2>Întreabă Oracol.</h2><p>Scrie liber. Calendarul este context, nu limită.</p></div><button type="button" class="oc-close" id="oc-ai-close" aria-label="Închide asistentul">×</button></header>
+        <div class="oc-ai-engine"><div class="oc-ai-engine-line"><span class="oc-ai-engine-dot"></span><strong>AI LOCAL · FĂRĂ CHEIE API</strong><span id="oc-ai-status">Modelul încă nu a fost încărcat.</span></div><div class="oc-ai-engine-actions"><p id="oc-ai-capability">La prima pornire se descarcă un model pe acest dispozitiv. Este necesar un browser cu WebGPU. După descărcare, răspunsurile se generează aici.</p><button type="button" id="oc-ai-prepare">Pregătește AI-ul local <span>↗</span></button></div><div class="oc-ai-progress-wrap" id="oc-ai-progress-wrap" hidden><progress id="oc-ai-progress" max="1" value="0"></progress><span id="oc-ai-progress-label">Descarc modelul local…</span></div></div>
+        <div class="oc-ai-stream" id="oc-ai-stream" aria-live="polite"></div>
+        <form class="oc-ai-form" id="oc-ai-form"><label class="oc-ai-context"><input type="checkbox" id="oc-ai-context" checked><span>Folosește sumarul lunii active</span></label><div class="oc-ai-entry"><textarea id="oc-ai-input" rows="2" maxlength="4000" placeholder="Întreabă orice…" aria-label="Mesaj către Oracol AI"></textarea><button type="submit" id="oc-ai-send" aria-label="Trimite mesaj"><span>↗</span></button></div><div class="oc-ai-form-foot"><span>Conversația rămâne în această sesiune de browser.</span><button type="button" id="oc-ai-clear">Conversație nouă</button></div></form>
+      </section>`;
+    document.body.appendChild(dialog);
+    launcher.addEventListener('click',open);
+    $('oc-ai-close').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+    $('oc-ai-prepare').addEventListener('click',()=>prepare().catch(()=>{}));
+    $('oc-ai-form').addEventListener('submit',send);
+    $('oc-ai-input').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('oc-ai-form').requestSubmit();}});
+    $('oc-ai-clear').addEventListener('click',clear);
+    clear();
+  }
+  function open(){
+    const dialog=$('oc-ai-dialog');if(!dialog)return;
+    dialog.showModal();requestAnimationFrame(()=>$('oc-ai-input')?.focus());
+    if(!navigator.gpu)setStatus('Acest browser nu oferă WebGPU pentru AI local.','error');
   }
   function init(){mount();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-  window.OracolAI={open,clear(){history.length=0;}};
+  window.OracolAI={open,prepare,clear};
 })();
