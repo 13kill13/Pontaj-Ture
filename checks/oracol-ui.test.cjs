@@ -7,14 +7,15 @@ const build=fs.readFileSync('build.js','utf8');
 assert.match(index,/<link rel="stylesheet" href="oracol\.css"/);
 assert.match(index,/<script src="modules\/oracol-shell\.js"><\/script>/);
 assert.match(index,/<script src="modules\/oracol-ai\.js"><\/script>/);
-assert.match(sw,/ui35-oracol-integrity/);
+assert.match(sw,/ui36-oracol-integrity/);
 assert.match(sw,/const INTEGRITY = \/\* HASHES \*\/ \{\}/);
 assert.ok(build.includes('const verifiedAssets'), 'Build must generate SHA-256 integrity values for offline assets');
 assert.ok(build.includes(".replace('/* HASHES */ {}',JSON.stringify(integrity))"), 'Build must inject integrity hashes into service worker');
-for(const asset of ['./oracol.css','./modules/oracol-shell.js','./modules/oracol-ai.js']){
+for(const asset of ['./oracol.css','./freegpt.css','./modules/oracol-shell.js','./modules/oracol-ai.js','./modules/oracol-flow.js']){
   assert.ok(sw.includes(asset),'Service worker must precache '+asset);
 }
 assert.ok(build.includes("'oracol.css'"),'Build must copy Oracol stylesheet');
+assert.ok(build.includes("'freegpt.css'"),'Build must copy the focused Oracol interface stylesheet');
 const body=index.slice(index.indexOf('<body>'));
 assert.ok(body.includes('id="sec-calendar"'),'Calendar remains a primary view');
 assert.ok(body.includes('id="sec-operativ"'),'Operative content remains available');
