@@ -210,7 +210,8 @@ html[data-theme="dark"] .or-eyebrow { color: #91e8ca; }
   #nav-track a.active::before { top: 0; right: 27%; bottom: auto; left: 27%; width: auto; height: 2px; }
   #nav-track .nav-ico { width: auto; height: 21px; font-size: 17px; line-height: 21px; }
   #nav-track a > span:last-child { font-size: 9px; }
-  #nav-track .or-nav-special { display: none !important; }
+  #section-nav #nav-track a.or-nav-special { display: none !important; }
+  #section-nav #nav-track a.or-nav-special::after { display: none !important; }
   .or-topline { min-height: 62px; padding: 8px 14px; }
   .or-top-ident { gap: 9px; }
   .or-top-date { display: none; }
