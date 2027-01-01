@@ -307,3 +307,20 @@ body {
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after {scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+/* Headerul mobil păstrează numele și reduce selectorul la o comandă clară. */
+@media (max-width:760px) {
+  #topbar .brand {display:flex!important;flex:0 0 auto;width:auto;min-width:72px}
+  #topbar .brand span {display:inline!important;visibility:visible;font-size:15px}
+  #topbar #manage-cal {position:relative;flex:0 0 42px;width:42px;min-width:42px;max-width:42px;height:40px;padding:0;justify-content:center;overflow:hidden;font-size:0}
+  #topbar #manage-cal:before {content:"▦";font-size:17px;color:var(--of-cyan)}
+  #topbar #current-cal {display:none!important}
+  #topbar #oracol-ai-launcher {flex:0 0 40px;width:40px;min-width:40px;padding:0;justify-content:center}
+  #topbar #oracol-ai-launcher span {display:none!important}
+  .of-hero {gap:12px}
+  .of-date {margin-top:14px}
+  .of-actions {margin-top:15px}
+  .of-context {padding:12px}
+  .of-context-stats {margin-top:10px;padding-top:10px}
+  .of-next {margin-top:9px;padding:8px 10px}
+  .of-context-foot {display:none}
+}

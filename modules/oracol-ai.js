@@ -50,6 +50,7 @@
     if($('oracol-ai-dialog'))return;
     const launcher=document.createElement('button');
     launcher.type='button';launcher.id='oracol-ai-launcher';launcher.innerHTML=icon+'<span>Întreabă Oracol</span>';
+    launcher.setAttribute('aria-label','Întreabă Oracol AI');
     launcher.setAttribute('aria-haspopup','dialog');launcher.setAttribute('aria-controls','oracol-ai-dialog');
     const top=$('topbar');if(top)top.appendChild(launcher);
     const dialog=document.createElement('dialog');dialog.id='oracol-ai-dialog';dialog.className='oracol-ai-dialog';
