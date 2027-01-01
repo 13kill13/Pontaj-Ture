@@ -18,7 +18,7 @@ const moduleFiles = fs.readdirSync(path.join(root, 'modules'))
 
 const staticFiles = [
   'index.html', 'calculator-salariu.html', 'instalare.html', 'iphone.html',
-  'styles.css', 'workspace.css', 'sections.css', 'redesign.css', 'oracol.css', 'freegpt.css', 'vendor/manrope/Manrope.ttf', 'vendor/manrope/OFL.txt', 'theme.js', 'app.js', 'guides.js',
+  'styles.css', 'workspace.css', 'sections.css', 'redesign.css', 'oracol.css', 'freegpt.css', 'oracol-rebuild.css', 'vendor/manrope/Manrope.ttf', 'vendor/manrope/OFL.txt', 'theme.js', 'app.js', 'guides.js',
   'mechanics-data.json', 'holidays-data.json', 'guides-data.json',
   'robots.txt', 'sitemap.xml', 'manifest.json', 'icon.svg', 'sw.js', 'PV Contraventie.pdf', 'lege-141-2025.pdf', 'lege-176-2024.pdf'
 ].concat(moduleFiles);
@@ -163,7 +163,7 @@ const swPath = path.join(dist, 'sw.js');
 const swSource = fs.readFileSync(swPath, 'utf8');
 if (!swSource.includes('__BUILD_VERSION__')) throw new Error('sw.js is missing the build-version placeholder');
 // Pin the offline cache to the exact bytes produced by this build, not a stale CDN response.
-const verifiedAssets = [...editionFiles,'modules/sector-library.js',...moduleFiles,'app.js','styles.css','workspace.css','sections.css','redesign.css','oracol.css','freegpt.css'];
+const verifiedAssets = [...editionFiles,'modules/sector-library.js',...moduleFiles,'app.js','styles.css','workspace.css','sections.css','redesign.css','oracol.css','freegpt.css','oracol-rebuild.css'];
 const integrity = Object.fromEntries(verifiedAssets.map(f=>['./'+f,
   'sha256-'+crypto.createHash('sha256').update(fs.readFileSync(path.join(dist,f))).digest('base64')]));
 fs.writeFileSync(swPath, swSource.replace(/__BUILD_VERSION__/g, buildVersion)

@@ -33,7 +33,7 @@ function outputText(payload){
 export async function onRequestPost({request,env}){
   const origin=request.headers.get("Origin");
   if(origin&&origin!==new URL(request.url).origin)return json({error:"Cererea nu provine din această aplicație."},403);
-  if(!env.OPENAI_API_KEY)return json({error:"Asistentul AI nu este încă activat. Administratorul trebuie să configureze secretul OPENAI_API_KEY în Cloudflare Pages → Settings → Variables and Secrets."},503);
+  if(!env.GROQ_API_KEY)return json({error:"Asistentul gratuit este pregătit, dar încă nu este activat. Creează o cheie pe console.groq.com/keys, apoi adaug-o în Cloudflare Pages → Settings → Variables and Secrets, doar pentru Preview, sub numele GROQ_API_KEY."},503);
   const authorization=request.headers.get("Authorization")||"";
   const match=authorization.match(/^Bearer\s+(.+)$/i);
   if(!match)return json({error:"Conectează-te la cont pentru a folosi asistentul AI."},401);
@@ -82,23 +82,23 @@ export async function onRequestPost({request,env}){
   });
   let upstream;
   try{
-    upstream=await fetch("https://api.openai.com/v1/responses",{
+    upstream=await fetch("https://api.groq.com/openai/v1/responses",{
       method:"POST",
-      headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},
+      headers:{"Authorization":"Bearer "+env.GROQ_API_KEY,"Content-Type":"application/json"},
       body:JSON.stringify({
-        model:env.OPENAI_MODEL||"gpt-6.3-astra",
+        model:env.GROQ_MODEL||"openai/gpt-oss-20b",
         instructions,input:userInput,max_output_tokens:1400,store:false,
-        ...(body.webSearch===false?{}:{tools:[{type:"web_search",search_context_size:"medium"}],tool_choice:"auto",max_tool_calls:3,include:["web_search_call.action.sources"]})
+        tools:[...(body.webSearch===false?[]:[{type:"browser_search"}]),{type:"code_interpreter",container:{type:"auto"}}],tool_choice:"auto",max_tool_calls:3
       })
     });
   }catch{return json({error:"Serviciul AI nu poate fi contactat momentan."},502);}
   const data=await upstream.json().catch(()=>null);
   if(!upstream.ok){
     const status=upstream.status===429?429:502;
-    return json({error:upstream.status===429?"Serviciul AI este ocupat sau a atins limita disponibilă. Încearcă mai târziu.":"Serviciul AI a returnat o eroare. Verifică modelul și cheia configurată în Cloudflare."},status);
+    return json({error:upstream.status===429?"Serviciul AI este ocupat sau a atins limita disponibilă. Încearcă mai târziu.":"Serviciul AI a returnat o eroare. Verifică modelul și secretul GROQ_API_KEY în Preview."},status);
   }
   const answer=outputText(data||{});
   if(!answer)return json({error:"Serviciul AI nu a returnat un răspuns text."},502);
   return json({answer});
 }
-export async function onRequestGet(){return json({error:"Folosește POST pentru a trimite un mesaj."},405);}
+export async function onRequestGet({env}){return json({provider:"Groq",model:env.GROQ_MODEL||"openai/gpt-oss-20b",configured:!!env.GROQ_API_KEY});}

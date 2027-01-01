@@ -9,7 +9,7 @@
   <meta property="og:description" content="Organizează gratuit turele, concediile și orele suplimentare, inclusiv offline." />
   <meta name="description" content="Oracol — vezi ce a fost, planifică ce urmează și înțelege ce rezultă. Calendar, ture, concedii, analiză și asistent AI." />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#11131d" />
+  <meta name="theme-color" content="#101a2d" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <script src="theme.js"></script>
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="sections.css" />
   <link rel="stylesheet" href="redesign.css" />
   <link rel="stylesheet" href="oracol.css" />
-  <link rel="stylesheet" href="freegpt.css" />
+  <link rel="stylesheet" href="oracol-rebuild.css" />
 </head>
 <body>
   <div id="preloader" aria-hidden="true"><div class="pl-inner"><svg class="pl-logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#1D9E75"/><rect x="88" y="120" width="336" height="304" rx="32" fill="#fff"/><rect x="88" y="120" width="336" height="72" rx="32" fill="#178060"/><rect x="88" y="164" width="336" height="28" fill="#178060"/><circle cx="168" cy="92" r="22" fill="#FFD166"/><circle cx="344" cy="92" r="22" fill="#FFD166"/><rect x="128" y="232" width="104" height="104" rx="16" fill="#E6F1FB"/><rect x="280" y="232" width="104" height="104" rx="16" fill="#EEEDFE"/><rect x="128" y="356" width="256" height="40" rx="12" fill="#E3F6EE"/></svg><div class="pl-name"><span>P</span><span>o</span><span>n</span><span>t</span><span>a</span><span>j</span><span>&nbsp;</span><span>T</span><span>u</span><span>r</span><span>e</span></div><div class="pl-bar"><i></i></div></div></div>
@@ -1090,8 +1090,8 @@
   <!-- ===== Modale: instalare, distribuire, mini-joc ===== -->
   <div id="pwa-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closePwaModal()">
     <div class="modal-card">
-      <div class="modal-header"><h2>📱 Instalează Pontaj Ture</h2><button class="modal-close" onclick="closePwaModal()">✕</button></div>
-      <p class="hint">Pontaj Ture se instalează direct din browser, ca aplicație: fără Google Play sau App Store, fără cont, și funcționează și fără internet.</p>
+      <div class="modal-header"><h2>📱 Instalează Oracol</h2><button class="modal-close" onclick="closePwaModal()">✕</button></div>
+      <p class="hint">Oracol se instalează direct din browser, ca aplicație: fără Google Play sau App Store, fără cont, și funcționează și fără internet.</p>
       <button class="co-cm-btn apply-tura-btn" id="pwa-native-btn" onclick="triggerNativeInstall()" style="display:none">⬇ Instalează acum</button>
       <div class="pwa-steps" id="pwa-detected"></div>
       <div class="import-export-row">
@@ -1188,6 +1188,7 @@
   <script src="modules/oracol-shell.js"></script>
   <script src="modules/oracol-ai.js"></script>
   <script src="modules/oracol-flow.js"></script>
+  <script src="modules/oracol-rebuild.js"></script>
 <script>
   // Plasă de siguranță: dacă aplicația nu pornește (ex. date salvate incompatibile), oferă salvarea datelor și resetarea.
   (function () {
