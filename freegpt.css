@@ -324,3 +324,6 @@ body {
   .of-next {margin-top:9px;padding:8px 10px}
   .of-context-foot {display:none}
 }
+
+/* Brandul rămâne un singur cuvânt, fără eticheta decorativă moștenită. */
+#topbar .brand:before,#topbar .brand span:after {content:none!important;display:none!important}
