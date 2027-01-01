@@ -44,3 +44,10 @@ Toate modificările acestei iterații sunt numai pe ramura \`free-gpt\`. Nu se m
 - Teste browser pentru desktop/mobile, gesturi, back/forward, tastatură și accessibility.
 - Conectarea AI la instrumente cu permisiuni explicite (mai întâi citire, apoi acțiuni confirmate), căutare legislativă și web când este configurată.
 - Evaluarea fiecărui ghid legislativ cu sursă, dată și statut vizibil; nu transforma automat conținutul vechi în sfat juridic verificat.
+
+
+## Note despre consolidarea ramurilor
+
+- `main` are o corecție de instalare offline mai nouă decât snapshot-ul `Maybe`: verifică versiunea HTML și hash-urile SHA-256 ale resurselor înainte de a accepta cache-ul. Această corecție a fost portată și extinsă în `free-gpt`, inclusiv pentru CSS-ul Oracol.
+- `Inspired` și `docs/jac-reference-screenshots` sunt colecții de capturi vizuale, nu baze de cod pentru aplicația finală.
+- `docs/matrice-legislatie` este o ramură de documentare mai veche decât `main`; nu a fost făcut merge.

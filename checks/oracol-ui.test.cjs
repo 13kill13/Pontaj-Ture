@@ -7,7 +7,10 @@ const build=fs.readFileSync('build.js','utf8');
 assert.match(index,/<link rel="stylesheet" href="oracol\.css"/);
 assert.match(index,/<script src="modules\/oracol-shell\.js"><\/script>/);
 assert.match(index,/<script src="modules\/oracol-ai\.js"><\/script>/);
-assert.match(sw,/ui34-oracol1/);
+assert.match(sw,/ui35-oracol-integrity/);
+assert.match(sw,/const INTEGRITY = \/\* HASHES \*\/ \{\}/);
+assert.ok(build.includes('const verifiedAssets'), 'Build must generate SHA-256 integrity values for offline assets');
+assert.ok(build.includes(".replace('/* HASHES */ {}',JSON.stringify(integrity))"), 'Build must inject integrity hashes into service worker');
 for(const asset of ['./oracol.css','./modules/oracol-shell.js','./modules/oracol-ai.js']){
   assert.ok(sw.includes(asset),'Service worker must precache '+asset);
 }

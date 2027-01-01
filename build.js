@@ -162,7 +162,12 @@ const buildVersion = versionHash.digest('hex').slice(0, 12);
 const swPath = path.join(dist, 'sw.js');
 const swSource = fs.readFileSync(swPath, 'utf8');
 if (!swSource.includes('__BUILD_VERSION__')) throw new Error('sw.js is missing the build-version placeholder');
+// Pin the offline cache to the exact bytes produced by this build, not a stale CDN response.
+const verifiedAssets = [...editionFiles,'modules/sector-library.js',...moduleFiles,'app.js','styles.css','workspace.css','sections.css','redesign.css','oracol.css'];
+const integrity = Object.fromEntries(verifiedAssets.map(f=>['./'+f,
+  'sha256-'+crypto.createHash('sha256').update(fs.readFileSync(path.join(dist,f))).digest('base64')]));
 fs.writeFileSync(swPath, swSource.replace(/__BUILD_VERSION__/g, buildVersion)
+  .replace('/* HASHES */ {}',JSON.stringify(integrity))
   .replace('/* EDITIONS */',editionFiles.map(f=>"'./"+f+"',").join('\n  ')));
 
 for (const htmlFile of ['index.html', 'calculator-salariu.html', 'instalare.html', 'iphone.html']) {
