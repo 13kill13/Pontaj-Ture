@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const index=fs.readFileSync('index.html','utf8');
+const sw=fs.readFileSync('sw.js','utf8');
+const build=fs.readFileSync('build.js','utf8');
+assert.match(index,/<link rel="stylesheet" href="oracol\.css"/);
+assert.match(index,/<script src="modules\/oracol-shell\.js"><\/script>/);
+assert.match(index,/<script src="modules\/oracol-ai\.js"><\/script>/);
+assert.match(sw,/ui34-oracol1/);
+for(const asset of ['./oracol.css','./modules/oracol-shell.js','./modules/oracol-ai.js']){
+  assert.ok(sw.includes(asset),'Service worker must precache '+asset);
+}
+assert.ok(build.includes("'oracol.css'"),'Build must copy Oracol stylesheet');
+const body=index.slice(index.indexOf('<body>'));
+assert.ok(body.includes('id="sec-calendar"'),'Calendar remains a primary view');
+assert.ok(body.includes('id="sec-operativ"'),'Operative content remains available');
+console.log('✓ Oracol UI assets, navigation hooks and offline precache declarations are present.');

@@ -18,7 +18,7 @@ const moduleFiles = fs.readdirSync(path.join(root, 'modules'))
 
 const staticFiles = [
   'index.html', 'calculator-salariu.html', 'instalare.html', 'iphone.html',
-  'styles.css', 'workspace.css', 'sections.css', 'redesign.css', 'vendor/manrope/Manrope.ttf', 'vendor/manrope/OFL.txt', 'theme.js', 'app.js', 'guides.js',
+  'styles.css', 'workspace.css', 'sections.css', 'redesign.css', 'oracol.css', 'vendor/manrope/Manrope.ttf', 'vendor/manrope/OFL.txt', 'theme.js', 'app.js', 'guides.js',
   'mechanics-data.json', 'holidays-data.json', 'guides-data.json',
   'robots.txt', 'sitemap.xml', 'manifest.json', 'icon.svg', 'sw.js', 'PV Contraventie.pdf', 'lege-141-2025.pdf', 'lege-176-2024.pdf'
 ].concat(moduleFiles);
