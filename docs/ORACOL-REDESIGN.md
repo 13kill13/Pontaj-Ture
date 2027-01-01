@@ -28,6 +28,7 @@ Biblioteca și spațiul Operativ rămân categorii specializate. Interfața folo
 
 ## Asistentul Oracol AI
 - Răspunde la întrebări libere, nu la un set fix de intenții.
+- Poate apela opțional la instrumentul oficial Responses API `web_search` pentru informații actuale și surse; utilizatorul controlează această opțiune.
 - Poate primi un rezumat al lunii active (profil, coduri de ture, ore însumate), fără notițe personale.
 - În această etapă este read-only: nu pretinde că poate modifica pontajul.
 - Cere sesiune Supabase validă; API key OpenAI este secret numai în Cloudflare Pages Function.

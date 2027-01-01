@@ -87,7 +87,8 @@ export async function onRequestPost({request,env}){
       headers:{"Authorization":"Bearer "+env.OPENAI_API_KEY,"Content-Type":"application/json"},
       body:JSON.stringify({
         model:env.OPENAI_MODEL||"gpt-6.3-astra",
-        instructions,input:userInput,max_output_tokens:1400,store:false
+        instructions,input:userInput,max_output_tokens:1400,store:false,
+        ...(body.webSearch===false?{}:{tools:[{type:"web_search",search_context_size:"medium"}],tool_choice:"auto",max_tool_calls:3,include:["web_search_call.action.sources"]})
       })
     });
   }catch{return json({error:"Serviciul AI nu poate fi contactat momentan."},502);}

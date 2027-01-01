@@ -58,7 +58,7 @@
         '<header class="oracol-ai-head"><div class="oracol-ai-brand"><div class="oracol-ai-symbol">'+icon+'</div><div><div class="oracol-ai-kicker">ASISTENT PERSONAL</div><h2>Oracol AI</h2><p>Întreabă orice. Leagă răspunsurile de timpul tău.</p></div></div><button type="button" class="oracol-ai-close" aria-label="Închide">×</button></header>'+
         '<div class="oracol-ai-status" id="oracol-ai-status">Asistent general · contextul calendarului este opțional</div>'+
         '<div class="oracol-ai-stream" id="oracol-chat-stream" aria-live="polite"><article class="oracol-message assistant"><div class="oracol-message-label">ORACOL</div><div class="oracol-message-body">Sunt aici pentru întrebări generale, explicații, calcule și planificare. Pot folosi și rezumatul calendarului activ, fără notițele tale personale.</div></article></div>'+
-        '<form class="oracol-ai-compose" id="oracol-ai-form"><label class="oracol-ai-context"><input type="checkbox" id="oracol-ai-context" checked><span>Include rezumatul lunii active (fără notițe)</span></label><div class="oracol-ai-entry"><textarea id="oracol-ai-input" rows="2" maxlength="4000" placeholder="Scrie liber ce ai nevoie..." aria-label="Mesaj pentru Oracol AI"></textarea><button type="submit" id="oracol-ai-send" aria-label="Trimite mesaj">'+
+        '<form class="oracol-ai-compose" id="oracol-ai-form"><div class="oracol-ai-options"><label class="oracol-ai-context"><input type="checkbox" id="oracol-ai-context" checked><span>Include rezumatul lunii active (fără notițe)</span></label><label class="oracol-ai-context"><input type="checkbox" id="oracol-ai-web" checked><span>Permite căutare pe internet pentru informații actuale</span></label></div><div class="oracol-ai-entry"><textarea id="oracol-ai-input" rows="2" maxlength="4000" placeholder="Scrie liber ce ai nevoie..." aria-label="Mesaj pentru Oracol AI"></textarea><button type="submit" id="oracol-ai-send" aria-label="Trimite mesaj">'+
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></div><div class="oracol-ai-foot"><span>Răspunsurile AI pot conține erori. Verifică informațiile importante.</span><button type="button" id="oracol-ai-clear">Conversație nouă</button></div></form>'+
       '</section>';
     document.body.appendChild(dialog);
@@ -105,7 +105,7 @@
     busy=true;$('oracol-ai-send').disabled=true;setStatus('Oracol analizează întrebarea…');
     const pending=appendMessage('assistant','Pregătesc răspunsul…');pending.classList.add('pending');
     try{
-      const payload={messages:history.slice(-12),context:$('oracol-ai-context').checked?buildContext():null};
+      const payload={messages:history.slice(-12),context:$('oracol-ai-context').checked?buildContext():null,webSearch:$('oracol-ai-web').checked};
       const response=await fetch(new URL('api/oracol',document.baseURI).toString(),{
         method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
         body:JSON.stringify(payload)
