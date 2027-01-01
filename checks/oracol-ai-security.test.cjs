@@ -10,5 +10,5 @@ assert.match(server,/MAX_REQUESTS_PER_WINDOW/,'Server must include best-effort p
 assert.match(server,/store:false/,'Responses should not be stored by default');
 assert.match(server,/type:\"web_search\"/,'Assistant may use the official Responses web search tool');
 assert.match(client,/id=\"oracol-ai-web\"/,'The user controls whether web search is enabled');
-assert.match(client,/notes/,'Client explains that personal notes are excluded from the optional context');
+assert.doesNotMatch(client,/\\.notes\\b/,'Private calendar notes must not be read into AI context');
 console.log('✓ Oracol AI: key stays server-side, Supabase session is checked, context is minimised.');
