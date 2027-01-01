@@ -372,7 +372,7 @@
 
   function init(){
     const wrap=document.querySelector('.wrap'),topbar=$('topbar');if(!wrap||!topbar||$('oc-vault'))return;
-    const mount=document.createElement('div');mount.id='or-app';mount.className='oc-universe';mount.innerHTML=shellMarkup();
+    const mount=document.createElement('div');mount.id='oc-universe-root';mount.className='oc-universe';mount.innerHTML=shellMarkup();
     document.body.insertBefore(mount,topbar);
     setupFeatures(wrap);wrap.classList.add('oc-legacy-wrap');moveControls();bind();renderOrbit();
     const calendar=$('cal');
