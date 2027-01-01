@@ -14,8 +14,8 @@
       const prefix=y+'-'+String(m+1).padStart(2,'0')+'-';
       const shifts=[];
       for(let d=1;d<=days;d++){
-        const key=prefix+String(d).padStart(2,'0');
-        const raw=(c.assignments||{})[key];
+        const dayKey=typeof key==='function'?key(y,m,d):(prefix+d);
+        const raw=(c.assignments||{})[dayKey];
         const list=Array.isArray(raw)?raw:(raw==null?[]:[raw]);
         if(!list.length)continue;
         const codes=list.map(item=>{

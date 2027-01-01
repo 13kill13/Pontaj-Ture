@@ -75,6 +75,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   box-shadow:12px 0 48px rgba(0,0,0,.08);
 }
 #section-nav #brand-home{margin:4px 8px 42px!important;align-self:stretch!important;justify-content:flex-start!important}
+#section-nav #brand-home img{display:none!important}
+#section-nav #brand-home:before{content:"";width:34px;height:34px;display:block;flex:none;border-radius:12px;background:radial-gradient(circle at 50% 50%,#0d1222 0 17%,transparent 19%),conic-gradient(from 25deg,var(--or-cyan),var(--or-violet),var(--or-mint),var(--or-cyan));box-shadow:0 0 20px rgba(145,126,255,.22),inset 0 0 0 1px #ffffff38}
+#section-nav #brand-home span{font-size:0}
+#section-nav #brand-home span:after{content:"ORACOL";font-size:18px;letter-spacing:.13em}
 #section-nav #nav-track{gap:7px!important}
 #section-nav #nav-track a{
   display:flex!important;align-items:center!important;gap:13px!important;min-height:48px!important;
@@ -107,10 +111,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #paint-fab:hover{transform:translateY(-3px)!important;box-shadow:0 16px 42px rgba(119,130,236,.32)!important}
 .wrap{width:min(1480px,100%)!important;max-width:1480px!important;margin:0 auto!important;padding:0 clamp(16px,3vw,44px) 112px!important}
 .oracol-intro{
+  position:relative;isolation:isolate;overflow:hidden;
   display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
   padding:30px 0 23px;margin:0 0 10px;border-bottom:1px solid var(--edge);
   animation:oracol-rise .65s cubic-bezier(.2,.7,.2,1) both;
 }
+.oracol-intro:after{content:"";position:absolute;z-index:-1;right:4%;top:-70px;width:210px;height:210px;border-radius:50%;border:1px solid rgba(169,154,255,.18);background:radial-gradient(circle,rgba(169,154,255,.09) 0 2%,transparent 2.5% 29%,rgba(120,217,238,.12) 29.5% 30%,transparent 30.5% 49%,rgba(169,154,255,.12) 49.5% 50%,transparent 50.5%),conic-gradient(from 0deg,transparent 0 22%,rgba(120,217,238,.24) 23%,transparent 24% 58%,rgba(169,154,255,.22) 59%,transparent 60%);filter:drop-shadow(0 0 24px rgba(139,121,255,.12));animation:oracol-orbit 36s linear infinite}
 .oracol-intro-copy{min-width:0}
 .oracol-eyebrow{display:flex;align-items:center;gap:9px;margin-bottom:9px;color:var(--a);font-size:10px;font-weight:850;letter-spacing:.19em;text-transform:uppercase}
 .oracol-eyebrow:before{content:"";width:22px;height:1px;background:currentColor;box-shadow:0 0 10px currentColor}
@@ -156,6 +162,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @keyframes oracol-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes oracol-open{from{opacity:.55;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
 @keyframes oracol-glow{0%,100%{box-shadow:0 0 0 0 rgba(169,154,255,0)}50%{box-shadow:0 0 28px 1px rgba(169,154,255,.1)}}
+@keyframes oracol-orbit{to{transform:rotate(360deg)}}
 @media(min-width:1050px){
   body{padding-left:248px}
   #section-nav{

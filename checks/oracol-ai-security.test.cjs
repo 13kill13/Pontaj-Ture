@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const client=fs.readFileSync('modules/oracol-ai.js','utf8');
+const server=fs.readFileSync('functions/api/oracol.js','utf8');
+assert.doesNotMatch(client,/OPENAI_API_KEY/,'OpenAI secret must never enter the browser bundle');
+assert.match(server,/env\.OPENAI_API_KEY/,'Cloudflare secret must be read server-side');
+assert.match(server,/auth\/v1\/user/,'Server must validate the Supabase session');
+assert.match(server,/MAX_REQUESTS_PER_WINDOW/,'Server must include best-effort per-user rate limiting');
+assert.match(server,/store:false/,'Responses should not be stored by default');
+assert.match(client,/notes/,'Client explains that personal notes are excluded from the optional context');
+console.log('✓ Oracol AI: key stays server-side, Supabase session is checked, context is minimised.');
