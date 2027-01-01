@@ -180,7 +180,7 @@
     $('oc-selected-progress').innerHTML=`${String(d).padStart(2,'0')} <small>/ ${count}</small>`;
     $('oc-reading-index').textContent=`${String(d).padStart(2,'0')} / ${String(count).padStart(2,'0')}`;
     const isToday=c.year===today.getFullYear()&&c.month===today.getMonth()&&d===today.getDate();
-    $('oc-reading-kicker').textContent=isToday?'ACUM · ZIUA CURENTĂ':types.length?'TURĂ ÎNREGISTRATĂ':'ZI FĂRĂ TURĂ';
+    $('oc-selected-kicker').textContent=isToday?'ACUM · ZIUA CURENTĂ':types.length?'TURĂ ÎNREGISTRATĂ':'ZI FĂRĂ TURĂ';
     $('oc-selected-title').textContent=types.length?types.map(t=>t.name||t.code).join(' + '):isToday?'Astăzi e liber':'Nicio tură marcată';
     const clocks=types.map(t=>{const clock=t.clock||{};const start=clock.start||clock.start1,end=clock.end||clock.end1;return start&&end?`${start} – ${end}`:''}).filter(Boolean);
     const holiday=document.querySelector(`#cal .day[data-d="${d}"]`);
@@ -311,7 +311,7 @@
     $('account-btn')?.setAttribute('aria-label','Cont și sincronizare');
     $('preferences-open')?.setAttribute('aria-label','Setări');
     $('topbar')?.classList.add('oc-legacy-hidden');
-    $('section-nav')?.classList.add('oc-legacy-hidden');
+    $('section-nav')?.remove();
     $('paint-fab')?.classList.add('oc-legacy-hidden');
     $('hub-open')?.classList.add('oc-legacy-hidden');
   }
