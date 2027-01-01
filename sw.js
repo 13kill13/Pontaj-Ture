@@ -2,7 +2,7 @@
    Fișierele statice sunt cache-uite pe URL-ul propriu; actualizarea se face în fundal,
    iar offline se servește copia exactă a paginii sau resursei cerute.
    __BUILD_VERSION__ este înlocuit de build cu un hash nou la fiecare reconstrucție. */
-const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui37-oracol-rebuild-integrity';
+const CACHE = 'pontaj-ture-v__BUILD_VERSION__-ui38-oracol-rebuild-integrity';
 const INTEGRITY = /* HASHES */ {};
 const ASSETS = [
   /* EDITIONS */
