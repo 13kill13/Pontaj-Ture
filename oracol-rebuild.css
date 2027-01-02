@@ -327,3 +327,6 @@ html.oc-mode body{font-family:Manrope,Inter,ui-sans-serif,system-ui,sans-serif;o
  .oc-ai-engine-actions{align-items:flex-start;flex-direction:column;gap:9px}.oc-ai-engine-actions p{font-size:8px}.oc-ai-engine-actions button{min-height:32px}
  .oc-ai-stream{padding:14px 13px}.oc-ai-message{max-width:94%}.oc-ai-form{padding-inline:12px}
 }
+
+/* Oracol replaces the legacy splash screen; never let it cover the new app. */
+#preloader{display:none!important}
