@@ -380,6 +380,7 @@
     resizeObserver=new ResizeObserver(()=>renderOrbit());resizeObserver.observe($('oc-orbit-scene'));
     const month=$('month-label');if(month)new MutationObserver(()=>renderOrbit()).observe(month,{childList:true,characterData:true,subtree:true});
     window.addEventListener('storage',renderOrbit);
+    document.documentElement.classList.add('oc-mode');
     document.body.classList.add('oc-mode');
     window.OracolRebuild={refresh:renderOrbit,openMore:openCommand,openFeature};
     window.addEventListener('oracol:local-calendar-change',renderOrbit);
