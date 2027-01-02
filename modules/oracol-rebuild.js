@@ -120,7 +120,6 @@
     $('oc-horizon-period').textContent=monthName(c).toLocaleUpperCase('ro-RO');
     $('oc-month-days').textContent=String(count);
     document.querySelectorAll('.oc-month-day-count').forEach(el=>el.textContent=String(count));
-    const period=$('month-label');if(period)period.textContent=monthName(c);
     updateReadout();
   }
 
@@ -354,12 +353,12 @@
     const calendar=$('cal');
     if(calendar){calendarObserver=new MutationObserver(()=>{if(refreshQueued)return;refreshQueued=true;requestAnimationFrame(()=>{refreshQueued=false;renderOrbit();});});calendarObserver.observe(calendar,{childList:true,subtree:true,attributes:true,characterData:true});}
     if('ResizeObserver' in window){resizeObserver=new ResizeObserver(()=>renderOrbit());resizeObserver.observe($('oc-orbit-scene'));}
-    const month=$('month-label');if(month)new MutationObserver(()=>renderOrbit()).observe(month,{childList:true,characterData:true,subtree:true});
     window.addEventListener('storage',renderOrbit);
     document.documentElement.classList.add('oc-mode');
     document.body.classList.add('oc-mode');
     window.OracolRebuild={refresh(){moveControls();renderOrbit();},openMore:openCommand,openFeature};
     window.addEventListener('oracol:local-calendar-change',renderOrbit);
+    document.documentElement.classList.add('oc-ready');
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

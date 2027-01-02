@@ -336,6 +336,8 @@ html.oc-mode,html.oc-mode body{background:#090c0c!important;color:#f2f1e8!import
 .oc-universe{--oc-bg:#090c0c;--oc-panel:#111614;--oc-panel-2:#171d19;--oc-line:rgba(222,232,208,.14);--oc-muted:#8b958d;--oc-bright:#f2f1e8;--oc-mint:#d9ff73;--oc-blue:#85a9ff;--oc-amber:#eebd81;position:relative;min-height:100svh;overflow:hidden;background:radial-gradient(ellipse at 72% 45%,rgba(65,79,51,.18),transparent 40%),radial-gradient(ellipse at 34% 72%,rgba(36,58,50,.17),transparent 45%),#090c0c;color:var(--oc-bright)}
 .oc-universe::before{opacity:.23;background-image:radial-gradient(1px 1px at 12% 18%,#efffc0 70%,transparent),radial-gradient(1px 1px at 81% 26%,#efffc0 70%,transparent),radial-gradient(1px 1px at 61% 76%,#9fb5a2 70%,transparent),radial-gradient(1px 1px at 28% 83%,#d9ff73 70%,transparent);background-size:100% 100%}
 html.oc-mode #topbar{display:none!important}
+html.oc-mode #section-nav{display:none!important}
+html.oc-mode:not(.oc-ready) .wrap{visibility:hidden!important}
 .oc-topbar{position:relative;z-index:20;display:flex;align-items:center;min-height:76px;padding:12px clamp(18px,4.2vw,70px);gap:22px;border:0;border-bottom:1px solid rgba(218,231,211,.11);background:rgba(9,12,12,.76);backdrop-filter:blur(16px)}
 .oc-wordmark{gap:10px}.oc-wordmark>strong{font-size:13px;letter-spacing:.21em;font-weight:800}.oc-wordmark-slash{color:var(--oc-mint);font-size:12px}.oc-wordmark-caption{color:#7d8981;font-size:8px;letter-spacing:.16em;font-weight:700}
 .oc-emblem{width:32px;height:32px;border-color:rgba(217,255,115,.45);box-shadow:none}.oc-emblem::before{border-color:var(--oc-mint)}.oc-emblem::after{border-color:rgba(217,255,115,.4)}.oc-emblem i{background:var(--oc-mint);box-shadow:0 0 11px var(--oc-mint)}
