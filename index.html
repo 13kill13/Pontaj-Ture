@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="redesign.css" />
   <link rel="stylesheet" href="oracol.css" />
   <link rel="stylesheet" href="oracol-rebuild.css" />
+  <script defer src="modules/oracol-rebuild.js"></script>
 </head>
 <body>
   <div id="preloader" aria-hidden="true"><div class="pl-inner"><svg class="pl-logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#1D9E75"/><rect x="88" y="120" width="336" height="304" rx="32" fill="#fff"/><rect x="88" y="120" width="336" height="72" rx="32" fill="#178060"/><rect x="88" y="164" width="336" height="28" fill="#178060"/><circle cx="168" cy="92" r="22" fill="#FFD166"/><circle cx="344" cy="92" r="22" fill="#FFD166"/><rect x="128" y="232" width="104" height="104" rx="16" fill="#E6F1FB"/><rect x="280" y="232" width="104" height="104" rx="16" fill="#EEEDFE"/><rect x="128" y="356" width="256" height="40" rx="12" fill="#E3F6EE"/></svg><div class="pl-name"><span>P</span><span>o</span><span>n</span><span>t</span><span>a</span><span>j</span><span>&nbsp;</span><span>T</span><span>u</span><span>r</span><span>e</span></div><div class="pl-bar"><i></i></div></div></div>
@@ -1150,45 +1151,44 @@
 
 
   <!-- Supabase SDK (UMD), bundled locally so the app also opens offline, including in the APK. -->
-  <script src="supabase.js"></script>
-  <script src="modules/dialogs.js"></script>
-  <script src="modules/calc-engine.js"></script>
-  <script src="modules/salary.js"></script>
-  <script src="holidays-data.js"></script>
-  <script src="mechanics-data.js"></script>
+  <script defer src="supabase.js"></script>
+  <script defer src="modules/dialogs.js"></script>
+  <script defer src="modules/calc-engine.js"></script>
+  <script defer src="modules/salary.js"></script>
+  <script defer src="holidays-data.js"></script>
+  <script defer src="mechanics-data.js"></script>
   <!-- Ghiduri/legislație pentru orele suplimentare + detaliile complete ale zilelor (module noi) -->
-  <script src="guides-data.js"></script>
-  <script src="guides.js"></script>
-  <script src="modules/day-details.js"></script>
-  <script src="modules/offline.js"></script>
-  <script src="app.js"></script>
-  <script src="modules/sector-reader.js"></script>
-  <script src="modules/sis.js"></script>
-  <script src="modules/sectors.js"></script>
-  <script src="modules/ux.js"></script>
-  <script src="modules/ux2.js"></script>
-  <script src="modules/calc-ui.js"></script>
-  <script src="modules/professions.js"></script>
-  <script src="modules/calendar-extras.js"></script>
-  <script src="modules/compare-qr.js"></script>
-  <script src="modules/operative-scanners.js"></script>
-  <script src="modules/operative-data.js"></script>
-  <script src="modules/operative-laws.js"></script>
-  <script src="modules/operative-guides.js"></script>
-  <script src="modules/operative-activity.js"></script>
-  <script src="modules/operative-pv.js"></script>
-  <script src="modules/sync-hub.js"></script>
-  <script src="modules/operative-admin.js"></script>
-  <script src="modules/auth.js"></script>
-  <script src="modules/hub.js"></script>
-  <script src="modules/workspace.js"></script>
-  <script src="modules/redesign.js"></script>
-  <script src="modules/chronos-features.js"></script>
-  <script src="modules/i18n.js"></script>
-  <script src="modules/oracol-shell.js"></script>
-  <script src="modules/oracol-ai.js"></script>
-  <script src="modules/oracol-flow.js"></script>
-  <script src="modules/oracol-rebuild.js"></script>
+  <script defer src="guides-data.js"></script>
+  <script defer src="guides.js"></script>
+  <script defer src="modules/day-details.js"></script>
+  <script defer src="modules/offline.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="modules/sector-reader.js"></script>
+  <script defer src="modules/sis.js"></script>
+  <script defer src="modules/sectors.js"></script>
+  <script defer src="modules/ux.js"></script>
+  <script defer src="modules/ux2.js"></script>
+  <script defer src="modules/calc-ui.js"></script>
+  <script defer src="modules/professions.js"></script>
+  <script defer src="modules/calendar-extras.js"></script>
+  <script defer src="modules/compare-qr.js"></script>
+  <script defer src="modules/operative-scanners.js"></script>
+  <script defer src="modules/operative-data.js"></script>
+  <script defer src="modules/operative-laws.js"></script>
+  <script defer src="modules/operative-guides.js"></script>
+  <script defer src="modules/operative-activity.js"></script>
+  <script defer src="modules/operative-pv.js"></script>
+  <script defer src="modules/sync-hub.js"></script>
+  <script defer src="modules/operative-admin.js"></script>
+  <script defer src="modules/auth.js"></script>
+  <script defer src="modules/hub.js"></script>
+  <script defer src="modules/workspace.js"></script>
+  <script defer src="modules/redesign.js"></script>
+  <script defer src="modules/chronos-features.js"></script>
+  <script defer src="modules/i18n.js"></script>
+  <script defer src="modules/oracol-shell.js"></script>
+  <script defer src="modules/oracol-ai.js"></script>
+  <script defer src="modules/oracol-flow.js"></script>
 <script>
   // Plasă de siguranță: dacă aplicația nu pornește (ex. date salvate incompatibile), oferă salvarea datelor și resetarea.
   (function () {
@@ -1201,7 +1201,7 @@
       document.body.appendChild(d);
       document.getElementById('pt-r1').onclick = function () { var o = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); o[k] = localStorage.getItem(k); } var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'pontaj-ture-copie-date.json'; a.click(); };
       document.getElementById('pt-r2').onclick = function () { if (confirm('Ștergi datele locale? Fă întâi o copie.')) { localStorage.clear(); location.reload(); } };
-    }, 2500);
+    }, 8000);
   })();
 </script>
 </body>

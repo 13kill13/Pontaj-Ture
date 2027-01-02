@@ -378,4 +378,5 @@
   })();
 
   renderAll();
+  window.OracolRebuild?.refresh?.();
 })();

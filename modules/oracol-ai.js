@@ -143,7 +143,7 @@
   function mount(){
     if($('oc-ai-dialog'))return;
     const launcher=document.createElement('button');launcher.type='button';launcher.id='oracol-ai-launcher';launcher.className='oc-ai-launcher';launcher.innerHTML=icon+'<span>AI local</span>';launcher.setAttribute('aria-label','Deschide asistentul Oracol, care rulează local');launcher.setAttribute('aria-haspopup','dialog');
-    $('topbar')?.appendChild(launcher);
+    ($('oc-ai-slot')||$('topbar'))?.appendChild(launcher);
     const dialog=document.createElement('dialog');dialog.id='oc-ai-dialog';dialog.className='oc-ai-dialog';
     dialog.innerHTML=`
       <section class="oc-ai-window">

@@ -1,6 +1,7 @@
 /* Oracol shell: new information architecture on top of the existing tested views. */
 (() => {
   'use strict';
+  if(document.getElementById('oc-universe-root'))return;
   const $ = id => document.getElementById(id);
   const views = {
     calendar:{eyebrow:'PREZENT · ISTORIC',title:'Înțelege timpul tău.',description:'Calendarul rămâne punctul de plecare. Vezi turele, zilele libere și ce s-a întâmplat.'},

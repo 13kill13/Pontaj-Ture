@@ -1,6 +1,7 @@
 /* Oracol Flow — intrare clară, context de lună și acțiuni legate de funcțiile existente. */
 (() => {
   'use strict';
+  if(document.getElementById('oc-universe-root'))return;
 
   const $ = id => document.getElementById(id);
   const views = {

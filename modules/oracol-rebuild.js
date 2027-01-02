@@ -38,72 +38,30 @@
   function shellMarkup(){
     return `
       <header class="oc-topbar">
-        <a class="oc-wordmark" href="#oracol" aria-label="Oracol, instrumentul timpului">
-          <span class="oc-emblem" aria-hidden="true"><i></i><b></b><em></em></span>
-          <span class="oc-wordmark-copy"><strong>ORACOL</strong><small>INSTRUMENTUL TIMPULUI</small></span>
-        </a>
-        <div class="oc-topline"><span class="oc-live-dot"></span><span id="oc-live-date">CICLU ACTIV</span><span class="oc-topline-sep"></span><span id="oc-calendar-name">CALENDARUL MEU</span></div>
-        <div class="oc-top-actions">
-          <div id="oc-calendar-picker"></div>
-          <div id="oc-ai-slot"></div>
-          <button type="button" class="oc-tool-button" id="oc-command-open" aria-label="Caută orice funcție" title="Caută orice funcție"><span aria-hidden="true">⌕</span><kbd>⌘ K</kbd></button>
-          <div id="oc-account-slot"></div>
-          <div id="oc-settings-slot"></div>
-        </div>
+        <a class="oc-wordmark" href="#oracol" aria-label="Oracol, harta timpului"><span class="oc-emblem" aria-hidden="true"><i></i><b></b><em></em></span><strong>ORACOL</strong><span class="oc-wordmark-slash">/</span><span class="oc-wordmark-caption">HARTA TIMPULUI</span></a>
+        <div class="oc-topline"><span class="oc-live-dot"></span><span id="oc-live-date">SINCRONIZAT CU AZI</span><span class="oc-topline-sep"></span><span id="oc-calendar-name">CALENDARUL MEU</span></div>
+        <div class="oc-top-actions"><div id="oc-calendar-picker"></div><button type="button" class="oc-tool-button" id="oc-command-open" aria-label="Caută o funcție" title="Caută orice funcție"><span aria-hidden="true">⌕</span><kbd>⌘ K</kbd></button><div id="oc-ai-slot"></div><div id="oc-account-slot"></div><div id="oc-settings-slot"></div></div>
       </header>
       <main class="oc-main" id="or-page">
-        <div class="oc-canvas-top"><div><div class="oc-eyebrow"><span>01</span> / TRAIECTORIA TA</div><h1>Timpul, văzut dintr-o singură privire.</h1><p>Alege o zi. Oracolul îți arată ce este, ce urmează și ce poți face chiar acum.</p></div><div class="oc-cycle-tag"><span class="oc-cycle-mark"></span><span>CALENDAR<br><b>ORBITĂ</b></span></div></div>
-        <section class="oc-orbit-stage" aria-label="Calendar orbital interactiv">
-          <div class="oc-stage-ambient" aria-hidden="true"></div>
-          <div class="oc-orbit-zone">
-            <div class="oc-orbit-caption"><span>TRASEUL LUNII</span><span id="oc-month-caption">—</span></div>
-            <div class="oc-orbit-scene" id="oc-orbit-scene">
-              <svg class="oc-orbit-lines" viewBox="0 0 600 600" aria-hidden="true"><circle class="oc-orbit-line oc-orbit-line-a" cx="300" cy="300" r="250"/><circle class="oc-orbit-line oc-orbit-line-b" cx="300" cy="300" r="212"/><circle class="oc-orbit-line oc-orbit-line-c" cx="300" cy="300" r="144"/><path class="oc-orbit-arc" d="M300 50 A250 250 0 0 1 526 193"/><path class="oc-orbit-arc oc-orbit-arc-dim" d="M526 407 A250 250 0 0 1 300 550"/></svg>
-              <div class="oc-starfield" aria-hidden="true"></div>
-              <div id="oc-orbit-days" class="oc-orbit-days"></div>
-              <div class="oc-orbit-core" id="oc-orbit-core">
-                <span class="oc-core-kicker" id="oc-core-kicker">ZIUA ALEASĂ</span>
-                <strong id="oc-core-day">—</strong>
-                <span id="oc-core-weekday">—</span>
-                <div class="oc-core-divider"></div>
-                <span class="oc-core-state" id="oc-core-state">—</span>
-                <span class="oc-core-orbit-dot" aria-hidden="true"></span>
-              </div>
-              <button type="button" class="oc-month-step oc-month-prev" id="oc-month-prev" aria-label="Luna anterioară">‹</button>
-              <button type="button" class="oc-month-step oc-month-next" id="oc-month-next" aria-label="Luna următoare">›</button>
-              <button type="button" class="oc-today-jump" id="oc-today-jump">ACUM <span>↗</span></button>
-              <div class="oc-orbit-scale" aria-hidden="true"><span>01</span><i></i><span>31</span></div>
-            </div>
-            <div class="oc-orbit-legend"><span><i class="oc-legend-work"></i> tură</span><span><i class="oc-legend-free"></i> liber</span><span><i class="oc-legend-selected"></i> reper ales</span></div>
+        <section class="oc-opening"><div class="oc-opening-copy"><div class="oc-eyebrow"><span>ORACOL / 01</span><i></i> CONTROLUL TIMPULUI</div><h1>Vezi firul.<br><em>Alege direcția.</em></h1><p>O lună întreagă, strânsă într-o hartă vie. Atinge un reper ca să vezi ce înseamnă și ce poți face cu el.</p></div><div class="oc-opening-index"><span id="oc-opening-label">REPER</span><b id="oc-opening-day">—</b><i></i><small>REPERUL TĂU</small></div></section>
+        <section class="oc-observatory" id="oc-observatory" aria-label="Hartă vie a lunii și a turelor">
+          <div class="oc-observatory-grid" aria-hidden="true"></div><div class="oc-scanline" aria-hidden="true"></div>
+          <div class="oc-map-note oc-map-note-a"><i></i><span>ISTORIC</span><b>CE A FOST</b></div><div class="oc-map-note oc-map-note-b"><i></i><span>ORIZONT</span><b>CE URMEAZĂ</b></div>
+          <div class="oc-orbit-caption"><span>HARTA LUNII</span><span id="oc-month-caption">—</span></div>
+          <div class="oc-orbit-scene" id="oc-orbit-scene">
+            <svg class="oc-orbit-lines" viewBox="0 0 600 600" aria-hidden="true"><defs><linearGradient id="oc-ring-gradient"><stop stop-color="#d9ff73" stop-opacity=".03"/><stop offset=".48" stop-color="#d9ff73" stop-opacity=".6"/><stop offset="1" stop-color="#7ab8ff" stop-opacity=".04"/></linearGradient><radialGradient id="oc-core-gradient"><stop stop-color="#293621"/><stop offset=".55" stop-color="#111a18"/><stop offset="1" stop-color="#090d12"/></radialGradient></defs><circle class="oc-orbit-line oc-orbit-line-a" cx="300" cy="300" r="250"/><circle class="oc-orbit-line oc-orbit-line-b" cx="300" cy="300" r="211"/><circle class="oc-orbit-line oc-orbit-line-c" cx="300" cy="300" r="150"/><circle class="oc-orbit-line oc-orbit-line-d" cx="300" cy="300" r="111"/><path class="oc-orbit-arc" d="M300 50 A250 250 0 0 1 526 193"/><path class="oc-orbit-arc oc-orbit-arc-dim" d="M526 407 A250 250 0 0 1 300 550"/><path class="oc-orbit-thread" d="M82 372 C180 470 265 160 374 218 S500 380 520 254"/></svg>
+            <div class="oc-starfield" aria-hidden="true"></div><div id="oc-orbit-days" class="oc-orbit-days"></div>
+            <button type="button" class="oc-orbit-core" id="oc-orbit-core" aria-label="Deschide detaliile zilei selectate"><span class="oc-core-kicker" id="oc-core-kicker">ZIUA ALEASĂ</span><strong id="oc-core-day">—</strong><span id="oc-core-weekday">—</span><span class="oc-core-divider"></span><span class="oc-core-state" id="oc-core-state">—</span><span class="oc-core-orbit-dot" aria-hidden="true"></span></button>
+            <button type="button" class="oc-month-step oc-month-prev" id="oc-month-prev" aria-label="Luna anterioară">←</button><button type="button" class="oc-month-step oc-month-next" id="oc-month-next" aria-label="Luna următoare">→</button>
+            <button type="button" class="oc-today-jump" id="oc-today-jump"><i></i><span>REVINO LA AZI</span></button><div class="oc-orbit-scale" aria-hidden="true"><span>01</span><i></i><span id="oc-month-days">31</span></div>
           </div>
-          <aside class="oc-reading" aria-live="polite">
-            <div class="oc-reading-top"><span class="oc-reading-label"><i></i> FEREASTRA DE TIMP</span><span class="oc-reading-index" id="oc-reading-index">— / —</span></div>
-            <div class="oc-reading-date"><span id="oc-selected-month">—</span><strong id="oc-selected-date">—</strong></div>
-            <div class="oc-reading-rule"></div>
-            <div class="oc-reading-shift"><span class="oc-reading-kicker" id="oc-selected-kicker">STARE</span><h2 id="oc-selected-title">Se calculează…</h2><p id="oc-selected-detail">Calendarul activ</p></div>
-            <div class="oc-reading-metrics"><div><span>ORE ÎN ZIUA ASTA</span><strong id="oc-selected-hours">0 <small>h</small></strong></div><div><span>POZIȚIE ÎN LUNĂ</span><strong id="oc-selected-progress">01 <small>/ 31</small></strong></div></div>
-            <div class="oc-reading-bottom"><button type="button" class="oc-detail-link" id="oc-open-day">Deschide detaliile zilei <span>↗</span></button><span class="oc-private-mark"><i></i> DATE LOCALE</span></div>
-            <div class="oc-action-hub" id="oc-action-hub">
-              <button type="button" class="oc-action-trigger" id="oc-action-trigger" aria-expanded="false" aria-controls="oc-action-tray"><span class="oc-action-plus">＋</span><span>Ce vrei să faci?</span></button>
-                <div class="oc-action-tray" id="oc-action-tray" aria-hidden="true" inert>
-                <button type="button" data-oc-quick="shift"><i>◌</i><span>Marchează tura</span></button>
-                <button type="button" data-oc-quick="leave"><i>⌁</i><span>Planifică absență</span></button>
-                <button type="button" data-oc-quick="program"><i>↻</i><span>Generează program</span></button>
-                <button type="button" data-oc-quick="ai"><i>✳</i><span>Întreabă AI</span></button>
-              </div>
-            </div>
-          </aside>
+          <div class="oc-orbit-legend"><span><i class="oc-legend-work"></i> tură</span><span><i class="oc-legend-free"></i> liber</span><span><i class="oc-legend-selected"></i> selectat</span></div>
+          <aside class="oc-reading" aria-live="polite"><div class="oc-reading-top"><span class="oc-reading-label"><i></i> REPER SELECTAT</span><span class="oc-reading-index" id="oc-reading-index">— / —</span></div><div class="oc-reading-date"><span id="oc-selected-month">—</span><strong id="oc-selected-date">—</strong></div><div class="oc-reading-shift"><span class="oc-reading-kicker" id="oc-selected-kicker">STARE</span><h2 id="oc-selected-title">Se pregătește harta…</h2><p id="oc-selected-detail">Motorul calendarului pornește.</p></div><div class="oc-reading-metrics"><div><span>ORE ÎN ACEASTĂ ZI</span><strong id="oc-selected-hours">0 <small>h</small></strong></div><div><span>LOC ÎN CICLU</span><strong id="oc-selected-progress">01 <small>/ 31</small></strong></div></div><button type="button" class="oc-detail-link" id="oc-open-day">Deschide ziua <span>↗</span></button></aside>
+          <div class="oc-map-coordinate"><span>COORDONATE</span><b id="oc-coordinate">-- / --</b></div>
+          <div class="oc-action-hub" id="oc-action-hub"><button type="button" class="oc-action-trigger" id="oc-action-trigger" aria-expanded="false" aria-controls="oc-action-tray" aria-label="Acțiuni pentru ziua selectată"><span class="oc-action-plus">＋</span><span>LUCREAZĂ CU ZIUA</span></button><div class="oc-action-tray" id="oc-action-tray" aria-hidden="true" inert><button type="button" data-oc-quick="shift"><i>01</i><span>Marchează tura</span></button><button type="button" data-oc-quick="leave"><i>02</i><span>Planifică absență</span></button><button type="button" data-oc-quick="program"><i>03</i><span>Construiește rotația</span></button><button type="button" data-oc-quick="ai"><i>04</i><span>Întreabă Oracol</span></button><button type="button" data-oc-quick="compare"><i>05</i><span>Compară calendare</span></button></div></div>
         </section>
-        <section class="oc-horizon" aria-label="Reperele lunii">
-          <div class="oc-horizon-title"><span>02 / REPERE</span><span id="oc-horizon-period">LUNA ACTIVĂ</span></div>
-          <div class="oc-horizon-grid">
-            <article class="oc-horizon-cell oc-horizon-total"><span class="oc-horizon-kicker">TIMP ÎNREGISTRAT</span><strong><span id="oc-hours-total">0</span><small> h</small></strong><div class="oc-progress-track"><i id="oc-hours-progress"></i></div><span class="oc-horizon-foot"><span id="oc-hours-required">0</span> h normă</span></article>
-            <article class="oc-horizon-cell"><span class="oc-horizon-kicker">ZILE CU TURĂ</span><strong id="oc-shift-days">0</strong><span class="oc-horizon-foot">din <span id="oc-month-days">—</span> zile</span></article>
-            <article class="oc-horizon-cell oc-horizon-next"><span class="oc-horizon-kicker">URMĂTORUL SEMNAL</span><strong id="oc-next-shift">Nicio tură apropiată</strong><span class="oc-horizon-foot" id="oc-next-shift-time">Adaugă o tură sau generează un program.</span></article>
-            <button type="button" class="oc-horizon-more" id="oc-command-open-secondary"><span class="oc-horizon-more-glyph">···</span><span>Mai multe<br>posibilități</span><b>↗</b></button>
-          </div>
-        </section>
-        <footer class="oc-footer"><span>ORACOL / TURE, ORE ȘI DECIZII ÎN ACELAȘI CÂMP.</span><span>Inspirație structură ghiduri: app.calculatorture.ro · Apasă <kbd>+</kbd> pentru acțiunile zilei.</span></footer>
+        <section class="oc-horizon" aria-label="Bilanțul lunii și următoarea tură"><div class="oc-horizon-intro"><span>02 / CITIREA CICLULUI</span><strong id="oc-horizon-period">LUNA ACTIVĂ</strong></div><div class="oc-horizon-grid"><article class="oc-horizon-cell oc-horizon-total"><span class="oc-horizon-kicker">ORE ÎNREGISTRATE</span><strong><span id="oc-hours-total">0</span><small> h</small></strong><div class="oc-progress-track"><i id="oc-hours-progress"></i></div><span class="oc-horizon-foot">din <span id="oc-hours-required">0</span> h normă</span></article><article class="oc-horizon-cell"><span class="oc-horizon-kicker">ZILE CU TURĂ</span><strong id="oc-shift-days">0</strong><span class="oc-horizon-foot">din <span class="oc-month-day-count">—</span> zile</span></article><article class="oc-horizon-cell oc-horizon-next"><span class="oc-horizon-kicker">URMĂTOAREA TURĂ</span><button type="button" class="oc-next-jump" id="oc-next-shift" aria-label="Salt la următoarea tură">Nicio tură apropiată</button><span class="oc-horizon-foot" id="oc-next-shift-time">Adaugă o tură sau construiește o rotație.</span></article><button type="button" class="oc-horizon-more" id="oc-command-open-secondary"><span>↗</span><b>Deschide<br>harta funcțiilor</b></button></div></section>
+        <footer class="oc-footer"><span>ORACOL · TRECUTUL SE CITEȘTE. VIITORUL SE CALCULEAZĂ.</span><span>Inspirație ghiduri: app.calculatorture.ro</span></footer>
       </main>
       <dialog class="oc-command" id="oc-command" aria-labelledby="oc-command-title">
         <div class="oc-command-head"><div><span class="oc-eyebrow">ORACOL / CĂUTARE CONTEXTUALĂ</span><h2 id="oc-command-title">Unde vrei să ajungi?</h2></div><button type="button" class="oc-close" data-oc-close aria-label="Închide">×</button></div>
@@ -129,6 +87,7 @@
     const id=typeof item==='string'?item:(item?.typeId||item?.type||item?.id);
     return id&&typeof window.typeById==='function'?window.typeById(c,id):null;
   }
+  function escapeAttr(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
   function typeHours(c,item){
     const t=resolveType(c,item);
     if(!t)return Number(item?.hours)||0;
@@ -154,11 +113,12 @@
       const cls=['oc-day-node',entries.length?'has-shift':'is-free',isLeave?'is-leave':'',isToday?'is-today':'',d===selectedDay?'is-selected':''].filter(Boolean).join(' ');
       const names=entries.map(item=>resolveType(c,item)?.name||resolveType(c,item)?.code||'Tură').join(', ');
       const label=new Intl.DateTimeFormat('ro-RO',{weekday:'long',day:'numeric',month:'long'}).format(readDate(c.year,c.month,d));
-      return `<button type="button" class="${cls}" data-or-day="${d}" style="left:${x}%;top:${y}%" aria-label="${label}${entries.length?' · '+names:' · liber'}" aria-pressed="${d===selectedDay}"><span>${String(d).padStart(2,'0')}</span><i></i></button>`;
+      return `<button type="button" class="${cls}" data-or-day="${d}" style="left:${x}%;top:${y}%" aria-label="${escapeAttr(label+(entries.length?' · '+names:' · liber'))}" aria-pressed="${d===selectedDay}"><span>${String(d).padStart(2,'0')}</span><i></i></button>`;
     }).join('');
     $('oc-month-caption').textContent=monthName(c).toLocaleUpperCase('ro-RO');
     $('oc-horizon-period').textContent=monthName(c).toLocaleUpperCase('ro-RO');
     $('oc-month-days').textContent=String(count);
+    document.querySelectorAll('.oc-month-day-count').forEach(el=>el.textContent=String(count));
     const period=$('month-label');if(period)period.textContent=monthName(c);
     updateReadout();
   }
@@ -171,7 +131,11 @@
     const hours=entries.reduce((sum,item)=>sum+typeHours(c,item),0);
     const weekday=new Intl.DateTimeFormat('ro-RO',{weekday:'long'}).format(date);
     const dateLabel=new Intl.DateTimeFormat('ro-RO',{day:'numeric',month:'long'}).format(date);
+    const isToday=c.year===today.getFullYear()&&c.month===today.getMonth()&&d===today.getDate();
     $('oc-core-day').textContent=String(d).padStart(2,'0');
+    $('oc-opening-day').textContent=String(d).padStart(2,'0');
+    $('oc-opening-label').textContent=isToday?'ACUM':'REPER';
+    $('oc-coordinate').textContent=`${String(d).padStart(2,'0')} / ${String(count).padStart(2,'0')}`;
     $('oc-core-weekday').textContent=weekday;
     $('oc-core-state').textContent=types.length?types.map(t=>t.code||t.name).slice(0,2).join(' · '):'LIBER';
     $('oc-selected-date').textContent=dateLabel;
@@ -179,7 +143,6 @@
     $('oc-selected-hours').innerHTML=`${hours.toLocaleString('ro-RO',{maximumFractionDigits:1})} <small>h</small>`;
     $('oc-selected-progress').innerHTML=`${String(d).padStart(2,'0')} <small>/ ${count}</small>`;
     $('oc-reading-index').textContent=`${String(d).padStart(2,'0')} / ${String(count).padStart(2,'0')}`;
-    const isToday=c.year===today.getFullYear()&&c.month===today.getMonth()&&d===today.getDate();
     $('oc-selected-kicker').textContent=isToday?'ACUM · ZIUA CURENTĂ':types.length?'TURĂ ÎNREGISTRATĂ':'ZI FĂRĂ TURĂ';
     $('oc-selected-title').textContent=types.length?types.map(t=>t.name||t.code).join(' + '):isToday?'Astăzi e liber':'Nicio tură marcată';
     const clocks=types.map(t=>{const clock=t.clock||{};const start=clock.start||clock.start1,end=clock.end||clock.end1;return start&&end?`${start} – ${end}`:''}).filter(Boolean);
@@ -218,9 +181,10 @@
     }
     if(next){
       const t=resolveType(c,next.entries[0]);
+      $('oc-next-shift').dataset.day=String(next.d);$('oc-next-shift').disabled=false;
       $('oc-next-shift').textContent=`${new Intl.DateTimeFormat('ro-RO',{weekday:'short',day:'numeric',month:'short'}).format(readDate(c.year,c.month,next.d))}${t?' · '+(t.code||t.name):''}`;
       const clock=t?.clock||{};$('oc-next-shift-time').textContent=clock.start&&clock.end?`${clock.start} – ${clock.end}`:'Deschide ziua pentru detalii';
-    }else{$('oc-next-shift').textContent='Nicio tură apropiată';$('oc-next-shift-time').textContent='Alege o zi sau construiește un program.';}
+    }else{$('oc-next-shift').textContent='Nicio tură apropiată';$('oc-next-shift').dataset.day='';$('oc-next-shift').disabled=true;$('oc-next-shift-time').textContent='Alege o zi sau construiește un program.';}
   }
 
   function renderOrbit(){
@@ -289,7 +253,6 @@
   }
 
   function runQuick(action){
-    const c=window.cal?.();
     if(action==='shift'){
       if(typeof window.openDayEditor==='function')window.openDayEditor(selectedDay);
       else if(typeof window.onDayClick==='function')window.onDayClick(selectedDay);
@@ -298,6 +261,7 @@
       else openFeature('sec-concedii');
     }else if(action==='program')openFeature('sec-generator');
     else if(action==='ai')window.OracolAI?.open?.();
+    else if(action==='compare')$('quick-compare')?.click();
     $('oc-action-tray')?.classList.remove('is-open');$('oc-action-tray')?.setAttribute('aria-hidden','true');if($('oc-action-tray'))$('oc-action-tray').inert=true;$('oc-action-trigger')?.setAttribute('aria-expanded','false');
   }
 
@@ -330,6 +294,10 @@
     $('oc-orbit-days')?.addEventListener('click',event=>{
       const node=event.target.closest('[data-or-day]');if(!node)return;setSelectedDay(node.dataset.orDay);
     });
+    $('oc-orbit-core')?.addEventListener('click',()=>{
+      if(typeof window.openDayDetails==='function')window.openDayDetails(selectedDay);
+      else if(typeof window.openDayEditor==='function')window.openDayEditor(selectedDay);
+    });
     $('oc-month-prev')?.addEventListener('click',()=>changeMonth(-1));
     $('oc-month-next')?.addEventListener('click',()=>changeMonth(1));
     $('oc-today-jump')?.addEventListener('click',()=>{
@@ -339,6 +307,10 @@
       if(typeof window.openDayDetails==='function')window.openDayDetails(selectedDay);
       else if(typeof window.onDayClick==='function')window.onDayClick(selectedDay);
       else if(typeof window.openDayEditor==='function')window.openDayEditor(selectedDay);
+    });
+    $('oc-next-shift')?.addEventListener('click',event=>{
+      const day=Number(event.currentTarget.dataset.day);if(!day)return;setSelectedDay(day);
+      $('oc-observatory')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
     });
     $('oc-action-trigger')?.addEventListener('click',event=>{
       const tray=$('oc-action-tray'),open=!tray.classList.contains('is-open');tray.classList.toggle('is-open',open);
@@ -364,6 +336,9 @@
       if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
         event.preventDefault();openCommand();
       }
+      if(document.activeElement===$('oc-orbit-core')&&['ArrowLeft','ArrowRight'].includes(event.key)){
+        event.preventDefault();setSelectedDay(selectedDay+(event.key==='ArrowRight'?1:-1));
+      }
     });
     document.querySelectorAll('[data-oc-close]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog')?.close()));
     $('oc-command')?.addEventListener('click',event=>{if(event.target===$('oc-command'))$('oc-command').close();});
@@ -377,12 +352,12 @@
     setupFeatures(wrap);wrap.classList.add('oc-legacy-wrap');moveControls();bind();renderOrbit();
     const calendar=$('cal');
     if(calendar){calendarObserver=new MutationObserver(()=>{if(refreshQueued)return;refreshQueued=true;requestAnimationFrame(()=>{refreshQueued=false;renderOrbit();});});calendarObserver.observe(calendar,{childList:true,subtree:true,attributes:true,characterData:true});}
-    resizeObserver=new ResizeObserver(()=>renderOrbit());resizeObserver.observe($('oc-orbit-scene'));
+    if('ResizeObserver' in window){resizeObserver=new ResizeObserver(()=>renderOrbit());resizeObserver.observe($('oc-orbit-scene'));}
     const month=$('month-label');if(month)new MutationObserver(()=>renderOrbit()).observe(month,{childList:true,characterData:true,subtree:true});
     window.addEventListener('storage',renderOrbit);
     document.documentElement.classList.add('oc-mode');
     document.body.classList.add('oc-mode');
-    window.OracolRebuild={refresh:renderOrbit,openMore:openCommand,openFeature};
+    window.OracolRebuild={refresh(){moveControls();renderOrbit();},openMore:openCommand,openFeature};
     window.addEventListener('oracol:local-calendar-change',renderOrbit);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
