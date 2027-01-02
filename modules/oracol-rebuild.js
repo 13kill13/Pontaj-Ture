@@ -78,6 +78,7 @@
   }
 
   function readDate(y,m,d){return new Date(y,m,d);}
+  function getCalendar(){return typeof window.cal==='function'?window.cal():null;}
   function dateKey(c,d){return typeof window.key==='function'?window.key(c.year,c.month,d):`${c.year}-${String(c.month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
   function listAssignments(c,d){
     const raw=(c.assignments||{})[dateKey(c,d)];
@@ -96,10 +97,10 @@
   }
   function monthDays(c){return typeof window.daysInMonth==='function'?window.daysInMonth(c.year,c.month):new Date(c.year,c.month+1,0).getDate();}
   function monthName(c){return new Intl.DateTimeFormat('ro-RO',{month:'long',year:'numeric'}).format(new Date(c.year,c.month,1));}
-  function setSelectedDay(d){selectedDay=Math.max(1,Math.min(monthDays(window.cal()),Number(d)||1));renderOrbit();}
+  function setSelectedDay(d){const c=getCalendar();if(!c)return;selectedDay=Math.max(1,Math.min(monthDays(c),Number(d)||1));renderOrbit();}
 
   function renderNodes(){
-    const c=window.cal?.(), host=$('oc-orbit-days');
+    const c=getCalendar(), host=$('oc-orbit-days');
     if(!c||!host)return;
     const count=monthDays(c), scene=$('oc-orbit-scene');
     if(!count)return;
@@ -124,7 +125,7 @@
   }
 
   function updateReadout(){
-    const c=window.cal?.();if(!c)return;
+    const c=getCalendar();if(!c)return;
     const count=monthDays(c), d=Math.max(1,Math.min(count,selectedDay)), date=readDate(c.year,c.month,d);
     const today=new Date();
     const entries=listAssignments(c,d), types=entries.map(item=>resolveType(c,item)).filter(Boolean);
@@ -188,7 +189,7 @@
   }
 
   function renderOrbit(){
-    const c=window.cal?.();if(!c)return;
+    const c=getCalendar();if(!c)return;
     selectedDay=Math.min(Math.max(1,selectedDay),monthDays(c));
     renderNodes();
     $('oc-orbit-days')?.querySelectorAll('[data-or-day]').forEach(node=>{
@@ -198,7 +199,7 @@
   }
 
   function changeMonth(delta){
-    const c=window.cal?.();if(!c)return;
+    const c=getCalendar();if(!c)return;
     const currentDay=selectedDay;
     c.month+=delta;
     while(c.month<0){c.month+=12;c.year--;}
@@ -301,7 +302,7 @@
     $('oc-month-prev')?.addEventListener('click',()=>changeMonth(-1));
     $('oc-month-next')?.addEventListener('click',()=>changeMonth(1));
     $('oc-today-jump')?.addEventListener('click',()=>{
-      const c=window.cal?.();if(!c)return;c.year=new Date().getFullYear();c.month=new Date().getMonth();c.view='month';selectedDay=new Date().getDate();window.saveState?.();window.renderAll?.();renderOrbit();
+      const c=getCalendar();if(!c)return;c.year=new Date().getFullYear();c.month=new Date().getMonth();c.view='month';selectedDay=new Date().getDate();window.saveState?.();window.renderAll?.();renderOrbit();
     });
     $('oc-open-day')?.addEventListener('click',()=>{
       if(typeof window.openDayDetails==='function')window.openDayDetails(selectedDay);
